@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BuyerLoyaltyPoint;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
@@ -114,10 +115,27 @@ class StorefrontController extends Controller
         $storeAddr    = trim((string) (($vendor['address'] ?? '') ?: ($vendor['location'] ?? '')));
 
         $activeBuyer = Auth::guard('buyer')->check() ? Auth::guard('buyer')->user()->toArray() : null;
+        $buyerLoyaltyPoints = 0;
+        $buyerLoyaltyInr    = 0.0;
+        if ($activeBuyer) {
+            $bPhone = preg_replace('/\s+/', '', trim((string) ($activeBuyer['phone'] ?? '')));
+            $bEmail = strtolower(trim((string) ($activeBuyer['email'] ?? '')));
+            $lpRow = BuyerLoyaltyPoint::where('vendor_id', $vendorModel->id)
+                ->where(function ($q) use ($bPhone, $bEmail) {
+                    if ($bPhone !== '') $q->where('buyer_phone', $bPhone);
+                    if ($bEmail !== '') $q->orWhereRaw('LOWER(buyer_email) = ?', [$bEmail]);
+                })
+                ->first();
+            if ($lpRow) {
+                $buyerLoyaltyPoints = (int) $lpRow->points_balance;
+                $buyerLoyaltyInr    = round($buyerLoyaltyPoints * (float) ($storeLoyalty['point_value_inr'] ?? 1.0), 2);
+            }
+        }
 
         return view('storefront.home', [
             'vendor' => $vendor, 'isDemoPreview' => false, 'subdomainDisplay' => $vendor['subdomain'] . '.kartiora.com',
             'logoUrl' => assetUrl($vendor['logo_path']), 'bannerUrl' => assetUrl($vendor['banner_path']),
+            'buyerLoyaltyPoints' => $buyerLoyaltyPoints, 'buyerLoyaltyInr' => $buyerLoyaltyInr,
             'joinedYear' => !empty($vendor['created_at']) ? date('Y', strtotime($vendor['created_at'])) : date('Y'),
             'activeBuyer' => $activeBuyer, 'storeLoyalty' => $storeLoyalty, 'storeEmail' => $storeEmail,
             'storeWaClean' => $storeWaClean, 'storeAddr' => $storeAddr, 'categories' => $categories,

@@ -3,8 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Buyer;
+use App\Models\BuyerLoyaltyPoint;
+use App\Models\LoyaltyTransaction;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\PlatformOffer;
+use App\Models\Vendor;
+use App\Services\LoyaltyService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -14,7 +19,9 @@ class BuyerProfileController extends Controller
     public function show(Request $request)
     {
         $storeSlug = preg_replace('/[^a-z0-9\-]/', '', strtolower(trim((string) $request->query('store', ''))));
-        $qs        = $storeSlug !== '' ? ('?store=' . urlencode($storeSlug)) : '';
+        $allowedViews = ['hub', 'rewards', 'orders', 'coupons', 'wishlist', 'help', 'suggestions', 'settings'];
+        $view = in_array($request->query('view'), $allowedViews, true) ? (string) $request->query('view') : 'hub';
+        $qs   = $storeSlug !== '' ? ('?store=' . urlencode($storeSlug)) : '';
 
         if ($request->filled('logout')) {
             Auth::guard('buyer')->logout();
@@ -23,7 +30,13 @@ class BuyerProfileController extends Controller
         }
 
         $buyer = Auth::guard('buyer')->check() ? Auth::guard('buyer')->user()->toArray() : null;
-        $buyerOrders = [];
+        $buyerOrders        = [];
+        $loyaltyBalances    = [];
+        $loyaltyTxns        = [];
+        $totalLoyaltyPoints = 0;
+        $totalLoyaltyInr    = 0.0;
+        $expiringPoints     = 0;
+        $expiringInr        = 0.0;
 
         if ($buyer) {
             $orders = Order::query()
@@ -44,17 +57,84 @@ class BuyerProfileController extends Controller
             }
             unset($ord);
             $buyerOrders = $orders;
+
+            // Load Loyalty Points balances across all stores for this buyer
+            $bPhone = preg_replace('/\s+/', '', trim((string) ($buyer['phone'] ?? '')));
+            $bEmail = strtolower(trim((string) ($buyer['email'] ?? '')));
+            if ($bPhone !== '' || $bEmail !== '') {
+                $lpRows = BuyerLoyaltyPoint::query()
+                    ->leftJoin('vendors as v', 'v.id', '=', 'buyer_loyalty_points.vendor_id')
+                    ->select('buyer_loyalty_points.*', 'v.name as store_name', 'v.subdomain as store_slug', 'v.theme_primary')
+                    ->where(function ($q) use ($bPhone, $bEmail) {
+                        if ($bPhone !== '') $q->where('buyer_loyalty_points.buyer_phone', $bPhone);
+                        if ($bEmail !== '') $q->orWhereRaw('LOWER(buyer_loyalty_points.buyer_email) = ?', [$bEmail]);
+                    })
+                    ->orderByDesc('buyer_loyalty_points.points_balance')
+                    ->get();
+
+                foreach ($lpRows as $row) {
+                    $cfg = LoyaltyService::getSettings((int) $row->vendor_id, (string) ($row->store_name ?? ''));
+                    $pts = (int) $row->points_balance;
+                    $inr = round($pts * (float) $cfg['point_value_inr'], 2);
+                    $totalLoyaltyPoints += $pts;
+                    $totalLoyaltyInr    += $inr;
+
+                    $loyaltyBalances[] = [
+                        'vendor_id'        => (int) $row->vendor_id,
+                        'store_name'       => (string) ($row->store_name ?: 'Store'),
+                        'store_slug'       => (string) ($row->store_slug ?: ''),
+                        'theme_primary'    => (string) ($row->theme_primary ?: '#003B95'),
+                        'program_name'     => (string) $cfg['program_name'],
+                        'points_balance'   => $pts,
+                        'inr_value'        => $inr,
+                        'point_value_inr'  => (float) $cfg['point_value_inr'],
+                        'points_per_100'   => (int) $cfg['points_per_100'],
+                        'min_redeem'       => (int) $cfg['min_redeem_points'],
+                        'max_redeem_pct'   => (int) $cfg['max_redeem_percent'],
+                        'lifetime_earned'  => (int) $row->lifetime_earned,
+                        'lifetime_redeemed'=> (int) $row->lifetime_redeemed,
+                    ];
+                }
+
+                if ($bPhone !== '') {
+                    $loyaltyTxns = LoyaltyTransaction::query()
+                        ->leftJoin('vendors as v', 'v.id', '=', 'loyalty_transactions.vendor_id')
+                        ->select('loyalty_transactions.*', 'v.name as store_name', 'v.subdomain as store_slug')
+                        ->where('loyalty_transactions.buyer_phone', $bPhone)
+                        ->orderByDesc('loyalty_transactions.id')
+                        ->limit(40)
+                        ->get()
+                        ->toArray();
+                }
+
+                if ($totalLoyaltyPoints > 0) {
+                    $expiringPoints = min($totalLoyaltyPoints, max(1, (int) round($totalLoyaltyPoints * 0.4)));
+                    $expiringInr    = round($totalLoyaltyInr * ($expiringPoints / max(1, $totalLoyaltyPoints)), 2);
+                }
+            }
         }
 
+        $activeCoupons = PlatformOffer::where('is_active', true)->orderByDesc('id')->limit(10)->get()->toArray();
+        $suggestedStores = Vendor::where('status', 'active')->orderByDesc('rating')->limit(6)->get()->toArray();
+
         return view('storefront.buyer-profile', [
-            'storeSlug'   => $storeSlug,
-            'backUrl'     => $storeSlug !== '' ? '/store/' . urlencode($storeSlug) : '/login',
-            'backLabel'   => $storeSlug !== '' ? 'Back to Store' : 'Kartiora Home',
-            'buyer'       => $buyer,
-            'buyerOrders' => $buyerOrders,
-            'mode'        => $request->query('mode') === 'signup' ? 'signup' : 'login',
-            'flash'       => session('buyer_flash'),
-            'error'       => session('error'),
+            'storeSlug'          => $storeSlug,
+            'view'               => $view,
+            'backUrl'            => $storeSlug !== '' ? '/store/' . urlencode($storeSlug) : '/login',
+            'backLabel'          => $storeSlug !== '' ? 'Back to Store' : 'Kartiora Home',
+            'buyer'              => $buyer,
+            'buyerOrders'        => $buyerOrders,
+            'loyaltyBalances'    => $loyaltyBalances,
+            'loyaltyTxns'        => $loyaltyTxns,
+            'totalLoyaltyPoints' => $totalLoyaltyPoints,
+            'totalLoyaltyInr'    => round($totalLoyaltyInr, 2),
+            'expiringPoints'     => $expiringPoints,
+            'expiringInr'        => $expiringInr,
+            'activeCoupons'      => $activeCoupons,
+            'suggestedStores'    => $suggestedStores,
+            'mode'               => $request->query('mode') === 'signup' ? 'signup' : 'login',
+            'flash'              => session('buyer_flash'),
+            'error'              => session('error'),
         ]);
     }
 

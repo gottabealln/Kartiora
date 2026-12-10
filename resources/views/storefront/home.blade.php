@@ -46,7 +46,14 @@
                             <a href="store/{{ urlencode($vendor['subdomain']) }}/track" class="cover-glass-pill text-decoration-none" title="Track Order">
                                 <i class="bi bi-truck"></i><span class="d-none d-md-inline ms-1">Track</span>
                             </a>
-                            <a href="buyer-profile?store={{ urlencode($vendor['subdomain']) }}" class="cover-glass-pill text-decoration-none" title="Buyer Profile & Orders">
+                            <a href="buyer-profile?store={{ urlencode($vendor['subdomain']) }}&view=rewards" class="cover-glass-pill text-decoration-none d-inline-flex align-items-center" title="My Loyalty Points & Rewards" style="background: rgba(16, 185, 129, 0.92);">
+                                <i class="bi bi-coin me-1"></i>
+                                <span>Loyalty Points</span>
+                                @if(!empty($buyerLoyaltyPoints))
+                                    <span class="badge rounded-pill bg-white text-dark ms-1" style="font-size:0.68rem;">{{ $buyerLoyaltyPoints }} pts</span>
+                                @endif
+                            </a>
+                            <a href="buyer-profile?store={{ urlencode($vendor['subdomain']) }}" class="cover-glass-pill text-decoration-none" title="My Profile & Orders">
                                 <i class="bi bi-person-circle"></i><span class="d-none d-md-inline ms-1">{{ $activeBuyer ? explode(' ', $activeBuyer['name'])[0] : 'Profile' }}</span>
                             </a>
                             <button type="button" class="cover-glass-pill border-0 d-none d-lg-inline-flex align-items-center" data-pwa-install title="Install Store App" aria-label="Install Store App">
@@ -118,18 +125,7 @@
                                 <h1 class="fw-bold mb-0" style="font-size: clamp(1.5rem, 2.5vw, 2.2rem);">
                                     {{ $vendor['name'] }}
                                 </h1>
-                                @if(!empty($vendor['verified']))
-                                    <span class="seller-verified-pill">
-                                        <i class="bi bi-patch-check-fill"></i>Verified Business
-                                    </span>
-                                @endif
-                                @if(!empty($storeLoyalty['is_enabled']))
-                                    <span class="badge rounded-pill d-inline-flex align-items-center gap-1 px-2.5 py-1"
-                                          style="background:#FFF2E6;color:#C2410C;border:1px solid #FDBA74;font-size:0.74rem;font-weight:700;"
-                                          title="{{ $storeLoyalty['program_name'] }}: 1 pt = ₹{{ $storeLoyalty['point_value_inr'] }} · Redeem up to {{ (int)($storeLoyalty['max_redeem_percent'] ?? 20) }}% off">
-                                        <i class="bi bi-award-fill"></i>Earn {{ (int)$storeLoyalty['points_per_100'] }} pts / ₹100 · Up to {{ (int)($storeLoyalty['max_redeem_percent'] ?? 20) }}% off
-                                    </span>
-                                @endif
+                                    
                             </div>
 
                             @if(!empty($vendor['tagline']))
