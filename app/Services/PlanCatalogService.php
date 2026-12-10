@@ -111,8 +111,8 @@ class PlanCatalogService
     {
         try {
             $today = date('Y-m-d');
-            $offer = PlatformOffer::where('is_active', 1)
-                ->where('show_banner', 1)
+            $offer = PlatformOffer::where('is_active', true)
+                ->where('show_banner', true)
                 ->where(function ($q) use ($today) {
                     $q->whereNull('expires_at')
                       ->orWhere('expires_at', '')
