@@ -19,8 +19,8 @@ class SuperAdminAuthController extends Controller
 
     public function login(Request $request)
     {
-        $expectedEmail = strtolower(trim((string) env('SUPERADMIN_EMAIL', 'admin@smartb.com')));
-        $expectedPass  = (string) env('SUPERADMIN_PASS', 'superadmin123');
+        $expectedEmail = strtolower(trim((string) config('app.superadmin_email', 'admin@smartb.com')));
+        $expectedPass  = (string) config('app.superadmin_pass', 'superadmin123');
 
         $email    = strtolower(trim((string) $request->input('email', '')));
         $password = (string) $request->input('password', '');

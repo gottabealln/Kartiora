@@ -123,4 +123,7 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    'superadmin_email' => env('SUPERADMIN_EMAIL', 'admin@smartb.com'),
+    'superadmin_pass'  => env('SUPERADMIN_PASS', env('SUPERADMIN_PASSWORD', 'superadmin123')),
+
 ];

@@ -27,8 +27,9 @@ php artisan config:cache
 php artisan route:cache
 php artisan view:cache
 
-# Run database migrations automatically on boot
+# Run database migrations & idempotent demo seeder automatically on boot
 php artisan migrate --force || echo "WARNING: php artisan migrate failed — check DB_CONNECTION / DB_URL in Render env vars."
+php artisan db:seed --force || echo "WARNING: php artisan db:seed skipped."
 
 # Fix ownership AFTER artisan commands so Apache (www-data) can write sessions, logs, views & SQLite
 chown -R www-data:www-data storage bootstrap/cache public/uploads database
