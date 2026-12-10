@@ -1,0 +1,42 @@
+services:
+  - type: web
+    name: kartiora
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /up
+    envVars:
+      - key: APP_NAME
+        value: Kartiora
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL
+        fromDatabase:
+          name: kartiora-db
+          property: connectionString
+      - key: SESSION_DRIVER
+        value: file
+      - key: CACHE_STORE
+        value: file
+      - key: QUEUE_CONNECTION
+        value: sync
+      - key: SUPERADMIN_EMAIL
+        value: admin@smartb.com
+      - key: SUPERADMIN_PASSWORD
+        sync: false
+
+databases:
+  - name: kartiora-db
+    plan: free
+    databaseName: kartiora
+    user: kartiora

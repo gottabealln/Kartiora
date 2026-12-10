@@ -11,6 +11,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->trustProxies(at: '*');
         $middleware->alias([
             'auth.seller'     => \App\Http\Middleware\AuthenticateSeller::class,
             'auth.reseller'   => \App\Http\Middleware\AuthenticateReseller::class,
