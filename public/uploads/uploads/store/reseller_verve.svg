@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 235 48" width="235" height="48">
+  <rect x="2" y="4" width="40" height="40" rx="11" fill="#6D28D9"/>
+  <path d="M13 15 L22 34 L31 15" stroke="#F43F5E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <text x="52" y="29" font-family="Plus Jakarta Sans, Inter, sans-serif" font-weight="800" font-size="20" fill="#6D28D9">Verve</text>
+  <text x="112" y="29" font-family="Plus Jakarta Sans, Inter, sans-serif" font-weight="700" font-size="20" fill="#F43F5E">Commerce</text>
+</svg>

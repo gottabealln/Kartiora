@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 230 48" width="230" height="48">
+  <rect x="2" y="4" width="40" height="40" rx="11" fill="#0F766E"/>
+  <path d="M24 12 L15 26 H23 L20 36 L30 22 H22 Z" fill="#F59E0B"/>
+  <text x="52" y="29" font-family="Plus Jakarta Sans, Inter, sans-serif" font-weight="800" font-size="20" fill="#0F766E">Spark</text>
+  <text x="112" y="29" font-family="Plus Jakarta Sans, Inter, sans-serif" font-weight="700" font-size="20" fill="#F59E0B">Launch</text>
+</svg>

@@ -1,0 +1,131 @@
+<?php
+
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\Api\NotificationApiController;
+use App\Http\Controllers\Api\OrderApiController;
+use App\Http\Controllers\BuyerProfileController;
+use App\Http\Controllers\DemoBuilderController;
+use App\Http\Controllers\LandingController;
+use App\Http\Controllers\ManifestController;
+use App\Http\Controllers\PartnerPortalController;
+use App\Http\Controllers\PublicPagesController;
+use App\Http\Controllers\ResellerAuthController;
+use App\Http\Controllers\ResellerClientSupportController;
+use App\Http\Controllers\ResellerController;
+use App\Http\Controllers\ResellerPaymentController;
+use App\Http\Controllers\StorefrontController;
+use App\Http\Controllers\SuperAdminAuthController;
+use App\Http\Controllers\SuperAdminController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| Kartiora Clean Extensionless Routes (Phase 1 Foundation)
+|--------------------------------------------------------------------------
+| Preserves exact clean URLs from .htaccess plus 301 redirects for legacy *.php URLs.
+| Controllers will be progressively wired in Phases 2–4.
+*/
+
+// Root -> /login (or ?store=<slug> redirect for legacy links)
+Route::get('/', function (Request $request) {
+    if ($request->filled('store')) {
+        $qs = $request->filled('preview') ? ('?preview=' . urlencode((string) $request->query('preview'))) : '';
+        return redirect('/store/' . urlencode((string) $request->query('store')) . $qs, 301);
+    }
+    return redirect('/login');
+})->name('home');
+
+// PWA Manifest (served at exact legacy URL /manifest.php and clean /manifest.json)
+Route::get('/manifest.php', [ManifestController::class, 'show'])->name('manifest.php');
+Route::get('/manifest.json', [ManifestController::class, 'show'])->name('manifest.json');
+
+// Public Marketing & Auth Pages
+Route::get('/login', [LandingController::class, 'showLogin'])->name('login');
+Route::post('/login', [LandingController::class, 'handleAuth'])->name('login.post');
+Route::get('/logout', [LandingController::class, 'logout'])->name('logout');
+Route::get('/pricing', [PublicPagesController::class, 'pricing'])->name('pricing');
+Route::get('/features', [PublicPagesController::class, 'features'])->name('features');
+Route::get('/how-it-works', [PublicPagesController::class, 'howItWorks'])->name('how-it-works');
+Route::get('/faq', [PublicPagesController::class, 'faq'])->name('faq');
+Route::get('/demo-builder', [DemoBuilderController::class, 'show'])->name('demo-builder');
+Route::post('/demo-builder', [DemoBuilderController::class, 'handlePost'])->name('demo-builder.post');
+Route::match(['get', 'post'], '/seller-onboarding', [PublicPagesController::class, 'sellerOnboarding'])->name('seller-onboarding');
+Route::match(['get', 'post'], '/payment-gateway', [PublicPagesController::class, 'paymentGateway'])->name('payment-gateway');
+Route::get('/buyer-profile', [BuyerProfileController::class, 'show'])->name('buyer-profile');
+Route::post('/buyer-profile', [BuyerProfileController::class, 'handlePost'])->name('buyer-profile.post');
+Route::get('/track', [StorefrontController::class, 'track'])->name('track');
+
+// Public Storefronts (/store/{slug})
+Route::prefix('store/{slug}')->where(['slug' => '[a-zA-Z0-9\-]+'])->group(function () {
+    Route::match(['get', 'post'], '/', [StorefrontController::class, 'show'])->name('store.show');
+    Route::get('/categories', [StorefrontController::class, 'categories'])->name('store.categories');
+    Route::get('/products', [StorefrontController::class, 'products'])->name('store.products');
+    Route::match(['get', 'post'], '/product/{id}', [StorefrontController::class, 'product'])
+        ->whereNumber('id')->name('store.product');
+    Route::get('/track', [StorefrontController::class, 'track'])->name('store.track');
+});
+
+// Seller Store Studio (/admin/{tab}) — protected by auth.seller (supports ?preview=demo + Super Admin impersonation)
+Route::get('/admin', fn () => redirect('/admin/store'))->name('admin.home');
+Route::match(['get', 'post'], '/admin/{tab}', [AdminController::class, 'showTab'])
+    ->middleware('auth.seller')
+    ->whereIn('tab', ['store', 'products', 'categories', 'orders', 'payments', 'loyalty', 'analytics', 'notifications', 'support'])
+    ->name('admin.tab');
+
+// White-Label Reseller Partner Pages (/partner/{slug}, /pricing, /benefits)
+Route::prefix('partner/{slug}')->where(['slug' => '[a-zA-Z0-9\-]+'])->group(function () {
+    Route::get('/', [PartnerPortalController::class, 'show'])->name('partner.portal');
+    Route::post('/', [PartnerPortalController::class, 'handlePost'])->name('partner.portal.post');
+    Route::get('/pricing', [PartnerPortalController::class, 'pricing'])->name('partner.pricing');
+    Route::get('/benefits', [PartnerPortalController::class, 'benefits'])->name('partner.benefits');
+});
+
+// Reseller Console & Auth (/reseller/*)
+Route::prefix('reseller')->group(function () {
+    Route::get('/', fn () => redirect('/reseller/overview'))->name('reseller.home');
+    Route::get('/login', [ResellerAuthController::class, 'showLogin'])->name('reseller.login');
+    Route::post('/login', [ResellerAuthController::class, 'handleAuth'])->name('reseller.login.post');
+    Route::get('/logout', [ResellerAuthController::class, 'logout'])->name('reseller.logout');
+    Route::match(['get', 'post'], '/payment-gateway', [ResellerPaymentController::class, 'handle'])->name('reseller.payment-gateway');
+    Route::match(['get', 'post'], '/client-support', [ResellerClientSupportController::class, 'handle'])->name('reseller.client-support');
+    Route::match(['get', 'post'], '/{tab}', [ResellerController::class, 'showTab'])
+        ->middleware('auth.reseller')
+        ->whereIn('tab', ['overview', 'customers', 'pricing', 'wallet', 'support', 'brand', 'marketing', 'staff'])
+        ->name('reseller.tab');
+});
+
+// Super Admin Console & Auth (/superadmin/*)
+Route::prefix('superadmin')->group(function () {
+    Route::get('/', fn () => redirect('/superadmin/overview'))->name('superadmin.home');
+    Route::get('/login', [SuperAdminAuthController::class, 'showLogin'])->name('superadmin.login');
+    Route::post('/login', [SuperAdminAuthController::class, 'login'])->name('superadmin.login.post');
+    Route::get('/logout', [SuperAdminAuthController::class, 'logout'])->name('superadmin.logout');
+    Route::match(['get', 'post'], '/{section}', [SuperAdminController::class, 'showSection'])
+        ->middleware('auth.superadmin')
+        ->whereIn('section', ['overview', 'resellers', 'wallets', 'payments', 'sellers', 'onboard', 'pricing', 'messages', 'activity', 'reseller-overview', 'subscriptions', 'reseller-messages'])
+        ->name('superadmin.section');
+});
+
+// JSON API Endpoints (same URLs as legacy PHP for zero JS breakage)
+Route::post('/api/place_order.php', [OrderApiController::class, 'placeOrder'])->name('api.place_order.legacy');
+Route::post('/api/place_order', [OrderApiController::class, 'placeOrder'])->name('api.place_order');
+Route::match(['get', 'post'], '/api/notifications.php', [NotificationApiController::class, 'handle'])->name('api.notifications.legacy');
+Route::match(['get', 'post'], '/api/notifications', [NotificationApiController::class, 'handle'])->name('api.notifications');
+
+// 301 Redirects for Publicly Linked Legacy *.php URLs
+foreach (['login', 'pricing', 'features', 'how-it-works', 'faq', 'demo-builder', 'track', 'buyer-profile', 'seller-onboarding', 'payment-gateway'] as $legacyPage) {
+    Route::get("/{$legacyPage}.php", fn (Request $r) => redirect("/{$legacyPage}" . ($r->getQueryString() ? '?' . $r->getQueryString() : ''), 301));
+}
+Route::get('/index.php', function (Request $r) {
+    if ($r->filled('store')) {
+        $qs = $r->filled('preview') ? ('?preview=' . urlencode((string) $r->query('preview'))) : '';
+        return redirect('/store/' . urlencode((string) $r->query('store')) . $qs, 301);
+    }
+    return redirect('/login', 301);
+});
+Route::get('/admin/index.php', fn (Request $r) => redirect('/admin/' . urlencode((string) $r->query('tab', 'store')) . ($r->filled('preview') ? '?preview=' . urlencode((string) $r->query('preview')) : ''), 301));
+Route::get('/reseller/index.php', fn (Request $r) => redirect('/reseller/' . urlencode((string) $r->query('tab', 'overview')), 301));
+Route::get('/reseller/login.php', fn (Request $r) => redirect('/reseller/login' . ($r->getQueryString() ? '?' . $r->getQueryString() : ''), 301));
+Route::get('/superadmin/index.php', fn (Request $r) => redirect('/superadmin/' . urlencode((string) $r->query('section', 'overview')), 301));
+Route::get('/superadmin/login.php', fn () => redirect('/superadmin/login', 301));

@@ -1,0 +1,548 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\BuyerLoyaltyPoint;
+use App\Models\LoyaltyTransaction;
+use App\Models\NotificationSubscriber;
+use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\Product;
+use App\Models\ProductMedia;
+use App\Models\SellerActivityLog;
+use App\Models\StoreNotification;
+use App\Models\SupportMessage;
+use App\Models\VendorCategory;
+use App\Services\LoyaltyService;
+use App\Services\OrderService;
+use App\Services\PlanCatalogService;
+use App\Services\ThemeService;
+use App\Services\UploadService;
+use App\Services\WebPushService;
+use Illuminate\Http\Request;
+
+class AdminController extends Controller
+{
+    private const ALLOWED_TABS = ['store', 'products', 'categories', 'orders', 'payments', 'loyalty', 'analytics', 'notifications', 'support'];
+
+    public function showTab(Request $request, string $tab = 'store')
+    {
+        if (!in_array($tab, self::ALLOWED_TABS, true)) {
+            $tab = 'store';
+        }
+
+        $isAdminDemo = (bool) $request->attributes->get('is_admin_demo', false);
+        $isSuperAdminImpersonating = (bool) $request->attributes->get('is_superadmin_impersonating', false);
+        $vendorModel = $request->attributes->get('active_vendor');
+
+        // Handle POST Actions
+        if ($request->isMethod('post')) {
+            return $this->handlePost($request, $tab, $isAdminDemo, $vendorModel);
+        }
+
+        $planCatalog = PlanCatalogService::getPlanCatalog();
+
+        $products           = [];
+        $mediaByProduct     = [];
+        $existingCategories = [];
+        $productCategories  = [];
+        $managedCategories  = [];
+        $vendorOrders       = [];
+        $pendingOrdersCount = 0;
+        $totalOrderRevenue  = 0.0;
+        $storeNotifications = [];
+        $subscriberCount    = 0;
+        $supportMessages    = [];
+        $unreadSupportCount = 0;
+        $loyaltySettings    = [];
+        $loyaltyCustomers   = [];
+        $loyaltyTxns        = [];
+
+        if ($isAdminDemo) {
+            $ds       = session('demo_store', []);
+            $demoName = trim((string) ($ds['name'] ?? '')) ?: 'Aura Craft Bakery';
+            $demoSlug = preg_replace('/[^a-z0-9\-]/', '', strtolower(trim((string) ($ds['subdomain'] ?? '')))) ?: 'auracraftbakery';
+            $vendor   = [
+                'id'             => 0,
+                'subdomain'      => $demoSlug,
+                'name'           => $demoName,
+                'logo_initials'  => makeInitials($demoName),
+                'business_type'  => trim((string) ($ds['business_type'] ?? '')) ?: 'Artisan Bakery & Cafe',
+                'tagline'        => trim((string) ($ds['tagline'] ?? '')) ?: 'Freshly baked sourdough, pastries & seasonal gift boxes.',
+                'bio'            => trim((string) ($ds['bio'] ?? '')) ?: 'Small-batch artisan bakery crafting slow-fermented loaves, flaky croissants, and celebration cakes every morning.',
+                'location'       => trim((string) ($ds['location'] ?? '')) ?: 'Indiranagar, Bengaluru',
+                'address'        => '100 Feet Road, HAL 2nd Stage, Indiranagar, Bengaluru, Karnataka 560038',
+                'response_time'  => 'Replies in ~10 mins',
+                'business_hours' => 'Daily · 8:00 AM – 9:00 PM',
+                'shipping_note'  => 'Same-day local delivery & pan-India express shipping on dry bakes',
+                'return_policy'  => '100% freshness guarantee with instant replacement',
+                'contact_email'  => 'hello@' . $demoSlug . '.kartiora.in',
+                'phone'          => '+91 98450 12345',
+                'whatsapp'       => '919845012345',
+                'instagram'      => '@' . $demoSlug,
+                'theme_primary'  => $ds['theme_primary'] ?? '#003B95',
+                'theme_accent'   => $ds['theme_accent'] ?? '#FF7A00',
+                'logo_path'      => $ds['logo_path'] ?? '',
+                'banner_path'    => $ds['banner_path'] ?? 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1400&q=80',
+                'plan_tier'      => 'pro',
+                'can_analytics'  => 1,
+                'can_video'      => 1,
+                'rating'         => 4.9,
+                'reviews_count'  => 148,
+                'layout_order'   => 'products,offers_banner,highlights,policies,reviews',
+            ];
+            $activeVendorId = 0;
+
+            $loyaltySettings = [
+                'vendor_id' => 0, 'is_enabled' => 1, 'program_name' => $vendor['name'] . ' Rewards',
+                'points_per_100' => 5, 'point_value_inr' => 1.00, 'min_redeem_points' => 50,
+                'max_redeem_percent' => 20, 'welcome_bonus_points' => 25,
+            ];
+            $loyaltyCustomers = [
+                ['buyer_name' => 'Aarav Sharma', 'buyer_phone' => '+91 98765 43210', 'buyer_email' => 'aarav.sharma@example.com', 'points_balance' => 185, 'lifetime_earned' => 235, 'lifetime_redeemed' => 50],
+                ['buyer_name' => 'Meera Nair', 'buyer_phone' => '+91 98201 44556', 'buyer_email' => 'meera.nair@example.com', 'points_balance' => 120, 'lifetime_earned' => 120, 'lifetime_redeemed' => 0],
+                ['buyer_name' => 'Rohan Kulkarni', 'buyer_phone' => '+91 97654 22110', 'buyer_email' => 'rohan.k@example.com', 'points_balance' => 75, 'lifetime_earned' => 125, 'lifetime_redeemed' => 50],
+            ];
+            $loyaltyTxns = [
+                ['buyer_name' => 'Aarav Sharma', 'buyer_phone' => '+91 98765 43210', 'txn_type' => 'earn', 'points' => 60, 'order_code' => 'SB-2026-2041', 'note' => 'Earned from order SB-2026-2041', 'created_at' => date('Y-m-d H:i:s', strtotime('-18 minutes'))],
+                ['buyer_name' => 'Meera Nair', 'buyer_phone' => '+91 98201 44556', 'txn_type' => 'bonus', 'points' => 25, 'order_code' => 'SB-2026-2038', 'note' => 'First-order welcome bonus', 'created_at' => date('Y-m-d H:i:s', strtotime('-3 hours'))],
+                ['buyer_name' => 'Rohan Kulkarni', 'buyer_phone' => '+91 97654 22110', 'txn_type' => 'redeem', 'points' => 50, 'order_code' => 'SB-2026-2029', 'note' => 'Redeemed ₹50 discount at checkout', 'created_at' => date('Y-m-d H:i:s', strtotime('-1 day'))],
+            ];
+            $subscriberCount = 48;
+            $storeNotifications = [
+                ['id' => 901, 'title' => 'Weekend Offer: Flat 20% Off Bestsellers', 'body' => 'Fresh seasonal drop is now live on ' . $vendor['name'] . '. Order before Sunday midnight!', 'notif_type' => 'offer', 'target_url' => '', 'created_at' => date('Y-m-d H:i:s', strtotime('-2 hours'))],
+                ['id' => 902, 'title' => 'New Arrivals Added to Storefront', 'body' => 'Explore our latest curated items with same-day dispatch.', 'notif_type' => 'new_product', 'target_url' => '', 'created_at' => date('Y-m-d H:i:s', strtotime('-2 days'))],
+            ];
+
+            $products = [
+                ['id' => 1001, 'vendor_id' => 0, 'name' => 'Country Sourdough Boule', 'category' => 'Artisan Breads', 'price' => 320.00, 'original_price' => 380.00, 'stock' => 14, 'rating' => 4.9, 'reviews' => 62, 'badge' => '-16%', 'badge_type' => 'sale', 'image_path' => 'https://images.unsplash.com/photo-1585478259715-876acc5be8eb?auto=format&fit=crop&w=600&q=80', 'description' => '36-hour naturally leavened sourdough loaf with a crackling crust and soft airy crumb.', 'options_json' => json_encode([['name' => 'Weight', 'values' => ['500g', '900g']], ['name' => 'Slice', 'values' => ['Whole Loaf', 'Pre-Sliced']]]), 'is_featured' => 1, 'is_new_arrival' => 1],
+                ['id' => 1002, 'vendor_id' => 0, 'name' => 'French Butter Croissant Box', 'category' => 'Pastries', 'price' => 540.00, 'original_price' => 650.00, 'stock' => 9, 'rating' => 4.8, 'reviews' => 41, 'badge' => 'Bestseller', 'badge_type' => 'accent', 'image_path' => 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=600&q=80', 'description' => 'Hand-laminated golden croissants baked fresh every morning with cultured Normandy butter.', 'options_json' => json_encode([['name' => 'Pack Size', 'values' => ['Box of 4', 'Box of 8']]]), 'is_featured' => 1, 'is_new_arrival' => 0],
+                ['id' => 1003, 'vendor_id' => 0, 'name' => 'Belgian Dark Chocolate Babka', 'category' => 'Pastries', 'price' => 490.00, 'original_price' => null, 'stock' => 11, 'rating' => 4.9, 'reviews' => 29, 'badge' => 'New', 'badge_type' => 'dark', 'image_path' => 'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=600&q=80', 'description' => 'Swirled brioche loaf layered with 70% dark chocolate ganache and toasted hazelnuts.', 'options_json' => json_encode([['name' => 'Weight', 'values' => ['450g', '750g']]]), 'is_featured' => 0, 'is_new_arrival' => 1],
+                ['id' => 1004, 'vendor_id' => 0, 'name' => 'Festive Artisan Hamper', 'category' => 'Gift Boxes', 'price' => 1499.00, 'original_price' => 1850.00, 'stock' => 6, 'rating' => 5.0, 'reviews' => 18, 'badge' => '-19%', 'badge_type' => 'sale', 'image_path' => 'https://images.unsplash.com/photo-1549931319-a545dcf3bc73?auto=format&fit=crop&w=600&q=80', 'description' => 'Curated celebration box featuring freshly baked cookies, granola jar, and sourdough crackers.', 'options_json' => json_encode([['name' => 'Box Style', 'values' => ['Classic Ribbon', 'Kraft Gift Box']]]), 'is_featured' => 1, 'is_new_arrival' => 1],
+            ];
+
+            foreach ($products as $p) {
+                if (!in_array($p['category'], $existingCategories, true)) $existingCategories[] = $p['category'];
+                if (!in_array($p['category'], $productCategories, true)) $productCategories[] = $p['category'];
+                $cName = trim((string) $p['category']) ?: 'General';
+                $key   = strtolower($cName);
+                if (!isset($managedCategories[$key])) {
+                    $managedCategories[$key] = ['id' => 0, 'name' => $cName, 'image_path' => '', 'preview_url' => '', 'description' => 'Handpicked ' . strtolower($cName) . ' collection.', 'product_count' => 0, 'fallback_img' => assetUrl($p['image_path'], '/')];
+                }
+                $managedCategories[$key]['product_count']++;
+            }
+
+            $p0 = $products[0]; $p1 = $products[1]; $p2 = $products[2];
+            $vendorOrders = [
+                ['id' => 5004, 'order_code' => 'SB-2026-2041', 'status' => 'placed', 'is_opened' => 0, 'buyer_name' => 'Aarav Sharma', 'buyer_phone' => '+91 98765 43210', 'buyer_email' => 'aarav.sharma@example.com', 'shipping_address' => '42 Residency Road, Ashok Nagar', 'city' => 'Bengaluru', 'state' => 'Karnataka', 'pincode' => '560025', 'payment_method' => 'UPI', 'total_amount' => 640.00, 'courier_name' => '', 'tracking_number' => '', 'tracking_note' => 'Awaiting seller confirmation', 'created_at' => date('Y-m-d H:i:s', strtotime('-18 minutes')), 'items' => [['product_name' => $p0['name'], 'quantity' => 2, 'unit_price' => 320.00, 'line_total' => 640.00, 'selected_options' => 'Regular · Single']]],
+                ['id' => 5003, 'order_code' => 'SB-2026-2038', 'status' => 'packed', 'is_opened' => 1, 'buyer_name' => 'Meera Nair', 'buyer_phone' => '+91 98201 44556', 'buyer_email' => 'meera.nair@example.com', 'shipping_address' => '19 Sea View Apartments, Bandra West', 'city' => 'Mumbai', 'state' => 'Maharashtra', 'pincode' => '400050', 'payment_method' => 'Card', 'total_amount' => 540.00, 'courier_name' => 'Delhivery Express (Demo API)', 'tracking_number' => 'DLV8841209IN', 'tracking_note' => 'Packed and ready for courier pickup', 'created_at' => date('Y-m-d H:i:s', strtotime('-3 hours')), 'items' => [['product_name' => $p1['name'], 'quantity' => 1, 'unit_price' => 540.00, 'line_total' => 540.00, 'selected_options' => '']]],
+                ['id' => 5002, 'order_code' => 'SB-2026-2029', 'status' => 'shipped', 'is_opened' => 1, 'buyer_name' => 'Rohan Kulkarni', 'buyer_phone' => '+91 97654 22110', 'buyer_email' => 'rohan.k@example.com', 'shipping_address' => '804 Koregaon Park Lane 6', 'city' => 'Pune', 'state' => 'Maharashtra', 'pincode' => '411001', 'payment_method' => 'UPI', 'total_amount' => 810.00, 'courier_name' => 'Shiprocket Surface (Demo API)', 'tracking_number' => 'SR99120455IN', 'tracking_note' => 'In transit — arriving tomorrow', 'created_at' => date('Y-m-d H:i:s', strtotime('-1 day')), 'items' => [['product_name' => $p2['name'], 'quantity' => 1, 'unit_price' => 490.00, 'line_total' => 490.00, 'selected_options' => ''], ['product_name' => $p0['name'], 'quantity' => 1, 'unit_price' => 320.00, 'line_total' => 320.00, 'selected_options' => '']]],
+                ['id' => 5001, 'order_code' => 'SB-2026-2015', 'status' => 'delivered', 'is_opened' => 1, 'buyer_name' => 'Priya Menon', 'buyer_phone' => '+91 98451 88776', 'buyer_email' => 'priya.menon@example.com', 'shipping_address' => '14 Jubilee Hills Road 36', 'city' => 'Hyderabad', 'state' => 'Telangana', 'pincode' => '500033', 'payment_method' => 'COD', 'total_amount' => 1080.00, 'courier_name' => 'BlueDart Priority (Demo API)', 'tracking_number' => 'BD77201944IN', 'tracking_note' => 'Delivered and signed by buyer', 'created_at' => date('Y-m-d H:i:s', strtotime('-4 days')), 'items' => [['product_name' => $p1['name'], 'quantity' => 2, 'unit_price' => 540.00, 'line_total' => 1080.00, 'selected_options' => '']]],
+            ];
+            foreach ($vendorOrders as $vo) {
+                if (in_array($vo['status'], ['placed', 'confirmed', 'packed'], true)) $pendingOrdersCount++;
+                if ($vo['status'] !== 'cancelled') $totalOrderRevenue += (float) $vo['total_amount'];
+            }
+            $supportMessages = [
+                ['id' => 1, 'sender_role' => 'superadmin', 'message' => 'Welcome to Kartiora Store Studio! Once you publish your store, our Super Admin team is right here to help with custom domains, shipping setup, or payouts.', 'created_at' => date('Y-m-d H:i:s', strtotime('-1 hour'))],
+            ];
+        } else {
+            $vendor         = $vendorModel->toArray();
+            $activeVendorId = (int) $vendorModel->id;
+
+            $subscriberCount    = NotificationSubscriber::where('vendor_id', $activeVendorId)->count();
+            $storeNotifications = StoreNotification::where('vendor_id', $activeVendorId)->orderByDesc('id')->limit(40)->get()->toArray();
+
+            $vendorOrders = Order::where('vendor_id', $activeVendorId)
+                ->orderByRaw("CASE WHEN is_opened = 0 AND status != 'cancelled' THEN 0 ELSE 1 END ASC")
+                ->orderByDesc('id')
+                ->get()
+                ->toArray();
+
+            foreach ($vendorOrders as &$vo) {
+                $vo['items'] = OrderItem::where('order_id', $vo['id'])->get()->toArray();
+                if (in_array($vo['status'], ['placed', 'confirmed', 'packed'], true)) $pendingOrdersCount++;
+                if ($vo['status'] !== 'cancelled') $totalOrderRevenue += (float) $vo['total_amount'];
+            }
+            unset($vo);
+
+            $unreadSupportCount = SupportMessage::where('vendor_id', $activeVendorId)->where('sender_role', 'superadmin')->where('is_read', 0)->count();
+            if ($tab === 'support') {
+                SupportMessage::where('vendor_id', $activeVendorId)->where('sender_role', 'superadmin')->where('is_read', 0)->update(['is_read' => 1]);
+                $unreadSupportCount = 0;
+                $supportMessages = SupportMessage::where('vendor_id', $activeVendorId)->orderBy('id')->get()->toArray();
+            }
+
+            if ($tab === 'loyalty') {
+                $loyaltySettings  = LoyaltyService::getSettings($activeVendorId, (string) $vendor['name']);
+                $loyaltyCustomers = BuyerLoyaltyPoint::where('vendor_id', $activeVendorId)->orderByDesc('points_balance')->orderByDesc('id')->get()->toArray();
+                $loyaltyTxns      = LoyaltyTransaction::where('vendor_id', $activeVendorId)->orderByDesc('id')->limit(60)->get()->toArray();
+            }
+
+            $products = Product::where('vendor_id', $activeVendorId)->orderByDesc('id')->get()->toArray();
+            if (!empty($products)) {
+                $pIds = array_column($products, 'id');
+                foreach (ProductMedia::whereIn('product_id', $pIds)->orderBy('sort_order')->orderBy('id')->get()->toArray() as $pm) {
+                    $pid = (int) $pm['product_id'];
+                    $mediaByProduct[$pid][] = [
+                        'id'          => (int) $pm['id'],
+                        'media_type'  => $pm['media_type'],
+                        'media_path'  => $pm['media_path'],
+                        'preview_url' => assetUrl($pm['media_path'], '/'),
+                    ];
+                }
+            }
+
+            foreach ($products as $p) {
+                if (!in_array($p['category'], $existingCategories, true)) $existingCategories[] = $p['category'];
+                if (!in_array($p['category'], $productCategories, true)) $productCategories[] = $p['category'];
+            }
+
+            foreach (VendorCategory::where('vendor_id', $activeVendorId)->orderBy('sort_order')->orderBy('id')->get()->toArray() as $vc) {
+                $key = strtolower(trim((string) $vc['name']));
+                $managedCategories[$key] = [
+                    'id' => (int) $vc['id'], 'name' => $vc['name'], 'image_path' => $vc['image_path'] ?? '',
+                    'preview_url' => !empty($vc['image_path']) ? assetUrl($vc['image_path'], '/') : '',
+                    'description' => $vc['description'] ?? '', 'product_count' => 0, 'fallback_img' => '',
+                ];
+                if (!in_array($vc['name'], $existingCategories, true)) $existingCategories[] = $vc['name'];
+            }
+
+            foreach ($products as $p) {
+                $cName = trim((string) $p['category']) ?: 'General';
+                $key   = strtolower($cName);
+                if (!isset($managedCategories[$key])) {
+                    $managedCategories[$key] = ['id' => 0, 'name' => $cName, 'image_path' => '', 'preview_url' => '', 'description' => '', 'product_count' => 0, 'fallback_img' => ''];
+                }
+                $managedCategories[$key]['product_count']++;
+                if ($managedCategories[$key]['fallback_img'] === '' && !empty($p['image_path'])) {
+                    $managedCategories[$key]['fallback_img'] = assetUrl($p['image_path'], '/');
+                }
+            }
+        }
+
+        $vendorTier       = isset($planCatalog[$vendor['plan_tier'] ?? 'starter']) ? $vendor['plan_tier'] : 'starter';
+        $vendorPlan       = $planCatalog[$vendorTier];
+        $canAnalytics     = !empty($vendor['can_analytics']) || ($vendorTier !== 'starter');
+        $showAnalyticsTab = ($vendorTier !== 'starter') || !empty($vendor['can_analytics']);
+        $adminDemoParam   = $isAdminDemo ? '?preview=demo' : '';
+        $currLogo         = assetUrl($vendor['logo_path'] ?? null, '/');
+        $currCover        = assetUrl($vendor['banner_path'] ?? null, '/');
+        $shareStoreUrl    = url('/store/' . urlencode($vendor['subdomain'] ?? '') . ($isAdminDemo ? '?preview=demo' : ''));
+
+        // Legacy helper aliases for verbatim Blade partial compatibility
+        return view('admin.studio', [
+            'tab'                       => $tab,
+            'isAdminDemo'               => $isAdminDemo,
+            'adminDemoParam'            => $adminDemoParam,
+            'isSuperAdminImpersonating' => $isSuperAdminImpersonating,
+            'activeVendorId'            => $activeVendorId,
+            'vendor'                    => $vendor,
+            'vendorTier'                => $vendorTier,
+            'vendorPlan'                => $vendorPlan,
+            'canAnalytics'              => $canAnalytics,
+            'showAnalyticsTab'          => $showAnalyticsTab,
+            'products'                  => $products,
+            'mediaByProduct'            => $mediaByProduct,
+            'existingCategories'        => $existingCategories,
+            'productCategories'         => $productCategories,
+            'managedCategories'         => $managedCategories,
+            'vendorOrders'              => $vendorOrders,
+            'pendingOrdersCount'        => $pendingOrdersCount,
+            'totalOrderRevenue'         => $totalOrderRevenue,
+            'storeNotifications'        => $storeNotifications,
+            'subscriberCount'           => $subscriberCount,
+            'supportMessages'           => $supportMessages,
+            'unreadSupportCount'        => $unreadSupportCount,
+            'loyaltySettings'           => $loyaltySettings,
+            'loyaltyMembers'            => $loyaltyCustomers,
+            'loyaltyCustomers'          => $loyaltyCustomers,
+            'loyaltyTxns'               => $loyaltyTxns,
+            'currLogo'                  => $currLogo,
+            'currCover'                 => $currCover,
+            'shareStoreUrl'             => $shareStoreUrl,
+            'flash'                     => session('admin_flash'),
+            'token'                     => csrf_token(),
+        ]);
+    }
+
+    private function handlePost(Request $request, string $tab, bool $isAdminDemo, $vendorModel)
+    {
+        $action = (string) $request->input('action', '');
+
+        if ($isAdminDemo) {
+            if ($action === 'mark_order_opened') {
+                return response()->json(['ok' => true, 'demo' => true]);
+            }
+            return redirect('/admin/' . urlencode($tab) . '?preview=demo')->with('admin_flash', [
+                'type' => 'warning',
+                'msg'  => 'Demo Preview Mode — publish your store live to save changes, manage real orders, and upload files.',
+            ]);
+        }
+
+        $activeVendorId = (int) $vendorModel->id;
+
+        if ($action === 'mark_order_opened') {
+            $orderId = (int) $request->input('order_id', 0);
+            if ($orderId > 0) {
+                Order::where('id', $orderId)->where('vendor_id', $activeVendorId)->update(['is_opened' => 1]);
+            }
+            return response()->json(['ok' => true]);
+        }
+
+        if ($action === 'save_loyalty_settings') {
+            LoyaltyService::saveSettings($activeVendorId, $request->all());
+            SellerActivityLog::create(['vendor_id' => $activeVendorId, 'action_type' => 'store_update', 'summary' => 'Updated Loyalty Points settings']);
+            return redirect('/admin/loyalty')->with('admin_flash', ['type' => 'success', 'msg' => 'Loyalty Points program settings saved.']);
+        }
+
+        if ($action === 'adjust_loyalty_points') {
+            $bName  = trim((string) $request->input('buyer_name', ''));
+            $bPhone = trim((string) $request->input('buyer_phone', ''));
+            $bEmail = trim((string) $request->input('buyer_email', ''));
+            $tType  = in_array($request->input('txn_type'), ['bonus', 'earn', 'redeem'], true) ? $request->input('txn_type') : 'bonus';
+            $pts    = (int) $request->input('points', 0);
+            $note   = trim((string) $request->input('note', '')) ?: ($tType === 'redeem' ? 'Redeemed by seller' : 'Bonus points awarded');
+
+            $res = LoyaltyService::adjustPoints($activeVendorId, $bName, $bPhone, $bEmail, $tType, $pts, $note);
+            if ($res['ok']) {
+                return redirect('/admin/loyalty')->with('admin_flash', ['type' => 'success', 'msg' => ($tType === 'redeem' ? 'Redeemed ' : 'Awarded ') . $pts . ' points for ' . ($bName ?: $bPhone) . '. New balance: ' . $res['new_balance'] . ' pts.']);
+            }
+            return redirect('/admin/loyalty')->with('admin_flash', ['type' => 'danger', 'msg' => $res['error']]);
+        }
+
+        if ($action === 'update_store') {
+            $name      = trim((string) $request->input('name', ''));
+            $subdomain = preg_replace('/[^a-z0-9\-]/', '', strtolower(trim((string) $request->input('subdomain', ''))));
+            if ($name === '' || $subdomain === '') {
+                return redirect('/admin/store')->with('admin_flash', ['type' => 'danger', 'msg' => 'Business name and subdomain are required.']);
+            }
+
+            $logoPath   = $vendorModel->logo_path;
+            $bannerPath = $vendorModel->banner_path;
+            if ($request->input('remove_logo') === '1') {
+                UploadService::deleteLocalUpload($logoPath);
+                $logoPath = null;
+            }
+            if ($request->input('remove_banner') === '1') {
+                UploadService::deleteLocalUpload($bannerPath);
+                $bannerPath = null;
+            }
+            if ($request->hasFile('logo_file')) {
+                $err = null;
+                $uploaded = UploadService::handleImageUpload($request->file('logo_file'), 'store', $err);
+                if ($err) return redirect('/admin/store')->with('admin_flash', ['type' => 'danger', 'msg' => 'Logo error: ' . $err]);
+                if ($uploaded) {
+                    UploadService::deleteLocalUpload($logoPath);
+                    $logoPath = $uploaded;
+                }
+            }
+            if ($request->hasFile('banner_file')) {
+                $err = null;
+                $uploaded = UploadService::handleImageUpload($request->file('banner_file'), 'store', $err);
+                if ($err) return redirect('/admin/store')->with('admin_flash', ['type' => 'danger', 'msg' => 'Cover photo error: ' . $err]);
+                if ($uploaded) {
+                    UploadService::deleteLocalUpload($bannerPath);
+                    $bannerPath = $uploaded;
+                }
+            }
+
+            $vendorModel->fill([
+                'name'           => $name,
+                'subdomain'      => $subdomain,
+                'business_type'  => trim((string) $request->input('business_type', '')),
+                'tagline'        => trim((string) $request->input('tagline', '')),
+                'bio'            => trim((string) $request->input('bio', '')),
+                'address'        => trim((string) $request->input('address', '')),
+                'location'       => trim((string) $request->input('location', '')),
+                'business_hours' => trim((string) $request->input('business_hours', '')),
+                'phone'          => trim((string) $request->input('phone', '')),
+                'whatsapp'       => trim((string) $request->input('whatsapp', '')),
+                'contact_email'  => trim((string) $request->input('contact_email', '')),
+                'instagram'      => trim((string) $request->input('instagram', '')),
+                'shipping_note'  => trim((string) $request->input('shipping_note', '')),
+                'return_policy'  => trim((string) $request->input('return_policy', '')),
+                'response_time'  => trim((string) $request->input('response_time', '')),
+                'theme_primary'  => ThemeService::sanitizeHexColor($request->input('theme_primary'), '#003B95'),
+                'theme_accent'   => ThemeService::sanitizeHexColor($request->input('theme_accent'), '#FF7A00'),
+                'layout_order'   => trim((string) $request->input('layout_order', 'products,offers_banner,highlights,policies,reviews')),
+                'logo_path'      => $logoPath,
+                'banner_path'    => $bannerPath,
+                'logo_initials'  => makeInitials($name),
+            ])->save();
+
+            SellerActivityLog::create(['vendor_id' => $activeVendorId, 'action_type' => 'store_update', 'summary' => 'Updated Business Profile & Theme']);
+            return redirect('/admin/store')->with('admin_flash', ['type' => 'success', 'msg' => 'Business profile saved! Your storefront is updated live.']);
+        }
+
+        if ($action === 'save_product') {
+            $productId = (int) $request->input('product_id', 0);
+            $name      = trim((string) $request->input('name', ''));
+            $category  = trim((string) $request->input('category', '')) ?: 'General';
+            $realPrice = (float) $request->input('real_price', $request->input('price', 0));
+            $offerRaw  = trim((string) $request->input('offer_price', ''));
+            $hasOffer  = $offerRaw !== '' && (float) $offerRaw > 0 && (float) $offerRaw < $realPrice;
+            $price     = $hasOffer ? (float) $offerRaw : $realPrice;
+            $origPrice = $hasOffer ? $realPrice : null;
+
+            if ($name === '' || $price < 0) {
+                return redirect('/admin/products')->with('admin_flash', ['type' => 'danger', 'msg' => 'Product name and valid price are required.']);
+            }
+
+            $optNames = (array) $request->input('option_name', []);
+            $optVals  = (array) $request->input('option_values', []);
+            $options  = [];
+            foreach ($optNames as $i => $oName) {
+                $oName = trim((string) $oName);
+                $vals  = array_values(array_filter(array_map('trim', explode(',', (string) ($optVals[$i] ?? '')))));
+                if ($oName !== '' && !empty($vals)) {
+                    $options[] = ['name' => $oName, 'values' => $vals];
+                }
+            }
+
+            $existing = $productId > 0 ? Product::where('id', $productId)->where('vendor_id', $activeVendorId)->first() : null;
+            $imagePath = $existing ? $existing->image_path : trim((string) $request->input('image_url', ''));
+            if ($request->hasFile('image_file')) {
+                $err = null;
+                $uploaded = UploadService::handleImageUpload($request->file('image_file'), 'products', $err);
+                if ($err) return redirect('/admin/products')->with('admin_flash', ['type' => 'danger', 'msg' => $err]);
+                if ($uploaded) $imagePath = $uploaded;
+            }
+
+            $payload = [
+                'vendor_id'      => $activeVendorId,
+                'name'           => $name,
+                'category'       => $category,
+                'price'          => $price,
+                'original_price' => $origPrice,
+                'stock'          => max(0, (int) $request->input('stock', 10)),
+                'badge'          => trim((string) $request->input('badge', '')),
+                'badge_type'     => trim((string) $request->input('badge_type', 'accent')) ?: 'accent',
+                'image_path'     => $imagePath,
+                'description'    => trim((string) $request->input('description', '')),
+                'options_json'   => !empty($options) ? json_encode($options) : null,
+                'is_featured'    => $request->filled('is_featured') ? 1 : 0,
+                'is_new_arrival' => $request->filled('is_new_arrival') ? 1 : 0,
+                'is_active'      => 1,
+            ];
+
+            if ($existing) {
+                $existing->update($payload);
+                SellerActivityLog::create(['vendor_id' => $activeVendorId, 'action_type' => 'product_edit', 'summary' => 'Updated product: ' . $name]);
+                return redirect('/admin/products')->with('admin_flash', ['type' => 'success', 'msg' => 'Product "' . $name . '" updated.']);
+            }
+
+            Product::create($payload);
+            SellerActivityLog::create(['vendor_id' => $activeVendorId, 'action_type' => 'product_add', 'summary' => 'Added product: ' . $name]);
+            return redirect('/admin/products')->with('admin_flash', ['type' => 'success', 'msg' => 'Product "' . $name . '" added to your store!']);
+        }
+
+        if ($action === 'delete_product') {
+            $pid = (int) $request->input('product_id', 0);
+            $prod = Product::where('id', $pid)->where('vendor_id', $activeVendorId)->first();
+            if ($prod) {
+                $pName = $prod->name;
+                ProductMedia::where('product_id', $prod->id)->delete();
+                $prod->delete();
+                SellerActivityLog::create(['vendor_id' => $activeVendorId, 'action_type' => 'product_delete', 'summary' => 'Deleted product: ' . $pName]);
+            }
+            return redirect('/admin/products')->with('admin_flash', ['type' => 'success', 'msg' => 'Product deleted.']);
+        }
+
+        if ($action === 'save_category') {
+            $catId   = (int) $request->input('category_id', 0);
+            $catName = trim((string) $request->input('cat_name', ''));
+            $catDesc = trim((string) $request->input('cat_description', ''));
+            if ($catName === '') {
+                return redirect('/admin/categories')->with('admin_flash', ['type' => 'danger', 'msg' => 'Category name is required.']);
+            }
+            $existing = $catId > 0 ? VendorCategory::where('id', $catId)->where('vendor_id', $activeVendorId)->first() : null;
+            $imgPath  = $existing ? $existing->image_path : '';
+            if ($request->hasFile('cat_image_file')) {
+                $err = null;
+                $uploaded = UploadService::handleImageUpload($request->file('cat_image_file'), 'store', $err);
+                if (!$err && $uploaded) $imgPath = $uploaded;
+            }
+            if ($existing) {
+                $existing->update(['name' => $catName, 'description' => $catDesc, 'image_path' => $imgPath]);
+            } else {
+                VendorCategory::create(['vendor_id' => $activeVendorId, 'name' => $catName, 'description' => $catDesc, 'image_path' => $imgPath]);
+            }
+            return redirect('/admin/categories')->with('admin_flash', ['type' => 'success', 'msg' => 'Category "' . $catName . '" saved.']);
+        }
+
+        if ($action === 'delete_category') {
+            $catId = (int) $request->input('category_id', 0);
+            VendorCategory::where('id', $catId)->where('vendor_id', $activeVendorId)->delete();
+            return redirect('/admin/categories')->with('admin_flash', ['type' => 'success', 'msg' => 'Category removed.']);
+        }
+
+        if ($action === 'update_order_status') {
+            $orderId   = (int) $request->input('order_id', 0);
+            $newStatus = trim((string) $request->input('status', 'placed'));
+            $order     = Order::where('id', $orderId)->where('vendor_id', $activeVendorId)->first();
+            if ($order) {
+                $courier  = trim((string) $request->input('courier_name', '')) ?: $order->courier_name;
+                $tracking = trim((string) $request->input('tracking_number', '')) ?: $order->tracking_number;
+                if (in_array($newStatus, ['packed', 'shipped', 'out_for_delivery', 'delivered'], true) && $tracking === '') {
+                    $courier  = $courier ?: 'Shiprocket Express (Demo API)';
+                    $tracking = OrderService::generateDemoTrackingNumber($courier);
+                }
+                $order->status          = $newStatus;
+                $order->courier_name    = $courier;
+                $order->tracking_number = $tracking;
+                $order->tracking_note   = trim((string) $request->input('tracking_note', '')) ?: $order->tracking_note;
+                $order->is_opened       = 1;
+                if ($newStatus === 'shipped' && empty($order->shipped_at)) $order->shipped_at = now();
+                if ($newStatus === 'delivered' && empty($order->delivered_at)) $order->delivered_at = now();
+                $order->save();
+            }
+            return redirect('/admin/orders')->with('admin_flash', ['type' => 'success', 'msg' => 'Order status & tracking updated.']);
+        }
+
+        if ($action === 'send_custom_notification') {
+            $title = trim((string) $request->input('notif_title', ''));
+            $body  = trim((string) $request->input('notif_body', ''));
+            $type  = trim((string) $request->input('notif_type', 'offer')) ?: 'offer';
+            $url   = trim((string) $request->input('target_url', ''));
+            if ($title !== '' && $body !== '') {
+                $res = WebPushService::sendStorePush($activeVendorId, $title, $body, $type, $url);
+                return redirect('/admin/notifications')->with('admin_flash', ['type' => 'success', 'msg' => 'Alert sent to storefront & ' . $res['sent'] . ' background push subscribers!']);
+            }
+            return redirect('/admin/notifications')->with('admin_flash', ['type' => 'danger', 'msg' => 'Notification title and message are required.']);
+        }
+
+        if ($action === 'edit_notification') {
+            $nid = (int) $request->input('notif_id', 0);
+            StoreNotification::where('id', $nid)->where('vendor_id', $activeVendorId)->update([
+                'title'      => trim((string) $request->input('notif_title', '')),
+                'body'       => trim((string) $request->input('notif_body', '')),
+                'notif_type' => trim((string) $request->input('notif_type', 'offer')),
+                'target_url' => trim((string) $request->input('target_url', '')),
+            ]);
+            return redirect('/admin/notifications')->with('admin_flash', ['type' => 'success', 'msg' => 'Alert updated.']);
+        }
+
+        if ($action === 'delete_notification') {
+            $nid = (int) $request->input('notif_id', 0);
+            StoreNotification::where('id', $nid)->where('vendor_id', $activeVendorId)->delete();
+            return redirect('/admin/notifications')->with('admin_flash', ['type' => 'success', 'msg' => 'Alert deleted.']);
+        }
+
+        if ($action === 'send_support_message') {
+            $msg = trim((string) $request->input('message', ''));
+            if ($msg !== '') {
+                SupportMessage::create([
+                    'vendor_id'   => $activeVendorId,
+                    'sender_role' => 'vendor',
+                    'message'     => $msg,
+                    'is_read'     => 0,
+                ]);
+                SellerActivityLog::create(['vendor_id' => $activeVendorId, 'action_type' => 'support_message', 'summary' => 'Sent a support message']);
+            }
+            return redirect('/admin/support')->with('admin_flash', ['type' => 'success', 'msg' => 'Message sent to Kartiora Support.']);
+        }
+
+        return redirect('/admin/' . urlencode($tab));
+    }
+}

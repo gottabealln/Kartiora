@@ -1,0 +1,120 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\SellerActivityLog;
+use App\Models\Vendor;
+use App\Services\PlanCatalogService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+
+class LandingController extends Controller
+{
+    public function showLogin(Request $request)
+    {
+        $planCatalog = PlanCatalogService::getPlanCatalog();
+        $selectedPlan = strtolower(trim((string) $request->input('plan', 'starter')));
+        if (!isset($planCatalog[$selectedPlan])) {
+            $selectedPlan = 'starter';
+        }
+        $selectedCycle = strtolower(trim((string) $request->input('cycle', 'monthly'))) === 'yearly' ? 'yearly' : 'monthly';
+        $mode = $request->query('mode') === 'signup' ? 'signup' : 'login';
+
+        return view('auth.login', [
+            'planCatalog'   => $planCatalog,
+            'selectedPlan'  => $selectedPlan,
+            'selectedCycle' => $selectedCycle,
+            'mode'          => $mode,
+            'error'         => session('error'),
+        ]);
+    }
+
+    public function handleAuth(Request $request)
+    {
+        $action = (string) $request->input('action', 'login');
+        $planCatalog = PlanCatalogService::getPlanCatalog();
+        $selectedPlan = strtolower(trim((string) $request->input('plan', 'starter')));
+        if (!isset($planCatalog[$selectedPlan])) {
+            $selectedPlan = 'starter';
+        }
+        $selectedCycle = strtolower(trim((string) $request->input('cycle', 'monthly'))) === 'yearly' ? 'yearly' : 'monthly';
+
+        if ($action === 'login') {
+            $email    = strtolower(trim((string) $request->input('email', '')));
+            $password = (string) $request->input('password', '');
+
+            if ($email === '' || $password === '') {
+                return back()->withInput(['email' => $email])->with('error', 'Please enter both your email and password.');
+            }
+
+            $vendor = Vendor::whereRaw('LOWER(owner_email) = ?', [$email])->first();
+            if ($vendor && !empty($vendor->password_hash) && Hash::check($password, $vendor->password_hash)) {
+                $request->session()->regenerate();
+                Auth::guard('seller')->login($vendor);
+                $request->session()->forget('superadmin_impersonating_vendor_id');
+
+                try {
+                    SellerActivityLog::create([
+                        'vendor_id'   => $vendor->id,
+                        'action_type' => 'login',
+                        'summary'     => 'Signed in to Store Studio',
+                        'details'     => 'IP: ' . ($request->ip() ?? 'unknown'),
+                    ]);
+                } catch (\Throwable $e) {
+                    // Do not break login flow
+                }
+
+                return redirect('/admin/store');
+            }
+
+            return back()->withInput(['email' => $email])->with('error', 'Invalid email or password. Try the demo account below or create a new store.');
+        }
+
+        if ($action === 'signup') {
+            $businessName = trim((string) $request->input('business_name', ''));
+            $subdomain    = preg_replace('/[^a-z0-9\-]/', '', strtolower(trim((string) $request->input('subdomain', ''))));
+            $email        = strtolower(trim((string) $request->input('email', '')));
+            $password     = (string) $request->input('password', '');
+
+            if ($businessName === '' || $subdomain === '' || $email === '' || strlen($password) < 6) {
+                return redirect('/login?mode=signup')->withInput()->with('error', 'Please fill all fields (password must be at least 6 characters).');
+            }
+            if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                return redirect('/login?mode=signup')->withInput()->with('error', 'Please enter a valid email address.');
+            }
+
+            $exists = Vendor::where('subdomain', $subdomain)
+                ->orWhereRaw('LOWER(owner_email) = ?', [$email])
+                ->exists();
+
+            if ($exists) {
+                return redirect('/login?mode=signup')->withInput()->with('error', 'That subdomain or email is already registered. Try another one or log in.');
+            }
+
+            session([
+                'pending_seller' => [
+                    'business_name' => $businessName,
+                    'subdomain'     => $subdomain,
+                    'email'         => $email,
+                    'password_hash' => Hash::make($password),
+                    'plan_tier'     => $selectedPlan,
+                    'billing_cycle' => $selectedCycle,
+                ],
+            ]);
+
+            return redirect('/seller-onboarding');
+        }
+
+        return redirect('/login');
+    }
+
+    public function logout(Request $request)
+    {
+        Auth::guard('seller')->logout();
+        $request->session()->forget(['superadmin_impersonating_vendor_id', 'pending_seller']);
+        $request->session()->regenerateToken();
+
+        return redirect('/login');
+    }
+}
