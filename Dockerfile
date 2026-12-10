@@ -1,7 +1,8 @@
 FROM php:8.3-apache
 
-# Install system dependencies & PHP extensions required by Laravel + web-push + Postgres/MySQL
+# Install system dependencies & PHP extensions required by Laravel + web-push + MySQL/Postgres
 RUN apt-get update && apt-get install -y --no-install-recommends \
+        ca-certificates \
         git \
         unzip \
         libpq-dev \
