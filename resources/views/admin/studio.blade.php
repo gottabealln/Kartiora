@@ -78,6 +78,10 @@
                    class="studio-tab-btn <?= $tab === 'store' ? 'active' : '' ?>">
                     <i class="bi bi-shop-window"></i>Business Profile
                 </a>
+                <a href="/admin/editor<?= $adminDemoParam ?>"
+                   class="studio-tab-btn">
+                    <i class="bi bi-palette2"></i>Storefront Editor
+                </a>
                 <a href="products<?= $adminDemoParam ?>"
                    class="studio-tab-btn <?= $tab === 'products' ? 'active' : '' ?>">
                     <i class="bi bi-grid-fill"></i>Products
@@ -262,6 +266,38 @@
                             <div class="col-lg-5">
                                 <div class="p-3 rounded-4" style="background:var(--gv-bg);border:1px solid var(--gv-border);">
                                     <div class="fw-bold small mb-3">Contact, Subdomain &amp; Policies</div>
+
+                                    <div class="mb-3">
+                                        <label class="studio-label"><i class="bi bi-layout-text-window-reverse"></i>Storefront UI Design</label>
+                                        <?php $currUiTheme = in_array($vendor['ui_theme'] ?? 'classic', ['classic', 'editorial', 'boutique'], true) ? $vendor['ui_theme'] : 'classic'; ?>
+                                        <div class="d-flex flex-column gap-2">
+                                            <?php
+                                                $uiChoices = [
+                                                    'classic'   => ['name' => 'Classic Kartiora', 'desc' => 'Cover banner hero, overlapping logo, tabs & full store sections'],
+                                                    'editorial' => ['name' => 'Editorial Story',  'desc' => 'Solid brand header, tall editorial hero, category stories & clean grid'],
+                                                    'boutique'  => ['name' => 'Boutique Promo',   'desc' => 'Announcement bar, 50/50 split hero, circular categories & deal spotlight'],
+                                                ];
+                                                foreach ($uiChoices as $tk => $tMeta):
+                                                    $isSel = ($currUiTheme === $tk);
+                                            ?>
+                                                <label class="d-flex align-items-start justify-content-between gap-2 bg-white border rounded-3 p-2.5 mb-0"
+                                                       style="cursor:pointer;<?= $isSel ? 'border-color:var(--gv-blue)!important;box-shadow:0 0 0 2px rgba(0,59,149,0.12);' : '' ?>">
+                                                    <div class="d-flex align-items-start gap-2 min-w-0">
+                                                        <input type="radio" name="ui_theme" value="<?= h($tk) ?>" class="form-check-input mt-1 flex-shrink-0" <?= $isSel ? 'checked' : '' ?>>
+                                                        <div class="min-w-0">
+                                                            <div class="fw-bold small text-dark"><?= h($tMeta['name']) ?></div>
+                                                            <div class="text-muted" style="font-size:0.71rem;line-height:1.3;"><?= h($tMeta['desc']) ?></div>
+                                                        </div>
+                                                    </div>
+                                                    <a href="/store/<?= urlencode($vendor['subdomain']) ?>?theme=<?= h($tk) ?>" target="_blank"
+                                                       class="btn btn-sm btn-light border rounded-pill px-2 py-0 flex-shrink-0 fw-semibold"
+                                                       style="font-size:0.7rem;" onclick="event.stopPropagation();">
+                                                        Preview <i class="bi bi-box-arrow-up-right"></i>
+                                                    </a>
+                                                </label>
+                                            <?php endforeach; ?>
+                                        </div>
+                                    </div>
 
                                     <div class="mb-3">
                                         <label class="studio-label"><i class="bi bi-palette-fill"></i>Store Theme Colors (Auto-Matched to Logo)</label>
@@ -2108,19 +2144,33 @@
                 <input type="hidden" name="vendor_id" value="<?= $activeVendorId ?>">
                 <input type="hidden" name="product_id" id="drawerProductId" value="0">
 
-                <!-- Drag & Drop Photo Picker -->
+                <!-- Unified Multi-Photo & Multi-Video Picker + Reorderable Gallery (First Section) -->
                 <div class="mb-3">
-                    <label class="studio-label"><i class="bi bi-image-fill"></i>Product Photo</label>
-                    <div class="photo-dropzone" id="productDropzone">
-                        <img id="drawerImgPreview" src="" alt="Preview" class="d-none mb-2">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <label class="studio-label mb-0"><i class="bi bi-images"></i>Product Photos &amp; Videos</label>
+                        <span class="text-muted" style="font-size:0.72rem;">Drag or use arrows to reorder · 1st photo = Cover</span>
+                    </div>
+                    <div class="photo-dropzone py-3" id="productDropzone">
                         <div id="drawerImgPlaceholder">
                             <i class="bi bi-cloud-arrow-up fs-2" style="color:var(--gv-blue);"></i>
-                            <div class="fw-semibold small mt-1">Click or drop a photo here</div>
-                            <div class="text-muted" style="font-size:0.74rem;">JPG, PNG, WebP up to 5 MB</div>
+                            <div class="fw-semibold small mt-1">Click or drop multiple photos &amp; videos here</div>
+                            <div class="text-muted" style="font-size:0.74rem;">JPG, PNG, WebP (up to 5 MB) · MP4, WebM (up to 25 MB)</div>
                         </div>
-                        <input type="file" name="image_file" id="drawerImgInput" class="d-none" accept="image/*">
+                        <input type="file" name="media_files[]" id="drawerMediaFilesInput" class="d-none" accept="image/*,video/mp4,video/webm,video/ogg" multiple>
                     </div>
-                    <input type="url" name="image_url" id="drawerImageUrl" class="form-control form-control-sm mt-2" placeholder="Or paste an image link (https://...)">
+
+                    <!-- Paste Photo or Video URL directly into the gallery -->
+                    <div class="input-group input-group-sm mt-2">
+                        <input type="url" id="drawerAddMediaUrlInput" class="form-control" placeholder="Or paste photo / YouTube / MP4 link (https://...)">
+                        <button type="button" class="btn btn-outline-primary fw-semibold" id="drawerAddMediaUrlBtn">
+                            <i class="bi bi-plus-lg"></i> Add
+                        </button>
+                    </div>
+
+                    <!-- Reorderable Media Thumbnails -->
+                    <div id="unifiedMediaList" class="d-flex flex-wrap gap-2 mt-2"></div>
+                    <input type="hidden" name="media_order" id="drawerMediaOrderInput" value="[]">
+                    <div id="drawerDeleteMediaInputs"></div>
                 </div>
 
                 <div class="mb-3">
@@ -2164,38 +2214,6 @@
                             <option value="sale">Soft Pink</option>
                         </select>
                     </div>
-                </div>
-
-                <!-- Existing Gallery Photos & Videos (when editing) -->
-                <div class="mb-3 d-none" id="drawerExistingMediaWrap">
-                    <label class="studio-label"><i class="bi bi-collection-play-fill"></i>Current Gallery Photos &amp; Videos</label>
-                    <div id="drawerExistingMediaList" class="d-flex flex-wrap gap-2"></div>
-                    <div id="drawerDeleteMediaInputs"></div>
-                </div>
-
-                <!-- Add Multiple Gallery Photos (Files + Multiple URLs) -->
-                <div class="mb-3 p-3 rounded-3 border" style="background:#FAFBFD;">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <label class="studio-label mb-0"><i class="bi bi-images"></i>Add Multiple Photos</label>
-                        <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none fw-semibold" id="addGalleryUrlBtn">+ Photo URL</button>
-                    </div>
-                    <input type="file" name="gallery_files[]" id="drawerGalleryFiles" class="form-control form-control-sm mb-2" accept="image/*" multiple>
-                    <div id="drawerGalleryPreview" class="d-flex flex-wrap gap-2 mb-2"></div>
-                    <div id="drawerGalleryUrlsList" class="d-flex flex-column gap-1"></div>
-                    <div class="form-text" style="font-size:0.72rem;">Hold Ctrl/Cmd or tap multiple photos to upload a full product gallery.</div>
-                </div>
-
-                <!-- Add Multiple Product Videos (Files + Multiple YouTube/MP4 URLs) -->
-                <div class="mb-3 p-3 rounded-3 border" style="background:#FAFBFD;">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <label class="studio-label mb-0"><i class="bi bi-camera-video-fill"></i>Add Multiple Videos</label>
-                        <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none fw-semibold" id="addVideoUrlBtn">+ Video URL</button>
-                    </div>
-                    <input type="file" name="video_files[]" class="form-control form-control-sm mb-2" accept="video/mp4,video/webm,video/ogg" multiple>
-                    <div id="drawerVideoUrlsList" class="d-flex flex-column gap-1">
-                        <input type="url" name="video_urls[]" class="form-control form-control-sm rounded-3" placeholder="Paste YouTube or MP4 video URL (optional)">
-                    </div>
-                    <div class="form-text" style="font-size:0.72rem;">Upload multiple MP4/WebM clips or add multiple YouTube/video links.</div>
                 </div>
 
                 <div class="mb-3 p-3 rounded-3 border" style="background:#F8FAFF;">
@@ -2449,24 +2467,224 @@
         // 2. Slide-Over Product Drawer (Add & Edit)
         const drawerEl = document.getElementById('productDrawer');
         const drawer = drawerEl ? new bootstrap.Offcanvas(drawerEl) : null;
-        const drawerImgInput = document.getElementById('drawerImgInput');
-        const drawerImgPreview = document.getElementById('drawerImgPreview');
-        const drawerImgPlaceholder = document.getElementById('drawerImgPlaceholder');
         const dropzone = document.getElementById('productDropzone');
+        const mediaFilesInput = document.getElementById('drawerMediaFilesInput');
+        const unifiedMediaList = document.getElementById('unifiedMediaList');
+        const mediaOrderInput = document.getElementById('drawerMediaOrderInput');
+        const deleteMediaInputs = document.getElementById('drawerDeleteMediaInputs');
+        const addMediaUrlInput = document.getElementById('drawerAddMediaUrlInput');
+        const addMediaUrlBtn = document.getElementById('drawerAddMediaUrlBtn');
 
-        function setDrawerPhoto(src) {
-            if (src) {
-                drawerImgPreview.src = src;
-                drawerImgPreview.classList.remove('d-none');
-                drawerImgPlaceholder.classList.add('d-none');
-            } else {
-                drawerImgPreview.src = '';
-                drawerImgPreview.classList.add('d-none');
-                drawerImgPlaceholder.classList.remove('d-none');
+        // Unified state: array of { kind: 'existing'|'cover'|'upload'|'url', id?, path?, file?, previewUrl, media_type: 'image'|'video' }
+        let unifiedMedia = [];
+        let deletedMediaIds = [];
+        let dragSrcIdx = null;
+
+        function isVideoUrl(url) {
+            return /(youtube\.com|youtu\.be|vimeo\.com|\.(mp4|webm|ogg)(\?|$))/i.test(url || '');
+        }
+
+        function syncMediaFormInputs() {
+            const dt = new DataTransfer();
+            let uploadCounter = 0;
+            const manifest = unifiedMedia.map((item) => {
+                if (item.kind === 'existing') {
+                    return { kind: 'existing', id: item.id };
+                }
+                if (item.kind === 'cover') {
+                    return { kind: 'cover', path: item.path };
+                }
+                if (item.kind === 'upload' && item.file) {
+                    dt.items.add(item.file);
+                    return { kind: 'upload', index: uploadCounter++ };
+                }
+                if (item.kind === 'url') {
+                    return { kind: 'url', url: item.path, media_type: item.media_type };
+                }
+                return null;
+            }).filter(Boolean);
+
+            if (mediaFilesInput) mediaFilesInput.files = dt.files;
+            if (mediaOrderInput) mediaOrderInput.value = JSON.stringify(manifest);
+
+            if (deleteMediaInputs) {
+                deleteMediaInputs.innerHTML = '';
+                deletedMediaIds.forEach((id) => {
+                    const hid = document.createElement('input');
+                    hid.type = 'hidden';
+                    hid.name = 'delete_media_ids[]';
+                    hid.value = id;
+                    deleteMediaInputs.appendChild(hid);
+                });
             }
         }
 
-        dropzone?.addEventListener('click', () => drawerImgInput?.click());
+        function renderUnifiedMedia() {
+            if (!unifiedMediaList) return;
+            unifiedMediaList.innerHTML = '';
+            let coverAssigned = false;
+
+            unifiedMedia.forEach((item, idx) => {
+                const isCover = !coverAssigned && item.media_type === 'image';
+                if (isCover) coverAssigned = true;
+
+                const card = document.createElement('div');
+                card.className = 'position-relative rounded-3 overflow-hidden border bg-dark';
+                card.style.cssText = 'width:82px;height:96px;cursor:grab;user-select:none;';
+                card.draggable = true;
+                card.dataset.idx = idx;
+
+                const thumb = document.createElement('div');
+                thumb.style.cssText = 'width:100%;height:70px;position:relative;overflow:hidden;background:#0F172A;';
+                if (item.media_type === 'video') {
+                    thumb.innerHTML = '<div class="w-100 h-100 d-flex flex-column align-items-center justify-content-center text-white" style="font-size:0.62rem;"><i class="bi bi-play-circle-fill fs-5 text-warning"></i><span>VIDEO</span></div>';
+                } else {
+                    thumb.innerHTML = `<img src="${item.previewUrl}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;">`;
+                }
+
+                if (isCover) {
+                    const badge = document.createElement('span');
+                    badge.className = 'badge position-absolute top-0 start-0';
+                    badge.style.cssText = 'background:#003B95;color:#fff;font-size:0.58rem;border-radius:0 0 6px 0;padding:2px 5px;';
+                    badge.textContent = 'Cover';
+                    thumb.appendChild(badge);
+                }
+
+                const rmBtn = document.createElement('button');
+                rmBtn.type = 'button';
+                rmBtn.className = 'btn btn-danger position-absolute top-0 end-0 p-0 d-flex align-items-center justify-content-center';
+                rmBtn.style.cssText = 'width:20px;height:20px;font-size:0.72rem;border-radius:0 0 0 6px;';
+                rmBtn.innerHTML = '&times;';
+                rmBtn.title = 'Remove';
+                rmBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (item.kind === 'existing' && item.id) {
+                        deletedMediaIds.push(item.id);
+                    }
+                    unifiedMedia.splice(idx, 1);
+                    renderUnifiedMedia();
+                });
+                thumb.appendChild(rmBtn);
+                card.appendChild(thumb);
+
+                const bar = document.createElement('div');
+                bar.className = 'd-flex align-items-center justify-content-between bg-white px-1';
+                bar.style.cssText = 'height:26px;border-top:1px solid #E2E8F0;';
+
+                const leftBtn = document.createElement('button');
+                leftBtn.type = 'button';
+                leftBtn.className = 'btn btn-link p-0 text-dark text-decoration-none';
+                leftBtn.style.cssText = 'font-size:0.78rem;line-height:1;';
+                leftBtn.innerHTML = '<i class="bi bi-arrow-left-short"></i>';
+                leftBtn.disabled = idx === 0;
+                leftBtn.title = 'Move left';
+                leftBtn.addEventListener('click', () => {
+                    if (idx > 0) {
+                        [unifiedMedia[idx - 1], unifiedMedia[idx]] = [unifiedMedia[idx], unifiedMedia[idx - 1]];
+                        renderUnifiedMedia();
+                    }
+                });
+
+                const posLbl = document.createElement('span');
+                posLbl.className = 'text-muted fw-semibold';
+                posLbl.style.fontSize = '0.64rem';
+                posLbl.textContent = `#${idx + 1}`;
+
+                const rightBtn = document.createElement('button');
+                rightBtn.type = 'button';
+                rightBtn.className = 'btn btn-link p-0 text-dark text-decoration-none';
+                rightBtn.style.cssText = 'font-size:0.78rem;line-height:1;';
+                rightBtn.innerHTML = '<i class="bi bi-arrow-right-short"></i>';
+                rightBtn.disabled = idx === unifiedMedia.length - 1;
+                rightBtn.title = 'Move right';
+                rightBtn.addEventListener('click', () => {
+                    if (idx < unifiedMedia.length - 1) {
+                        [unifiedMedia[idx + 1], unifiedMedia[idx]] = [unifiedMedia[idx], unifiedMedia[idx + 1]];
+                        renderUnifiedMedia();
+                    }
+                });
+
+                bar.appendChild(leftBtn);
+                bar.appendChild(posLbl);
+                bar.appendChild(rightBtn);
+                card.appendChild(bar);
+
+                card.addEventListener('dragstart', (e) => {
+                    dragSrcIdx = idx;
+                    card.style.opacity = '0.45';
+                    e.dataTransfer.effectAllowed = 'move';
+                });
+                card.addEventListener('dragend', () => {
+                    card.style.opacity = '1';
+                    dragSrcIdx = null;
+                });
+                card.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'move';
+                });
+                card.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    if (dragSrcIdx === null || dragSrcIdx === idx) return;
+                    const [moved] = unifiedMedia.splice(dragSrcIdx, 1);
+                    unifiedMedia.splice(idx, 0, moved);
+                    renderUnifiedMedia();
+                });
+
+                unifiedMediaList.appendChild(card);
+            });
+
+            syncMediaFormInputs();
+        }
+
+        function appendPickedFiles(fileList) {
+            Array.from(fileList || []).forEach((file) => {
+                const isVid = file.type.startsWith('video/') || /\.(mp4|webm|ogg)$/i.test(file.name);
+                if (isVid) {
+                    unifiedMedia.push({ kind: 'upload', file, previewUrl: '', media_type: 'video' });
+                    renderUnifiedMedia();
+                } else {
+                    const reader = new FileReader();
+                    reader.onload = (ev) => {
+                        unifiedMedia.push({ kind: 'upload', file, previewUrl: ev.target.result, media_type: 'image' });
+                        renderUnifiedMedia();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        function resetDrawerMediaUI(mediaArr, coverPath = '', coverPreviewUrl = '') {
+            unifiedMedia = [];
+            deletedMediaIds = [];
+            if (addMediaUrlInput) addMediaUrlInput.value = '';
+            const seenPaths = new Set();
+
+            if (Array.isArray(mediaArr) && mediaArr.length > 0) {
+                mediaArr.forEach((m) => {
+                    seenPaths.add(m.media_path);
+                    unifiedMedia.push({
+                        kind: 'existing',
+                        id: m.id,
+                        path: m.media_path,
+                        previewUrl: m.preview_url,
+                        media_type: m.media_type === 'video' ? 'video' : 'image',
+                    });
+                });
+            }
+
+            if (coverPath && !seenPaths.has(coverPath)) {
+                unifiedMedia.unshift({
+                    kind: 'cover',
+                    path: coverPath,
+                    previewUrl: coverPreviewUrl || coverPath,
+                    media_type: 'image',
+                });
+            }
+
+            renderUnifiedMedia();
+        }
+
+        dropzone?.addEventListener('click', () => mediaFilesInput?.click());
         dropzone?.addEventListener('dragover', (e) => {
             e.preventDefault();
             dropzone.classList.add('dragover');
@@ -2475,15 +2693,30 @@
         dropzone?.addEventListener('drop', (e) => {
             e.preventDefault();
             dropzone.classList.remove('dragover');
-            if (e.dataTransfer.files.length) {
-                drawerImgInput.files = e.dataTransfer.files;
-                drawerImgInput.dispatchEvent(new Event('change'));
+            if (e.dataTransfer.files && e.dataTransfer.files.length) {
+                appendPickedFiles(e.dataTransfer.files);
             }
         });
-
-        previewFile(drawerImgInput, drawerImgPreview, () => {
-            drawerImgPreview.classList.remove('d-none');
-            drawerImgPlaceholder.classList.add('d-none');
+        mediaFilesInput?.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files.length) {
+                const picked = Array.from(e.target.files);
+                appendPickedFiles(picked);
+            }
+        });
+        addMediaUrlBtn?.addEventListener('click', () => {
+            const url = (addMediaUrlInput?.value || '').trim();
+            if (!/^https?:\/\//i.test(url)) return;
+            unifiedMedia.push({
+                kind: 'url',
+                path: url,
+                previewUrl: url,
+                media_type: isVideoUrl(url) ? 'video' : 'image',
+            });
+            addMediaUrlInput.value = '';
+            renderUnifiedMedia();
+        });
+        document.getElementById('productDrawerForm')?.addEventListener('submit', () => {
+            syncMediaFormInputs();
         });
 
         const realPriceInput  = document.getElementById('drawerRealPrice');
@@ -2531,8 +2764,7 @@
             document.getElementById('drawerIsFeatured').checked = false;
             document.getElementById('drawerIsNewArrival').checked = true;
             if (drawerOptionsList) drawerOptionsList.innerHTML = '';
-            resetDrawerMediaUI([]);
-            setDrawerPhoto('');
+            resetDrawerMediaUI([], '', '');
             updatePricePreview();
             resetDescGenUI();
             drawer?.show();
@@ -2567,101 +2799,12 @@
                 }
                 document.getElementById('drawerBadge').value = p.badge ?? '';
                 document.getElementById('drawerBadgeType').value = p.badge_type || 'accent';
-                document.getElementById('drawerImageUrl').value = /^https?:\/\//i.test(p.image_path) ? p.image_path : '';
                 document.getElementById('drawerDescription').value = p.description ?? '';
-                drawerImgInput.value = '';
-                resetDrawerMediaUI(Array.isArray(p.media) ? p.media : []);
-                setDrawerPhoto(p.preview_url);
+                resetDrawerMediaUI(Array.isArray(p.media) ? p.media : [], p.image_path || '', p.preview_url || '');
                 updatePricePreview();
                 resetDescGenUI();
                 drawer?.show();
             });
-        });
-
-        // Multi-Photo & Multi-Video Drawer Controls
-        const existingMediaWrap   = document.getElementById('drawerExistingMediaWrap');
-        const existingMediaList   = document.getElementById('drawerExistingMediaList');
-        const deleteMediaInputs   = document.getElementById('drawerDeleteMediaInputs');
-        const galleryFilesInput   = document.getElementById('drawerGalleryFiles');
-        const galleryPreviewEl    = document.getElementById('drawerGalleryPreview');
-        const galleryUrlsList     = document.getElementById('drawerGalleryUrlsList');
-        const videoUrlsList       = document.getElementById('drawerVideoUrlsList');
-
-        function resetDrawerMediaUI(mediaArr) {
-            if (galleryPreviewEl) galleryPreviewEl.innerHTML = '';
-            if (galleryUrlsList) galleryUrlsList.innerHTML = '';
-            if (deleteMediaInputs) deleteMediaInputs.innerHTML = '';
-            if (videoUrlsList) {
-                videoUrlsList.innerHTML = '<input type="url" name="video_urls[]" class="form-control form-control-sm rounded-3" placeholder="Paste YouTube or MP4 video URL (optional)">';
-            }
-            if (!existingMediaWrap || !existingMediaList) return;
-            existingMediaList.innerHTML = '';
-            if (!mediaArr || mediaArr.length === 0) {
-                existingMediaWrap.classList.add('d-none');
-                return;
-            }
-            existingMediaWrap.classList.remove('d-none');
-            mediaArr.forEach((m) => {
-                const tile = document.createElement('div');
-                tile.className = 'position-relative rounded-3 overflow-hidden border';
-                tile.style.cssText = 'width:66px;height:66px;background:#0F172A;';
-                if (m.media_type === 'video') {
-                    tile.innerHTML = '<div class="w-100 h-100 d-flex flex-column align-items-center justify-content-center text-white" style="font-size:0.62rem;"><i class="bi bi-play-circle-fill fs-5 text-warning"></i><span>VIDEO</span></div>';
-                } else {
-                    tile.innerHTML = `<img src="${m.preview_url}" alt="" style="width:100%;height:100%;object-fit:cover;">`;
-                }
-                const rmBtn = document.createElement('button');
-                rmBtn.type = 'button';
-                rmBtn.className = 'btn btn-danger position-absolute top-0 end-0 p-0 d-flex align-items-center justify-content-center';
-                rmBtn.style.cssText = 'width:20px;height:20px;font-size:0.7rem;border-radius:0 0 0 8px;';
-                rmBtn.innerHTML = '&times;';
-                rmBtn.title = 'Remove media';
-                rmBtn.addEventListener('click', () => {
-                    const hid = document.createElement('input');
-                    hid.type = 'hidden';
-                    hid.name = 'delete_media_ids[]';
-                    hid.value = m.id;
-                    deleteMediaInputs.appendChild(hid);
-                    tile.remove();
-                    if (!existingMediaList.children.length) existingMediaWrap.classList.add('d-none');
-                });
-                tile.appendChild(rmBtn);
-                existingMediaList.appendChild(tile);
-            });
-        }
-
-        galleryFilesInput?.addEventListener('change', () => {
-            if (!galleryPreviewEl) return;
-            galleryPreviewEl.innerHTML = '';
-            Array.from(galleryFilesInput.files || []).forEach((file) => {
-                const reader = new FileReader();
-                reader.onload = (ev) => {
-                    const img = document.createElement('img');
-                    img.src = ev.target.result;
-                    img.className = 'rounded-3 border object-fit-cover';
-                    img.style.cssText = 'width:56px;height:56px;';
-                    galleryPreviewEl.appendChild(img);
-                };
-                reader.readAsDataURL(file);
-            });
-        });
-
-        document.getElementById('addGalleryUrlBtn')?.addEventListener('click', () => {
-            if (!galleryUrlsList) return;
-            const wrap = document.createElement('div');
-            wrap.className = 'd-flex gap-1 align-items-center';
-            wrap.innerHTML = '<input type="url" name="gallery_urls[]" class="form-control form-control-sm rounded-3" placeholder="https://... extra photo URL"><button type="button" class="btn btn-sm btn-outline-danger rounded-circle" style="width:26px;height:26px;padding:0;">&times;</button>';
-            wrap.querySelector('button').addEventListener('click', () => wrap.remove());
-            galleryUrlsList.appendChild(wrap);
-        });
-
-        document.getElementById('addVideoUrlBtn')?.addEventListener('click', () => {
-            if (!videoUrlsList) return;
-            const wrap = document.createElement('div');
-            wrap.className = 'd-flex gap-1 align-items-center';
-            wrap.innerHTML = '<input type="url" name="video_urls[]" class="form-control form-control-sm rounded-3" placeholder="Paste another YouTube or MP4 URL"><button type="button" class="btn btn-sm btn-outline-danger rounded-circle" style="width:26px;height:26px;padding:0;">&times;</button>';
-            wrap.querySelector('button').addEventListener('click', () => wrap.remove());
-            videoUrlsList.appendChild(wrap);
         });
 
         // 2b. Smart Category-Aware Auto-Generate Product Description

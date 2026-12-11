@@ -3,6 +3,30 @@
 @section('title', $vendor['name'] . ' — Kartiora Storefront')
 
 @section('content')
+    @php
+        $sf = $sfContent ?? [];
+        $sfAnn = $sf['announcement'] ?? [];
+        $sfHdr = $sf['header'] ?? [];
+        $sfHero = $sf['hero'] ?? [];
+        $sfFirstSlide = $sfHero['slides'][0] ?? [];
+        $classicStoreName = !empty($sfHdr['store_name']) ? $sfHdr['store_name'] : $vendor['name'];
+        $classicLogoUrl   = !empty($sfHdr['logo']) ? $sfHdr['logo'] : $logoUrl;
+        $classicBannerUrl = !empty($sfFirstSlide['image']) ? $sfFirstSlide['image'] : $bannerUrl;
+        $classicFocal     = $sfFirstSlide['focal_point'] ?? '50% 50%';
+        $classicShowLoyalty = ($sfHdr['show_loyalty'] ?? true) !== false;
+    @endphp
+
+    @if(!empty($sfAnn['enabled']) && !empty($sfAnn['text']))
+        <div class="text-center py-1 px-3 small fw-semibold"
+             style="background:{{ !empty($sfAnn['bg_color']) ? $sfAnn['bg_color'] : 'var(--gv-blue, #003B95)' }};color:{{ !empty($sfAnn['text_color']) ? $sfAnn['text_color'] : '#FFFFFF' }};font-size:0.75rem;">
+            @if(!empty($sfAnn['link']))
+                <a href="{{ $sfAnn['link'] }}" class="text-decoration-none" style="color:inherit;">{{ $sfAnn['text'] }}</a>
+            @else
+                {{ $sfAnn['text'] }}
+            @endif
+        </div>
+    @endif
+
     @if($isDemoPreview)
         <!-- Free Demo Preview Action Bar -> Redirects to Pricing to Publish -->
         <div class="py-2 px-3" style="background:var(--gv-indigo);color:#fff;">
@@ -32,37 +56,40 @@
             <div class="business-hero-card">
                 <!-- Tucked-In Business Cover Photo -->
                 <div class="business-cover-banner">
-                    @if($bannerUrl)
-                        <img src="{{ $bannerUrl }}" alt="{{ $vendor['name'] }} business photo">
+                    @if($classicBannerUrl)
+                        <img src="{{ $classicBannerUrl }}" alt="{{ $sfFirstSlide['image_alt'] ?? ($classicStoreName . ' business photo') }}" style="object-position:{{ $classicFocal }};">
                     @endif
-                    <div class="position-absolute top-0 start-0 end-0 p-2 p-md-3 d-flex justify-content-between align-items-center gap-2">
-                        <span class="cover-glass-pill text-truncate" style="max-width: 52%;">
-                            <i class="bi bi-shop-window me-1 text-warning"></i>{{ $vendor['business_type'] ?: 'Online Store' }}
+                    <div class="position-absolute top-0 start-0 end-0 p-2 p-md-3 d-flex justify-content-between align-items-center gap-1 gap-sm-2">
+                        <span class="cover-glass-pill text-truncate d-none d-md-inline-flex align-items-center" style="max-width: 36%;">
+                            <i class="bi bi-shop-window me-1 text-warning"></i>{{ !empty($sfFirstSlide['eyebrow']) ? $sfFirstSlide['eyebrow'] : ($vendor['business_type'] ?: 'Online Store') }}
                         </span>
-                        <div class="d-flex align-items-center gap-1 gap-sm-2 flex-shrink-0">
-                            <button type="button" class="cover-glass-pill border-0 d-inline-flex align-items-center" data-store-notify-btn title="Enable Store Notifications" aria-label="Store Notifications">
+                        <div class="d-flex align-items-center justify-content-end flex-wrap gap-1 gap-sm-2 ms-auto" style="max-width: 100%;">
+                            <button type="button" class="cover-glass-pill border-0 d-inline-flex align-items-center px-2 py-1" data-store-notify-btn title="Enable Store Notifications" aria-label="Store Notifications">
                                 <i class="bi bi-bell"></i>
                             </button>
-                            <a href="store/{{ urlencode($vendor['subdomain']) }}/track" class="cover-glass-pill text-decoration-none" title="Track Order">
-                                <i class="bi bi-truck"></i><span class="d-none d-md-inline ms-1">Track</span>
+                            <a href="store/{{ urlencode($vendor['subdomain']) }}/track" class="cover-glass-pill text-decoration-none d-inline-flex align-items-center px-2 py-1" title="Track Order">
+                                <i class="bi bi-truck"></i><span class="d-none d-lg-inline ms-1">Track</span>
                             </a>
-                            <a href="buyer-profile?store={{ urlencode($vendor['subdomain']) }}&view=rewards" class="cover-glass-pill text-decoration-none d-inline-flex align-items-center" title="My Loyalty Points & Rewards" style="background: rgba(16, 185, 129, 0.92);">
+                            @if($classicShowLoyalty)
+                            <a href="buyer-profile?store={{ urlencode($vendor['subdomain']) }}&view=rewards" class="cover-glass-pill text-decoration-none d-inline-flex align-items-center px-2 px-sm-3 py-1" title="My Loyalty Points & Rewards" style="background: rgba(16, 185, 129, 0.92);">
                                 <i class="bi bi-coin me-1"></i>
-                                <span>Loyalty Points</span>
+                                <span class="d-none d-sm-inline">Loyalty Points</span>
+                                <span class="d-inline d-sm-none">Points</span>
                                 @if(!empty($buyerLoyaltyPoints))
-                                    <span class="badge rounded-pill bg-white text-dark ms-1" style="font-size:0.68rem;">{{ $buyerLoyaltyPoints }} pts</span>
+                                    <span class="badge rounded-pill bg-white text-dark ms-1" style="font-size:0.66rem;">{{ $buyerLoyaltyPoints }}</span>
                                 @endif
                             </a>
-                            <a href="buyer-profile?store={{ urlencode($vendor['subdomain']) }}" class="cover-glass-pill text-decoration-none" title="My Profile & Orders">
-                                <i class="bi bi-person-circle"></i><span class="d-none d-md-inline ms-1">{{ $activeBuyer ? explode(' ', $activeBuyer['name'])[0] : 'Profile' }}</span>
+                            @endif
+                            <a href="buyer-profile?store={{ urlencode($vendor['subdomain']) }}" class="cover-glass-pill text-decoration-none d-inline-flex align-items-center px-2 py-1" title="My Profile & Orders">
+                                <i class="bi bi-person-circle"></i><span class="d-none d-lg-inline ms-1">{{ $activeBuyer ? explode(' ', $activeBuyer['name'])[0] : 'Profile' }}</span>
                             </a>
-                            <button type="button" class="cover-glass-pill border-0 d-none d-lg-inline-flex align-items-center" data-pwa-install title="Install Store App" aria-label="Install Store App">
+                            <button type="button" class="cover-glass-pill border-0 d-none d-xl-inline-flex align-items-center px-2 py-1" data-pwa-install title="Install Store App" aria-label="Install Store App">
                                 <i class="bi bi-download"></i><span class="ms-1">Install</span>
                             </button>
-                            <button type="button" class="cover-glass-pill border-0 position-relative d-inline-flex align-items-center" data-bs-toggle="offcanvas" data-bs-target="#cartDrawer" aria-label="Open Cart" style="background: rgba(255, 122, 0, 0.92);">
+                            <button type="button" class="cover-glass-pill border-0 position-relative d-inline-flex align-items-center px-2 px-sm-3 py-1" data-bs-toggle="offcanvas" data-bs-target="#cartDrawer" aria-label="Open Cart" style="background: rgba(255, 122, 0, 0.92);">
                                 <i class="bi bi-bag-fill"></i>
                                 <span class="d-none d-sm-inline ms-1">Cart</span>
-                                <span id="cartBadge" class="badge rounded-pill bg-white text-dark ms-1" style="font-size:0.7rem;">0</span>
+                                <span id="cartBadge" class="badge rounded-pill bg-white text-dark ms-1" style="font-size:0.68rem;">0</span>
                             </button>
                         </div>
                     </div>
@@ -73,8 +100,8 @@
                     <div class="d-flex flex-column flex-sm-row align-items-start gap-3 gap-md-4">
                         <div class="hero-avatar-row d-flex align-items-end justify-content-between d-sm-block">
                             <div class="seller-hero-avatar">
-                                @if($logoUrl)
-                                    <img src="{{ $logoUrl }}" alt="{{ $vendor['name'] }} logo">
+                                @if($classicLogoUrl)
+                                    <img src="{{ $classicLogoUrl }}" alt="{{ $sfHdr['logo_alt'] ?? ($classicStoreName . ' logo') }}">
                                 @else
                                     {{ $vendor['logo_initials'] }}
                                 @endif

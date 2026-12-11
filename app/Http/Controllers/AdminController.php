@@ -365,6 +365,7 @@ class AdminController extends Controller
                 'response_time'  => trim((string) $request->input('response_time', '')),
                 'theme_primary'  => ThemeService::sanitizeHexColor($request->input('theme_primary'), '#003B95'),
                 'theme_accent'   => ThemeService::sanitizeHexColor($request->input('theme_accent'), '#FF7A00'),
+                'ui_theme'       => in_array($request->input('ui_theme'), ['classic', 'editorial', 'boutique'], true) ? $request->input('ui_theme') : 'classic',
                 'layout_order'   => trim((string) $request->input('layout_order', 'products,offers_banner,highlights,policies,reviews')),
                 'logo_path'      => $logoPath,
                 'banner_path'    => $bannerPath,
@@ -401,7 +402,7 @@ class AdminController extends Controller
             }
 
             $existing = $productId > 0 ? Product::where('id', $productId)->where('vendor_id', $activeVendorId)->first() : null;
-            $imagePath = $existing ? $existing->image_path : trim((string) $request->input('image_url', ''));
+            $imagePath = $existing ? (string) $existing->image_path : trim((string) $request->input('image_url', ''));
             if ($request->hasFile('image_file')) {
                 $err = null;
                 $uploaded = UploadService::handleImageUpload($request->file('image_file'), 'products', $err);
@@ -428,11 +429,129 @@ class AdminController extends Controller
 
             if ($existing) {
                 $existing->update($payload);
+                $savedProduct = $existing;
+            } else {
+                $savedProduct = Product::create($payload);
+            }
+
+            // ---- Unified Multi-Photo / Multi-Video & Reordering ----
+            $deleteIds = array_filter(array_map('intval', (array) $request->input('delete_media_ids', [])));
+            if (!empty($deleteIds)) {
+                $toDel = ProductMedia::where('product_id', $savedProduct->id)->whereIn('id', $deleteIds)->get();
+                foreach ($toDel as $dm) {
+                    UploadService::deleteLocalUpload($dm->media_path);
+                    $dm->delete();
+                }
+            }
+
+            $uploadedFilesMap = [];
+            $mediaFiles = $request->file('media_files', []);
+            if (is_array($mediaFiles)) {
+                foreach ($mediaFiles as $idx => $file) {
+                    if (!$file || !$file->isValid()) continue;
+                    $mime = (string) $file->getClientMimeType();
+                    $ext  = strtolower((string) $file->getClientOriginalExtension());
+                    $isVid = str_starts_with($mime, 'video/') || in_array($ext, ['mp4', 'webm', 'ogg'], true);
+                    $err = null;
+                    $path = $isVid
+                        ? UploadService::handleVideoUpload($file, 'products', $err)
+                        : UploadService::handleImageUpload($file, 'products', $err);
+                    if ($err) {
+                        return redirect('/admin/products')->with('admin_flash', ['type' => 'danger', 'msg' => $err]);
+                    }
+                    if ($path) {
+                        $uploadedFilesMap[(int) $idx] = [
+                            'media_type' => $isVid ? 'video' : 'image',
+                            'media_path' => $path,
+                        ];
+                    }
+                }
+            }
+
+            $rawOrder = trim((string) $request->input('media_order', ''));
+            $orderList = $rawOrder !== '' ? json_decode($rawOrder, true) : null;
+            $firstImagePath = null;
+
+            if (is_array($orderList)) {
+                $sort = 0;
+                foreach ($orderList as $item) {
+                    if (!is_array($item)) continue;
+                    $kind = (string) ($item['kind'] ?? '');
+
+                    if ($kind === 'existing') {
+                        $mid = (int) ($item['id'] ?? 0);
+                        $pm = ProductMedia::where('id', $mid)->where('product_id', $savedProduct->id)->first();
+                        if ($pm) {
+                            $pm->sort_order = $sort++;
+                            $pm->save();
+                            if ($pm->media_type === 'image' && $firstImagePath === null) {
+                                $firstImagePath = $pm->media_path;
+                            }
+                        }
+                    } elseif ($kind === 'cover') {
+                        $cPath = trim((string) ($item['path'] ?? ''));
+                        if ($cPath !== '') {
+                            $existsRow = ProductMedia::where('product_id', $savedProduct->id)->where('media_path', $cPath)->first();
+                            if ($existsRow) {
+                                $existsRow->sort_order = $sort++;
+                                $existsRow->save();
+                            } else {
+                                ProductMedia::create([
+                                    'product_id' => $savedProduct->id,
+                                    'media_type' => 'image',
+                                    'media_path' => $cPath,
+                                    'sort_order' => $sort++,
+                                ]);
+                            }
+                            if ($firstImagePath === null) {
+                                $firstImagePath = $cPath;
+                            }
+                        }
+                    } elseif ($kind === 'upload') {
+                        $uIdx = (int) ($item['index'] ?? -1);
+                        if (isset($uploadedFilesMap[$uIdx])) {
+                            $u = $uploadedFilesMap[$uIdx];
+                            ProductMedia::create([
+                                'product_id' => $savedProduct->id,
+                                'media_type' => $u['media_type'],
+                                'media_path' => $u['media_path'],
+                                'sort_order' => $sort++,
+                            ]);
+                            if ($u['media_type'] === 'image' && $firstImagePath === null) {
+                                $firstImagePath = $u['media_path'];
+                            }
+                        }
+                    } elseif ($kind === 'url') {
+                        $uUrl  = trim((string) ($item['url'] ?? ''));
+                        $uType = ($item['media_type'] ?? 'image') === 'video' ? 'video' : 'image';
+                        if ($uUrl !== '' && preg_match('/^https?:\/\//i', $uUrl)) {
+                            ProductMedia::create([
+                                'product_id' => $savedProduct->id,
+                                'media_type' => $uType,
+                                'media_path' => $uUrl,
+                                'sort_order' => $sort++,
+                            ]);
+                            if ($uType === 'image' && $firstImagePath === null) {
+                                $firstImagePath = $uUrl;
+                            }
+                        }
+                    }
+                }
+
+                if ($firstImagePath !== null) {
+                    $savedProduct->image_path = $firstImagePath;
+                    $savedProduct->save();
+                } elseif (empty($orderList)) {
+                    $savedProduct->image_path = '';
+                    $savedProduct->save();
+                }
+            }
+
+            if ($existing) {
                 SellerActivityLog::create(['vendor_id' => $activeVendorId, 'action_type' => 'product_edit', 'summary' => 'Updated product: ' . $name]);
                 return redirect('/admin/products')->with('admin_flash', ['type' => 'success', 'msg' => 'Product "' . $name . '" updated.']);
             }
 
-            Product::create($payload);
             SellerActivityLog::create(['vendor_id' => $activeVendorId, 'action_type' => 'product_add', 'summary' => 'Added product: ' . $name]);
             return redirect('/admin/products')->with('admin_flash', ['type' => 'success', 'msg' => 'Product "' . $name . '" added to your store!']);
         }

@@ -25,9 +25,89 @@
     <!-- Storefront Theme -->
     <link href="assets/css/storefront.css?v=20261204d" rel="stylesheet">
     {!! renderVendorThemeStyle($vendor) !!}
+    @php
+        $resolvedUiTheme = in_array(request('theme'), ['classic', 'editorial', 'boutique'], true)
+            ? request('theme')
+            : (in_array($vendor['ui_theme'] ?? 'classic', ['classic', 'editorial', 'boutique'], true) ? $vendor['ui_theme'] : 'classic');
+    @endphp
+    @if($resolvedUiTheme === 'editorial')
+        <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+        <style>
+            body[data-ui-theme="editorial"] { background: #FFFFFF !important; }
+            body[data-ui-theme="editorial"] nav.sticky-top {
+                background: var(--gv-blue, #003B95) !important;
+                border-bottom: 1px solid rgba(255,255,255,0.14) !important;
+                color: #FFFFFF;
+            }
+            body[data-ui-theme="editorial"] nav.sticky-top a,
+            body[data-ui-theme="editorial"] nav.sticky-top .text-muted,
+            body[data-ui-theme="editorial"] nav.sticky-top [style*="color:var(--gv-indigo)"] {
+                color: #FFFFFF !important;
+            }
+            body[data-ui-theme="editorial"] .store-nav-link {
+                color: rgba(255,255,255,0.92) !important;
+            }
+            body[data-ui-theme="editorial"] .store-cart-btn {
+                background: var(--gv-accent, #FF7A00) !important;
+                color: #FFFFFF !important;
+                border: 0 !important;
+            }
+            body[data-ui-theme="editorial"] .gv-eyebrow {
+                color: var(--gv-blue, #003B95) !important;
+            }
+            body[data-ui-theme="editorial"] .cat-detail-card,
+            body[data-ui-theme="editorial"] .gv-product-card,
+            body[data-ui-theme="editorial"] .product-card {
+                border-radius: 14px !important;
+                border: 1px solid #E5E7EB !important;
+                box-shadow: none !important;
+            }
+            body[data-ui-theme="editorial"] .gv-product-card .btn-gv-primary,
+            body[data-ui-theme="editorial"] .gv-product-card .buy-now-btn {
+                background: #FFFFFF !important;
+                color: var(--gv-blue, #003B95) !important;
+                border: 1.5px solid var(--gv-blue, #003B95) !important;
+                border-radius: 8px !important;
+                box-shadow: none !important;
+            }
+            body[data-ui-theme="editorial"] .gv-product-card .btn-gv-primary:hover,
+            body[data-ui-theme="editorial"] .gv-product-card .buy-now-btn:hover {
+                background: var(--gv-blue, #003B95) !important;
+                color: #FFFFFF !important;
+            }
+        </style>
+    @elseif($resolvedUiTheme === 'boutique')
+        <style>
+            body[data-ui-theme="boutique"] { background: #FFFFFF !important; }
+            body[data-ui-theme="boutique"] nav.sticky-top {
+                background: rgba(255,255,255,0.96) !important;
+                border-bottom: 1px solid #E5E7EB !important;
+            }
+            body[data-ui-theme="boutique"] .store-cart-btn {
+                background: var(--gv-lavender-soft, #EAF1FF) !important;
+                color: var(--gv-blue, #003B95) !important;
+                border: 0 !important;
+            }
+            body[data-ui-theme="boutique"] .cat-detail-card,
+            body[data-ui-theme="boutique"] .gv-product-card,
+            body[data-ui-theme="boutique"] .product-card {
+                border-radius: 16px !important;
+                border: 1px solid #E5E7EB !important;
+                box-shadow: none !important;
+            }
+            body[data-ui-theme="boutique"] .gv-product-card .btn-gv-primary,
+            body[data-ui-theme="boutique"] .gv-product-card .buy-now-btn {
+                background: var(--gv-blue, #003B95) !important;
+                color: #FFFFFF !important;
+                border: 0 !important;
+                border-radius: 12px !important;
+                box-shadow: none !important;
+            }
+        </style>
+    @endif
     @stack('head')
 </head>
-<body>
+<body data-ui-theme="{{ $resolvedUiTheme }}">
     @yield('content')
 
     <script>

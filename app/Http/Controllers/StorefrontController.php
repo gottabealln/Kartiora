@@ -13,6 +13,7 @@ use App\Models\VendorCategory;
 use App\Models\VendorReview;
 use App\Services\LoyaltyService;
 use App\Services\OrderService;
+use App\Services\StorefrontContentService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -132,10 +133,24 @@ class StorefrontController extends Controller
             }
         }
 
-        return view('storefront.home', [
-            'vendor' => $vendor, 'isDemoPreview' => false, 'subdomainDisplay' => $vendor['subdomain'] . '.kartiora.com',
+        $allowedThemes = ['classic', 'editorial', 'boutique'];
+        $requestedTheme = strtolower(trim((string) $request->query('theme', '')));
+        $activeUiTheme  = in_array($requestedTheme, $allowedThemes, true)
+            ? $requestedTheme
+            : (in_array($vendor['ui_theme'] ?? 'classic', $allowedThemes, true) ? $vendor['ui_theme'] : 'classic');
+
+        $viewName = match ($activeUiTheme) {
+            'editorial' => 'storefront.themes.editorial',
+            'boutique'  => 'storefront.themes.boutique',
+            default     => 'storefront.home',
+        };
+
+        $sfContent = StorefrontContentService::getPublished($vendorModel, $products);
+
+        return view($viewName, [
+            'vendor' => $vendor, 'sfContent' => $sfContent, 'isDemoPreview' => false, 'subdomainDisplay' => $vendor['subdomain'] . '.kartiora.com',
             'logoUrl' => assetUrl($vendor['logo_path']), 'bannerUrl' => assetUrl($vendor['banner_path']),
-            'buyerLoyaltyPoints' => $buyerLoyaltyPoints, 'buyerLoyaltyInr' => $buyerLoyaltyInr,
+            'buyerLoyaltyPoints' => $buyerLoyaltyPoints, 'buyerLoyaltyInr' => $buyerLoyaltyInr, 'activeUiTheme' => $activeUiTheme,
             'joinedYear' => !empty($vendor['created_at']) ? date('Y', strtotime($vendor['created_at'])) : date('Y'),
             'activeBuyer' => $activeBuyer, 'storeLoyalty' => $storeLoyalty, 'storeEmail' => $storeEmail,
             'storeWaClean' => $storeWaClean, 'storeAddr' => $storeAddr, 'categories' => $categories,

@@ -14,6 +14,7 @@ use App\Http\Controllers\ResellerClientSupportController;
 use App\Http\Controllers\ResellerController;
 use App\Http\Controllers\ResellerPaymentController;
 use App\Http\Controllers\StorefrontController;
+use App\Http\Controllers\StorefrontEditorController;
 use App\Http\Controllers\SuperAdminAuthController;
 use App\Http\Controllers\SuperAdminController;
 use Illuminate\Http\Request;
@@ -68,6 +69,20 @@ Route::prefix('store/{slug}')->where(['slug' => '[a-zA-Z0-9\-]+'])->group(functi
 
 // Seller Store Studio (/admin/{tab}) — protected by auth.seller (supports ?preview=demo + Super Admin impersonation)
 Route::get('/admin', fn () => redirect('/admin/store'))->name('admin.home');
+
+// Storefront Editor (separate section with live preview, drafts, publish & version history)
+Route::prefix('admin/editor')->middleware('auth.seller')->group(function () {
+    Route::get('/', [StorefrontEditorController::class, 'index'])->name('admin.editor');
+    Route::get('/state', [StorefrontEditorController::class, 'state'])->name('admin.editor.state');
+    Route::post('/draft', [StorefrontEditorController::class, 'saveDraft'])->name('admin.editor.draft');
+    Route::post('/publish', [StorefrontEditorController::class, 'publish'])->name('admin.editor.publish');
+    Route::post('/discard', [StorefrontEditorController::class, 'discard'])->name('admin.editor.discard');
+    Route::post('/revert', [StorefrontEditorController::class, 'revert'])->name('admin.editor.revert');
+    Route::post('/restore/{versionId}', [StorefrontEditorController::class, 'restore'])->whereNumber('versionId')->name('admin.editor.restore');
+    Route::post('/upload', [StorefrontEditorController::class, 'upload'])->name('admin.editor.upload');
+    Route::post('/preview', [StorefrontEditorController::class, 'preview'])->name('admin.editor.preview');
+});
+
 Route::match(['get', 'post'], '/admin/{tab}', [AdminController::class, 'showTab'])
     ->middleware('auth.seller')
     ->whereIn('tab', ['store', 'products', 'categories', 'orders', 'payments', 'loyalty', 'analytics', 'notifications', 'support'])
