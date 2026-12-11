@@ -9,10 +9,14 @@ sed -ri "s/<VirtualHost \*:80>/<VirtualHost *:${PORT}>/g" /etc/apache2/sites-ava
 # Ensure runtime writable directories exist
 mkdir -p storage/logs storage/framework/sessions storage/framework/views storage/framework/cache/data bootstrap/cache public/uploads/store public/uploads/favicons
 
-# If using SQLite (default when no external DB is attached), ensure the database file exists
+# If using SQLite (default when no external DB is attached), ensure DB_DATABASE points to a writable .sqlite file
 if [ -z "${DB_CONNECTION}" ] || [ "${DB_CONNECTION}" = "sqlite" ]; then
-    mkdir -p database
-    touch database/database.sqlite
+    export DB_CONNECTION="sqlite"
+    if [ -z "${DB_DATABASE}" ] || [ "${DB_DATABASE}" = "laravel" ]; then
+        export DB_DATABASE="/var/www/html/database/database.sqlite"
+    fi
+    mkdir -p "$(dirname "${DB_DATABASE}")"
+    touch "${DB_DATABASE}"
 fi
 
 # Generate APP_KEY if not provided (set APP_KEY in Render env vars to keep sessions persistent across deploys)
@@ -33,6 +37,6 @@ php artisan db:seed --force || echo "WARNING: php artisan db:seed skipped."
 
 # Fix ownership AFTER artisan commands so Apache (www-data) can write sessions, logs, views & SQLite
 chown -R www-data:www-data storage bootstrap/cache public/uploads database
-chmod -R ug+rwx storage bootstrap/cache public/uploads
+chmod -R ug+rwx storage bootstrap/cache public/uploads database
 
 exec apache2-foreground
