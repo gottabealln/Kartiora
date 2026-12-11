@@ -330,6 +330,10 @@
         $displayStoreName = !empty($sfHdr['store_name']) ? $sfHdr['store_name'] : $vendor['name'];
         $displayLogo      = !empty($sfHdr['logo']) ? $sfHdr['logo'] : $logoUrl;
         $displayLogoAlt   = !empty($sfHdr['logo_alt']) ? $sfHdr['logo_alt'] : $displayStoreName;
+        $showLogo         = ($sfHdr['show_logo'] ?? true) !== false;
+        $showStoreName    = ($sfHdr['show_store_name'] ?? true) !== false;
+        if (!$showLogo && !$showStoreName) { $showStoreName = true; }
+        $isSoloBrand      = ($showLogo xor $showStoreName);
         $showSearch       = ($sfHdr['show_search'] ?? true) !== false;
         $showLoyalty      = ($sfHdr['show_loyalty'] ?? true) !== false;
         $isSticky         = ($sfHdr['sticky'] ?? true) !== false;
@@ -348,20 +352,26 @@
 
     <!-- 1. Solid Brand-Color Top Header -->
     <header class="ed-topbar" style="{{ !$isSticky ? 'position:relative;' : '' }}">
-        <div class="ed-topbar-inner">
+        <div class="ed-topbar-inner" style="position:relative;">
             <button type="button" class="ed-icon-btn" data-bs-toggle="offcanvas" data-bs-target="#storeNavDrawer" aria-label="Menu">
                 <i class="bi bi-list fs-4"></i>
             </button>
 
-            <a href="store/{{ urlencode($vendor['subdomain']) }}" class="text-decoration-none d-inline-flex align-items-center gap-2 min-w-0">
-                <span class="ed-brand-logo">
+            <a href="store/{{ urlencode($vendor['subdomain']) }}"
+               class="text-decoration-none d-inline-flex align-items-center justify-content-center gap-2 min-w-0"
+               style="{{ $isSoloBrand ? 'position:absolute;left:50%;transform:translateX(-50%);max-width:54%;' : '' }}">
+                @if($showLogo)
+                <span class="ed-brand-logo" style="{{ !$showStoreName ? 'width:36px;height:36px;' : '' }}">
                     @if($displayLogo)
                         <img src="{{ $displayLogo }}" alt="{{ $displayLogoAlt }}">
                     @else
                         {{ $vendor['logo_initials'] }}
                     @endif
                 </span>
+                @endif
+                @if($showStoreName)
                 <span class="ed-brand-name text-truncate">{{ $displayStoreName }}</span>
+                @endif
             </a>
 
             <div class="d-flex align-items-center gap-1 flex-shrink-0">
@@ -453,6 +463,8 @@
         </section>
         @endif
 
+        @include('storefront.partials.custom-banners', ['slot' => 'after_hero'])
+
         <!-- 3. Horizontal Lifestyle Category Story Cards -->
         @php
             $catThumbs = [];
@@ -500,6 +512,8 @@
                 </div>
             </section>
         @endif
+
+        @include('storefront.partials.custom-banners', ['slot' => 'after_categories'])
 
         <!-- 4. Best Sellers / New Arrivals Product Grid -->
         @php
@@ -555,6 +569,12 @@
             </div>
         </section>
         @endif
+
+        @include('storefront.partials.custom-banners', ['slot' => 'after_products'])
+
+        @include('storefront.partials.offers-and-reviews')
+        @include('storefront.partials.custom-banners', ['slot' => 'after_promo'])
+        @include('storefront.partials.custom-banners', ['slot' => 'after_reviews'])
     </main>
 
     <!-- 5. Trust & Guarantee Strip -->

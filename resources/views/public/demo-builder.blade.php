@@ -99,6 +99,40 @@
             text-align: center;
             box-shadow: 0 18px 42px rgba(0, 59, 149, 0.1);
         }
+
+        .builder-nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            flex-wrap: nowrap;
+        }
+        .builder-nav-actions .btn,
+        .builder-nav-actions .store-nav-link {
+            white-space: nowrap;
+        }
+        @media (max-width: 767.98px) {
+            .builder-topbar .container {
+                gap: 0.5rem !important;
+            }
+            .builder-nav-actions {
+                width: 100%;
+                justify-content: space-between;
+                gap: 0.35rem;
+            }
+            .builder-nav-actions .btn {
+                font-size: 0.76rem;
+                padding: 0.36rem 0.68rem !important;
+                border-radius: 999px !important;
+            }
+            .builder-panel {
+                padding: 1.05rem;
+                border-radius: 18px;
+            }
+            .publish-gate-banner {
+                padding: 1.5rem 1.1rem;
+                border-radius: 20px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -115,15 +149,15 @@
                 </span>
             </div>
 
-            <div class="d-flex align-items-center gap-2">
-                <a href="/login" class="store-nav-link px-2">
-                    <i class="bi bi-arrow-left me-1"></i>Back
+            <div class="builder-nav-actions">
+                <a href="/login" class="store-nav-link px-1 px-md-2 small fw-semibold text-decoration-none">
+                    <i class="bi bi-arrow-left me-1"></i><span class="d-none d-sm-inline">Back</span>
                 </a>
                 <button type="button" class="btn btn-sm rounded-pill fw-bold px-3 launch-preview-btn" data-target="store" style="background:#003B95;color:#fff;">
-                    <i class="bi bi-shop-window me-1"></i>Store Preview
+                    <i class="bi bi-shop-window me-1"></i><span>Store</span><span class="d-none d-sm-inline"> Preview</span>
                 </button>
                 <button type="button" class="btn btn-sm rounded-pill fw-bold px-3 launch-preview-btn" data-target="admin" style="background:#EEF4FF;color:#003B95;border:1px solid #BFD4FF;">
-                    <i class="bi bi-speedometer2 me-1"></i>Admin Preview
+                    <i class="bi bi-speedometer2 me-1"></i><span>Admin</span><span class="d-none d-sm-inline"> Preview</span>
                 </button>
                 <a href="#publishSection" class="btn btn-gv-primary btn-sm px-3">
                     Publish <i class="bi bi-arrow-down ms-1"></i>
@@ -157,11 +191,11 @@
                     </div>
 
                     <div class="row g-2 mb-2">
-                        <div class="col-6">
+                        <div class="col-12 col-sm-6">
                             <label class="form-label small fw-semibold mb-1">Category</label>
                             <input type="text" id="demoType" class="form-control form-control-sm" value="Artisan Bakery & Gifts" placeholder="e.g. Fashion, Tech">
                         </div>
-                        <div class="col-6">
+                        <div class="col-12 col-sm-6">
                             <label class="form-label small fw-semibold mb-1">City</label>
                             <input type="text" id="demoCity" class="form-control form-control-sm" value="Bengaluru" placeholder="e.g. Mumbai">
                         </div>
@@ -178,11 +212,11 @@
                     </div>
 
                     <div class="row g-2 mb-3">
-                        <div class="col-6">
+                        <div class="col-12 col-sm-6">
                             <label class="form-label small fw-semibold mb-1"><i class="bi bi-image me-1 text-primary"></i>Upload Logo</label>
                             <input type="file" id="demoLogoFile" class="form-control form-control-sm" accept="image/*">
                         </div>
-                        <div class="col-6">
+                        <div class="col-12 col-sm-6">
                             <label class="form-label small fw-semibold mb-1"><i class="bi bi-card-image me-1 text-primary"></i>Cover Photo</label>
                             <input type="file" id="demoCoverFile" class="form-control form-control-sm" accept="image/*">
                         </div>
@@ -279,7 +313,6 @@
                                     <div>
                                         <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
                                             <h2 class="h4 fw-bold mb-0" id="prevHeroName">Aura Craft Bakery</h2>
-                                            <span class="seller-verified-pill"><i class="bi bi-patch-check-fill"></i>Verified</span>
                                         </div>
                                         <p class="fw-semibold text-gv-blue small mb-1" id="prevTagline">Freshly baked sourdough, pastries &amp; curated gift hampers.</p>
                                         <p class="text-gv-muted small mb-0" id="prevBio">Small-batch artisanal bakes handcrafted every morning using organic ingredients and delivered warm to your door.</p>

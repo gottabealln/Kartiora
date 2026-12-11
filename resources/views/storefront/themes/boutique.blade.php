@@ -262,6 +262,10 @@
         $displayStoreName = !empty($sfHdr['store_name']) ? $sfHdr['store_name'] : $vendor['name'];
         $displayLogo      = !empty($sfHdr['logo']) ? $sfHdr['logo'] : $logoUrl;
         $displayLogoAlt   = !empty($sfHdr['logo_alt']) ? $sfHdr['logo_alt'] : $displayStoreName;
+        $showLogo         = ($sfHdr['show_logo'] ?? true) !== false;
+        $showStoreName    = ($sfHdr['show_store_name'] ?? true) !== false;
+        if (!$showLogo && !$showStoreName) { $showStoreName = true; }
+        $isSoloBrand      = ($showLogo xor $showStoreName);
         $showSearch       = ($sfHdr['show_search'] ?? true) !== false;
         $showLoyalty      = ($sfHdr['show_loyalty'] ?? true) !== false;
         $isSticky         = ($sfHdr['sticky'] ?? true) !== false;
@@ -279,20 +283,26 @@
 
     <!-- Clean White Sticky Header -->
     <header class="bq-header" style="{{ !$isSticky ? 'position:relative;' : '' }}">
-        <div class="bq-header-inner">
+        <div class="bq-header-inner" style="position:relative;">
             <div class="d-flex align-items-center gap-2 min-w-0">
                 <button type="button" class="btn btn-sm border-0 p-1 text-dark" data-bs-toggle="offcanvas" data-bs-target="#storeNavDrawer" aria-label="Menu">
                     <i class="bi bi-list fs-4"></i>
                 </button>
-                <a href="store/{{ urlencode($vendor['subdomain']) }}" class="text-decoration-none d-inline-flex align-items-center gap-2 min-w-0">
-                    <span class="bq-logo-box">
+                <a href="store/{{ urlencode($vendor['subdomain']) }}"
+                   class="text-decoration-none d-inline-flex align-items-center justify-content-center gap-2 min-w-0"
+                   style="{{ $isSoloBrand ? 'position:absolute;left:50%;transform:translateX(-50%);max-width:52%;' : '' }}">
+                    @if($showLogo)
+                    <span class="bq-logo-box" style="{{ !$showStoreName ? 'width:34px;height:34px;' : '' }}">
                         @if($displayLogo)
                             <img src="{{ $displayLogo }}" alt="{{ $displayLogoAlt }}">
                         @else
                             {{ $vendor['logo_initials'] }}
                         @endif
                     </span>
+                    @endif
+                    @if($showStoreName)
                     <span class="fw-bold text-truncate" style="color:var(--gv-blue);font-family:'Plus Jakarta Sans',sans-serif;font-size:1rem;">{{ $displayStoreName }}</span>
+                    @endif
                 </a>
             </div>
 
@@ -345,6 +355,8 @@
         </section>
         @endif
 
+        @include('storefront.partials.custom-banners', ['slot' => 'after_hero'])
+
         <!-- 2. Circular Category Avatars -->
         @php
             $catThumbs = [];
@@ -394,6 +406,8 @@
                 </div>
             </section>
         @endif
+
+        @include('storefront.partials.custom-banners', ['slot' => 'after_categories'])
 
         <!-- 3. Horizontal Swipeable Best Sellers Carousel -->
         @php
@@ -467,6 +481,11 @@
         @endif
 
         <!-- 5. Trust Strip -->
+        @include('storefront.partials.custom-banners', ['slot' => 'after_products'])
+        @include('storefront.partials.offers-and-reviews')
+        @include('storefront.partials.custom-banners', ['slot' => 'after_promo'])
+        @include('storefront.partials.custom-banners', ['slot' => 'after_reviews'])
+
         @if(($sfVis['trust'] ?? true) !== false)
         <section class="row g-2 mb-4" style="order:{{ $sfOrder['trust'] ?? 4 }};">
             <div class="col-4">

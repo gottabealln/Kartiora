@@ -61,7 +61,7 @@
                     <i class="bi bi-shield-lock-fill me-1"></i>256-bit Secure Checkout
                 </span>
             </div>
-            <a href="seller-onboarding.php" class="btn btn-sm btn-light border rounded-pill px-3 fw-semibold">
+            <a href="/seller-onboarding" class="btn btn-sm btn-light border rounded-pill px-3 fw-semibold">
                 <i class="bi bi-arrow-left me-1"></i>Edit Details
             </a>
         </div>
@@ -87,10 +87,10 @@
                 <div class="pg-card p-4">
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <h1 class="h5 fw-bold mb-0">Choose Payment Method</h1>
-                        <span class="badge rounded-pill" style="background:#FFF2E6;color:#C2410C;">Sandbox Gateway</span>
+                        <span class="badge rounded-pill" style="background:#FFF2E6;color:#C2410C;"><?= $isSandbox ? 'Sandbox Gateway' : 'Live Gateway' ?></span>
                     </div>
 
-                    <form method="POST" action="payment-gateway.php" id="gatewayForm">
+                    <form method="POST" action="/payment-gateway" id="gatewayForm">
                         <input type="hidden" name="_token" value="<?= csrf_token() ?>">
                         <input type="hidden" name="action" value="complete_payment">
 
@@ -174,7 +174,7 @@
                     </div>
 
                     <!-- Promo Code Form -->
-                    <form method="POST" action="payment-gateway.php" class="mb-3">
+                    <form method="POST" action="/payment-gateway" class="mb-3">
                         <input type="hidden" name="_token" value="<?= csrf_token() ?>">
                         <input type="hidden" name="action" value="apply_coupon">
                         <label class="form-label small fw-semibold mb-1">Have an Offer Code?</label>

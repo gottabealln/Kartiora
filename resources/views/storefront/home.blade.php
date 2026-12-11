@@ -11,6 +11,10 @@
         $sfFirstSlide = $sfHero['slides'][0] ?? [];
         $classicStoreName = !empty($sfHdr['store_name']) ? $sfHdr['store_name'] : $vendor['name'];
         $classicLogoUrl   = !empty($sfHdr['logo']) ? $sfHdr['logo'] : $logoUrl;
+        $classicShowLogo  = ($sfHdr['show_logo'] ?? true) !== false;
+        $classicShowName  = ($sfHdr['show_store_name'] ?? true) !== false;
+        if (!$classicShowLogo && !$classicShowName) { $classicShowName = true; }
+        $classicSoloBrand = ($classicShowLogo xor $classicShowName);
         $classicBannerUrl = !empty($sfFirstSlide['image']) ? $sfFirstSlide['image'] : $bannerUrl;
         $classicFocal     = $sfFirstSlide['focal_point'] ?? '50% 50%';
         $classicShowLoyalty = ($sfHdr['show_loyalty'] ?? true) !== false;
@@ -99,13 +103,15 @@
                 <div class="business-profile-body">
                     <div class="d-flex flex-column flex-sm-row align-items-start gap-3 gap-md-4">
                         <div class="hero-avatar-row d-flex align-items-end justify-content-between d-sm-block">
-                            <div class="seller-hero-avatar">
+                            @if($classicShowLogo)
+                            <div class="seller-hero-avatar {{ $classicSoloBrand ? 'mx-auto' : '' }}">
                                 @if($classicLogoUrl)
                                     <img src="{{ $classicLogoUrl }}" alt="{{ $sfHdr['logo_alt'] ?? ($classicStoreName . ' logo') }}">
                                 @else
                                     {{ $vendor['logo_initials'] }}
                                 @endif
                             </div>
+                            @endif
                             <!-- Mobile: Small Contact Buttons right beside Logo / above Heading -->
                             <div class="d-flex d-sm-none align-items-center gap-1 pb-1">
                                 @if($storeAddr !== '')
@@ -148,12 +154,14 @@
                                 @endif
                             </div>
 
-                            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                            @if($classicShowName)
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-1 {{ $classicSoloBrand ? 'justify-content-center text-center' : '' }}">
                                 <h1 class="fw-bold mb-0" style="font-size: clamp(1.5rem, 2.5vw, 2.2rem);">
                                     {{ $classicStoreName }}
                                 </h1>
                                     
                             </div>
+                            @endif
 
                             @php $classicSubline = !empty($sfFirstSlide['subheadline']) ? $sfFirstSlide['subheadline'] : ($vendor['tagline'] ?? ''); @endphp
                             @if(!empty($classicSubline))
@@ -173,6 +181,11 @@
             </div>
         </div>
     </header>
+
+    <div class="container">
+        @include('storefront.partials.custom-banners', ['slot' => 'after_hero'])
+        @include('storefront.partials.custom-banners', ['slot' => 'after_categories'])
+    </div>
 
     <!-- PRODUCT SEARCH BAR (Above Categories, Full-Width on Mobile) -->
     <section class="pb-2">

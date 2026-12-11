@@ -54,13 +54,53 @@ class ThemeService
     }
 
     /**
+     * Cap a color's HSL lightness so pale brand colors (e.g. from a light logo) stay readable
+     * for text, buttons and icons on white backgrounds. Darker colors are returned unchanged.
+     */
+    public static function readableHex(string $hex, float $maxL = 0.42): string
+    {
+        [$r, $g, $b] = array_map(fn ($v) => $v / 255, self::hexToRgbArray($hex));
+        $mx = max($r, $g, $b);
+        $mn = min($r, $g, $b);
+        $l  = ($mx + $mn) / 2;
+        if ($l <= $maxL) {
+            return strtoupper($hex);
+        }
+        $h = 0.0;
+        $s = 0.0;
+        if ($mx !== $mn) {
+            $d = $mx - $mn;
+            $s = $l > 0.5 ? $d / (2 - $mx - $mn) : $d / ($mx + $mn);
+            if ($mx === $r)      $h = (($g - $b) / $d + ($g < $b ? 6 : 0)) / 6;
+            elseif ($mx === $g)  $h = (($b - $r) / $d + 2) / 6;
+            else                 $h = (($r - $g) / $d + 4) / 6;
+        }
+        $l = $maxL;
+        $s = $s > 0.05 ? max($s, 0.45) : 0.0;
+        $q = $l < 0.5 ? $l * (1 + $s) : $l + $s - $l * $s;
+        $p = 2 * $l - $q;
+        $f = function (float $t) use ($p, $q): float {
+            $t = fmod($t + 1, 1);
+            if ($t < 1 / 6) return $p + ($q - $p) * 6 * $t;
+            if ($t < 1 / 2) return $q;
+            if ($t < 2 / 3) return $p + ($q - $p) * (2 / 3 - $t) * 6;
+            return $p;
+        };
+        return self::rgbArrayToHex(
+            (int) round($f($h + 1 / 3) * 255),
+            (int) round($f($h) * 255),
+            (int) round($f($h - 1 / 3) * 255)
+        );
+    }
+
+    /**
      * Output a <style> tag overriding CSS variables for the active vendor's brand colors.
      * Exact byte-for-byte parity with legacy includes/theme_helper.php.
      */
     public static function renderVendorThemeStyle(array $vendor): string
     {
-        $primary = self::sanitizeHexColor($vendor['theme_primary'] ?? null, '#003B95');
-        $accent  = self::sanitizeHexColor($vendor['theme_accent'] ?? null, '#FF7A00');
+        $primary = self::readableHex(self::sanitizeHexColor($vendor['theme_primary'] ?? null, '#003B95'), 0.42);
+        $accent  = self::readableHex(self::sanitizeHexColor($vendor['theme_accent'] ?? null, '#FF7A00'), 0.60);
 
         $primaryDeep   = self::blendHex($primary, -0.24);
         $primaryDark   = self::blendHex($primary, -0.45);
@@ -105,8 +145,8 @@ HTML;
      */
     public static function resellerPalette(array $reseller): array
     {
-        $rsPrimary = self::sanitizeHexColor($reseller['theme_primary'] ?? '#003B95', '#003B95');
-        $rsAccent  = self::sanitizeHexColor($reseller['theme_accent'] ?? '#FF7A00', '#FF7A00');
+        $rsPrimary = self::readableHex(self::sanitizeHexColor($reseller['theme_primary'] ?? '#003B95', '#003B95'), 0.42);
+        $rsAccent  = self::readableHex(self::sanitizeHexColor($reseller['theme_accent'] ?? '#FF7A00', '#FF7A00'), 0.60);
 
         return [
             'primary'      => $rsPrimary,
@@ -125,8 +165,8 @@ HTML;
      */
     public static function partnerPalette(array $reseller): array
     {
-        $primary = self::sanitizeHexColor($reseller['theme_primary'] ?? '#003B95', '#003B95');
-        $accent  = self::sanitizeHexColor($reseller['theme_accent'] ?? '#FF7A00', '#FF7A00');
+        $primary = self::readableHex(self::sanitizeHexColor($reseller['theme_primary'] ?? '#003B95', '#003B95'), 0.42);
+        $accent  = self::readableHex(self::sanitizeHexColor($reseller['theme_accent'] ?? '#FF7A00', '#FF7A00'), 0.60);
 
         return [
             'primary'      => $primary,

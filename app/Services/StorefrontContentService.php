@@ -149,12 +149,14 @@ class StorefrontContentService
                 'text_color' => '',
             ],
             'header' => [
-                'store_name'     => $storeName,
-                'logo'           => !empty($vendor['logo_path']) ? assetUrl((string) $vendor['logo_path']) : '',
-                'logo_alt'       => $storeName . ' logo',
-                'show_search'    => true,
-                'show_loyalty'   => true,
-                'sticky'         => true,
+                'store_name'      => $storeName,
+                'show_logo'       => true,
+                'show_store_name' => true,
+                'logo'            => !empty($vendor['logo_path']) ? assetUrl((string) $vendor['logo_path']) : '',
+                'logo_alt'        => $storeName . ' logo',
+                'show_search'     => true,
+                'show_loyalty'    => true,
+                'sticky'          => true,
             ],
             'hero' => [
                 'autoplay'           => true,
@@ -227,6 +229,7 @@ class StorefrontContentService
                 'notif_accept_label' => 'Allow',
                 'notif_dismiss_label'=> 'Not now',
             ],
+            'custom_banners' => [],
             'section_order' => self::DEFAULT_SECTION_ORDER,
             'section_visibility' => [
                 'hero'       => true,
@@ -265,6 +268,8 @@ class StorefrontContentService
                 }
                 $merged[$key] = $clean;
             } elseif ($key === 'product_sections' && is_array($storedVal) && !empty($storedVal)) {
+                $merged[$key] = $storedVal;
+            } elseif ($key === 'custom_banners' && is_array($storedVal)) {
                 $merged[$key] = $storedVal;
             } elseif (is_array($defaultVal) && is_array($storedVal)) {
                 $merged[$key] = array_merge($defaultVal, $storedVal);
@@ -397,13 +402,20 @@ class StorefrontContentService
         // 2. Header
         if (isset($input['header']) && is_array($input['header'])) {
             $h = $input['header'];
+            $showLogo = array_key_exists('show_logo', $h) ? !empty($h['show_logo']) : true;
+            $showName = array_key_exists('show_store_name', $h) ? !empty($h['show_store_name']) : true;
+            if (!$showLogo && !$showName) {
+                $showName = true;
+            }
             $out['header'] = [
-                'store_name'   => self::cleanText($h['store_name'] ?? '', 80, $defaults['header']['store_name']),
-                'logo'         => self::cleanUrl($h['logo'] ?? ''),
-                'logo_alt'     => self::cleanText($h['logo_alt'] ?? '', 120),
-                'show_search'  => !empty($h['show_search']),
-                'show_loyalty' => !empty($h['show_loyalty']),
-                'sticky'       => !empty($h['sticky']),
+                'store_name'      => self::cleanText($h['store_name'] ?? '', 80, $defaults['header']['store_name']),
+                'show_logo'       => $showLogo,
+                'show_store_name' => $showName,
+                'logo'            => self::cleanUrl($h['logo'] ?? ''),
+                'logo_alt'        => self::cleanText($h['logo_alt'] ?? '', 120),
+                'show_search'     => !empty($h['show_search']),
+                'show_loyalty'    => !empty($h['show_loyalty']),
+                'sticky'          => !empty($h['sticky']),
             ];
         }
 
@@ -560,6 +572,35 @@ class StorefrontContentService
                 'notif_accept_label'  => self::cleanText($w['notif_accept_label'] ?? '', 30, 'Allow'),
                 'notif_dismiss_label' => self::cleanText($w['notif_dismiss_label'] ?? '', 30, 'Not now'),
             ];
+        }
+
+        // 8b. Custom Dynamic Banners (up to 6, each with customizable placement)
+        if (isset($input['custom_banners']) && is_array($input['custom_banners'])) {
+            $allowedPlacements = ['after_hero', 'after_categories', 'after_products', 'after_promo', 'after_reviews'];
+            $banners = [];
+            foreach (array_slice($input['custom_banners'], 0, 6) as $idx => $b) {
+                if (!is_array($b)) continue;
+                $placement = in_array($b['placement'] ?? '', $allowedPlacements, true) ? $b['placement'] : 'after_categories';
+                $focal = trim((string) ($b['focal_point'] ?? '50% 50%'));
+                if (!preg_match('/^\d{1,3}%\s+\d{1,3}%$/', $focal)) {
+                    $focal = '50% 50%';
+                }
+                $banners[] = [
+                    'id'          => self::cleanText($b['id'] ?? ('banner-' . ($idx + 1)), 40, 'banner-' . ($idx + 1)),
+                    'enabled'     => !empty($b['enabled']),
+                    'placement'   => $placement,
+                    'eyebrow'     => self::cleanText($b['eyebrow'] ?? '', 60),
+                    'headline'    => self::cleanText($b['headline'] ?? '', 120),
+                    'subtext'     => self::cleanText($b['subtext'] ?? '', 220),
+                    'cta_label'   => self::cleanText($b['cta_label'] ?? '', 40),
+                    'cta_link'    => self::cleanUrl($b['cta_link'] ?? '#store-products-anchor') ?: '#store-products-anchor',
+                    'image'       => self::cleanUrl($b['image'] ?? ''),
+                    'image_alt'   => self::cleanText($b['image_alt'] ?? '', 140),
+                    'focal_point' => $focal,
+                    'bg_color'    => self::cleanHexColor($b['bg_color'] ?? ''),
+                ];
+            }
+            $out['custom_banners'] = $banners;
         }
 
         // 9. Section Order & Visibility

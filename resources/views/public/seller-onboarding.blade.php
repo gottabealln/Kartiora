@@ -100,7 +100,7 @@
                 </div>
             <?php endif; ?>
 
-            <form method="POST" action="seller-onboarding.php">
+            <form method="POST" action="/seller-onboarding">
                 <input type="hidden" name="_token" value="<?= csrf_token() ?>">
 
                 <div class="row g-3 mb-3">

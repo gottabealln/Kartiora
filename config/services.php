@@ -24,6 +24,15 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // Payment gateway: 'sandbox' (trial, no real money) or 'razorpay' (set keys below, then PAYMENT_DRIVER=razorpay)
+    'payments' => [
+        'driver'  => env('PAYMENT_DRIVER', 'sandbox'),
+        'razorpay' => [
+            'key_id'     => env('RAZORPAY_KEY_ID'),
+            'key_secret' => env('RAZORPAY_KEY_SECRET'),
+        ],
+    ],
+
     'resend' => [
         'key' => env('RESEND_KEY'),
     ],

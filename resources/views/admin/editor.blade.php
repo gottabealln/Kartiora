@@ -301,6 +301,16 @@
                 <i class="bi bi-chevron-down"></i>
             </button>
             <div class="sfe-acc-body">
+                <div class="d-flex flex-wrap gap-3 mb-2 pb-2 border-bottom">
+                    <div class="form-check form-switch mb-0">
+                        <input class="form-check-input" type="checkbox" id="hdrShowLogo">
+                        <label class="form-check-label small fw-semibold" for="hdrShowLogo">Show Logo</label>
+                    </div>
+                    <div class="form-check form-switch mb-0">
+                        <input class="form-check-input" type="checkbox" id="hdrShowStoreName">
+                        <label class="form-check-label small fw-semibold" for="hdrShowStoreName">Show Store Name</label>
+                    </div>
+                </div>
                 <div class="mb-2">
                     <label class="sfe-label" for="hdrStoreName">Store Name Display</label>
                     <input type="text" class="form-control form-control-sm" id="hdrStoreName" maxlength="80">
@@ -461,6 +471,21 @@
                         </button>
                     </div>
                 </div>
+            </div>
+        </section>
+
+        <!-- 6b. Custom Dynamic Banners -->
+        <section class="sfe-acc-item" data-section="custom_banners">
+            <button type="button" class="sfe-acc-btn">
+                <span><i class="bi bi-megaphone-fill me-2 text-primary"></i>Custom Offer Banners</span>
+                <i class="bi bi-chevron-down"></i>
+            </button>
+            <div class="sfe-acc-body">
+                <p class="small text-muted mb-2">Add custom offer or promo banners and choose exactly where each banner appears on your storefront.</p>
+                <div id="customBannersList"></div>
+                <button type="button" class="btn btn-sm btn-outline-primary w-100" id="btnAddCustomBanner">
+                    <i class="bi bi-plus-lg me-1"></i>Add Offer Banner (max 6)
+                </button>
             </div>
         </section>
 
@@ -752,6 +777,8 @@
         $('annColor').value = a.text_color || '';
 
         const h = state.header || {};
+        $('hdrShowLogo').checked = h.show_logo !== false;
+        $('hdrShowStoreName').checked = h.show_store_name !== false;
         $('hdrStoreName').value = h.store_name || '';
         $('hdrLogoPreview').src = h.logo || 'https://placehold.co/100x100/EEF3FF/2563EB?text=Logo';
         $('hdrLogoAlt').value = h.logo_alt || '';
@@ -807,6 +834,7 @@
         $('wdgNotifDismiss').value = w.notif_dismiss_label || '';
 
         renderSectionOrder();
+        renderCustomBanners();
         renderVersions();
     }
 
@@ -826,6 +854,24 @@
     bindInput('annColor', v => state.announcement.text_color = v);
 
     bindInput('hdrStoreName', v => state.header.store_name = v);
+    $('hdrShowLogo').addEventListener('change', (e) => {
+        if (!e.target.checked && !$('hdrShowStoreName').checked) {
+            e.target.checked = true;
+            notify('At least one of Logo or Store Name must stay enabled.');
+            return;
+        }
+        state.header.show_logo = e.target.checked;
+        markDirty(true);
+    });
+    $('hdrShowStoreName').addEventListener('change', (e) => {
+        if (!e.target.checked && !$('hdrShowLogo').checked) {
+            e.target.checked = true;
+            notify('At least one of Logo or Store Name must stay enabled.');
+            return;
+        }
+        state.header.show_store_name = e.target.checked;
+        markDirty(true);
+    });
     bindInput('hdrLogoAlt', v => state.header.logo_alt = v);
     bindInput('hdrShowSearch', v => state.header.show_search = v);
     bindInput('hdrShowLoyalty', v => state.header.show_loyalty = v);
@@ -1067,6 +1113,119 @@
             source: 'all', category: '', product_ids: [], limit: 8, swipe_label: 'Swipe →'
         });
         renderProductSections();
+        markDirty(true);
+    });
+
+    // Render Custom Dynamic Banners
+    function renderCustomBanners() {
+        const wrap = $('customBannersList');
+        if (!wrap) return;
+        wrap.innerHTML = '';
+        if (!Array.isArray(state.custom_banners)) state.custom_banners = [];
+        const list = state.custom_banners;
+        if (!list.length) {
+            wrap.innerHTML = '<div class="small text-muted mb-2">No custom banners yet. Click below to add an offer banner anywhere on your page.</div>';
+        }
+        list.forEach((b, idx) => {
+            const card = document.createElement('div');
+            card.className = 'sfe-subcard';
+            card.innerHTML = `
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div class="form-check form-switch mb-0">
+                        <input class="form-check-input" type="checkbox" ${b.enabled ? 'checked' : ''} data-btoggle="${idx}">
+                        <label class="form-check-label small fw-bold">Banner ${idx + 1}</label>
+                    </div>
+                    <div class="btn-group btn-group-sm">
+                        <button type="button" class="btn btn-outline-secondary py-0 px-1" data-bup="${idx}" ${idx === 0 ? 'disabled' : ''} aria-label="Move banner up"><i class="bi bi-arrow-up"></i></button>
+                        <button type="button" class="btn btn-outline-secondary py-0 px-1" data-bdown="${idx}" ${idx === list.length - 1 ? 'disabled' : ''} aria-label="Move banner down"><i class="bi bi-arrow-down"></i></button>
+                        <button type="button" class="btn btn-outline-danger py-0 px-1" data-bdel="${idx}" aria-label="Delete banner"><i class="bi bi-trash"></i></button>
+                    </div>
+                </div>
+                <div class="mb-1">
+                    <label class="sfe-label">Place Under</label>
+                    <select class="form-select form-select-sm" data-bf="placement">
+                        <option value="after_hero" ${b.placement === 'after_hero' ? 'selected' : ''}>Under Hero Banner</option>
+                        <option value="after_categories" ${b.placement === 'after_categories' ? 'selected' : ''}>Under Categories</option>
+                        <option value="after_products" ${b.placement === 'after_products' ? 'selected' : ''}>Under Products Grid</option>
+                        <option value="after_promo" ${b.placement === 'after_promo' ? 'selected' : ''}>Under Offers / Deal Block</option>
+                        <option value="after_reviews" ${b.placement === 'after_reviews' ? 'selected' : ''}>Under Customer Reviews</option>
+                    </select>
+                </div>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <img class="sfe-img-thumb" style="width:44px;height:44px;" src="${b.image || 'https://placehold.co/100x100/EEF3FF/2563EB?text=Banner'}" alt="">
+                    <button type="button" class="btn btn-sm btn-outline-primary flex-grow-1" data-bpick="${idx}">
+                        <i class="bi bi-image me-1"></i>Banner Image (optional)
+                    </button>
+                </div>
+                <input type="text" class="form-control form-control-sm mb-1" data-bf="eyebrow" value="${esc(b.eyebrow)}" placeholder="Badge (e.g. FLASH SALE · 30% OFF)">
+                <input type="text" class="form-control form-control-sm mb-1" data-bf="headline" value="${esc(b.headline)}" placeholder="Banner Headline">
+                <input type="text" class="form-control form-control-sm mb-1" data-bf="subtext" value="${esc(b.subtext)}" placeholder="Short offer details">
+                <div class="row g-1 mb-1">
+                    <div class="col-5"><input type="text" class="form-control form-control-sm" data-bf="cta_label" value="${esc(b.cta_label)}" placeholder="Button Label"></div>
+                    <div class="col-7"><input type="text" class="form-control form-control-sm" data-bf="cta_link" value="${esc(b.cta_link)}" placeholder="Redirect URL"></div>
+                </div>
+                <div class="row g-1">
+                    <div class="col-7">
+                        <select class="form-select form-select-sm" data-bqlink="${idx}">
+                            <option value="">Quick pick redirect…</option>
+                            <option value="#store-products-anchor">Products Section</option>
+                            <option value="/store/{{ urlencode($vendor['subdomain'] ?? '') }}/categories">All Categories</option>
+                            ${ALL_PRODUCTS.map(pr => `<option value="/store/{{ urlencode($vendor['subdomain'] ?? '') }}/product/${pr.id}">Product: ${esc(pr.name)}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="col-5">
+                        <input type="text" class="form-control form-control-sm" data-bf="bg_color" value="${esc(b.bg_color)}" placeholder="Bg #003B95">
+                    </div>
+                </div>
+            `;
+            card.querySelector('[data-btoggle]').addEventListener('change', (e) => { b.enabled = e.target.checked; markDirty(true); });
+            card.querySelectorAll('[data-bf]').forEach(el => {
+                el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => { b[el.dataset.bf] = el.value; markDirty(true); });
+            });
+            card.querySelector('[data-bqlink]').addEventListener('change', (e) => {
+                if (!e.target.value) return;
+                b.cta_link = e.target.value;
+                card.querySelector('[data-bf="cta_link"]').value = e.target.value;
+                e.target.value = '';
+                markDirty(true);
+            });
+            card.querySelector('[data-bup]').addEventListener('click', () => {
+                if (idx > 0) { [list[idx - 1], list[idx]] = [list[idx], list[idx - 1]]; renderCustomBanners(); markDirty(true); }
+            });
+            card.querySelector('[data-bdown]').addEventListener('click', () => {
+                if (idx < list.length - 1) { [list[idx + 1], list[idx]] = [list[idx], list[idx + 1]]; renderCustomBanners(); markDirty(true); }
+            });
+            card.querySelector('[data-bdel]').addEventListener('click', () => {
+                list.splice(idx, 1); renderCustomBanners(); markDirty(true);
+            });
+            card.querySelector('[data-bpick]').addEventListener('click', () => {
+                openImageModal({ url: b.image || '', alt: b.image_alt || '', focal: b.focal_point || '50% 50%', hint: 'Offer Banner: 1200×400 wide recommended' }, (res) => {
+                    b.image = res.url; b.image_alt = res.alt; b.focal_point = res.focal; renderCustomBanners(); markDirty(true);
+                });
+            });
+            wrap.appendChild(card);
+        });
+        $('btnAddCustomBanner').disabled = list.length >= 6;
+    }
+
+    $('btnAddCustomBanner')?.addEventListener('click', () => {
+        if (!Array.isArray(state.custom_banners)) state.custom_banners = [];
+        if (state.custom_banners.length >= 6) return;
+        state.custom_banners.push({
+            id: 'banner-' + Date.now(),
+            enabled: true,
+            placement: 'after_categories',
+            eyebrow: 'FLASH OFFER',
+            headline: 'Flat 20% Off This Weekend',
+            subtext: 'Limited-time savings on our most popular picks.',
+            cta_label: 'Shop Offer →',
+            cta_link: '#store-products-anchor',
+            image: '',
+            image_alt: 'Offer banner',
+            focal_point: '50% 50%',
+            bg_color: ''
+        });
+        renderCustomBanners();
         markDirty(true);
     });
 
