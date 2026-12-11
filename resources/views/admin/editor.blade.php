@@ -1168,25 +1168,40 @@
     }
 
     // Live Preview (debounced POST to real storefront renderer)
+    let previewAbort = null;
     function schedulePreview() {
         clearTimeout(previewTimer);
-        previewTimer = setTimeout(refreshPreview, 320);
+        previewTimer = setTimeout(refreshPreview, 250);
     }
 
     async function refreshPreview() {
+        if (previewAbort) previewAbort.abort();
+        previewAbort = new AbortController();
         $('sfePreviewLoader').classList.add('show');
         try {
             const res = await fetch('/admin/editor/preview' + (IS_DEMO ? '?preview=demo' : ''), {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': CSRF },
+                credentials: 'same-origin',
+                signal: previewAbort.signal,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': CSRF,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
                 body: JSON.stringify({ content: state, ui_theme: currentTheme })
             });
             if (res.ok) {
                 const html = await res.text();
-                $('sfePreviewFrame').srcdoc = html;
+                const frame = $('sfePreviewFrame');
+                frame.srcdoc = html;
+            } else {
+                notify('Preview failed (HTTP ' + res.status + '). Please refresh the page.');
             }
         } catch (e) {
-            console.error('Preview error', e);
+            if (e.name !== 'AbortError') {
+                console.error('Preview error', e);
+                notify('Could not refresh live preview.');
+            }
         } finally {
             $('sfePreviewLoader').classList.remove('show');
         }

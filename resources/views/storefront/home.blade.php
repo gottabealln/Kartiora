@@ -150,14 +150,15 @@
 
                             <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
                                 <h1 class="fw-bold mb-0" style="font-size: clamp(1.5rem, 2.5vw, 2.2rem);">
-                                    {{ $vendor['name'] }}
+                                    {{ $classicStoreName }}
                                 </h1>
                                     
                             </div>
 
-                            @if(!empty($vendor['tagline']))
+                            @php $classicSubline = !empty($sfFirstSlide['subheadline']) ? $sfFirstSlide['subheadline'] : ($vendor['tagline'] ?? ''); @endphp
+                            @if(!empty($classicSubline))
                                 <p class="fw-semibold text-gv-blue mb-1" style="font-size: 0.96rem;">
-                                    {{ $vendor['tagline'] }}
+                                    {{ $classicSubline }}
                                 </p>
                             @endif
 
