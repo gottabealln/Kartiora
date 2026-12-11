@@ -41,7 +41,7 @@ class StorefrontEditorController extends Controller
         }
 
         $vendor   = $vendorModel->toArray();
-        $products = Product::where('vendor_id', $vendorModel->id)->where('is_active', 1)->orderByDesc('id')->get()->toArray();
+        $products = Product::where('vendor_id', $vendorModel->id)->where('is_active', true)->orderByDesc('id')->get()->toArray();
         $draft    = StorefrontContentService::getDraft($vendorModel, $products);
         $row      = StorefrontContent::where('vendor_id', $vendorModel->id)->first();
         $versions = StorefrontContentService::listVersions($vendorModel);
@@ -73,7 +73,7 @@ class StorefrontEditorController extends Controller
             return response()->json(['error' => 'Unauthorized'], 401);
         }
 
-        $products = Product::where('vendor_id', $vendorModel->id)->where('is_active', 1)->orderByDesc('id')->get()->toArray();
+        $products = Product::where('vendor_id', $vendorModel->id)->where('is_active', true)->orderByDesc('id')->get()->toArray();
         $row      = StorefrontContent::where('vendor_id', $vendorModel->id)->first();
 
         return response()->json([
@@ -105,7 +105,7 @@ class StorefrontEditorController extends Controller
             return response()->json(['ok' => false, 'error' => 'Invalid content payload.'], 422);
         }
 
-        $products = Product::where('vendor_id', $vendorModel->id)->where('is_active', 1)->orderByDesc('id')->get()->toArray();
+        $products = Product::where('vendor_id', $vendorModel->id)->where('is_active', true)->orderByDesc('id')->get()->toArray();
         $saved    = StorefrontContentService::saveDraft($vendorModel, $payload, $products);
 
         return response()->json([
@@ -132,7 +132,7 @@ class StorefrontEditorController extends Controller
         $uiTheme = $request->input('ui_theme');
         $label   = $request->input('label');
 
-        $products = Product::where('vendor_id', $vendorModel->id)->where('is_active', 1)->orderByDesc('id')->get()->toArray();
+        $products = Product::where('vendor_id', $vendorModel->id)->where('is_active', true)->orderByDesc('id')->get()->toArray();
         $result   = StorefrontContentService::publish(
             $vendorModel,
             is_array($payload) ? $payload : null,
@@ -164,7 +164,7 @@ class StorefrontEditorController extends Controller
             return response()->json(['ok' => false, 'error' => 'Unauthorized'], 401);
         }
 
-        $products = Product::where('vendor_id', $vendorModel->id)->where('is_active', 1)->orderByDesc('id')->get()->toArray();
+        $products = Product::where('vendor_id', $vendorModel->id)->where('is_active', true)->orderByDesc('id')->get()->toArray();
         $draft    = StorefrontContentService::discardDraft($vendorModel, $products);
 
         return response()->json(['ok' => true, 'draft' => $draft]);
@@ -183,7 +183,7 @@ class StorefrontEditorController extends Controller
             return response()->json(['ok' => false, 'error' => 'Unauthorized'], 401);
         }
 
-        $products = Product::where('vendor_id', $vendorModel->id)->where('is_active', 1)->orderByDesc('id')->get()->toArray();
+        $products = Product::where('vendor_id', $vendorModel->id)->where('is_active', true)->orderByDesc('id')->get()->toArray();
         $draft    = StorefrontContentService::revertToDefault($vendorModel, $products);
 
         return response()->json(['ok' => true, 'draft' => $draft]);
@@ -202,7 +202,7 @@ class StorefrontEditorController extends Controller
             return response()->json(['ok' => false, 'error' => 'Unauthorized'], 401);
         }
 
-        $products = Product::where('vendor_id', $vendorModel->id)->where('is_active', 1)->orderByDesc('id')->get()->toArray();
+        $products = Product::where('vendor_id', $vendorModel->id)->where('is_active', true)->orderByDesc('id')->get()->toArray();
         $restored = StorefrontContentService::restoreVersion($vendorModel, $versionId, $products);
 
         if (!$restored) {
@@ -301,7 +301,7 @@ class StorefrontEditorController extends Controller
             $savedPath = '/' . $subDir . '/' . $fileName;
         }
 
-        $products = Product::where('vendor_id', $vendorModel->id)->where('is_active', 1)->orderByDesc('id')->get()->toArray();
+        $products = Product::where('vendor_id', $vendorModel->id)->where('is_active', true)->orderByDesc('id')->get()->toArray();
 
         return response()->json([
             'ok'    => true,
@@ -321,7 +321,7 @@ class StorefrontEditorController extends Controller
         }
 
         $vendor   = $vendorModel->toArray();
-        $products = Product::where('vendor_id', $vendorModel->id)->where('is_active', 1)->orderByDesc('id')->get()->toArray();
+        $products = Product::where('vendor_id', $vendorModel->id)->where('is_active', true)->orderByDesc('id')->get()->toArray();
         $defaults = StorefrontContentService::defaultsForVendor($vendor, $products);
 
         $rawContent = $request->input('content');
