@@ -693,9 +693,11 @@
 
                 dots.forEach((d) => d.addEventListener('click', () => { goToSlide(Number(d.dataset.slideDot)); resetTimer(); }));
 
-                let timer = setInterval(() => goToSlide(curSlide + 1), 4000);
-                function resetTimer() { clearInterval(timer); timer = setInterval(() => goToSlide(curSlide + 1), 4000); }
-                heroEl?.addEventListener('mouseenter', () => clearInterval(timer));
+                const autoPlayOn = {{ ($sfHero['autoplay'] ?? true) !== false ? 'true' : 'false' }};
+                const autoPlayMs = {{ max(2000, min(12000, (int) ($sfHero['autoplay_ms'] ?? 4500))) }};
+                let timer = autoPlayOn ? setInterval(() => goToSlide(curSlide + 1), autoPlayMs) : null;
+                function resetTimer() { if (!autoPlayOn) return; clearInterval(timer); timer = setInterval(() => goToSlide(curSlide + 1), autoPlayMs); }
+                heroEl?.addEventListener('mouseenter', () => { if (timer) clearInterval(timer); });
                 heroEl?.addEventListener('mouseleave', () => resetTimer());
             }
         })();

@@ -893,16 +893,36 @@
                 <input type="text" class="form-control form-control-sm mb-1" data-field="eyebrow" value="${esc(s.eyebrow)}" placeholder="Eyebrow / Badge (e.g. NEW DROP)">
                 <input type="text" class="form-control form-control-sm mb-1" data-field="headline" value="${esc(s.headline)}" placeholder="Headline">
                 <input type="text" class="form-control form-control-sm mb-1" data-field="subheadline" value="${esc(s.subheadline)}" placeholder="Subheadline">
-                <div class="row g-1">
-                    <div class="col-6"><input type="text" class="form-control form-control-sm" data-field="cta_label" value="${esc(s.cta_label)}" placeholder="CTA Label"></div>
-                    <div class="col-6"><input type="text" class="form-control form-control-sm" data-field="cta_link" value="${esc(s.cta_link)}" placeholder="CTA Link"></div>
+                <div class="row g-1 mb-1">
+                    <div class="col-5"><input type="text" class="form-control form-control-sm" data-field="cta_label" value="${esc(s.cta_label)}" placeholder="Button Label"></div>
+                    <div class="col-7"><input type="text" class="form-control form-control-sm" data-field="cta_link" value="${esc(s.cta_link)}" placeholder="Redirect URL or #anchor"></div>
                 </div>
+                <select class="form-select form-select-sm" data-quick-link="${idx}" aria-label="Quick redirect target">
+                    <option value="">Quick pick redirect target…</option>
+                    <option value="#store-products-anchor">Products Section (#store-products-anchor)</option>
+                    <option value="/store/{{ urlencode($vendor['subdomain'] ?? '') }}/categories">All Categories Page</option>
+                    <option value="/store/{{ urlencode($vendor['subdomain'] ?? '') }}/products">All Products Page</option>
+                    ${ALL_PRODUCTS.map(pr => {
+                        const orig = parseFloat(pr.original_price || 0);
+                        const prc = parseFloat(pr.price || 0);
+                        const pct = (orig > prc && orig > 0) ? Math.round(((orig - prc) / orig) * 100) : 0;
+                        const tag = pct > 0 ? ` (${pct}% OFF)` : '';
+                        return `<option value="/store/{{ urlencode($vendor['subdomain'] ?? '') }}/product/${pr.id}">Product: ${esc(pr.name)}${tag}</option>`;
+                    }).join('')}
+                </select>
             `;
             card.querySelectorAll('[data-field]').forEach(inp => {
                 inp.addEventListener('input', () => {
                     state.hero.slides[idx][inp.dataset.field] = inp.value;
                     markDirty(true);
                 });
+            });
+            card.querySelector('[data-quick-link]')?.addEventListener('change', (e) => {
+                if (!e.target.value) return;
+                state.hero.slides[idx].cta_link = e.target.value;
+                card.querySelector('[data-field="cta_link"]').value = e.target.value;
+                e.target.value = '';
+                markDirty(true);
             });
             card.querySelector('[data-up]')?.addEventListener('click', () => {
                 if (idx > 0) { [slides[idx - 1], slides[idx]] = [slides[idx], slides[idx - 1]]; renderHeroSlides(); markDirty(true); }

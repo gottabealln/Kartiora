@@ -88,6 +88,57 @@ class StorefrontContentService
         $storeEmail = trim((string) (($vendor['contact_email'] ?? '') ?: ($vendor['owner_email'] ?? '')));
         $storePhone = trim((string) (($vendor['whatsapp'] ?? '') ?: ($vendor['phone'] ?? '')));
         $storeAddr  = trim((string) (($vendor['address'] ?? '') ?: $location));
+        $storeSlug  = urlencode((string) ($vendor['subdomain'] ?? ''));
+
+        // Build default hero slides: Slide 1 = Brand Banner, Slides 2-3 = Products on Offer
+        $defaultSlides = [
+            [
+                'id'          => 'slide-1',
+                'eyebrow'     => strtoupper($storeName . ($location !== '' ? ' · ' . $location : '')),
+                'headline'    => 'DESIGN & LIFESTYLE STORE',
+                'subheadline' => $tagline !== '' ? $tagline : 'Curated everyday essentials, crafted for modern living.',
+                'cta_label'   => 'Shop Collection →',
+                'cta_link'    => '#store-products-anchor',
+                'image'       => $bannerUrl,
+                'image_alt'   => $storeName . ' featured banner',
+                'focal_point' => '50% 50%',
+            ],
+        ];
+
+        $offerProducts = array_values(array_filter($products, function ($p) {
+            return !empty($p['image_path'])
+                && !empty($p['original_price'])
+                && (float) $p['original_price'] > (float) ($p['price'] ?? 0);
+        }));
+        if (empty($offerProducts)) {
+            $offerProducts = array_values(array_filter($products, fn ($p) => !empty($p['image_path'])));
+        }
+
+        foreach (array_slice($offerProducts, 0, 2) as $oIdx => $op) {
+            $price = (float) ($op['price'] ?? 0);
+            $orig  = (float) ($op['original_price'] ?? 0);
+            $savePct = ($orig > $price && $orig > 0) ? (int) round((($orig - $price) / $orig) * 100) : 0;
+            $eyebrow = $savePct > 0
+                ? ('SPECIAL OFFER · SAVE ' . $savePct . '%')
+                : ('FEATURED DROP · ' . strtoupper((string) ($op['category'] ?? 'COLLECTION')));
+            $priceLine = $savePct > 0
+                ? ('Now ₹' . number_format($price, 0) . ' (was ₹' . number_format($orig, 0) . ')')
+                : ('₹' . number_format($price, 0));
+            $desc = trim((string) ($op['description'] ?? ''));
+            $sub  = $priceLine . ($desc !== '' ? ' · ' . mb_substr($desc, 0, 80) : '');
+
+            $defaultSlides[] = [
+                'id'          => 'slide-offer-' . ($oIdx + 1),
+                'eyebrow'     => $eyebrow,
+                'headline'    => (string) ($op['name'] ?? 'Featured Offer'),
+                'subheadline' => $sub,
+                'cta_label'   => $savePct > 0 ? 'Shop Offer →' : 'View Product →',
+                'cta_link'    => '/store/' . $storeSlug . '/product/' . (int) ($op['id'] ?? 0),
+                'image'       => assetUrl((string) $op['image_path']),
+                'image_alt'   => (string) ($op['name'] ?? 'Offer product'),
+                'focal_point' => '50% 50%',
+            ];
+        }
 
         return [
             'announcement' => [
@@ -111,19 +162,7 @@ class StorefrontContentService
                 'overlay_darkness'   => 45,
                 'text_alignment'     => 'center',
                 'text_color'         => 'auto',
-                'slides'             => [
-                    [
-                        'id'             => 'slide-1',
-                        'eyebrow'        => strtoupper($storeName . ($location !== '' ? ' · ' . $location : '')),
-                        'headline'       => 'DESIGN & LIFESTYLE STORE',
-                        'subheadline'    => $tagline !== '' ? $tagline : 'Curated everyday essentials, crafted for modern living.',
-                        'cta_label'      => 'Shop Collection →',
-                        'cta_link'       => '#store-products-anchor',
-                        'image'          => $bannerUrl,
-                        'image_alt'      => $storeName . ' featured banner',
-                        'focal_point'    => '50% 50%',
-                    ],
-                ],
+                'slides'             => $defaultSlides,
             ],
             'categories' => [
                 'enabled'        => true,
