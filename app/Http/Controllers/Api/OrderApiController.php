@@ -262,26 +262,45 @@ class OrderApiController extends Controller
         }
 
         $buyerId = Auth::guard('buyer')->check() ? (int) Auth::guard('buyer')->id() : null;
+        // Loyalty point deduction is handled atomically inside OrderService::placeOrder()
         $res = OrderService::placeOrder($data, $buyerId);
 
-        // Deduct redeemed loyalty points for this single vendor on successful order
-        if (($res['status'] ?? 500) < 300 && !empty($res['body']['ok']) && !empty($data['redeem_points']) && Auth::guard('buyer')->check()) {
-            $subtotal = $this->computeServerSubtotal($vendorId, $items);
-            $redeem   = $this->computeLoyaltyRedemption($vendorId, $subtotal, (int) $data['redeem_points']);
-            if ($redeem['points'] > 0) {
-                $b = Auth::guard('buyer')->user();
-                LoyaltyService::adjustPoints(
-                    $vendorId,
-                    (string) ($b->name ?? $data['buyer_name'] ?? 'Customer'),
-                    (string) ($b->phone ?? $data['buyer_phone'] ?? ''),
-                    (string) ($b->email ?? $data['buyer_email'] ?? ''),
-                    'redeem',
-                    $redeem['points'],
-                    'Redeemed at checkout (' . ($res['body']['order_code'] ?? '') . ')'
-                );
+        return response()->json($res['body'], $res['status']);
+    }
+
+    /**
+     * POST /api/webhooks/razorpay — Signature-verified Razorpay webhook for payment.captured / payment.failed / refund.processed.
+     */
+    public function razorpayWebhook(Request $request)
+    {
+        $secret = trim((string) env('RAZORPAY_WEBHOOK_SECRET', config('services.payments.razorpay.key_secret', '')));
+        $sig    = (string) $request->header('X-Razorpay-Signature', '');
+        $raw    = (string) $request->getContent();
+
+        if ($secret === '' || $sig === '' || !hash_equals(hash_hmac('sha256', $raw, $secret), $sig)) {
+            return response()->json(['ok' => false, 'error' => 'Invalid webhook signature'], 403);
+        }
+
+        $payload = json_decode($raw, true);
+        $event   = (string) ($payload['event'] ?? '');
+        $payId   = (string) ($payload['payload']['payment']['entity']['id'] ?? '');
+
+        if ($payId !== '') {
+            $order = \App\Models\Order::where('payment_ref', $payId)->first();
+            if ($order) {
+                if ($event === 'payment.captured') {
+                    $order->payment_status = 'paid';
+                    $order->save();
+                } elseif ($event === 'payment.failed') {
+                    $order->payment_status = 'failed';
+                    $order->save();
+                } elseif ($event === 'refund.processed') {
+                    $order->payment_status = 'refunded';
+                    $order->save();
+                }
             }
         }
 
-        return response()->json($res['body'], $res['status']);
+        return response()->json(['ok' => true]);
     }
 }

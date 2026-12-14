@@ -276,8 +276,8 @@
 
                                     <div class="mb-3">
                                         <label class="studio-label"><i class="bi bi-layout-text-window-reverse"></i>Storefront UI Design</label>
-                                        <?php $currUiTheme = in_array($vendor['ui_theme'] ?? 'classic', ['classic', 'editorial', 'boutique'], true) ? $vendor['ui_theme'] : 'classic'; ?>
-                                        <div class="d-flex flex-column gap-2">
+                                        <?php $currUiTheme = in_array($vendor['ui_theme'] ?? 'editorial', ['classic', 'editorial', 'boutique'], true) ? $vendor['ui_theme'] : 'editorial'; ?>
+                                        <div class="d-flex flex-column gap-3">
                                             <?php
                                                 $uiChoices = [
                                                     'classic'   => ['name' => 'Classic Kartiora', 'desc' => 'Cover banner hero, overlapping logo, tabs & full store sections'],
@@ -287,19 +287,19 @@
                                                 foreach ($uiChoices as $tk => $tMeta):
                                                     $isSel = ($currUiTheme === $tk);
                                             ?>
-                                                <label class="d-flex align-items-start justify-content-between gap-2 bg-white border rounded-3 p-2.5 mb-0"
-                                                       style="cursor:pointer;<?= $isSel ? 'border-color:var(--gv-blue)!important;box-shadow:0 0 0 2px rgba(0,59,149,0.12);' : '' ?>">
+                                                <label class="d-flex align-items-start justify-content-between gap-3 bg-white border rounded-4 p-3 mb-0"
+                                                       style="cursor:pointer;transition:all 0.15s ease;<?= $isSel ? 'border-color:var(--gv-blue)!important;background:#F8FAFF!important;box-shadow:0 0 0 3px rgba(0,59,149,0.1);' : '' ?>">
                                                     <div class="d-flex align-items-start gap-2 min-w-0">
                                                         <input type="radio" name="ui_theme" value="<?= h($tk) ?>" class="form-check-input mt-1 flex-shrink-0" <?= $isSel ? 'checked' : '' ?>>
                                                         <div class="min-w-0">
-                                                            <div class="fw-bold small text-dark"><?= h($tMeta['name']) ?></div>
-                                                            <div class="text-muted" style="font-size:0.71rem;line-height:1.3;"><?= h($tMeta['desc']) ?></div>
+                                                            <div class="fw-bold small text-dark mb-1"><?= h($tMeta['name']) ?></div>
+                                                            <div class="text-muted" style="font-size:0.75rem;line-height:1.45;"><?= h($tMeta['desc']) ?></div>
                                                         </div>
                                                     </div>
                                                     <a href="/store/<?= urlencode($vendor['subdomain']) ?>?theme=<?= h($tk) ?>" target="_blank"
-                                                       class="btn btn-sm btn-light border rounded-pill px-2 py-0 flex-shrink-0 fw-semibold"
-                                                       style="font-size:0.7rem;" onclick="event.stopPropagation();">
-                                                        Preview <i class="bi bi-box-arrow-up-right"></i>
+                                                       class="btn btn-sm btn-light border rounded-pill px-3 py-1 flex-shrink-0 fw-semibold"
+                                                       style="font-size:0.74rem;" onclick="event.stopPropagation();">
+                                                        Preview <i class="bi bi-box-arrow-up-right ms-1"></i>
                                                     </a>
                                                 </label>
                                             <?php endforeach; ?>

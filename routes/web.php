@@ -45,12 +45,16 @@ Route::get('/manifest.json', [ManifestController::class, 'show'])->name('manifes
 
 // Public Marketing & Auth Pages
 Route::get('/login', [LandingController::class, 'showLogin'])->name('login');
-Route::post('/login', [LandingController::class, 'handleAuth'])->name('login.post');
+Route::post('/login', [LandingController::class, 'handleAuth'])->middleware('throttle:10,1')->name('login.post');
 Route::get('/logout', [LandingController::class, 'logout'])->name('logout');
 Route::get('/pricing', [PublicPagesController::class, 'pricing'])->name('pricing');
 Route::get('/features', [PublicPagesController::class, 'features'])->name('features');
 Route::get('/how-it-works', [PublicPagesController::class, 'howItWorks'])->name('how-it-works');
 Route::get('/faq', [PublicPagesController::class, 'faq'])->name('faq');
+Route::get('/privacy', fn () => app(PublicPagesController::class)->legal('privacy'))->name('legal.privacy');
+Route::get('/terms', fn () => app(PublicPagesController::class)->legal('terms'))->name('legal.terms');
+Route::get('/refund-policy', fn () => app(PublicPagesController::class)->legal('refund-policy'))->name('legal.refund');
+Route::get('/sitemap.xml', [PublicPagesController::class, 'sitemap'])->name('sitemap');
 Route::get('/demo-builder', [DemoBuilderController::class, 'show'])->name('demo-builder');
 Route::post('/demo-builder', [DemoBuilderController::class, 'handlePost'])->name('demo-builder.post');
 Route::match(['get', 'post'], '/seller-onboarding', [PublicPagesController::class, 'sellerOnboarding'])->name('seller-onboarding');
@@ -105,7 +109,7 @@ Route::prefix('partner/{slug}')->where(['slug' => '[a-zA-Z0-9\-]+'])->group(func
 Route::prefix('reseller')->group(function () {
     Route::get('/', fn () => redirect('/reseller/overview'))->name('reseller.home');
     Route::get('/login', [ResellerAuthController::class, 'showLogin'])->name('reseller.login');
-    Route::post('/login', [ResellerAuthController::class, 'handleAuth'])->name('reseller.login.post');
+    Route::post('/login', [ResellerAuthController::class, 'handleAuth'])->middleware('throttle:10,1')->name('reseller.login.post');
     Route::get('/logout', [ResellerAuthController::class, 'logout'])->name('reseller.logout');
     Route::match(['get', 'post'], '/payment-gateway', [ResellerPaymentController::class, 'handle'])->name('reseller.payment-gateway');
     Route::match(['get', 'post'], '/client-support', [ResellerClientSupportController::class, 'handle'])->name('reseller.client-support');
@@ -119,7 +123,7 @@ Route::prefix('reseller')->group(function () {
 Route::prefix('superadmin')->group(function () {
     Route::get('/', fn () => redirect('/superadmin/overview'))->name('superadmin.home');
     Route::get('/login', [SuperAdminAuthController::class, 'showLogin'])->name('superadmin.login');
-    Route::post('/login', [SuperAdminAuthController::class, 'login'])->name('superadmin.login.post');
+    Route::post('/login', [SuperAdminAuthController::class, 'login'])->middleware('throttle:10,1')->name('superadmin.login.post');
     Route::get('/logout', [SuperAdminAuthController::class, 'logout'])->name('superadmin.logout');
     Route::match(['get', 'post'], '/{section}', [SuperAdminController::class, 'showSection'])
         ->middleware('auth.superadmin')
@@ -128,10 +132,11 @@ Route::prefix('superadmin')->group(function () {
 });
 
 // JSON API Endpoints (same URLs as legacy PHP for zero JS breakage)
-Route::post('/api/place_order.php', [OrderApiController::class, 'placeOrder'])->name('api.place_order.legacy');
-Route::post('/api/place_order', [OrderApiController::class, 'placeOrder'])->name('api.place_order');
-Route::post('/api/order-payment/init', [OrderApiController::class, 'initPayment'])->name('api.order_payment.init');
-Route::post('/api/order-payment/verify', [OrderApiController::class, 'verifyPayment'])->name('api.order_payment.verify');
+Route::post('/api/place_order.php', [OrderApiController::class, 'placeOrder'])->middleware('throttle:30,1')->name('api.place_order.legacy');
+Route::post('/api/place_order', [OrderApiController::class, 'placeOrder'])->middleware('throttle:30,1')->name('api.place_order');
+Route::post('/api/order-payment/init', [OrderApiController::class, 'initPayment'])->middleware('throttle:30,1')->name('api.order_payment.init');
+Route::post('/api/order-payment/verify', [OrderApiController::class, 'verifyPayment'])->middleware('throttle:30,1')->name('api.order_payment.verify');
+Route::post('/api/webhooks/razorpay', [OrderApiController::class, 'razorpayWebhook'])->name('api.webhooks.razorpay');
 Route::match(['get', 'post'], '/api/notifications.php', [NotificationApiController::class, 'handle'])->name('api.notifications.legacy');
 Route::match(['get', 'post'], '/api/notifications', [NotificationApiController::class, 'handle'])->name('api.notifications');
 Route::get('/api/live-sync', [LiveSyncController::class, 'poll'])->name('api.live_sync');

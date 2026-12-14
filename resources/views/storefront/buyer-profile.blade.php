@@ -563,12 +563,61 @@
 
         @elseif($view === 'wishlist')
             <!-- WISHLIST VIEW -->
-            <div class="mp-group-card p-5 text-center">
+            <div id="bpWishlistGrid" class="row g-3 mb-3 d-none"></div>
+            <div id="bpWishlistEmpty" class="mp-group-card p-5 text-center">
                 <i class="bi bi-heart fs-1 text-danger d-block mb-2 opacity-75"></i>
-                <div class="fw-bold mb-1">Your Wishlist</div>
-                <p class="text-muted small mb-3">Save your favorite products while browsing any Kartiora storefront to access them quickly here.</p>
+                <div class="fw-bold mb-1">Your Wishlist is Empty</div>
+                <p class="text-muted small mb-3">Tap the heart icon on any product while browsing to save it here.</p>
                 <a href="{{ $backUrl }}" class="bp-btn-primary text-decoration-none d-inline-block">Explore Products</a>
             </div>
+            <script>
+                (() => {
+                    const slug = @json($storeSlug ?: 'default');
+                    const wishKey = 'kartiora_wishlist_' + slug;
+                    const catalog = @json($storeProducts ?? []);
+                    const byId = new Map(catalog.map(p => [Number(p.id), p]));
+                    const grid = document.getElementById('bpWishlistGrid');
+                    const empty = document.getElementById('bpWishlistEmpty');
+
+                    function renderWishlist() {
+                        let ids = [];
+                        try { ids = JSON.parse(localStorage.getItem(wishKey) || '[]'); } catch (e) {}
+                        const items = Array.isArray(ids) ? ids.map(Number).filter(id => byId.has(id)).map(id => byId.get(id)) : [];
+                        if (!items.length) {
+                            grid.classList.add('d-none');
+                            empty.classList.remove('d-none');
+                            return;
+                        }
+                        empty.classList.add('d-none');
+                        grid.classList.remove('d-none');
+                        grid.innerHTML = items.map(p => `
+                            <div class="col-6 col-md-4">
+                                <div class="bg-white border rounded-4 p-2 h-100 d-flex flex-column shadow-sm position-relative">
+                                    <button type="button" class="btn btn-sm btn-light rounded-circle position-absolute top-0 end-0 m-2 text-danger border"
+                                            data-remove-wish="${p.id}" title="Remove from wishlist" style="width:30px;height:30px;padding:0;">
+                                        <i class="bi bi-heart-fill"></i>
+                                    </button>
+                                    <a href="${p.url}" class="d-block rounded-3 overflow-hidden mb-2" style="aspect-ratio:1;background:#F8FAFC;">
+                                        <img src="${p.image}" alt="" style="width:100%;height:100%;object-fit:cover;">
+                                    </a>
+                                    <a href="${p.url}" class="text-decoration-none text-dark fw-bold small text-truncate mb-1">${p.name}</a>
+                                    <div class="fw-bold small text-primary mb-2">₹${Number(p.price).toLocaleString('en-IN')}</div>
+                                    <a href="${p.url}" class="btn btn-sm btn-outline-primary rounded-pill mt-auto fw-semibold">View Product</a>
+                                </div>
+                            </div>
+                        `).join('');
+                        grid.querySelectorAll('[data-remove-wish]').forEach(btn => {
+                            btn.addEventListener('click', () => {
+                                const rid = Number(btn.dataset.removeWish);
+                                const next = ids.map(Number).filter(x => x !== rid);
+                                localStorage.setItem(wishKey, JSON.stringify(next));
+                                renderWishlist();
+                            });
+                        });
+                    }
+                    renderWishlist();
+                })();
+            </script>
 
         @elseif($view === 'suggestions')
             <!-- KARTIORA SUGGESTS VIEW -->

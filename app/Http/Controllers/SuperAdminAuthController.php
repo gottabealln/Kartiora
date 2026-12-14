@@ -19,13 +19,22 @@ class SuperAdminAuthController extends Controller
 
     public function login(Request $request)
     {
-        $expectedEmail = strtolower(trim((string) config('app.superadmin_email', 'admin@smartb.com')));
-        $expectedPass  = (string) config('app.superadmin_pass', 'superadmin123');
+        $isLocal       = app()->environment('local');
+        $expectedEmail = strtolower(trim((string) config('app.superadmin_email', $isLocal ? 'admin@smartb.com' : '')));
+        $expectedPass  = (string) config('app.superadmin_pass', $isLocal ? 'superadmin123' : '');
+
+        if ($expectedEmail === '' || $expectedPass === '') {
+            return back()->with('error', 'Super Admin credentials are not configured in server environment variables.');
+        }
 
         $email    = strtolower(trim((string) $request->input('email', '')));
         $password = (string) $request->input('password', '');
 
-        if ($email === $expectedEmail && hash_equals($expectedPass, $password)) {
+        $passOk = str_starts_with($expectedPass, '$2y$') || str_starts_with($expectedPass, '$argon2')
+            ? \Illuminate\Support\Facades\Hash::check($password, $expectedPass)
+            : hash_equals($expectedPass, $password);
+
+        if ($email === $expectedEmail && $passOk) {
             $request->session()->regenerate();
             session([
                 'superadmin_auth'  => true,

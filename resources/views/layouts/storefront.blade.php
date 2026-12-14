@@ -25,6 +25,29 @@
     <!-- Storefront Theme -->
     <link href="assets/css/storefront.css?v=20261204d" rel="stylesheet">
     {!! renderVendorThemeStyle($vendor) !!}
+    <style>
+        .sf-wish-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            z-index: 4;
+            width: 32px;
+            height: 32px;
+            border-radius: 999px;
+            border: 0;
+            background: rgba(255, 255, 255, 0.92);
+            color: #475569;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.92rem;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+            cursor: pointer;
+            transition: transform 0.16s ease, color 0.16s ease, background 0.16s ease;
+        }
+        .sf-wish-btn:hover { transform: scale(1.08); color: #EF4444; background: #FFFFFF; }
+        .sf-wish-btn.is-wished { color: #EF4444; background: #FFF1F2; }
+    </style>
     @php
         $resolvedUiTheme = in_array(request('theme'), ['classic', 'editorial', 'boutique'], true)
             ? request('theme')
@@ -134,7 +157,7 @@
     @if(empty($isEditorPreview))
         <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
     @endif
-    <script src="assets/js/storefront.js?v=20261214e"></script>
+    <script src="assets/js/storefront.js?v=20261214f"></script>
     <script src="assets/js/pwa-install.js"></script>
     <script src="assets/js/store-notifications.js?v=3"></script>
     @stack('scripts')

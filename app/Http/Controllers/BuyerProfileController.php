@@ -8,6 +8,7 @@ use App\Models\LoyaltyTransaction;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\PlatformOffer;
+use App\Models\Product;
 use App\Models\Vendor;
 use App\Services\LoyaltyService;
 use Illuminate\Http\Request;
@@ -126,7 +127,24 @@ class BuyerProfileController extends Controller
         // Standalone seller isolation: never list other stores on a seller's storefront
         $suggestedStores = [];
 
+        $storeProducts = [];
+        if ($activeVid > 0) {
+            $storeProducts = Product::where('vendor_id', $activeVid)
+                ->where('is_active', true)
+                ->orderByDesc('id')
+                ->get()
+                ->map(fn ($p) => [
+                    'id'    => (int) $p->id,
+                    'name'  => (string) $p->name,
+                    'price' => (float) $p->price,
+                    'image' => assetUrl((string) $p->image_path) ?: 'https://placehold.co/300x300/EEF4FF/003B95?text=Item',
+                    'url'   => '/store/' . urlencode($storeSlug) . '/product/' . (int) $p->id,
+                ])
+                ->all();
+        }
+
         return view('storefront.buyer-profile', [
+            'storeProducts'      => $storeProducts,
             'storeSlug'          => $storeSlug,
             'view'               => $view,
             'backUrl'            => $storeSlug !== '' ? '/store/' . urlencode($storeSlug) : '/login',

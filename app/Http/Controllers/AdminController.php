@@ -392,7 +392,7 @@ class AdminController extends Controller
                 'response_time'  => trim((string) $request->input('response_time', '')),
                 'theme_primary'  => ThemeService::sanitizeHexColor($request->input('theme_primary'), '#003B95'),
                 'theme_accent'   => ThemeService::sanitizeHexColor($request->input('theme_accent'), '#FF7A00'),
-                'ui_theme'       => in_array($request->input('ui_theme'), ['classic', 'editorial', 'boutique'], true) ? $request->input('ui_theme') : 'classic',
+                'ui_theme'       => in_array($request->input('ui_theme'), ['classic', 'editorial', 'boutique'], true) ? $request->input('ui_theme') : 'editorial',
                 'layout_order'   => trim((string) $request->input('layout_order', 'products,offers_banner,highlights,policies,reviews')),
                 'logo_path'      => $logoPath,
                 'banner_path'    => $bannerPath,

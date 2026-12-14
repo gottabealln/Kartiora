@@ -321,6 +321,10 @@
                     <i class="bi bi-search fs-6"></i>
                 </button>
                 @endif
+                <a href="buyer-profile?store={{ urlencode($vendor['subdomain']) }}&view=wishlist" class="btn btn-sm border-0 p-1 text-dark position-relative" aria-label="Wishlist" title="Wishlist">
+                    <i class="bi bi-heart fs-6"></i>
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none" style="font-size:0.58rem;" data-wish-count>0</span>
+                </a>
                 <button type="button" class="bq-cart-pill" data-bs-toggle="offcanvas" data-bs-target="#cartDrawer" aria-label="Cart">
                     <i class="bi bi-bag"></i>
                     <span id="cartBadge">0</span>
@@ -434,6 +438,7 @@
                              data-name="{{ strtolower($p['name'] . ' ' . $p['category']) }}">
                         <a href="store/{{ urlencode($vendor['subdomain']) }}/product/{{ (int)$p['id'] }}" class="bq-prod-img text-decoration-none">
                             <img src="{{ $pImg }}" alt="{{ $p['name'] }}" loading="lazy">
+                            <button type="button" class="sf-wish-btn" data-wish-id="{{ (int)$p['id'] }}" aria-label="Add to wishlist"><i class="bi bi-heart"></i></button>
                             @if($savePct > 0)
                                 <span class="bq-save-pill">Save {{ $savePct }}%</span>
                             @endif

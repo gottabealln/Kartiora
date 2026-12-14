@@ -12,6 +12,10 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->trustProxies(at: '*');
+        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+        $middleware->validateCsrfTokens(except: [
+            'api/webhooks/razorpay',
+        ]);
         $middleware->alias([
             'auth.seller'     => \App\Http\Middleware\AuthenticateSeller::class,
             'auth.reseller'   => \App\Http\Middleware\AuthenticateReseller::class,

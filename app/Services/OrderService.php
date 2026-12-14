@@ -185,14 +185,31 @@ class OrderService
 
         $orderCode      = self::generateOrderCode();
         $reqRedeemPts   = max(0, (int) ($data['redeem_points'] ?? 0));
+        $paymentRef     = trim((string) ($data['payment_ref'] ?? ''));
+        $paymentStatus  = $paymentRef !== '' ? 'paid' : (strtolower($paymentMethod) === 'cod' ? 'cod' : 'pending');
         $pointsRedeemed = 0;
         $loyaltyDisc    = 0.0;
+        $stockError     = null;
 
         $result = DB::transaction(function () use (
             $vendor, $vendorId, $buyerId, $buyerName, $buyerEmail, $buyerPhone,
-            $shippingAddress, $city, $state, $pincode, $paymentMethod,
-            $resolvedItems, $totalAmount, $orderCode, $reqRedeemPts, &$pointsRedeemed, &$loyaltyDisc
+            $shippingAddress, $city, $state, $pincode, $paymentMethod, $paymentStatus, $paymentRef,
+            $resolvedItems, $totalAmount, $orderCode, $reqRedeemPts, &$pointsRedeemed, &$loyaltyDisc, &$stockError
         ) {
+            // Atomic stock validation & deduction with row-level lock to prevent overselling
+            foreach ($resolvedItems as $ri) {
+                $lockedProd = Product::where('id', $ri['product_id'])
+                    ->where('vendor_id', $vendorId)
+                    ->lockForUpdate()
+                    ->first();
+                if (!$lockedProd || (int) $lockedProd->stock < (int) $ri['quantity']) {
+                    $avail = $lockedProd ? (int) $lockedProd->stock : 0;
+                    $stockError = "Insufficient stock for {$ri['product_name']} (only {$avail} left).";
+                    return null;
+                }
+                $lockedProd->decrement('stock', (int) $ri['quantity']);
+            }
+
             if ($reqRedeemPts > 0) {
                 $lCfg = LoyaltyService::getSettings($vendorId, (string) $vendor->name);
                 $cleanPhone = preg_replace('/\s+/', '', trim($buyerPhone));
@@ -221,6 +238,8 @@ class OrderService
                 'state'            => $state,
                 'pincode'          => $pincode,
                 'payment_method'   => $paymentMethod,
+                'payment_status'   => $paymentStatus,
+                'payment_ref'      => $paymentRef !== '' ? $paymentRef : null,
                 'total_amount'     => $totalAmount,
                 'status'           => 'placed',
                 'tracking_note'    => 'Order received — awaiting seller confirmation' . ($loyaltyDisc > 0 ? (' (Loyalty discount ₹' . number_format($loyaltyDisc, 2) . ' applied)') : ''),
@@ -270,6 +289,10 @@ class OrderService
                 'track_url'        => 'track?order=' . urlencode($orderCode) . '&store=' . urlencode($vendor->subdomain),
             ];
         });
+
+        if ($stockError !== null || $result === null) {
+            return ['status' => 409, 'body' => ['ok' => false, 'error' => $stockError ?: 'Item out of stock.']];
+        }
 
         return ['status' => 200, 'body' => $result];
     }

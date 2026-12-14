@@ -71,6 +71,6 @@
         }
     }
 
-    setInterval(tick, 1000);
+    setInterval(tick, 5000);
     tick();
 })();

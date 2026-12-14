@@ -42,6 +42,63 @@ class PublicPagesController extends Controller
         return view('public.faq');
     }
 
+    public function legal(string $page)
+    {
+        $docs = [
+            'privacy' => [
+                'title' => 'Privacy Policy',
+                'sections' => [
+                    ['heading' => '1. Information We Collect', 'body' => 'We collect account details (name, email, phone, shipping address) and order records strictly required to fulfill orders, process payments, and operate individual seller storefronts.'],
+                    ['heading' => '2. Payment Security', 'body' => 'Online payments are processed securely via Razorpay. We never store raw card numbers or CVV codes on our servers.'],
+                    ['heading' => '3. Store Isolation & Data Rights', 'body' => 'Each seller storefront operates as an isolated tenant. Buyers may request account or order data updates by contacting store support.'],
+                ],
+            ],
+            'terms' => [
+                'title' => 'Terms of Service',
+                'sections' => [
+                    ['heading' => '1. Platform Usage', 'body' => 'Kartiora provides independent eCommerce storefronts for sellers. Each seller is responsible for their product listings, pricing, fulfillment, and GST compliance.'],
+                    ['heading' => '2. Orders & Payments', 'body' => 'Prepaid orders are confirmed only after payment verification. Inventory is reserved atomically at checkout.'],
+                    ['heading' => '3. Acceptable Use', 'body' => 'Fraudulent orders, unauthorized scraping, or misuse of storefront APIs may result in account suspension.'],
+                ],
+            ],
+            'refund-policy' => [
+                'title' => 'Return, Replacement & Refund Policy',
+                'sections' => [
+                    ['heading' => '1. 7-Day Return & Replacement Window', 'body' => 'Eligible delivered orders may be submitted for return or replacement within the store\'s configured return window (default 7 days from delivery) with photo and unboxing video proof.'],
+                    ['heading' => '2. Pickup & Inspection', 'body' => 'Once approved by the seller, the delivery partner picks up the item and returns it to the seller for inspection before replacement dispatch or refund processing.'],
+                    ['heading' => '3. Refund Timelines', 'body' => 'Approved refunds for prepaid orders are issued back to the original payment method within 5–7 business days.'],
+                ],
+            ],
+        ];
+        $doc = $docs[$page] ?? $docs['privacy'];
+        return view('public.legal', $doc);
+    }
+
+    public function sitemap()
+    {
+        $base = rtrim(url('/'), '/');
+        $urls = [
+            $base . '/login',
+            $base . '/pricing',
+            $base . '/features',
+            $base . '/how-it-works',
+            $base . '/faq',
+            $base . '/privacy',
+            $base . '/terms',
+            $base . '/refund-policy',
+        ];
+        foreach (Vendor::where('status', 'active')->pluck('subdomain') as $slug) {
+            $urls[] = $base . '/store/' . urlencode((string) $slug);
+        }
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
+            . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+        foreach ($urls as $u) {
+            $xml .= '  <url><loc>' . htmlspecialchars($u, ENT_XML1) . '</loc></url>' . "\n";
+        }
+        $xml .= '</urlset>';
+        return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+    }
+
     public function sellerOnboarding(Request $request)
     {
         if (empty(session('pending_seller'))) {
@@ -144,7 +201,7 @@ class PublicPagesController extends Controller
                     'billing_cycle'      => $cycle,
                     'plan_price'         => $quote['total'],
                     'status'             => 'active',
-                    'ui_theme'           => 'classic',
+                    'ui_theme'           => 'editorial',
                 ]));
 
                 session()->forget(['pending_seller', 'pending_offer_code']);

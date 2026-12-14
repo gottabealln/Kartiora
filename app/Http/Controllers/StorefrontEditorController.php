@@ -59,7 +59,7 @@ class StorefrontEditorController extends Controller
             'publishedAt'      => $row && $row->published_at ? $row->published_at->format('M j, Y · g:i A') : null,
             'versions'         => $versions,
             'mediaLibrary'     => $media,
-            'uiTheme'          => (string) ($vendor['ui_theme'] ?? 'classic'),
+            'uiTheme'          => (string) ($vendor['ui_theme'] ?: 'editorial'),
         ]);
     }
 
@@ -78,7 +78,7 @@ class StorefrontEditorController extends Controller
 
         return response()->json([
             'ok'                => true,
-            'ui_theme'          => (string) ($vendorModel->ui_theme ?: 'classic'),
+            'ui_theme'          => (string) ($vendorModel->ui_theme ?: 'editorial'),
             'draft'             => StorefrontContentService::getDraft($vendorModel, $products),
             'published_version' => (int) ($row->published_version ?? 0),
             'published_at'      => $row && $row->published_at ? $row->published_at->format('M j, Y · g:i A') : null,
@@ -334,9 +334,9 @@ class StorefrontEditorController extends Controller
             ? StorefrontContentService::validateAndSanitize($rawContent, $defaults)
             : StorefrontContentService::getDraft($vendorModel, $products);
 
-        $uiTheme = (string) $request->input('ui_theme', $vendor['ui_theme'] ?? 'classic');
+        $uiTheme = (string) $request->input('ui_theme', $vendor['ui_theme'] ?: 'editorial');
         if (!in_array($uiTheme, ['classic', 'editorial', 'boutique'], true)) {
-            $uiTheme = 'classic';
+            $uiTheme = 'editorial';
         }
         $vendor['ui_theme'] = $uiTheme;
 

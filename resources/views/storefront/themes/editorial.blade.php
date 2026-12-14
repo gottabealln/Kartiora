@@ -389,6 +389,10 @@
                     <i class="bi bi-search"></i>
                 </button>
                 @endif
+                <a href="buyer-profile?store={{ urlencode($vendor['subdomain']) }}&view=wishlist" class="ed-icon-btn" aria-label="Wishlist" title="Wishlist">
+                    <i class="bi bi-heart"></i>
+                    <span class="ed-cart-badge d-none" data-wish-count>0</span>
+                </a>
                 <button type="button" class="ed-icon-btn" data-bs-toggle="offcanvas" data-bs-target="#cartDrawer" aria-label="Cart">
                     <i class="bi bi-bag"></i>
                     <span id="cartBadge" class="ed-cart-badge">0</span>
@@ -545,6 +549,7 @@
                         <article class="ed-prod-card">
                             <a href="store/{{ urlencode($vendor['subdomain']) }}/product/{{ (int)$p['id'] }}" class="ed-prod-media text-decoration-none">
                                 <img src="{{ $pImg }}" alt="{{ $p['name'] }}" loading="lazy">
+                                <button type="button" class="sf-wish-btn" data-wish-id="{{ (int)$p['id'] }}" aria-label="Add to wishlist"><i class="bi bi-heart"></i></button>
                                 @if($savePct > 0)
                                     <span class="ed-save-badge">Save {{ $savePct }}%</span>
                                 @endif

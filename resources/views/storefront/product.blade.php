@@ -242,6 +242,10 @@
                         <button type="button" id="pdpBuyNowBtn" class="btn btn-gv-primary flex-grow-1 py-2" {{ (int)$product['stock'] <= 0 ? 'disabled' : '' }}>
                             <i class="bi bi-lightning-charge-fill me-1"></i>Buy Now
                         </button>
+
+                        <button type="button" class="btn btn-light border rounded-3 px-3 py-2 flex-shrink-0" data-wish-id="{{ (int)$product['id'] }}" aria-label="Save to Wishlist" title="Save to Wishlist">
+                            <i class="bi bi-heart fs-5"></i>
+                        </button>
                     </div>
 
                     <div class="border-top pt-3 mb-3">

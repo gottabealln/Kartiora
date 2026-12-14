@@ -599,3 +599,51 @@
 
     renderCart();
 })();
+
+// WISHLIST (Per-Store Heart Toggle in localStorage)
+(() => {
+    const wishSlug = window.KARTIORA_STORE_SLUG || 'default';
+    const wishKey  = 'kartiora_wishlist_' + wishSlug;
+    const wishSet  = new Set();
+    try {
+        const saved = JSON.parse(localStorage.getItem(wishKey) || '[]');
+        if (Array.isArray(saved)) saved.forEach(id => wishSet.add(Number(id)));
+    } catch (e) {}
+
+    function syncWishlistUI() {
+        document.querySelectorAll('[data-wish-id]').forEach(btn => {
+            const id = Number(btn.dataset.wishId);
+            const on = wishSet.has(id);
+            btn.classList.toggle('is-wished', on);
+            btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            const ic = btn.querySelector('i');
+            if (ic) {
+                ic.classList.toggle('bi-heart-fill', on);
+                ic.classList.toggle('bi-heart', !on);
+            }
+        });
+        document.querySelectorAll('[data-wish-count]').forEach(el => {
+            el.textContent = String(wishSet.size);
+            el.classList.toggle('d-none', wishSet.size === 0);
+        });
+    }
+
+    document.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-wish-id]');
+        if (!btn) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const id = Number(btn.dataset.wishId);
+        if (!id) return;
+        if (wishSet.has(id)) wishSet.delete(id);
+        else wishSet.add(id);
+        try { localStorage.setItem(wishKey, JSON.stringify(Array.from(wishSet))); } catch (err) {}
+        syncWishlistUI();
+    });
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', syncWishlistUI);
+    } else {
+        syncWishlistUI();
+    }
+})();
