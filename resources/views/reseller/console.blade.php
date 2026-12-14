@@ -1327,5 +1327,6 @@ function extractColorsFromLogo(imgEl) {
         closeBtn?.addEventListener('click', closeSidebar);
         backdrop?.addEventListener('click', closeSidebar);
     </script>
+    <script src="/assets/js/live-sync.js?v=1" data-live-sync="reseller"></script>
 </body>
 </html>

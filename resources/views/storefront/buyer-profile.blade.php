@@ -21,6 +21,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="manifest" href="/manifest.php{{ $storeSlug !== '' ? '?store=' . urlencode($storeSlug) : '' }}">
+    <meta name="theme-color" content="#003B95">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="apple-touch-icon" href="/assets/icons/icon-192.png">
     <title>{{ $pageHeading }} — Kartiora</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -601,11 +605,35 @@
 
         @elseif($view === 'settings')
             <!-- SETTINGS VIEW -->
-            <div class="mp-group-card">
+            <div class="mp-group-card mb-3">
                 <div class="mp-row-item">
-                    <div class="mp-row-left"><i class="bi bi-bell"></i><span>Order &amp; Loyalty Alerts</span></div>
-                    <span class="badge rounded-pill bg-success-subtle text-success">Enabled</span>
+                    <div class="mp-row-left">
+                        <i class="bi bi-download text-primary"></i>
+                        <div>
+                            <div class="fw-semibold">Install App</div>
+                            <div class="text-muted" style="font-size:0.74rem;">Add this store to your home screen for faster access</div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold" id="bpInstallAppBtn" data-pwa-install>
+                        Install
+                    </button>
                 </div>
+
+                <div class="mp-row-item">
+                    <div class="mp-row-left">
+                        <i class="bi bi-bell text-primary"></i>
+                        <div>
+                            <div class="fw-semibold">Allow App Notifications</div>
+                            <div class="text-muted" style="font-size:0.74rem;" id="bpNotifHint">Order updates, return status &amp; loyalty alerts</div>
+                        </div>
+                    </div>
+                    <div class="form-check form-switch mb-0">
+                        <input class="form-check-input" type="checkbox" role="switch" id="bpAllowNotifSwitch" style="width:2.6em;height:1.35em;cursor:pointer;">
+                    </div>
+                </div>
+            </div>
+
+            <div class="mp-group-card">
                 <a href="/buyer-profile?logout=1{{ $storeQuery }}" class="mp-row-item text-danger">
                     <div class="mp-row-left text-danger"><i class="bi bi-box-arrow-right text-danger"></i><span>Sign Out ({{ $buyer['email'] }})</span></div>
                     <i class="bi bi-chevron-right mp-row-chevron"></i>
@@ -752,6 +780,7 @@
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/assets/js/pwa-install.js"></script>
     <script>
         const tL = document.getElementById('tabBuyerLogin');
         const tS = document.getElementById('tabBuyerSignup');
@@ -763,6 +792,40 @@
             document.getElementById('blEmail').value = 'buyer@smartb.com';
             document.getElementById('blPass').value  = 'buyer123';
         });
+
+        // Settings tab: Allow App Notifications toggle
+        const notifSwitch = document.getElementById('bpAllowNotifSwitch');
+        const notifHint   = document.getElementById('bpNotifHint');
+        if (notifSwitch) {
+            const prefKey = 'kartiora_buyer_notifs';
+            const supported = ('Notification' in window);
+            if (!supported) {
+                notifSwitch.disabled = true;
+                if (notifHint) notifHint.textContent = 'Browser notifications are not supported on this device.';
+            } else {
+                const granted = Notification.permission === 'granted' && localStorage.getItem(prefKey) !== 'off';
+                notifSwitch.checked = granted;
+                if (Notification.permission === 'denied' && notifHint) {
+                    notifHint.textContent = 'Blocked in browser settings — allow notifications in site settings.';
+                }
+                notifSwitch.addEventListener('change', async () => {
+                    if (notifSwitch.checked) {
+                        const perm = await Notification.requestPermission();
+                        if (perm === 'granted') {
+                            localStorage.setItem(prefKey, 'on');
+                            if (notifHint) notifHint.textContent = 'Notifications enabled for order & return alerts.';
+                        } else {
+                            notifSwitch.checked = false;
+                            localStorage.setItem(prefKey, 'off');
+                            if (notifHint) notifHint.textContent = 'Permission not granted. Enable in browser site settings.';
+                        }
+                    } else {
+                        localStorage.setItem(prefKey, 'off');
+                        if (notifHint) notifHint.textContent = 'App notifications paused.';
+                    }
+                });
+            }
+        }
     </script>
 </body>
 </html>

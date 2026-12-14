@@ -179,7 +179,13 @@
     document.querySelectorAll('.buy-now-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
             const p = products.find((item) => item.id === Number(btn.dataset.id));
-            if (!p || !bnModal) return;
+            if (!p) return;
+            const slug = window.KARTIORA_STORE_SLUG || '';
+            if (slug) {
+                window.location.href = '/store/' + encodeURIComponent(slug) + '/checkout?product=' + encodeURIComponent(p.id) + '&qty=1';
+                return;
+            }
+            if (!bnModal) return;
             checkoutMode = 'single';
             bnProduct = p;
             resetCheckoutModalUI();
@@ -191,7 +197,16 @@
     });
 
     document.getElementById('checkoutBtn')?.addEventListener('click', () => {
-        if (cart.size === 0 || !bnModal) return;
+        if (cart.size === 0) return;
+        const slug = window.KARTIORA_STORE_SLUG || '';
+        if (slug) {
+            const cartItems = [];
+            cart.forEach((qty, id) => cartItems.push({ id, qty }));
+            try { localStorage.setItem('kartiora_cart_' + slug, JSON.stringify(cartItems)); } catch (e) {}
+            window.location.href = '/store/' + encodeURIComponent(slug) + '/checkout?mode=cart';
+            return;
+        }
+        if (!bnModal) return;
         checkoutMode = 'cart';
         bnProduct = null;
         resetCheckoutModalUI();
@@ -237,9 +252,53 @@
         bnErrorBox?.classList.add('d-none');
 
         try {
-            const resp = await fetch('api/place_order.php', {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
+            const payMethod = String(fd.get('payment_method') || 'cod').toLowerCase();
+            let paymentIntentId = '';
+            let paymentSignature = '';
+
+            // Secure 2-step payment prompt for all prepaid methods (UPI / Card / NetBanking)
+            if (payMethod !== 'cod' && payMethod !== 'cash on delivery') {
+                const initResp = await fetch('/api/order-payment/init', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+                    body: JSON.stringify({ vendor_id: vendorId, payment_method: payMethod, items })
+                });
+                const initData = await initResp.json();
+                if (!initResp.ok || !initData.ok) {
+                    throw new Error(initData.error || 'Could not initialize payment.');
+                }
+
+                const verified = (initData.driver === 'razorpay' && initData.razorpay_order_id)
+                    ? await openRazorpayCheckout({
+                        keyId: initData.razorpay_key_id,
+                        orderId: initData.razorpay_order_id,
+                        amountPaise: initData.amount_paise,
+                        intentId: initData.intent_id,
+                        buyerName: fd.get('buyer_name') || '',
+                        buyerEmail: fd.get('buyer_email') || '',
+                        buyerPhone: fd.get('buyer_phone') || '',
+                        csrfToken
+                    })
+                    : await openDemoPaymentPrompt({
+                        amount: initData.amount,
+                        method: payMethod,
+                        intentId: initData.intent_id,
+                        csrfToken
+                    });
+                paymentIntentId = verified.intent_id;
+                paymentSignature = verified.payment_signature;
+            }
+
+            const resp = await fetch('/api/place_order', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken
+                },
                 body: JSON.stringify({
                     vendor_id: vendorId,
                     buyer_name: fd.get('buyer_name') || '',
@@ -248,7 +307,9 @@
                     shipping_address: fd.get('shipping_address') || '',
                     city: fd.get('city') || '',
                     pincode: fd.get('pincode') || '',
-                    payment_method: fd.get('payment_method') || 'cod',
+                    payment_method: payMethod,
+                    payment_intent_id: paymentIntentId,
+                    payment_signature: paymentSignature,
                     items
                 })
             });
@@ -280,6 +341,198 @@
             }
         }
     });
+
+    window.kartioraRunOrderPayment = async function ({ vendorId, payMethod, items, redeemPoints, buyerName, buyerEmail, buyerPhone, csrfToken }) {
+        if (payMethod === 'cod' || payMethod === 'cash on delivery') {
+            return { intent_id: '', payment_signature: '' };
+        }
+        const initResp = await fetch('/api/order-payment/init', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+            body: JSON.stringify({ vendor_id: vendorId, payment_method: payMethod, items, redeem_points: redeemPoints || 0 })
+        });
+        const initData = await initResp.json();
+        if (!initResp.ok || !initData.ok) {
+            throw new Error(initData.error || 'Could not initialize payment.');
+        }
+        return (initData.driver === 'razorpay' && initData.razorpay_order_id)
+            ? await openRazorpayCheckout({
+                keyId: initData.razorpay_key_id,
+                orderId: initData.razorpay_order_id,
+                amountPaise: initData.amount_paise,
+                intentId: initData.intent_id,
+                buyerName, buyerEmail, buyerPhone, csrfToken
+            })
+            : await openDemoPaymentPrompt({
+                amount: initData.amount,
+                method: payMethod,
+                intentId: initData.intent_id,
+                csrfToken
+            });
+    };
+
+    function openRazorpayCheckout({ keyId, orderId, amountPaise, intentId, buyerName, buyerEmail, buyerPhone, csrfToken }) {
+        return new Promise((resolve, reject) => {
+            if (typeof window.Razorpay === 'undefined') {
+                reject(new Error('Razorpay Checkout failed to load. Please refresh and try again.'));
+                return;
+            }
+            const rzp = new window.Razorpay({
+                key: keyId,
+                amount: amountPaise,
+                currency: 'INR',
+                name: window.KARTIORA_STORE_NAME || 'Kartiora Store',
+                description: 'Storefront Order Payment',
+                order_id: orderId,
+                prefill: {
+                    name: buyerName || '',
+                    email: buyerEmail || '',
+                    contact: buyerPhone || ''
+                },
+                theme: { color: getComputedStyle(document.documentElement).getPropertyValue('--gv-blue').trim() || '#003B95' },
+                modal: {
+                    ondismiss: () => reject(new Error('Payment cancelled. Order was not placed.'))
+                },
+                handler: async (response) => {
+                    try {
+                        const vResp = await fetch('/api/order-payment/verify', {
+                            method: 'POST',
+                            credentials: 'same-origin',
+                            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+                            body: JSON.stringify({
+                                intent_id: intentId,
+                                razorpay_order_id: response.razorpay_order_id,
+                                razorpay_payment_id: response.razorpay_payment_id,
+                                razorpay_signature: response.razorpay_signature
+                            })
+                        });
+                        const vData = await vResp.json();
+                        if (!vResp.ok || !vData.ok) {
+                            reject(new Error(vData.error || 'Payment verification failed.'));
+                            return;
+                        }
+                        resolve(vData);
+                    } catch (err) {
+                        reject(new Error('Could not verify Razorpay payment.'));
+                    }
+                }
+            });
+            rzp.on('payment.failed', (resp) => {
+                reject(new Error(resp?.error?.description || 'Razorpay payment failed.'));
+            });
+            rzp.open();
+        });
+    }
+
+    function openDemoPaymentPrompt({ amount, method, intentId, csrfToken }) {
+        return new Promise((resolve, reject) => {
+            const existing = document.getElementById('kartioraDemoPayOverlay');
+            if (existing) existing.remove();
+
+            const overlay = document.createElement('div');
+            overlay.id = 'kartioraDemoPayOverlay';
+            overlay.style.cssText = 'position:fixed;inset:0;z-index:2050;background:rgba(15,23,42,.68);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;';
+
+            const isCard = method === 'card';
+            const amtFormatted = '₹' + Number(amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+
+            overlay.innerHTML = `
+                <div style="background:#fff;border-radius:20px;max-width:400px;width:100%;padding:22px;box-shadow:0 24px 60px rgba(15,23,42,.28);font-family:inherit;">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="fw-bold" style="font-size:1rem;color:#0F172A;"><i class="bi bi-shield-lock-fill text-success me-1"></i>Secure Payment</span>
+                        <span class="badge rounded-pill" style="background:#FFF2E6;color:#C2410C;font-size:0.68rem;">Demo · Razorpay Ready</span>
+                    </div>
+                    <div class="p-3 rounded-3 mb-3 text-center" style="background:#F4F7FC;border:1px solid #DCE5F4;">
+                        <div class="text-muted" style="font-size:0.74rem;">Total Payable (Server Verified)</div>
+                        <div class="fw-bold fs-4" style="color:var(--gv-blue,#003B95);">${amtFormatted}</div>
+                    </div>
+                    <div id="demoPayErr" class="alert alert-danger py-2 px-3 small d-none mb-2"></div>
+                    ${isCard ? `
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold mb-1">Test Card Number</label>
+                            <input type="text" id="demoPayCard" class="form-control form-control-sm font-monospace" value="4242 4242 4242 4242" placeholder="4242 4242 4242 4242">
+                            <div class="form-text" style="font-size:0.7rem;">Use 4000 0000 0000 0002 to test a declined payment.</div>
+                        </div>
+                    ` : `
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold mb-1">UPI ID (${method.toUpperCase()})</label>
+                            <input type="text" id="demoPayUpi" class="form-control form-control-sm" value="buyer@upi" placeholder="yourname@okaxis">
+                        </div>
+                    `}
+                    <button type="button" id="demoPayConfirmBtn" class="btn btn-primary w-100 rounded-pill fw-bold mb-2" style="background:var(--gv-blue,#003B95);border:0;">
+                        Pay ${amtFormatted} Now
+                    </button>
+                    <button type="button" id="demoPayCancelBtn" class="btn btn-sm btn-light w-100 rounded-pill text-muted">
+                        Cancel Payment
+                    </button>
+                </div>
+            `;
+            document.body.appendChild(overlay);
+
+            const errEl = overlay.querySelector('#demoPayErr');
+            const payBtn = overlay.querySelector('#demoPayConfirmBtn');
+            const cancelBtn = overlay.querySelector('#demoPayCancelBtn');
+
+            cancelBtn.addEventListener('click', () => {
+                showCancelledState(overlay, 'Order Cancelled', 'Payment was cancelled. Your order was not placed.', () => {
+                    overlay.remove();
+                    reject(new Error('Payment cancelled. Order was not placed.'));
+                });
+            });
+
+            payBtn.addEventListener('click', async () => {
+                payBtn.disabled = true;
+                payBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Verifying Payment...';
+                errEl.classList.add('d-none');
+                try {
+                    const vResp = await fetch('/api/order-payment/verify', {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+                        body: JSON.stringify({
+                            intent_id: intentId,
+                            card_number: overlay.querySelector('#demoPayCard')?.value || '',
+                            upi_id: overlay.querySelector('#demoPayUpi')?.value || ''
+                        })
+                    });
+                    const vData = await vResp.json();
+                    if (!vResp.ok || !vData.ok) {
+                        throw new Error(vData.error || 'Payment declined.');
+                    }
+                    overlay.remove();
+                    resolve(vData);
+                } catch (err) {
+                    errEl.textContent = err.message || 'Payment failed.';
+                    errEl.classList.remove('d-none');
+                    payBtn.disabled = false;
+                    payBtn.textContent = 'Pay ' + amtFormatted + ' Now';
+                }
+            });
+        });
+    }
+
+    function showCancelledState(overlay, title, subtitle, onDone) {
+        const card = overlay.firstElementChild;
+        if (!card) { onDone(); return; }
+        card.innerHTML = `
+            <div class="text-center py-2">
+                <div class="kf-cancel-shake d-inline-flex align-items-center justify-content-center mb-2">
+                    <svg width="68" height="68" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+                        <circle cx="28" cy="28" r="25" fill="#FEF2F2"/>
+                        <circle class="kf-circle-err" cx="28" cy="28" r="25" stroke="#EF4444" stroke-width="3" stroke-linecap="round"/>
+                        <path class="kf-x-err" d="M20 20L36 36M36 20L20 36" stroke="#DC2626" stroke-width="3.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <h6 class="fw-bold mb-1" style="color:#991B1B;">${title}</h6>
+                <p class="small text-muted mb-3">${subtitle}</p>
+                <button type="button" id="kfCancelCloseBtn" class="btn btn-sm btn-outline-danger rounded-pill px-4 fw-semibold">
+                    Back to Checkout
+                </button>
+            </div>
+        `;
+        card.querySelector('#kfCancelCloseBtn')?.addEventListener('click', onDone);
+    }
 
     // Quick View Modal
     const qvModalEl = document.getElementById('quickViewModal');

@@ -495,8 +495,9 @@
                         <div class="mb-3">
                             <label class="form-label small fw-semibold mb-1">Payment Method</label>
                             <select name="payment_method" class="form-select form-select-sm rounded-3">
+                                <option value="upi" selected>UPI / GPay / PhonePe (Instant Pay)</option>
+                                <option value="card">Credit / Debit Card</option>
                                 <option value="cod">Cash on Delivery (COD)</option>
-                                <option value="upi">UPI / GPay / PhonePe</option>
                             </select>
                         </div>
                         <div id="pdpErrBox" class="alert alert-danger py-2 px-3 small rounded-3 d-none mb-2"></div>
@@ -628,14 +629,11 @@
         let activeOrderQty = 1;
 
         function openPdpCheckout(orderQty) {
-            activeOrderQty = orderQty;
             const optsText = getSelectedOptionsString();
-            document.getElementById('pdpModalOpts').textContent = optsText;
-            document.getElementById('pdpModalPrice').textContent = `${formatINRJS(productData.price * orderQty)} (Qty: ${orderQty})`;
-            document.getElementById('pdpCheckoutForm').classList.remove('d-none');
-            document.getElementById('pdpSuccessBox').classList.add('d-none');
-            document.getElementById('pdpErrBox').classList.add('d-none');
-            pdpBuyModal.show();
+            window.location.href = '/store/{{ urlencode($vendor['subdomain']) }}/checkout?product='
+                + encodeURIComponent(productData.id)
+                + '&qty=' + encodeURIComponent(orderQty)
+                + (optsText ? '&options=' + encodeURIComponent(optsText) : '');
         }
 
         document.getElementById('pdpAddBtn')?.addEventListener('click', () => {
@@ -660,9 +658,34 @@
             errBox.classList.add('d-none');
 
             try {
-                const resp = await fetch('api/place_order.php', {
+                const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
+                const payMethod = String(fd.get('payment_method') || 'cod').toLowerCase();
+                const items = [{ id: productData.id, qty: activeOrderQty, selected_options: getSelectedOptionsString() }];
+
+                let paymentIntentId = '';
+                let paymentSignature = '';
+                if (payMethod !== 'cod' && payMethod !== 'cash on delivery' && typeof window.kartioraRunOrderPayment === 'function') {
+                    const verified = await window.kartioraRunOrderPayment({
+                        vendorId: {{ (int)$vendor['id'] }},
+                        payMethod,
+                        items,
+                        buyerName: fd.get('buyer_name') || '',
+                        buyerEmail: fd.get('buyer_email') || '',
+                        buyerPhone: fd.get('buyer_phone') || '',
+                        csrfToken
+                    });
+                    paymentIntentId = verified.intent_id || '';
+                    paymentSignature = verified.payment_signature || '';
+                }
+
+                const resp = await fetch('/api/place_order', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'same-origin',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken
+                    },
                     body: JSON.stringify({
                         vendor_id: {{ (int)$vendor['id'] }},
                         buyer_name: fd.get('buyer_name') || '',
@@ -671,8 +694,10 @@
                         shipping_address: fd.get('shipping_address') || '',
                         city: fd.get('city') || '',
                         pincode: fd.get('pincode') || '',
-                        payment_method: fd.get('payment_method') || 'cod',
-                        items: [{ id: productData.id, qty: activeOrderQty, selected_options: getSelectedOptionsString() }]
+                        payment_method: payMethod,
+                        payment_intent_id: paymentIntentId,
+                        payment_signature: paymentSignature,
+                        items
                     })
                 });
                 const data = await resp.json();

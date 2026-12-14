@@ -18,7 +18,9 @@ class BuyerProfileController extends Controller
 {
     public function show(Request $request)
     {
-        $storeSlug = preg_replace('/[^a-z0-9\-]/', '', strtolower(trim((string) $request->query('store', ''))));
+        $storeSlug    = preg_replace('/[^a-z0-9\-]/', '', strtolower(trim((string) $request->query('store', ''))));
+        $activeVendor = $storeSlug !== '' ? Vendor::where('subdomain', $storeSlug)->first() : null;
+        $activeVid    = $activeVendor ? (int) $activeVendor->id : 0;
         $allowedViews = ['hub', 'rewards', 'orders', 'coupons', 'wishlist', 'help', 'suggestions', 'settings'];
         $view = in_array($request->query('view'), $allowedViews, true) ? (string) $request->query('view') : 'hub';
         $qs   = $storeSlug !== '' ? ('?store=' . urlencode($storeSlug)) : '';
@@ -39,7 +41,7 @@ class BuyerProfileController extends Controller
         $expiringInr        = 0.0;
 
         if ($buyer) {
-            $orders = Order::query()
+            $ordersQ = Order::query()
                 ->join('vendors', 'vendors.id', '=', 'orders.vendor_id')
                 ->select('orders.*', 'vendors.name as store_name', 'vendors.subdomain as store_slug')
                 ->where(function ($q) use ($buyer) {
@@ -47,10 +49,11 @@ class BuyerProfileController extends Controller
                     if (!empty($buyer['email'])) {
                         $q->orWhere('orders.buyer_email', $buyer['email']);
                     }
-                })
-                ->orderByDesc('orders.id')
-                ->get()
-                ->toArray();
+                });
+            if ($activeVid > 0) {
+                $ordersQ->where('orders.vendor_id', $activeVid);
+            }
+            $orders = $ordersQ->orderByDesc('orders.id')->get()->toArray();
 
             foreach ($orders as &$ord) {
                 $ord['items'] = OrderItem::where('order_id', $ord['id'])->get()->toArray();
@@ -58,19 +61,21 @@ class BuyerProfileController extends Controller
             unset($ord);
             $buyerOrders = $orders;
 
-            // Load Loyalty Points balances across all stores for this buyer
+            // Load Loyalty Points strictly for the active store (standalone seller isolation)
             $bPhone = preg_replace('/\s+/', '', trim((string) ($buyer['phone'] ?? '')));
             $bEmail = strtolower(trim((string) ($buyer['email'] ?? '')));
             if ($bPhone !== '' || $bEmail !== '') {
-                $lpRows = BuyerLoyaltyPoint::query()
+                $lpQ = BuyerLoyaltyPoint::query()
                     ->leftJoin('vendors as v', 'v.id', '=', 'buyer_loyalty_points.vendor_id')
                     ->select('buyer_loyalty_points.*', 'v.name as store_name', 'v.subdomain as store_slug', 'v.theme_primary')
                     ->where(function ($q) use ($bPhone, $bEmail) {
                         if ($bPhone !== '') $q->where('buyer_loyalty_points.buyer_phone', $bPhone);
                         if ($bEmail !== '') $q->orWhereRaw('LOWER(buyer_loyalty_points.buyer_email) = ?', [$bEmail]);
-                    })
-                    ->orderByDesc('buyer_loyalty_points.points_balance')
-                    ->get();
+                    });
+                if ($activeVid > 0) {
+                    $lpQ->where('buyer_loyalty_points.vendor_id', $activeVid);
+                }
+                $lpRows = $lpQ->orderByDesc('buyer_loyalty_points.points_balance')->get();
 
                 foreach ($lpRows as $row) {
                     $cfg = LoyaltyService::getSettings((int) $row->vendor_id, (string) ($row->store_name ?? ''));
@@ -97,11 +102,14 @@ class BuyerProfileController extends Controller
                 }
 
                 if ($bPhone !== '') {
-                    $loyaltyTxns = LoyaltyTransaction::query()
+                    $txnQ = LoyaltyTransaction::query()
                         ->leftJoin('vendors as v', 'v.id', '=', 'loyalty_transactions.vendor_id')
                         ->select('loyalty_transactions.*', 'v.name as store_name', 'v.subdomain as store_slug')
-                        ->where('loyalty_transactions.buyer_phone', $bPhone)
-                        ->orderByDesc('loyalty_transactions.id')
+                        ->where('loyalty_transactions.buyer_phone', $bPhone);
+                    if ($activeVid > 0) {
+                        $txnQ->where('loyalty_transactions.vendor_id', $activeVid);
+                    }
+                    $loyaltyTxns = $txnQ->orderByDesc('loyalty_transactions.id')
                         ->limit(40)
                         ->get()
                         ->toArray();
@@ -115,7 +123,8 @@ class BuyerProfileController extends Controller
         }
 
         $activeCoupons = PlatformOffer::where('is_active', true)->orderByDesc('id')->limit(10)->get()->toArray();
-        $suggestedStores = Vendor::where('status', 'active')->orderByDesc('rating')->limit(6)->get()->toArray();
+        // Standalone seller isolation: never list other stores on a seller's storefront
+        $suggestedStores = [];
 
         return view('storefront.buyer-profile', [
             'storeSlug'          => $storeSlug,

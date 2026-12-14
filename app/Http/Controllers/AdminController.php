@@ -9,6 +9,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\ProductMedia;
+use App\Models\ReturnRequest;
 use App\Models\SellerActivityLog;
 use App\Models\StoreNotification;
 use App\Models\SupportMessage;
@@ -16,6 +17,7 @@ use App\Models\VendorCategory;
 use App\Services\LoyaltyService;
 use App\Services\OrderService;
 use App\Services\PlanCatalogService;
+use App\Services\ReturnNotificationService;
 use App\Services\ThemeService;
 use App\Services\UploadService;
 use App\Services\WebPushService;
@@ -23,7 +25,7 @@ use Illuminate\Http\Request;
 
 class AdminController extends Controller
 {
-    private const ALLOWED_TABS = ['store', 'products', 'categories', 'orders', 'payments', 'loyalty', 'analytics', 'notifications', 'support'];
+    private const ALLOWED_TABS = ['store', 'products', 'categories', 'orders', 'returns', 'payments', 'loyalty', 'analytics', 'notifications', 'support'];
 
     public function showTab(Request $request, string $tab = 'store')
     {
@@ -249,6 +251,9 @@ class AdminController extends Controller
             'managedCategories'         => $managedCategories,
             'vendorOrders'              => $vendorOrders,
             'pendingOrdersCount'        => $pendingOrdersCount,
+            'returnRequests'            => $activeVendorId > 0 ? ReturnRequest::where('vendor_id', $activeVendorId)->orderByDesc('id')->get()->toArray() : [],
+            'pendingReturnsCount'       => $activeVendorId > 0 ? ReturnRequest::where('vendor_id', $activeVendorId)->whereIn('status', ['requested', 'approved', 'pickup_scheduled', 'picked_up', 'received_by_seller'])->count() : 0,
+            'returnStatusLabels'        => ReturnNotificationService::STATUS_LABELS,
             'totalOrderRevenue'         => $totalOrderRevenue,
             'storeNotifications'        => $storeNotifications,
             'subscriberCount'           => $subscriberCount,
@@ -288,6 +293,28 @@ class AdminController extends Controller
                 Order::where('id', $orderId)->where('vendor_id', $activeVendorId)->update(['is_opened' => 1]);
             }
             return response()->json(['ok' => true]);
+        }
+
+        if ($action === 'save_return_settings') {
+            $vendorModel->returns_enabled    = $request->input('returns_enabled') === '1' ? 1 : 0;
+            $vendorModel->return_window_days = max(1, min(60, (int) $request->input('return_window_days', 7)));
+            $vendorModel->save();
+            return redirect('/admin/returns')->with('admin_flash', ['type' => 'success', 'msg' => 'Return & replacement settings saved.']);
+        }
+
+        if ($action === 'update_return_status') {
+            $reqId = (int) $request->input('return_id', 0);
+            $newStatus = trim((string) $request->input('status', ''));
+            $sellerNote = trim((string) $request->input('seller_note', ''));
+            $retReq = ReturnRequest::where('id', $reqId)->where('vendor_id', $activeVendorId)->first();
+            if ($retReq && isset(ReturnNotificationService::STATUS_LABELS[$newStatus])) {
+                $retReq->status      = $newStatus;
+                $retReq->seller_note = $sellerNote;
+                $retReq->save();
+                ReturnNotificationService::notifyBuyer($vendorModel, $retReq);
+                return redirect('/admin/returns')->with('admin_flash', ['type' => 'success', 'msg' => 'Return request updated & buyer notified via SMS, Email, and In-App notification!']);
+            }
+            return redirect('/admin/returns')->with('admin_flash', ['type' => 'danger', 'msg' => 'Could not update return request.']);
         }
 
         if ($action === 'save_loyalty_settings') {

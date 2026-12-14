@@ -87,8 +87,9 @@
                         <div class="mb-3">
                             <label class="form-label small fw-semibold mb-1">Payment Method</label>
                             <select name="payment_method" class="form-select form-select-sm rounded-3">
+                                <option value="upi" selected>UPI / GPay / PhonePe (Instant Pay)</option>
+                                <option value="card">Credit / Debit Card</option>
                                 <option value="cod">Cash on Delivery (COD)</option>
-                                <option value="upi">UPI / GPay / PhonePe</option>
                             </select>
                         </div>
                         <div id="bnErrorBox" class="alert alert-danger py-2 px-3 small rounded-3 d-none mb-2"></div>
@@ -97,9 +98,24 @@
                         </button>
                     </form>
                     <div id="bnSuccessBox" class="text-center py-3 d-none">
-                        <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-2"
-                             style="width:56px;height:56px;background:#ECFDF5;color:#047857;font-size:1.6rem;">
-                            <i class="bi bi-check-lg"></i>
+                        <style>
+                            @keyframes kfCircleDraw { from { stroke-dashoffset: 166; } to { stroke-dashoffset: 0; } }
+                            @keyframes kfCheckDraw { from { stroke-dashoffset: 48; } to { stroke-dashoffset: 0; } }
+                            @keyframes kfPopScale { 0% { transform: scale(0.75); opacity: 0; } 70% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+                            @keyframes kfShake { 0%,100% { transform: translateX(0); } 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
+                            .kf-anim-wrap { animation: kfPopScale 0.42s cubic-bezier(.22,1,.36,1) both; }
+                            .kf-circle-ok { stroke-dasharray: 166; stroke-dashoffset: 166; animation: kfCircleDraw 0.55s ease forwards; }
+                            .kf-check-ok  { stroke-dasharray: 48;  stroke-dashoffset: 48;  animation: kfCheckDraw 0.35s 0.4s ease forwards; }
+                            .kf-cancel-shake { animation: kfPopScale 0.35s ease both, kfShake 0.42s 0.35s ease; }
+                            .kf-circle-err { stroke-dasharray: 166; stroke-dashoffset: 166; animation: kfCircleDraw 0.45s ease forwards; }
+                            .kf-x-err { stroke-dasharray: 48; stroke-dashoffset: 48; animation: kfCheckDraw 0.3s 0.35s ease forwards; }
+                        </style>
+                        <div class="kf-anim-wrap d-inline-flex align-items-center justify-content-center mb-2">
+                            <svg width="68" height="68" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+                                <circle cx="28" cy="28" r="25" fill="#ECFDF5"/>
+                                <circle class="kf-circle-ok" cx="28" cy="28" r="25" stroke="#10B981" stroke-width="3" stroke-linecap="round"/>
+                                <path class="kf-check-ok" d="M17.5 28.5L24.5 35.5L39 21" stroke="#059669" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
                         </div>
                         <h5 class="fw-bold mb-1">Order Placed Successfully!</h5>
                         <p class="small text-muted mb-2">Save your Order ID to track delivery status anytime:</p>

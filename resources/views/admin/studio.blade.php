@@ -101,6 +101,13 @@
                         <span class="badge rounded-pill <?= $tab === 'orders' ? 'bg-white text-dark' : 'bg-light text-dark' ?>"><?= count($vendorOrders) ?></span>
                     <?php endif; ?>
                 </a>
+                <a href="returns<?= $adminDemoParam ?>"
+                   class="studio-tab-btn <?= $tab === 'returns' ? 'active' : '' ?>">
+                    <i class="bi bi-arrow-return-left"></i>Returns
+                    <?php if (!empty($pendingReturnsCount)): ?>
+                        <span class="badge rounded-pill" style="background:#EF4444;color:#fff;"><?= (int) $pendingReturnsCount ?></span>
+                    <?php endif; ?>
+                </a>
                 <a href="payments<?= $adminDemoParam ?>"
                    class="studio-tab-btn <?= $tab === 'payments' ? 'active' : '' ?>">
                     <i class="bi bi-wallet2"></i>Payments
@@ -1148,6 +1155,105 @@
                     });
                 </script>
             <?php endif; ?>
+        <?php elseif ($tab === 'returns'): ?>
+            <!-- RETURNS & REPLACEMENTS TAB -->
+            <div class="studio-card p-4 mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+                    <div>
+                        <h2 class="h5 fw-bold mb-0"><i class="bi bi-arrow-return-left me-2 text-primary"></i>Return &amp; Replace Settings</h2>
+                        <div class="small text-muted">Turn buyer return/replacement requests ON or OFF and set the return window.</div>
+                    </div>
+                </div>
+                <form method="POST" action="/admin/returns" class="row g-3 align-items-end">
+                    <input type="hidden" name="_token" value="<?= h($token) ?>">
+                    <input type="hidden" name="action" value="save_return_settings">
+                    <div class="col-12 col-md-5">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="returnsEnabledSwitch" name="returns_enabled" value="1" <?= !isset($vendor['returns_enabled']) || !empty($vendor['returns_enabled']) ? 'checked' : '' ?>>
+                            <label class="form-check-label fw-semibold small" for="returnsEnabledSwitch">Enable Return / Replace Item option for buyers</label>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="form-label small fw-semibold mb-1">Return Window (Days)</label>
+                        <input type="number" name="return_window_days" class="form-control form-control-sm" min="1" max="60" value="<?= (int) ($vendor['return_window_days'] ?? 7) ?>">
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <button type="submit" class="btn btn-sm btn-primary rounded-pill px-4 fw-semibold">Save Return Settings</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="studio-card p-4">
+                <h2 class="h5 fw-bold mb-3">Return &amp; Replacement Requests (<?= count($returnRequests ?? []) ?>)</h2>
+                <?php if (empty($returnRequests)): ?>
+                    <div class="text-center py-5 text-muted small">
+                        <i class="bi bi-box-seam fs-2 d-block mb-2"></i>
+                        No return or replacement requests yet.
+                    </div>
+                <?php else: ?>
+                    <div class="d-flex flex-column gap-3">
+                        <?php foreach ($returnRequests as $rr): ?>
+                            <div class="border rounded-4 p-3 bg-white">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                                    <div>
+                                        <span class="badge rounded-pill <?= $rr['request_type'] === 'replace' ? 'bg-info text-dark' : 'bg-warning text-dark' ?> me-1">
+                                            <?= strtoupper(h($rr['request_type'])) ?>
+                                        </span>
+                                        <span class="font-monospace fw-bold"><?= h($rr['order_code']) ?></span>
+                                        <span class="small text-muted ms-2"><?= h($rr['buyer_name']) ?> · <?= h($rr['buyer_phone']) ?></span>
+                                    </div>
+                                    <span class="badge rounded-pill bg-primary">
+                                        <?= h($returnStatusLabels[$rr['status']] ?? $rr['status']) ?>
+                                    </span>
+                                </div>
+                                <div class="small mb-1"><strong>Reason:</strong> <?= h($rr['reason']) ?></div>
+                                <?php if (!empty($rr['details'])): ?>
+                                    <div class="small text-muted mb-2"><?= h($rr['details']) ?></div>
+                                <?php endif; ?>
+
+                                <div class="row g-2 mb-3">
+                                    <?php if (!empty($rr['photo_path'])): ?>
+                                        <div class="col-12 col-sm-4">
+                                            <div class="small fw-semibold mb-1">Buyer Photo</div>
+                                            <a href="<?= h(assetUrl($rr['photo_path'])) ?>" target="_blank">
+                                                <img src="<?= h(assetUrl($rr['photo_path'])) ?>" alt="Return photo" class="img-fluid rounded-3 border" style="max-height:170px;object-fit:cover;">
+                                            </a>
+                                        </div>
+                                    <?php endif; ?>
+                                    <?php if (!empty($rr['video_path'])): ?>
+                                        <div class="col-12 col-sm-8">
+                                            <div class="small fw-semibold mb-1">Buyer Product Video</div>
+                                            <video src="<?= h(assetUrl($rr['video_path'])) ?>" controls class="w-100 rounded-3 border" style="max-height:200px;"></video>
+                                        </div>
+                                    <?php endif; ?>
+                                </div>
+
+                                <form method="POST" action="/admin/returns" class="row g-2 align-items-end pt-2 border-top">
+                                    <input type="hidden" name="_token" value="<?= h($token) ?>">
+                                    <input type="hidden" name="action" value="update_return_status">
+                                    <input type="hidden" name="return_id" value="<?= (int) $rr['id'] ?>">
+                                    <div class="col-12 col-md-4">
+                                        <label class="form-label small fw-semibold mb-1">Update Status (Notifies Buyer)</label>
+                                        <select name="status" class="form-select form-select-sm">
+                                            <?php foreach ($returnStatusLabels as $sk => $sl): ?>
+                                                <option value="<?= h($sk) ?>" <?= $rr['status'] === $sk ? 'selected' : '' ?>><?= h($sl) ?></option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+                                    <div class="col-12 col-md-5">
+                                        <label class="form-label small fw-semibold mb-1">Note to Buyer (SMS / Email / In-App)</label>
+                                        <input type="text" name="seller_note" class="form-control form-control-sm" value="<?= h($rr['seller_note'] ?? '') ?>" placeholder="e.g. Delivery partner picked up; replacement shipped!">
+                                    </div>
+                                    <div class="col-12 col-md-3">
+                                        <button type="submit" class="btn btn-sm btn-primary w-100 rounded-pill fw-semibold">Update &amp; Notify</button>
+                                    </div>
+                                </form>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+            </div>
+
         <?php elseif ($tab === 'payments'):
             $payCollectedTotal  = 0.0;
             $payCollectedCount  = 0;
@@ -3324,5 +3430,8 @@ function brandSafe(hex, maxL) {
             });
         })();
     </script>
+    <?php if (empty($isAdminDemo)): ?>
+        <script src="/assets/js/live-sync.js?v=1" data-live-sync="seller"></script>
+    <?php endif; ?>
 </body>
 </html>

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\Api\LiveSyncController;
 use App\Http\Controllers\Api\NotificationApiController;
 use App\Http\Controllers\Api\OrderApiController;
 use App\Http\Controllers\BuyerProfileController;
@@ -13,6 +14,7 @@ use App\Http\Controllers\ResellerAuthController;
 use App\Http\Controllers\ResellerClientSupportController;
 use App\Http\Controllers\ResellerController;
 use App\Http\Controllers\ResellerPaymentController;
+use App\Http\Controllers\ReturnRequestController;
 use App\Http\Controllers\StorefrontController;
 use App\Http\Controllers\StorefrontEditorController;
 use App\Http\Controllers\SuperAdminAuthController;
@@ -64,6 +66,9 @@ Route::prefix('store/{slug}')->where(['slug' => '[a-zA-Z0-9\-]+'])->group(functi
     Route::get('/products', [StorefrontController::class, 'products'])->name('store.products');
     Route::match(['get', 'post'], '/product/{id}', [StorefrontController::class, 'product'])
         ->whereNumber('id')->name('store.product');
+    Route::get('/checkout', [StorefrontController::class, 'checkout'])->name('store.checkout');
+    Route::get('/return/{orderCode}', [ReturnRequestController::class, 'show'])->name('store.return.show');
+    Route::post('/return/{orderCode}', [ReturnRequestController::class, 'submit'])->name('store.return.submit');
     Route::get('/track', [StorefrontController::class, 'track'])->name('store.track');
 });
 
@@ -85,7 +90,7 @@ Route::prefix('admin/editor')->middleware('auth.seller')->group(function () {
 
 Route::match(['get', 'post'], '/admin/{tab}', [AdminController::class, 'showTab'])
     ->middleware('auth.seller')
-    ->whereIn('tab', ['store', 'products', 'categories', 'orders', 'payments', 'loyalty', 'analytics', 'notifications', 'support'])
+    ->whereIn('tab', ['store', 'products', 'categories', 'orders', 'returns', 'payments', 'loyalty', 'analytics', 'notifications', 'support'])
     ->name('admin.tab');
 
 // White-Label Reseller Partner Pages (/partner/{slug}, /pricing, /benefits)
@@ -125,8 +130,11 @@ Route::prefix('superadmin')->group(function () {
 // JSON API Endpoints (same URLs as legacy PHP for zero JS breakage)
 Route::post('/api/place_order.php', [OrderApiController::class, 'placeOrder'])->name('api.place_order.legacy');
 Route::post('/api/place_order', [OrderApiController::class, 'placeOrder'])->name('api.place_order');
+Route::post('/api/order-payment/init', [OrderApiController::class, 'initPayment'])->name('api.order_payment.init');
+Route::post('/api/order-payment/verify', [OrderApiController::class, 'verifyPayment'])->name('api.order_payment.verify');
 Route::match(['get', 'post'], '/api/notifications.php', [NotificationApiController::class, 'handle'])->name('api.notifications.legacy');
 Route::match(['get', 'post'], '/api/notifications', [NotificationApiController::class, 'handle'])->name('api.notifications');
+Route::get('/api/live-sync', [LiveSyncController::class, 'poll'])->name('api.live_sync');
 
 // 301 Redirects for Publicly Linked Legacy *.php URLs
 foreach (['login', 'pricing', 'features', 'how-it-works', 'faq', 'demo-builder', 'track', 'buyer-profile', 'seller-onboarding', 'payment-gateway'] as $legacyPage) {

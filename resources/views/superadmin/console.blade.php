@@ -2631,5 +2631,6 @@
         </a>
     <?php endif; ?>
 </nav>
+    <script src="/assets/js/live-sync.js?v=1" data-live-sync="superadmin"></script>
 </body>
 </html>

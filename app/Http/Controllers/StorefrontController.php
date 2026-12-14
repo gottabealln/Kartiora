@@ -368,10 +368,58 @@ class StorefrontController extends Controller
         ]);
     }
 
+    public function checkout(Request $request, string $slug)
+    {
+        $vendorModel = $this->resolveVendor($slug);
+        $vendor      = $vendorModel->toArray();
+        $products    = Product::where('vendor_id', $vendorModel->id)->where('is_active', true)->orderByDesc('id')->get()->toArray();
+
+        $productsJson = array_map(static fn (array $p): array => [
+            'id'             => (int) $p['id'],
+            'name'           => $p['name'],
+            'category'       => $p['category'],
+            'price'          => (float) $p['price'],
+            'original_price' => $p['original_price'] !== null ? (float) $p['original_price'] : null,
+            'stock'          => (int) $p['stock'],
+            'image'          => assetUrl($p['image_path']) ?: 'https://placehold.co/600x600/F5F4FF/5B63FF?text=No+Image',
+        ], $products);
+
+        $activeBuyer  = Auth::guard('buyer')->check() ? Auth::guard('buyer')->user()->toArray() : null;
+        $storeLoyalty = LoyaltyService::getSettings((int) $vendorModel->id, (string) $vendor['name']);
+        $buyerLoyaltyPoints = 0;
+        if ($activeBuyer) {
+            $bPhone = preg_replace('/\s+/', '', trim((string) ($activeBuyer['phone'] ?? '')));
+            $bEmail = strtolower(trim((string) ($activeBuyer['email'] ?? '')));
+            $lpRow = BuyerLoyaltyPoint::where('vendor_id', $vendorModel->id)
+                ->where(function ($q) use ($bPhone, $bEmail) {
+                    if ($bPhone !== '') $q->where('buyer_phone', $bPhone);
+                    if ($bEmail !== '') $q->orWhereRaw('LOWER(buyer_email) = ?', [$bEmail]);
+                })
+                ->first();
+            if ($lpRow) {
+                $buyerLoyaltyPoints = (int) $lpRow->points_balance;
+            }
+        }
+
+        return view('storefront.checkout', [
+            'vendor'             => $vendor,
+            'logoUrl'            => assetUrl($vendor['logo_path']),
+            'productsJson'       => $productsJson,
+            'activeBuyer'        => $activeBuyer,
+            'storeLoyalty'       => $storeLoyalty,
+            'buyerLoyaltyPoints' => $buyerLoyaltyPoints,
+            'mode'               => $request->query('mode') === 'cart' ? 'cart' : 'single',
+            'productId'    => (int) $request->query('product', 0),
+            'qty'          => max(1, min(99, (int) $request->query('qty', 1))),
+            'options'      => trim((string) $request->query('options', '')),
+        ]);
+    }
+
     public function track(Request $request, ?string $slug = null)
     {
-        $orderCode = strtoupper(trim((string) $request->query('order', '')));
+        $orderCode = strtoupper(trim((string) ($request->query('order') ?: $request->query('code', ''))));
         $storeSlug = preg_replace('/[^a-z0-9\-]/', '', strtolower(trim((string) ($slug ?: $request->query('store', '')))));
+        $activeVendor = $storeSlug !== '' ? Vendor::where('subdomain', $storeSlug)->first() : null;
 
         $order    = null;
         $items    = [];
@@ -397,15 +445,48 @@ class StorefrontController extends Controller
             }
         }
 
+        // Auto-load logged-in buyer's orders product-by-product (strictly scoped to active store when present)
+        $buyerOrders = [];
+        $activeBuyer = Auth::guard('buyer')->check() ? Auth::guard('buyer')->user()->toArray() : null;
+        if ($activeBuyer) {
+            $oQ = Order::query()
+                ->join('vendors', 'vendors.id', '=', 'orders.vendor_id')
+                ->select('orders.*', 'vendors.name as store_name', 'vendors.subdomain as store_slug', 'vendors.returns_enabled', 'vendors.return_window_days')
+                ->where(function ($q) use ($activeBuyer) {
+                    $q->where('orders.buyer_id', $activeBuyer['id']);
+                    if (!empty($activeBuyer['email'])) {
+                        $q->orWhere('orders.buyer_email', $activeBuyer['email']);
+                    }
+                });
+            if ($activeVendor) {
+                $oQ->where('orders.vendor_id', $activeVendor->id);
+            }
+            $rows = $oQ->orderByDesc('orders.id')->limit(25)->get()->toArray();
+            foreach ($rows as $r) {
+                $oItems = OrderItem::query()
+                    ->leftJoin('products', 'products.id', '=', 'order_items.product_id')
+                    ->select('order_items.*', 'products.image_path')
+                    ->where('order_items.order_id', $r['id'])
+                    ->get()
+                    ->toArray();
+                $r['items']       = $oItems;
+                $r['timeline']    = OrderService::getDemoTrackingTimeline($r);
+                $r['status_meta'] = OrderService::getOrderStatusMeta($r['status']);
+                $buyerOrders[]    = $r;
+            }
+        }
+
         return view('storefront.track', [
-            'orderCode' => $orderCode,
-            'storeSlug' => $storeSlug,
-            'backUrl'   => $storeSlug !== '' ? '/store/' . urlencode($storeSlug) : '/login',
-            'backLabel' => $storeSlug !== '' ? 'Back to Store' : 'Kartiora Home',
-            'order'     => $order,
-            'items'     => $items,
-            'timeline'  => $timeline,
-            'notFound'  => $notFound,
+            'orderCode'   => $orderCode,
+            'storeSlug'   => $storeSlug,
+            'backUrl'     => $storeSlug !== '' ? '/store/' . urlencode($storeSlug) : '/login',
+            'backLabel'   => $storeSlug !== '' ? 'Back to Store' : 'Kartiora Home',
+            'order'       => $order,
+            'items'       => $items,
+            'timeline'    => $timeline,
+            'notFound'    => $notFound,
+            'activeBuyer' => $activeBuyer,
+            'buyerOrders' => $buyerOrders,
         ]);
     }
 }

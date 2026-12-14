@@ -68,13 +68,77 @@
                 </button>
             </form>
 
-            <div class="d-flex flex-wrap align-items-center gap-2 mt-3 small text-muted">
-                <span>Try demo Order IDs:</span>
-                <a href="/track?order=SB-2026-1001" class="badge rounded-pill text-decoration-none bg-light text-primary border">SB-2026-1001 (Shipped)</a>
-                <a href="/track?order=SB-2026-1002" class="badge rounded-pill text-decoration-none bg-light text-primary border">SB-2026-1002 (Out for Delivery)</a>
-                <a href="/track?order=SB-2026-1003" class="badge rounded-pill text-decoration-none bg-light text-primary border">SB-2026-1003 (Order Placed)</a>
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3 small text-muted">
+                <span>Have a guest Order ID? Enter it above to look up a specific package.</span>
+                @if(empty($activeBuyer))
+                    <a href="/buyer-profile{{ $storeSlug !== '' ? '?store=' . urlencode($storeSlug) : '' }}" class="fw-semibold text-primary text-decoration-none">Sign in to see all your orders automatically →</a>
+                @endif
             </div>
         </div>
+
+        @if(!$order && !empty($buyerOrders))
+            <div class="mb-3 d-flex justify-content-between align-items-center">
+                <h2 class="h5 fw-bold mb-0"><i class="bi bi-box-seam text-primary me-2"></i>Your Ordered Products &amp; Live Tracking</h2>
+                <span class="small text-muted fw-semibold">{{ count($buyerOrders) }} order(s)</span>
+            </div>
+
+            <div class="d-flex flex-column gap-3 mb-4">
+                @foreach($buyerOrders as $bo)
+                    @php $sm = $bo['status_meta']; @endphp
+                    @foreach($bo['items'] as $item)
+                        <div class="tr-card p-3 p-md-4">
+                            <div class="d-flex flex-wrap align-items-start gap-3 pb-3 mb-3 border-bottom">
+                                <img src="{{ !empty($item['image_path']) ? assetUrl($item['image_path']) : 'https://placehold.co/120x120/EEF4FF/003B95?text=Item' }}"
+                                     alt="{{ $item['product_name'] }}"
+                                     style="width:68px;height:68px;border-radius:14px;object-fit:cover;border:1px solid #E2E8F0;flex-shrink:0;">
+                                <div class="flex-grow-1 min-w-0">
+                                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                                        <div>
+                                            <div class="fw-bold text-dark">{{ $item['product_name'] }}</div>
+                                            <div class="small text-muted">
+                                                Qty: {{ (int) ($item['quantity'] ?? $item['qty'] ?? 1) }} · {{ formatINR((float) ($item['line_total'] ?? $item['unit_price'] ?? 0)) }}
+                                                · Order <span class="font-monospace fw-semibold text-primary">{{ $bo['order_code'] }}</span>
+                                            </div>
+                                        </div>
+                                        <span class="badge rounded-pill px-3 py-2" style="background:{{ $sm['bg'] }};color:{{ $sm['color'] }};">
+                                            <i class="bi {{ $sm['icon'] }} me-1"></i>{{ $sm['label'] }}
+                                        </span>
+                                    </div>
+                                    @if(!empty($bo['courier_name']) || !empty($bo['tracking_number']))
+                                        <div class="small text-muted mt-1">
+                                            <i class="bi bi-truck me-1"></i>{{ $bo['courier_name'] ?: 'Courier' }}
+                                            @if(!empty($bo['tracking_number'])) · AWB: <span class="font-monospace">{{ $bo['tracking_number'] }}</span>@endif
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+
+                            <!-- Compact Product Tracking Steps -->
+                            <div class="d-flex flex-wrap gap-2 mb-3">
+                                @foreach($bo['timeline'] as $st)
+                                    <span class="badge rounded-pill px-2 py-1 {{ !empty($st['done']) ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-light text-muted border' }}" style="font-size:0.72rem;">
+                                        <i class="bi {{ !empty($st['done']) ? 'bi-check-circle-fill' : 'bi-circle' }} me-1"></i>{{ $st['title'] ?? $st['label'] ?? '' }}
+                                    </span>
+                                @endforeach
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-2">
+                                <a href="/store/{{ urlencode($bo['store_slug']) }}/track?order={{ urlencode($bo['order_code']) }}"
+                                   class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold">
+                                    Full Courier Timeline
+                                </a>
+                                @if((!isset($bo['returns_enabled']) || !empty($bo['returns_enabled'])) && strtolower((string) ($bo['status'] ?? '')) === 'delivered')
+                                    <a href="/store/{{ urlencode($bo['store_slug']) }}/return/{{ urlencode($bo['order_code']) }}"
+                                       class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-semibold">
+                                        <i class="bi bi-arrow-return-left me-1"></i>Return / Replace Item
+                                    </a>
+                                @endif
+                            </div>
+                        </div>
+                    @endforeach
+                @endforeach
+            </div>
+        @endif
 
         @if($notFound)
             <div class="alert alert-warning rounded-4 border-0 shadow-sm">
@@ -90,6 +154,12 @@
                             <div>
                                 <div class="small text-muted">Order ID</div>
                                 <div class="h5 fw-bold font-monospace mb-0 text-primary">{{ $order['order_code'] }}</div>
+                                @if(!empty($order['store_slug']) && strtolower((string) ($order['status'] ?? '')) === 'delivered')
+                                    <a href="/store/{{ urlencode($order['store_slug']) }}/return/{{ urlencode($order['order_code']) }}"
+                                       class="btn btn-sm btn-outline-danger rounded-pill mt-2 fw-semibold">
+                                        <i class="bi bi-arrow-return-left me-1"></i>Return / Replace Item (7-Day Window)
+                                    </a>
+                                @endif
                             </div>
                             <span class="badge rounded-pill px-3 py-2" style="background:{{ $stMeta['bg'] }};color:{{ $stMeta['color'] }};">
                                 <i class="bi {{ $stMeta['icon'] }} me-1"></i>{{ $stMeta['label'] }}

@@ -131,9 +131,15 @@
     </script>
     @stack('scripts_before_bootstrap')
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="assets/js/storefront.js"></script>
+    @if(empty($isEditorPreview))
+        <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    @endif
+    <script src="assets/js/storefront.js?v=20261214e"></script>
     <script src="assets/js/pwa-install.js"></script>
     <script src="assets/js/store-notifications.js?v=3"></script>
     @stack('scripts')
+    @if(empty($isEditorPreview) && !empty($vendor['subdomain']))
+        <script src="/assets/js/live-sync.js?v=1" data-live-sync="storefront" data-live-slug="{{ $vendor['subdomain'] }}"></script>
+    @endif
 </body>
 </html>
