@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Reseller;
+use App\Services\InviteCodeService;
 use App\Services\ResellerHelperService;
 use App\Services\ResellerWalletService;
 use Illuminate\Http\Request;
@@ -54,44 +55,70 @@ class ResellerPaymentController extends Controller
                 $payError = $wRes['error'];
             } elseif (!empty($pending)) {
                 $settings = ResellerHelperService::getPlatformSettings();
-                $parentId = null;
-                if (!empty($pending['referral_code'])) {
-                    $parent = Reseller::where('reseller_code', $pending['referral_code'])->first();
-                    if ($parent) $parentId = (int) $parent->id;
+                $created  = null;
+                $resCode  = null;
+
+                if (!empty($pending['invite_code'])) {
+                    $redeem = InviteCodeService::redeemAndRegister((string) $pending['invite_code'], [
+                        'name'          => $pending['name'],
+                        'business_name' => $pending['business_name'],
+                        'email'         => $pending['email'],
+                        'phone'         => $pending['phone'] ?? '',
+                        'password_hash' => $pending['password_hash'],
+                    ], $request->ip());
+
+                    if (!$redeem['ok']) {
+                        $payError = $redeem['error'];
+                    } else {
+                        $created = $redeem['reseller'];
+                        if ($created->status !== 'active') {
+                            $created->status = 'active';
+                            $created->save();
+                        }
+                        $resCode = $created->reseller_code;
+                    }
+                } else {
+                    $parentId = null;
+                    if (!empty($pending['referral_code'])) {
+                        $parent = Reseller::where('reseller_code', $pending['referral_code'])->first();
+                        if ($parent) $parentId = (int) $parent->id;
+                    }
+                    $resCode = ResellerHelperService::generateUniqueResellerCode();
+                    $created = Reseller::create([
+                        'reseller_code'      => $resCode,
+                        'parent_reseller_id' => $parentId,
+                        'level_type'         => $pending['level_type'] ?? 'individual',
+                        'name'               => $pending['name'],
+                        'business_name'      => $pending['business_name'],
+                        'email'              => $pending['email'],
+                        'password_hash'      => $pending['password_hash'],
+                        'phone'              => $pending['phone'] ?? '',
+                        'wallet_balance'     => 0,
+                        'min_wallet_balance' => (float) ($settings['min_wallet_balance'] ?? 1000),
+                        'kartiora_share_pct' => (float) ($settings['kartiora_share_pct'] ?? 60),
+                        'status'             => 'active',
+                    ]);
                 }
-                $resCode = ResellerHelperService::generateUniqueResellerCode();
-                $created = Reseller::create([
-                    'reseller_code'      => $resCode,
-                    'parent_reseller_id' => $parentId,
-                    'level_type'         => $pending['level_type'] ?? 'individual',
-                    'name'               => $pending['name'],
-                    'business_name'      => $pending['business_name'],
-                    'email'              => $pending['email'],
-                    'password_hash'      => $pending['password_hash'],
-                    'phone'              => $pending['phone'] ?? '',
-                    'wallet_balance'     => 0,
-                    'min_wallet_balance' => (float) ($settings['min_wallet_balance'] ?? 1000),
-                    'kartiora_share_pct' => (float) ($settings['kartiora_share_pct'] ?? 60),
-                    'status'             => 'active',
-                ]);
 
-                ResellerWalletService::recordTransaction(
-                    (int) $created->id,
-                    'credit',
-                    $amount,
-                    'Opening Wallet Deposit via ' . strtoupper($payMethod) . ' (' . $payRef . ')',
-                    null,
-                    'gateway'
-                );
+                if ($created) {
+                    ResellerWalletService::recordTransaction(
+                        (int) $created->id,
+                        'credit',
+                        $amount,
+                        'Opening Wallet Deposit via ' . strtoupper($payMethod) . ' (' . $payRef . ')',
+                        null,
+                        'gateway'
+                    );
 
-                $request->session()->forget('pending_reseller');
-                $request->session()->regenerate();
-                Auth::guard('reseller')->login($created);
+                    $request->session()->forget('pending_reseller');
+                    $request->session()->regenerate();
+                    Auth::guard('reseller')->login($created);
 
-                return redirect('/reseller/overview')->with('rs_flash', [
-                    'type' => 'success',
-                    'msg'  => 'Welcome to Kartiora Reseller Network (' . $resCode . ')! Your wallet has been credited with ' . formatINR($amount) . '.',
-                ]);
+                    return redirect('/reseller/overview')->with('rs_flash', [
+                        'type' => 'success',
+                        'msg'  => 'Welcome to Kartiora Reseller Network (' . $resCode . ')! Your wallet has been credited with ' . formatINR($amount) . '.',
+                    ]);
+                }
             }
         }
 

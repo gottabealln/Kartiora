@@ -3,12 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <?php if (!empty($currFaviconUrl)): ?>
-    <link rel="icon" id="resellerFaviconLink" href="<?= h($currFaviconUrl) ?>">
-    <?php else: ?>
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <link rel="icon" id="resellerFaviconLink" type="image/png" href="/favicon.png">
-    <?php endif; ?>
     <meta name="csrf-token" content="<?= csrf_token() ?>">
     <title><?= h($reseller['business_name']) ?> — Reseller Console</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -48,6 +44,17 @@
     </style>
 </head>
 <body>
+    <?php
+        $__rExpRaw = $reseller['subscription_expires_at'] ?? null;
+        $__rDaysLeft = $__rExpRaw ? (int) now()->startOfDay()->diffInDays(\Carbon\Carbon::parse($__rExpRaw)->startOfDay(), false) : null;
+    ?>
+    @include('partials.subscription-renewal-alert', [
+        'subDaysLeft'   => $__rDaysLeft,
+        'subExpiresAt'  => $__rExpRaw ? \Carbon\Carbon::parse($__rExpRaw)->format('M j, Y') : null,
+        'subPlanLabel'  => 'Reseller Partner Subscription',
+        'subRenewUrl'   => '/reseller/payment-gateway?recharge=1',
+        'subStorageKey' => 'krt_renewal_reseller_' . ($reseller['id'] ?? 0),
+    ])
     <?php if (!empty($isImpersonatingReseller)): ?>
         <div class="py-2 px-3" style="background:var(--sa-ink);color:#fff;position:relative;z-index:1060;">
             <div class="container-xl d-flex flex-wrap align-items-center justify-content-between gap-2 small">
@@ -69,17 +76,7 @@
     <aside class="sa-sidebar" id="saSidebar">
         <div class="sa-sidebar-header gap-2">
             <a href="/reseller/overview" class="sa-brand text-decoration-none flex-grow-1" style="min-width:0;overflow:hidden;">
-                <?php if ($currLogoUrl): ?>
-                    <img src="<?= h($currLogoUrl) ?>" alt="<?= h($reseller['business_name']) ?>" id="sidebarBrandLogo" style="height:26px;max-width:120px;object-fit:contain;display:block;border-radius:6px;flex-shrink:0;">
-                <?php elseif (empty($reseller['white_label_enabled'])): ?>
-                    <img src="/assets/images/kartiora-logo.png" alt="Kartiora" style="height:24px;width:auto;display:block;flex-shrink:0;">
-                <?php else: ?>
-                    <span class="d-inline-flex align-items-center justify-content-center rounded-3 text-white fw-bold flex-shrink-0"
-                          style="width:30px;height:30px;background:var(--sa-primary);font-size:0.76rem;">
-                        <?= h(strtoupper(substr($reseller['business_name'], 0, 2))) ?>
-                    </span>
-                    <span class="fw-bold text-truncate" style="color:var(--sa-ink);font-size:0.88rem;min-width:0;"><?= h($reseller['business_name']) ?></span>
-                <?php endif; ?>
+                <img src="/assets/images/kartiora-logo.png" alt="Kartiora" style="height:24px;width:auto;display:block;flex-shrink:0;">
             </a>
             <span class="sa-role-badge flex-shrink-0" style="font-size:0.65rem;padding:0.2rem 0.5rem;">Reseller</span>
             <button type="button" class="btn btn-sm btn-light border d-lg-none flex-shrink-0" id="closeSidebarBtn" aria-label="Close Menu">
@@ -92,12 +89,14 @@
             <a href="/reseller/overview" class="sa-nav-link <?= $tab === 'overview' ? 'active' : '' ?>">
                 <span class="sa-nav-left"><i class="bi bi-grid-1x2-fill"></i> Overview &amp; Earnings</span>
             </a>
-            <a href="/reseller/customers" class="sa-nav-link <?= $tab === 'customers' ? 'active' : '' ?>">
+            <?php if (!empty($reseller['tier_id'])): ?>
+            <a href="/reseller/network" class="sa-nav-link">
+                <span class="sa-nav-left"><i class="bi bi-diagram-3-fill"></i> My Network &amp; Invites</span>
+            </a>
+            <?php endif; ?>
+            <a href="/reseller/customers" class="sa-nav-link <?= in_array($tab, ['customers', 'enroll'], true) ? 'active' : '' ?>">
                 <span class="sa-nav-left"><i class="bi bi-people-fill"></i> My Customers</span>
                 <span class="sa-nav-badge"><?= $totalCustomers ?></span>
-            </a>
-            <a href="/reseller/pricing" class="sa-nav-link <?= $tab === 'pricing' ? 'active' : '' ?>">
-                <span class="sa-nav-left"><i class="bi bi-tags-fill"></i> Pricing Plans</span>
             </a>
             <a href="/reseller/support" class="sa-nav-link <?= $tab === 'support' ? 'active' : '' ?>">
                 <span class="sa-nav-left"><i class="bi bi-chat-left-text-fill"></i> Support Messages</span>
@@ -112,14 +111,8 @@
                 <span class="sa-nav-badge <?= $isLowBalance ? 'is-alert' : '' ?>"><?= formatINR($walletBalance) ?></span>
             </a>
 
-            <div class="sa-nav-section-label mt-2">Brand &amp; Growth</div>
-            <a href="/reseller/brand" class="sa-nav-link <?= $tab === 'brand' ? 'active' : '' ?>">
-                <span class="sa-nav-left"><i class="bi bi-palette-fill"></i> Brand, Logo &amp; Domain</span>
-            </a>
-            <a href="/reseller/marketing" class="sa-nav-link <?= $tab === 'marketing' ? 'active' : '' ?>">
-                <span class="sa-nav-left"><i class="bi bi-megaphone-fill"></i> Marketing Tools</span>
-            </a>
             <?php if (!$isStaff): ?>
+                <div class="sa-nav-section-label mt-2">Team</div>
                 <a href="/reseller/staff" class="sa-nav-link <?= $tab === 'staff' ? 'active' : '' ?>">
                     <span class="sa-nav-left"><i class="bi bi-person-badge-fill"></i> Staff &amp; Permissions</span>
                     <span class="sa-nav-badge"><?= count($staffList) ?></span>
@@ -127,14 +120,8 @@
             <?php endif; ?>
 
             <div class="sa-nav-section-label mt-3">Quick Links</div>
-            <a href="/partner/<?= h(getResellerSlug($reseller)) ?>" target="_blank" class="sa-nav-link">
-                <span class="sa-nav-left"><i class="bi bi-window-desktop"></i> My Branded Login Page</span>
-            </a>
             <a href="/login" target="_blank" class="sa-nav-link">
                 <span class="sa-nav-left"><i class="bi bi-box-arrow-up-right"></i> Main Portal</span>
-            </a>
-            <a href="/pricing" target="_blank" class="sa-nav-link">
-                <span class="sa-nav-left"><i class="bi bi-tag"></i> Public Pricing</span>
             </a>
         </nav>
 
@@ -193,112 +180,318 @@
                 <?php endif; ?>
 
                 <?php if ($tab === 'overview'): ?>
+                    <?php
+                        $planBuckets = [
+                            'explorer'  => ['label' => 'Explorer',  'color' => '#0F4C97', 'count' => 0, 'rev' => 0.0],
+                            'essential' => ['label' => 'Essential', 'color' => '#F97316', 'count' => 0, 'rev' => 0.0],
+                            'ultimate'  => ['label' => 'Ultimate',  'color' => '#0F766E', 'count' => 0, 'rev' => 0.0],
+                        ];
+                        foreach ($customers as $c) {
+                            $pk = strtolower((string) ($c['plan_key'] ?? 'explorer'));
+                            if (!isset($planBuckets[$pk])) $pk = 'explorer';
+                            $planBuckets[$pk]['count']++;
+                            $planBuckets[$pk]['rev'] += (float) ($c['selling_price'] ?? 0);
+                        }
+                        $totalBucketRev = max(1.0, array_sum(array_column($planBuckets, 'rev')));
+                        $totalRsUnreadOverview = ($unreadClientTotal ?? 0) + ($unreadPlatformMsgs ?? 0);
+                        $rsModelForInvite = \App\Models\Reseller::find((int) ($reseller['id'] ?? 0));
+                        $permInviteOverview = $rsModelForInvite ? \App\Services\InviteCodeService::getOrCreatePermanentInvite($rsModelForInvite, false) : null;
+                    ?>
                     <div class="sa-page-head">
                         <div>
-                            <h1 class="sa-page-title">Reseller Overview &amp; Earnings</h1>
-                            <p class="sa-page-sub">Isolated partner console for <strong><?= h($reseller['business_name']) ?></strong> · <?= h(ucfirst(str_replace('_', ' ', $reseller['level_type']))) ?> Reseller · Split: <?= (float)(100 - $sharePct) ?>% base + 100% markup.</p>
+                            <h1 class="sa-page-title">Overview &amp; Analytics</h1>
+                            <p class="sa-page-sub">Real-time revenue, subdomain growth, and seller activity for <strong><?= h($reseller['business_name']) ?></strong>.</p>
                         </div>
                         <div class="d-flex flex-wrap gap-2">
-                            <a href="/reseller/brand" class="sa-btn-ghost"><i class="bi bi-palette-fill"></i> Logo &amp; Colors</a>
-                            <a href="/reseller/customers" class="sa-btn-primary"><i class="bi bi-person-plus-fill"></i> Enroll Customer</a>
+                            <a href="/reseller/enroll" class="sa-btn-primary" style="background:#F97316;border-color:#F97316;"><i class="bi bi-person-plus-fill"></i> Onboard Seller</a>
                         </div>
                     </div>
 
                     <div class="row g-3 mb-4">
                         <div class="col-6 col-lg-3">
                             <div class="sa-card p-3 h-100">
-                                <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <span class="small text-muted fw-semibold">Total Customers</span>
-                                    <span class="badge rounded-pill" style="background:var(--sa-primary-soft);color:var(--sa-primary);"><i class="bi bi-people-fill"></i></span>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="small text-muted fw-semibold">Net Earnings</span>
+                                    <span class="d-inline-flex align-items-center justify-content-center rounded-3" style="width:32px;height:32px;background:#EEF4FF;color:#1D4ED8;font-weight:700;">₹</span>
                                 </div>
-                                <div class="h3 fw-bold mb-0" style="color:var(--sa-primary);"><?= $totalCustomers ?></div>
-                                <div class="text-muted" style="font-size:0.74rem;"><?= $activeCustomers ?> active · <?= $monthlySubs ?> mo / <?= $annualSubs ?> yr</div>
+                                <div class="h3 fw-bold mb-1" style="color:var(--sa-ink);"><?= formatINR($totalEarnings) ?></div>
+                                <div class="d-flex align-items-center gap-2 flex-wrap" style="font-size:0.74rem;">
+                                    <span class="badge rounded-pill" style="background:#ECFDF5;color:#047857;">Sales <?= formatINR($totalSales) ?></span>
+                                    <span class="text-muted"><?= $activeCustomers ?> active</span>
+                                </div>
                             </div>
                         </div>
                         <div class="col-6 col-lg-3">
                             <div class="sa-card p-3 h-100">
-                                <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <span class="small text-muted fw-semibold">Your Net Earnings</span>
-                                    <span class="badge rounded-pill" style="background:#ECFDF5;color:#047857;"><i class="bi bi-graph-up-arrow"></i></span>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="small text-muted fw-semibold">Sellers &amp; Subdomains</span>
+                                    <span class="d-inline-flex align-items-center justify-content-center rounded-3" style="width:32px;height:32px;background:#FFF7ED;color:#EA580C;"><i class="bi bi-shop"></i></span>
                                 </div>
-                                <div class="h3 fw-bold mb-0 text-success"><?= formatINR($totalEarnings) ?></div>
-                                <div class="text-muted" style="font-size:0.74rem;">Total Sales: <?= formatINR($totalSales) ?></div>
+                                <div class="h3 fw-bold mb-1" style="color:var(--sa-ink);"><?= $totalCustomers ?></div>
+                                <div class="d-flex align-items-center gap-2 flex-wrap" style="font-size:0.74rem;">
+                                    <span class="badge rounded-pill" style="background:#EEF4FF;color:#1D4ED8;"><?= $monthlySubs ?> mo</span>
+                                    <span class="text-muted"><?= $annualSubs ?> annual</span>
+                                </div>
                             </div>
                         </div>
                         <div class="col-6 col-lg-3">
                             <div class="sa-card p-3 h-100">
-                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
                                     <span class="small text-muted fw-semibold">Wallet Balance</span>
-                                    <span class="badge rounded-pill" style="background:var(--sa-accent-soft);color:var(--sa-accent);"><i class="bi bi-wallet2"></i></span>
+                                    <span class="d-inline-flex align-items-center justify-content-center rounded-3" style="width:32px;height:32px;background:#ECFDF5;color:#059669;"><i class="bi bi-graph-up-arrow"></i></span>
                                 </div>
-                                <div class="h3 fw-bold mb-0 <?= $isLowBalance ? 'text-danger' : '' ?>"><?= formatINR($walletBalance) ?></div>
-                                <div class="text-muted" style="font-size:0.74rem;">Min required: <?= formatINR($minWallet) ?></div>
+                                <div class="h3 fw-bold mb-1 <?= $isLowBalance ? 'text-danger' : '' ?>" style="<?= $isLowBalance ? '' : 'color:var(--sa-ink);' ?>"><?= formatINR($walletBalance) ?></div>
+                                <div class="text-muted" style="font-size:0.74rem;">Min balance: <?= formatINR($minWallet) ?></div>
                             </div>
                         </div>
                         <div class="col-6 col-lg-3">
                             <div class="sa-card p-3 h-100">
-                                <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <span class="small text-muted fw-semibold">Kartiora Share (<?= $sharePct ?>%)</span>
-                                    <span class="badge rounded-pill" style="background:var(--sa-accent-soft);color:var(--sa-accent);"><i class="bi bi-pie-chart-fill"></i></span>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="small text-muted fw-semibold">Open Support Messages</span>
+                                    <span class="d-inline-flex align-items-center justify-content-center rounded-3" style="width:32px;height:32px;background:#FEF2F2;color:#DC2626;"><i class="bi bi-chat-dots-fill"></i></span>
                                 </div>
-                                <div class="h3 fw-bold mb-0" style="color:var(--sa-accent);"><?= formatINR($totalKartioraSh) ?></div>
-                                <div class="text-muted" style="font-size:0.74rem;"><?= $expiringSoon ?> renewing soon · <?= $expiredCount ?> expired</div>
+                                <div class="h3 fw-bold mb-1" style="color:var(--sa-ink);"><?= $totalRsUnreadOverview ?></div>
+                                <a href="/reseller/support" class="small fw-semibold text-decoration-none" style="font-size:0.76rem;color:#1D4ED8;">Open Support Inbox →</a>
                             </div>
                         </div>
                     </div>
 
+                    <?php if (!empty($permInviteOverview)): ?>
+                    <div class="sa-card p-3 mb-4" style="border-left:4px solid var(--sa-primary);">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                            <div>
+                                <div class="fw-bold small"><i class="bi bi-link-45deg me-1 text-primary"></i>Your Permanent <?= h($permInviteOverview['tier_name']) ?> Invite Link</div>
+                                <div class="text-muted" style="font-size:0.74rem;">Auto-fills and locks your invite code on the Kartiora Reseller Signup page.</div>
+                            </div>
+                            <span class="badge rounded-pill bg-light text-primary border px-2 py-1" style="font-size:0.72rem;">Used <?= (int) $permInviteOverview['uses'] ?> times · Permanent</span>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 align-items-center">
+                            <input type="text" id="ovPermInviteInput" class="form-control form-control-sm font-monospace bg-light flex-grow-1" style="min-width:220px;" value="<?= h($permInviteOverview['url']) ?>" readonly>
+                            <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold" onclick="navigator.clipboard.writeText(document.getElementById('ovPermInviteInput').value);this.innerHTML='<i class=\'bi bi-check2 me-1\'></i>Copied!';setTimeout(()=>this.innerHTML='<i class=\'bi bi-clipboard me-1\'></i>Copy Link',1800);">
+                                <i class="bi bi-clipboard me-1"></i>Copy Link
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-semibold" data-bs-toggle="modal" data-bs-target="#ovRegenInviteModal">
+                                <i class="bi bi-arrow-clockwise me-1"></i>Regenerate
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Confirm Regenerate Permanent Invite Modal -->
+                    <div class="modal fade" id="ovRegenInviteModal" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <form method="POST" action="/reseller/network/permanent-invite/regenerate" class="modal-content rounded-4 border-0 shadow">
+                                <input type="hidden" name="_token" value="<?= csrf_token() ?>">
+                                <div class="modal-header border-0 pb-1">
+                                    <h5 class="modal-title h6 fw-bold text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>Regenerate Permanent Invite Link?</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body pt-1">
+                                    <p class="small text-muted mb-3">
+                                        Your current permanent invite link will be <strong>revoked immediately</strong> and anyone using the old link will no longer be able to join under your hierarchy.
+                                    </p>
+                                    <label class="form-label small fw-semibold">Type <code class="text-danger">regenerate code</code> below to confirm:</label>
+                                    <input type="text"
+                                           name="confirm_phrase"
+                                           id="ovRegenPhraseInput"
+                                           class="form-control form-control-sm font-monospace"
+                                           placeholder="regenerate code"
+                                           autocomplete="off"
+                                           oninput="document.getElementById('ovRegenSubmitBtn').disabled = (this.value.trim().toLowerCase() !== 'regenerate code');">
+                                </div>
+                                <div class="modal-footer border-0 pt-0">
+                                    <button type="button" class="btn btn-sm btn-light border rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+                                    <button type="submit" id="ovRegenSubmitBtn" class="btn btn-sm btn-danger rounded-pill px-3 fw-semibold" disabled>
+                                        <i class="bi bi-arrow-clockwise me-1"></i>Confirm Regenerate
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    <?php endif; ?>
+
                     <div class="row g-4">
                         <div class="col-lg-7">
                             <div class="sa-card p-4 h-100">
-                                <div class="d-flex justify-content-between align-items-center mb-3">
-                                    <h2 class="h6 fw-bold mb-0">Recent Enrolled Customers</h2>
-                                    <a href="/reseller/customers" class="small fw-semibold text-decoration-none" style="color:var(--sa-primary);">Manage All</a>
+                                <div class="d-flex justify-content-between align-items-center mb-4">
+                                    <h2 class="h6 fw-bold mb-0"><i class="bi bi-pie-chart-fill text-primary me-2"></i>Revenue &amp; Sellers by Pricing Plan</h2>
                                 </div>
-                                <?php if (empty($customers)): ?>
-                                    <p class="text-muted small mb-0">No customers enrolled yet. Click "Enroll Customer" to start earning!</p>
-                                <?php else: ?>
-                                    <div class="table-responsive">
-                                        <table class="table table-sm align-middle mb-0">
-                                            <thead class="text-muted" style="font-size:0.72rem;text-transform:uppercase;">
-                                                <tr><th>Business / Customer</th><th>Plan</th><th class="text-end">Sold For</th><th class="text-end">Your Earning</th></tr>
-                                            </thead>
-                                            <tbody>
-                                                <?php foreach (array_slice($customers, 0, 6) as $c): ?>
-                                                    <tr>
-                                                        <td>
-                                                            <div class="fw-semibold small"><?= h($c['business_name']) ?></div>
-                                                            <div class="text-muted" style="font-size:0.72rem;"><?= h($c['customer_name']) ?> · <?= h($c['domain_name'] ?: $c['email']) ?></div>
-                                                        </td>
-                                                        <td><span class="badge rounded-pill bg-light text-dark border"><?= h(ucfirst($c['plan_key'])) ?> · <?= h(ucfirst($c['billing_cycle'])) ?></span></td>
-                                                        <td class="text-end small fw-semibold"><?= formatINR((float)$c['selling_price']) ?></td>
-                                                        <td class="text-end small fw-bold text-success"><?= formatINR((float)$c['reseller_total_earning']) ?></td>
-                                                    </tr>
-                                                <?php endforeach; ?>
-                                            </tbody>
-                                        </table>
+                                <div class="row align-items-center g-4">
+                                    <div class="col-md-5 text-center">
+                                        <div style="max-width:210px;margin:0 auto;">
+                                            <canvas id="rsPlanDoughnutChart" height="210"></canvas>
+                                        </div>
                                     </div>
-                                <?php endif; ?>
+                                    <div class="col-md-7 d-flex flex-column gap-2">
+                                        <?php foreach ($planBuckets as $pk => $pb): ?>
+                                            <?php $pct = $totalCustomers > 0 ? round(($pb['rev'] / $totalBucketRev) * 100) : 0; ?>
+                                            <div class="d-flex justify-content-between align-items-center p-3 rounded-4 border" style="background:#FAFBFD;">
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <span style="width:10px;height:10px;border-radius:50%;background:<?= $pb['color'] ?>;display:inline-block;flex-shrink:0;"></span>
+                                                    <div>
+                                                        <div class="fw-bold small"><?= $pb['label'] ?></div>
+                                                        <div class="text-muted" style="font-size:0.72rem;"><?= $pb['count'] ?> sellers</div>
+                                                    </div>
+                                                </div>
+                                                <div class="text-end">
+                                                    <div class="fw-bold small"><?= formatINR($pb['rev']) ?></div>
+                                                    <div class="text-muted" style="font-size:0.72rem;"><?= $pct ?>% of revenue</div>
+                                                </div>
+                                            </div>
+                                        <?php endforeach; ?>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         <div class="col-lg-5">
                             <div class="sa-card p-4 h-100">
                                 <div class="d-flex justify-content-between align-items-center mb-3">
-                                    <h2 class="h6 fw-bold mb-0">Latest Wallet Transactions</h2>
-                                    <a href="/reseller/wallet" class="small fw-semibold text-decoration-none" style="color:var(--sa-primary);">Full Ledger</a>
+                                    <h2 class="h6 fw-bold mb-0"><i class="bi bi-rocket-takeoff-fill text-warning me-2"></i>Newest Subdomain Buyers</h2>
+                                    <a href="/reseller/customers" class="small fw-semibold text-decoration-none" style="color:#1D4ED8;">View All →</a>
                                 </div>
-                                <div class="d-flex flex-column gap-2">
-                                    <?php foreach (array_slice($walletTxns, 0, 5) as $wt): ?>
-                                        <div class="d-flex justify-content-between align-items-center p-2 rounded-3" style="background:var(--sa-bg);">
-                                            <div class="min-w-0">
-                                                <div class="small fw-semibold text-truncate"><?= h($wt['description']) ?></div>
-                                                <div class="text-muted font-monospace" style="font-size:0.7rem;"><?= h($wt['txn_code']) ?></div>
+                                <?php if (empty($customers)): ?>
+                                    <div class="text-center text-muted small py-5">
+                                        <i class="bi bi-shop fs-2 d-block mb-2 opacity-50"></i>
+                                        No subdomain buyers enrolled yet.<br>
+                                        <a href="/reseller/customers" class="btn btn-sm btn-primary rounded-pill mt-2 px-3">Onboard First Seller</a>
+                                    </div>
+                                <?php else: ?>
+                                    <div class="d-flex flex-column gap-3">
+                                        <?php foreach (array_slice($customers, 0, 5) as $idx => $c): ?>
+                                            <?php
+                                                $avatarColors = ['#0F4C97', '#1D4ED8', '#0F172A', '#334155', '#0F766E'];
+                                                $avBg = $avatarColors[$idx % count($avatarColors)];
+                                                $init = strtoupper(substr(preg_replace('/[^A-Za-z0-9]/', '', (string) ($c['business_name'] ?? 'S')), 0, 2) ?: 'S');
+                                            ?>
+                                            <div class="d-flex align-items-center justify-content-between gap-2 pb-2 border-bottom">
+                                                <div class="d-flex align-items-center gap-3 min-w-0">
+                                                    <div class="rounded-3 text-white fw-bold d-flex align-items-center justify-content-center flex-shrink-0" style="width:40px;height:40px;background:<?= $avBg ?>;font-size:0.82rem;"><?= h($init) ?></div>
+                                                    <div class="min-w-0">
+                                                        <div class="fw-bold small text-truncate"><?= h($c['business_name']) ?></div>
+                                                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                                                            <span class="badge bg-light text-primary border font-monospace" style="font-size:0.68rem;"><?= h($c['domain_name'] ?: $c['email']) ?></span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="text-end flex-shrink-0">
+                                                    <span class="badge rounded-pill" style="background:#ECFDF5;color:#047857;font-size:0.68rem;"><?= h(ucfirst($c['plan_key'])) ?></span>
+                                                    <div class="fw-bold small mt-1"><?= formatINR((float) $c['selling_price']) ?></div>
+                                                </div>
                                             </div>
-                                            <span class="fw-bold small flex-shrink-0 <?= $wt['txn_type'] === 'debit' ? 'text-danger' : 'text-success' ?>">
-                                                <?= $wt['txn_type'] === 'debit' ? '-' : '+' ?><?= formatINR((float)$wt['amount']) ?>
-                                            </span>
+                                        <?php endforeach; ?>
+                                    </div>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                    </div>
+                    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+                    <script>
+                    (function(){
+                        const ctx = document.getElementById('rsPlanDoughnutChart');
+                        if (!ctx || typeof Chart === 'undefined') return;
+                        const vals = [<?= (float) $planBuckets['explorer']['rev'] ?>, <?= (float) $planBuckets['essential']['rev'] ?>, <?= (float) $planBuckets['ultimate']['rev'] ?>];
+                        const hasData = vals.some(v => v > 0);
+                        new Chart(ctx, {
+                            type: 'doughnut',
+                            data: {
+                                labels: ['Explorer', 'Essential', 'Ultimate'],
+                                datasets: [{
+                                    data: hasData ? vals : [1, 1, 1],
+                                    backgroundColor: ['#0F4C97', '#F97316', '#0F766E'],
+                                    borderWidth: 3,
+                                    borderColor: '#FFFFFF'
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                cutout: '68%',
+                                plugins: { legend: { display: false } }
+                            }
+                        });
+                    })();
+                    </script>
+
+                <?php elseif ($tab === 'enroll'): ?>
+                    <div class="sa-page-head">
+                        <div>
+                            <h1 class="sa-page-title">Enroll New Customer</h1>
+                            <p class="sa-page-sub">Launch a new eCommerce store under your brand. Plan activation is auto-deducted from your reseller wallet.</p>
+                        </div>
+                        <a href="/reseller/customers" class="sa-btn-ghost"><i class="bi bi-arrow-left"></i> Back to My Customers</a>
+                    </div>
+
+                    <div class="row justify-content-center">
+                        <div class="col-lg-7">
+                            <div class="sa-card p-4">
+                                <form method="POST" action="/reseller/customers" id="enrollCustForm">
+                                    <input type="hidden" name="_token" value="<?= csrf_token() ?>">
+                                    <input type="hidden" name="action" value="enroll_customer">
+
+                                    <div class="row g-3 mb-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold mb-1">Customer Full Name *</label>
+                                            <input type="text" name="customer_name" class="form-control rounded-3" required placeholder="e.g. Ananya Iyer">
                                         </div>
-                                    <?php endforeach; ?>
-                                </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold mb-1">Store / Business Name *</label>
+                                            <input type="text" name="business_name" class="form-control rounded-3" required placeholder="e.g. Malabar Crafts">
+                                        </div>
+                                    </div>
+                                    <div class="row g-3 mb-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold mb-1">Email *</label>
+                                            <input type="email" name="email" class="form-control rounded-3" required placeholder="owner@store.in">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold mb-1">Phone</label>
+                                            <input type="text" name="phone" class="form-control rounded-3" placeholder="+91 98...">
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-semibold mb-1">Customer Domain / Subdomain</label>
+                                        <input type="text" name="domain_name" class="form-control rounded-3" placeholder="malabarcrafts.in">
+                                    </div>
+                                    <div class="row g-3 mb-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold mb-1">Subscription Plan</label>
+                                            <select name="plan_key" id="enPlanKey" class="form-select rounded-3">
+                                                <?php foreach ($basePlans as $k => $bp): ?>
+                                                    <option value="<?= h($k) ?>"><?= h($bp['label']) ?> (Base ₹<?= (int)$bp['base_monthly'] ?>)</option>
+                                                <?php endforeach; ?>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold mb-1">Billing Cycle</label>
+                                            <select name="billing_cycle" id="enCycle" class="form-select rounded-3">
+                                                <option value="monthly">Monthly</option>
+                                                <option value="yearly">Annual (12 for 10)</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="row g-3 mb-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold mb-1">Your Selling Price (₹)</label>
+                                            <input type="number" step="0.01" name="selling_price" id="enSellPrice" class="form-control rounded-3" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold mb-1">Account Mode</label>
+                                            <select name="status" class="form-select rounded-3">
+                                                <option value="active">Paid Active</option>
+                                                <option value="trial">14-Day Free Trial</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="p-3 rounded-3 mb-4 small" style="background:var(--sa-primary-soft);border:1px dashed var(--sa-primary);">
+                                        <div class="d-flex justify-content-between"><span>Base Plan Rate:</span><strong id="spBase">₹599</strong></div>
+                                        <div class="d-flex justify-content-between text-danger"><span>Wallet Deduction:</span><strong id="spKartiora">₹359.40</strong></div>
+                                        <div class="d-flex justify-content-between text-success"><span>Your Net Earning:</span><strong id="spReseller">₹439.60</strong></div>
+                                        <div class="d-flex justify-content-between text-muted border-top mt-1 pt-1"><span>GST (<?= $gstPct ?>%) + Total Bill:</span><strong id="spTotal">₹942.82</strong></div>
+                                    </div>
+
+                                    <button type="submit" class="sa-btn-cobalt w-100 justify-content-center py-2">
+                                        <i class="bi bi-check2-circle"></i> Enroll Customer &amp; Activate Store
+                                    </button>
+                                </form>
                             </div>
                         </div>
                     </div>
@@ -306,89 +499,16 @@
                 <?php elseif ($tab === 'customers'): ?>
                     <div class="sa-page-head">
                         <div>
-                            <h1 class="sa-page-title">My Customers &amp; Enrolment</h1>
-                            <p class="sa-page-sub">Enroll new eCommerce customers under your brand, renew subscriptions, and track earnings.</p>
+                            <h1 class="sa-page-title">My Customers</h1>
+                            <p class="sa-page-sub">Click any customer to view their store analytics, revenue trends, and subscription details.</p>
                         </div>
+                        <a href="/reseller/enroll" class="sa-btn-primary" style="background:#F97316;border-color:#F97316;">
+                            <i class="bi bi-person-plus-fill"></i> Enroll New Customer
+                        </a>
                     </div>
 
                     <div class="row g-4">
-                        <div class="col-lg-4">
-                            <div class="sa-card p-4">
-                                <h2 class="h6 fw-bold mb-1"><i class="bi bi-person-plus-fill text-primary me-1"></i>Enroll New Customer</h2>
-                                <p class="text-muted" style="font-size:0.75rem;">Kartiora's <?= $sharePct ?>% base share is auto-deducted from your wallet.</p>
-
-                                <form method="POST" action="/reseller/customers" id="enrollCustForm">
-                                    <input type="hidden" name="_token" value="<?= csrf_token() ?>">
-                                    <input type="hidden" name="action" value="enroll_customer">
-
-                                    <div class="mb-2">
-                                        <label class="form-label small fw-semibold mb-1">Customer Full Name *</label>
-                                        <input type="text" name="customer_name" class="form-control form-control-sm rounded-3" required placeholder="e.g. Ananya Iyer">
-                                    </div>
-                                    <div class="mb-2">
-                                        <label class="form-label small fw-semibold mb-1">Store / Business Name *</label>
-                                        <input type="text" name="business_name" class="form-control form-control-sm rounded-3" required placeholder="e.g. Malabar Crafts">
-                                    </div>
-                                    <div class="row g-2 mb-2">
-                                        <div class="col-6">
-                                            <label class="form-label small fw-semibold mb-1">Email *</label>
-                                            <input type="email" name="email" class="form-control form-control-sm rounded-3" required placeholder="owner@store.in">
-                                        </div>
-                                        <div class="col-6">
-                                            <label class="form-label small fw-semibold mb-1">Phone</label>
-                                            <input type="text" name="phone" class="form-control form-control-sm rounded-3" placeholder="+91 98...">
-                                        </div>
-                                    </div>
-                                    <div class="mb-2">
-                                        <label class="form-label small fw-semibold mb-1">Customer Domain / Subdomain</label>
-                                        <input type="text" name="domain_name" class="form-control form-control-sm rounded-3" placeholder="malabarcrafts.in">
-                                    </div>
-                                    <div class="row g-2 mb-2">
-                                        <div class="col-6">
-                                            <label class="form-label small fw-semibold mb-1">Subscription Plan</label>
-                                            <select name="plan_key" id="enPlanKey" class="form-select form-select-sm rounded-3">
-                                                <?php foreach ($basePlans as $k => $bp): ?>
-                                                    <option value="<?= h($k) ?>"><?= h($bp['label']) ?> (Base ₹<?= (int)$bp['base_monthly'] ?>)</option>
-                                                <?php endforeach; ?>
-                                            </select>
-                                        </div>
-                                        <div class="col-6">
-                                            <label class="form-label small fw-semibold mb-1">Billing Cycle</label>
-                                            <select name="billing_cycle" id="enCycle" class="form-select form-select-sm rounded-3">
-                                                <option value="monthly">Monthly</option>
-                                                <option value="yearly">Annual (12 for 10)</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <div class="row g-2 mb-3">
-                                        <div class="col-6">
-                                            <label class="form-label small fw-semibold mb-1">Your Selling Price (₹)</label>
-                                            <input type="number" step="0.01" name="selling_price" id="enSellPrice" class="form-control form-control-sm rounded-3" required>
-                                        </div>
-                                        <div class="col-6">
-                                            <label class="form-label small fw-semibold mb-1">Account Mode</label>
-                                            <select name="status" class="form-select form-select-sm rounded-3">
-                                                <option value="active">Paid Active</option>
-                                                <option value="trial">14-Day Free Trial</option>
-                                            </select>
-                                        </div>
-                                    </div>
-
-                                    <div class="p-3 rounded-3 mb-3 small" style="background:var(--sa-primary-soft);border:1px dashed var(--sa-primary);">
-                                        <div class="d-flex justify-content-between"><span>Kartiora Base Plan:</span><strong id="spBase">₹599</strong></div>
-                                        <div class="d-flex justify-content-between text-danger"><span>Wallet Deduction (<?= $sharePct ?>%):</span><strong id="spKartiora">₹359.40</strong></div>
-                                        <div class="d-flex justify-content-between text-success"><span>Your Net Earning:</span><strong id="spReseller">₹439.60</strong></div>
-                                        <div class="d-flex justify-content-between text-muted border-top mt-1 pt-1"><span>GST (<?= $gstPct ?>%) + Total Bill:</span><strong id="spTotal">₹942.82</strong></div>
-                                    </div>
-
-                                    <button type="submit" class="sa-btn-cobalt w-100 justify-content-center py-2">
-                                        <i class="bi bi-check2-circle"></i> Enroll Customer &amp; Deduct Share
-                                    </button>
-                                </form>
-                            </div>
-                        </div>
-
-                        <div class="col-lg-8">
+                        <div class="col-12">
                             <div class="sa-card overflow-hidden">
                                 <div class="p-3 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
                                     <h2 class="h6 fw-bold mb-0">My Customers (<?= $totalCustomers ?>)</h2>
@@ -436,8 +556,8 @@
                                                 <tr class="rs-cust-row"
                                                     data-search="<?= h(strtolower($c['customer_name'] . ' ' . $c['business_name'] . ' ' . $c['email'] . ' ' . $c['domain_name'])) ?>"
                                                     data-profile='<?= h(json_encode($sellerProfPayload, JSON_UNESCAPED_SLASHES)) ?>'>
-                                                    <td class="ps-3 py-3">
-                                                        <div class="fw-bold small"><?= h($c['business_name']) ?></div>
+                                                    <td class="ps-3 py-3" style="cursor:pointer;" onclick="window.location='/reseller/customer/<?= (int)$c['id'] ?>'">
+                                                        <div class="fw-bold small text-primary"><?= h($c['business_name']) ?> <i class="bi bi-bar-chart-line ms-1" style="font-size:0.72rem;"></i></div>
                                                         <div class="text-muted" style="font-size:0.74rem;"><?= h($c['customer_name']) ?> · <?= h($c['email']) ?></div>
                                                         <?php if (!empty($c['domain_name'])): ?>
                                                             <div class="font-monospace text-primary" style="font-size:0.7rem;"><?= h($c['domain_name']) ?></div>

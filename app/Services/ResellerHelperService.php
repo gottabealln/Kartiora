@@ -216,7 +216,6 @@ class ResellerHelperService
             'plan_tier'           => $planTier,
             'billing_cycle'       => ($customer['billing_cycle'] ?? 'monthly') === 'yearly' ? 'yearly' : 'monthly',
             'plan_price'          => (float) ($customer['selling_price'] ?? 999),
-            'subscription_status' => 'active',
             'can_analytics'       => $planTier !== 'starter' ? 1 : 0,
             'can_video'           => $planTier !== 'starter' ? 1 : 0,
             'can_custom_domain'   => 1,

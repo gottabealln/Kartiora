@@ -20,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'auth.seller'     => \App\Http\Middleware\AuthenticateSeller::class,
             'auth.reseller'   => \App\Http\Middleware\AuthenticateReseller::class,
             'auth.superadmin' => \App\Http\Middleware\AuthenticateSuperAdmin::class,
+            'auth.accounting' => \App\Http\Middleware\AuthenticateAccounting::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

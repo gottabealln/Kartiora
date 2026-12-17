@@ -279,6 +279,11 @@ class OrderService
                 $orderCode
             );
 
+            // Snapshot multi-tier reseller commissions in integer paise (idempotent)
+            if ($paymentStatus === 'paid' || $paymentStatus === 'cod') {
+                CommissionService::recordOrderCommission($order);
+            }
+
             return [
                 'ok'               => true,
                 'order_code'       => $orderCode,

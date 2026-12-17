@@ -20,6 +20,20 @@
     <link href="/admin/assets/admin.css?v=20261207b" rel="stylesheet">
 </head>
 <body>
+    <?php
+        $__vExpRaw = $vendor['subscription_expires_at'] ?? null;
+        if (!$__vExpRaw && !empty($vendor['owner_email'])) {
+            $__vExpRaw = \App\Models\ResellerCustomer::whereRaw('LOWER(email) = ?', [strtolower($vendor['owner_email'])])->value('expires_at');
+        }
+        $__vDaysLeft = $__vExpRaw ? (int) now()->startOfDay()->diffInDays(\Carbon\Carbon::parse($__vExpRaw)->startOfDay(), false) : null;
+    ?>
+    @include('partials.subscription-renewal-alert', [
+        'subDaysLeft'   => $__vDaysLeft,
+        'subExpiresAt'  => $__vExpRaw ? \Carbon\Carbon::parse($__vExpRaw)->format('M j, Y') : null,
+        'subPlanLabel'  => ucfirst((string) ($vendor['plan_tier'] ?? 'Starter')) . ' · ' . ucfirst((string) ($vendor['billing_cycle'] ?? 'Monthly')),
+        'subRenewUrl'   => '/seller-onboarding',
+        'subStorageKey' => 'krt_renewal_vendor_' . ($vendor['id'] ?? 0),
+    ])
 
     <?php if ($isAdminDemo): ?>
         <!-- Free Admin Dashboard Demo Preview Action Bar -->

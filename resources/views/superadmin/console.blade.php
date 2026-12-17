@@ -53,6 +53,10 @@
             <a href="/superadmin/reseller-overview" class="sa-nav-link <?= $section === 'reseller-overview' ? 'active' : '' ?>">
                 <span class="sa-nav-left"><i class="bi bi-grid-1x2-fill"></i> Reseller Overview</span>
             </a>
+            <a href="/superadmin/hierarchy" class="sa-nav-link">
+                <span class="sa-nav-left"><i class="bi bi-diagram-3"></i> Hierarchy Tree &amp; Tiers</span>
+                <span class="sa-nav-badge">Tree</span>
+            </a>
             <a href="/superadmin/resellers" class="sa-nav-link <?= $section === 'resellers' ? 'active' : '' ?>">
                 <span class="sa-nav-left"><i class="bi bi-diagram-3-fill"></i> Resellers &amp; Hierarchy</span>
                 <?php if ($rsPendingCount > 0): ?>
@@ -124,6 +128,12 @@
             </a>
             <a href="/superadmin/activity" class="sa-nav-link <?= $section === 'activity' ? 'active' : '' ?>">
                 <span class="sa-nav-left"><i class="bi bi-clock-history"></i> Seller Activity</span>
+            </a>
+            <a href="/superadmin/users" class="sa-nav-link">
+                <span class="sa-nav-left"><i class="bi bi-people-fill"></i> Users &amp; Passwords</span>
+            </a>
+            <a href="/accounting/dashboard" class="sa-nav-link">
+                <span class="sa-nav-left"><i class="bi bi-calculator-fill"></i> Accounting Portal</span>
             </a>
 
             <div class="sa-nav-section-label mt-3">Quick Links</div>

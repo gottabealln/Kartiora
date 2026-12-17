@@ -108,6 +108,12 @@
                             <button type="submit" class="btn btn-smartb-navy w-100 py-2">
                                 Sign In to Partner Dashboard <i class="bi bi-arrow-right ms-1"></i>
                             </button>
+
+                            <div class="text-center mt-2">
+                                <a href="/reseller/login?mode=register" class="small fw-semibold text-decoration-none" style="color:var(--smartb-orange);">
+                                    <i class="bi bi-ticket-perforated me-1"></i>Have an Invite Code? Join under your partner's hierarchy →
+                                </a>
+                            </div>
                         </form>
 
                         <!-- FREE REGISTRATION FORM -->
@@ -142,9 +148,32 @@
                                     <label class="form-label small fw-semibold mb-1">Password (6+ chars) *</label>
                                     <input type="password" name="password" class="form-control" minlength="6" required placeholder="Min 6 characters">
                                 </div>
+                                @php
+                                    $prefillCode = strtoupper(trim((string) request('code', request('ref', ''))));
+                                    $isCodeLocked = request('locked') === '1' && $prefillCode !== '';
+                                @endphp
                                 <div class="col-md-6">
-                                    <label class="form-label small fw-semibold mb-1">Referral Code</label>
-                                    <input type="text" name="referral_code" class="form-control" placeholder="Optional (KRT-RS-1001)" value="{{ request('ref', '') }}">
+                                    <label class="form-label small fw-semibold mb-1">
+                                        Invite Code
+                                        @if($isCodeLocked)
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle ms-1" style="font-size:0.65rem;"><i class="bi bi-lock-fill me-1"></i>Locked</span>
+                                        @else
+                                            <span class="text-muted fw-normal">(Optional)</span>
+                                        @endif
+                                    </label>
+                                    <input type="text"
+                                           name="invite_code"
+                                           class="form-control font-monospace {{ $isCodeLocked ? 'bg-light text-muted' : '' }}"
+                                           placeholder="e.g. KRT-XXXX-XXXX"
+                                           value="{{ $prefillCode }}"
+                                           @if($isCodeLocked) readonly tabindex="-1" @endif>
+                                    <div class="text-muted mt-1" style="font-size:0.7rem;">
+                                        @if($isCodeLocked)
+                                            <i class="bi bi-shield-check text-success me-1"></i>Auto-applied from your partner invite link (cannot be changed).
+                                        @else
+                                            Enter an invite code to join directly under that partner's hierarchy.
+                                        @endif
+                                    </div>
                                 </div>
                             </div>
 
@@ -156,7 +185,6 @@
                                     <option value="5000" {{ $selPack === 5000 ? 'selected' : '' }}>₹5,000 Master Reseller Pack — Instant Activation</option>
                                     <option value="0" {{ $selPack === 0 ? 'selected' : '' }}>₹0 Free Application Only (Requires Super Admin Approval)</option>
                                 </select>
-                                <div class="text-muted mt-1" style="font-size:0.74rem;">100% of your deposit is credited to your wallet (₹0 registration fee).</div>
                             </div>
 
                             <button type="submit" class="btn btn-smartb-navy w-100 py-2">

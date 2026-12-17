@@ -56,6 +56,10 @@ return [
             'driver' => 'session',
             'provider' => 'buyers',
         ],
+        'accounting' => [
+            'driver' => 'session',
+            'provider' => 'accounting_users',
+        ],
     ],
 
     /*
@@ -95,6 +99,10 @@ return [
         'buyers' => [
             'driver' => 'eloquent',
             'model' => App\Models\Buyer::class,
+        ],
+        'accounting_users' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\AccountingUser::class,
         ],
     ],
 

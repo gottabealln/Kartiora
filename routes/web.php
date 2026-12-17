@@ -1,11 +1,13 @@
 <?php
 
+use App\Http\Controllers\AccountingController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Api\LiveSyncController;
 use App\Http\Controllers\Api\NotificationApiController;
 use App\Http\Controllers\Api\OrderApiController;
 use App\Http\Controllers\BuyerProfileController;
 use App\Http\Controllers\DemoBuilderController;
+use App\Http\Controllers\HierarchyController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\ManifestController;
 use App\Http\Controllers\PartnerPortalController;
@@ -19,6 +21,7 @@ use App\Http\Controllers\StorefrontController;
 use App\Http\Controllers\StorefrontEditorController;
 use App\Http\Controllers\SuperAdminAuthController;
 use App\Http\Controllers\SuperAdminController;
+use App\Http\Controllers\SuperAdminUsersController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -55,6 +58,8 @@ Route::get('/privacy', fn () => app(PublicPagesController::class)->legal('privac
 Route::get('/terms', fn () => app(PublicPagesController::class)->legal('terms'))->name('legal.terms');
 Route::get('/refund-policy', fn () => app(PublicPagesController::class)->legal('refund-policy'))->name('legal.refund');
 Route::get('/sitemap.xml', [PublicPagesController::class, 'sitemap'])->name('sitemap');
+Route::get('/join', [HierarchyController::class, 'showJoin'])->name('reseller.join');
+Route::post('/join', [HierarchyController::class, 'handleJoin'])->middleware('throttle:10,1')->name('reseller.join.post');
 Route::get('/demo-builder', [DemoBuilderController::class, 'show'])->name('demo-builder');
 Route::post('/demo-builder', [DemoBuilderController::class, 'handlePost'])->name('demo-builder.post');
 Route::match(['get', 'post'], '/seller-onboarding', [PublicPagesController::class, 'sellerOnboarding'])->name('seller-onboarding');
@@ -92,17 +97,15 @@ Route::prefix('admin/editor')->middleware('auth.seller')->group(function () {
     Route::post('/preview', [StorefrontEditorController::class, 'preview'])->name('admin.editor.preview');
 });
 
+Route::get('/admin/billing', [AccountingController::class, 'clientSelfBilling'])->middleware('auth.seller')->name('admin.billing');
 Route::match(['get', 'post'], '/admin/{tab}', [AdminController::class, 'showTab'])
     ->middleware('auth.seller')
     ->whereIn('tab', ['store', 'products', 'categories', 'orders', 'returns', 'payments', 'loyalty', 'analytics', 'notifications', 'support'])
     ->name('admin.tab');
 
-// White-Label Reseller Partner Pages (/partner/{slug}, /pricing, /benefits)
+// White-label partner portals disabled — redirect all /partner/{slug}* to Kartiora main login
 Route::prefix('partner/{slug}')->where(['slug' => '[a-zA-Z0-9\-]+'])->group(function () {
-    Route::get('/', [PartnerPortalController::class, 'show'])->name('partner.portal');
-    Route::post('/', [PartnerPortalController::class, 'handlePost'])->name('partner.portal.post');
-    Route::get('/pricing', [PartnerPortalController::class, 'pricing'])->name('partner.pricing');
-    Route::get('/benefits', [PartnerPortalController::class, 'benefits'])->name('partner.benefits');
+    Route::any('/{any?}', fn () => redirect('/login', 302))->where('any', '.*');
 });
 
 // Reseller Console & Auth (/reseller/*)
@@ -111,11 +114,24 @@ Route::prefix('reseller')->group(function () {
     Route::get('/login', [ResellerAuthController::class, 'showLogin'])->name('reseller.login');
     Route::post('/login', [ResellerAuthController::class, 'handleAuth'])->middleware('throttle:10,1')->name('reseller.login.post');
     Route::get('/logout', [ResellerAuthController::class, 'logout'])->name('reseller.logout');
+    Route::get('/invite/{code}', fn (string $code) => redirect('/reseller/login?mode=register&code=' . urlencode(strtoupper(trim($code))) . '&locked=1'))->where(['code' => '[A-Za-z0-9\-]+'])->name('reseller.invite.redirect');
     Route::match(['get', 'post'], '/payment-gateway', [ResellerPaymentController::class, 'handle'])->name('reseller.payment-gateway');
     Route::match(['get', 'post'], '/client-support', [ResellerClientSupportController::class, 'handle'])->name('reseller.client-support');
+    Route::middleware('auth.reseller')->group(function () {
+        Route::get('/network', [HierarchyController::class, 'resellerNetwork'])->name('reseller.network');
+        Route::get('/network/children/{parentId?}', [HierarchyController::class, 'resellerTreeChildren'])->name('reseller.network.children');
+        Route::get('/network/reseller/{id}', [HierarchyController::class, 'resellerSubtreeDetail'])->whereNumber('id')->name('reseller.network.detail');
+        Route::post('/network/invites/generate', [HierarchyController::class, 'resellerGenerateInvite'])->name('reseller.network.invites.generate');
+        Route::post('/network/invites/{id}/revoke', [HierarchyController::class, 'resellerRevokeInvite'])->whereNumber('id')->name('reseller.network.invites.revoke');
+        Route::post('/network/permanent-invite/regenerate', [HierarchyController::class, 'resellerRegeneratePermanentInvite'])->name('reseller.network.permanent_invite.regenerate');
+        Route::get('/customer/{id}', [ResellerController::class, 'showCustomerAnalytics'])->whereNumber('id')->name('reseller.customer.analytics');
+        Route::get('/statement', [AccountingController::class, 'resellerSelfStatement'])->name('reseller.statement');
+    });
+    Route::get('/{disabledTab}', fn () => redirect('/reseller/overview'))
+        ->whereIn('disabledTab', ['brand', 'pricing', 'marketing']);
     Route::match(['get', 'post'], '/{tab}', [ResellerController::class, 'showTab'])
         ->middleware('auth.reseller')
-        ->whereIn('tab', ['overview', 'customers', 'pricing', 'wallet', 'support', 'brand', 'marketing', 'staff'])
+        ->whereIn('tab', ['overview', 'customers', 'enroll', 'wallet', 'support', 'staff'])
         ->name('reseller.tab');
 });
 
@@ -125,10 +141,79 @@ Route::prefix('superadmin')->group(function () {
     Route::get('/login', [SuperAdminAuthController::class, 'showLogin'])->name('superadmin.login');
     Route::post('/login', [SuperAdminAuthController::class, 'login'])->middleware('throttle:10,1')->name('superadmin.login.post');
     Route::get('/logout', [SuperAdminAuthController::class, 'logout'])->name('superadmin.logout');
+    Route::prefix('hierarchy')->middleware('auth.superadmin')->group(function () {
+        Route::get('/', [HierarchyController::class, 'adminIndex'])->name('superadmin.hierarchy');
+        Route::get('/children/{parentId?}', [HierarchyController::class, 'adminTreeChildren'])->name('superadmin.hierarchy.children');
+        Route::get('/reseller/{id}', [HierarchyController::class, 'adminResellerDetail'])->whereNumber('id')->name('superadmin.hierarchy.detail');
+        Route::get('/reseller/{id}/impersonate', [HierarchyController::class, 'adminImpersonateReseller'])->whereNumber('id')->name('superadmin.hierarchy.impersonate');
+        Route::get('/stop-impersonate', [HierarchyController::class, 'adminStopImpersonate'])->name('superadmin.hierarchy.stop_impersonate');
+        Route::post('/tiers', [HierarchyController::class, 'adminSaveTiers'])->name('superadmin.hierarchy.tiers');
+        Route::post('/reseller/create', [HierarchyController::class, 'adminCreateReseller'])->name('superadmin.hierarchy.create');
+        Route::post('/reseller/{id}/move', [HierarchyController::class, 'adminMoveReseller'])->whereNumber('id')->name('superadmin.hierarchy.move');
+        Route::post('/reseller/{id}/status', [HierarchyController::class, 'adminUpdateStatus'])->whereNumber('id')->name('superadmin.hierarchy.status');
+        Route::post('/invites/generate', [HierarchyController::class, 'adminGenerateInvite'])->name('superadmin.hierarchy.invites.generate');
+        Route::post('/invites/{id}/revoke', [HierarchyController::class, 'adminRevokeInvite'])->whereNumber('id')->name('superadmin.hierarchy.invites.revoke');
+        Route::get('/export-csv', [HierarchyController::class, 'adminExportCsv'])->name('superadmin.hierarchy.export');
+    });
+    Route::prefix('users')->middleware('auth.superadmin')->group(function () {
+        Route::get('/', [SuperAdminUsersController::class, 'index'])->name('superadmin.users');
+        Route::post('/create', [SuperAdminUsersController::class, 'store'])->name('superadmin.users.create');
+        Route::post('/{category}/{id}/password', [SuperAdminUsersController::class, 'changePassword'])->whereNumber('id')->name('superadmin.users.password');
+        Route::post('/{category}/{id}/delete', [SuperAdminUsersController::class, 'destroy'])->whereNumber('id')->name('superadmin.users.delete');
+    });
     Route::match(['get', 'post'], '/{section}', [SuperAdminController::class, 'showSection'])
         ->middleware('auth.superadmin')
         ->whereIn('section', ['overview', 'resellers', 'wallets', 'payments', 'sellers', 'onboard', 'pricing', 'messages', 'activity', 'reseller-overview', 'subscriptions', 'reseller-messages'])
         ->name('superadmin.section');
+});
+
+// Accounting Module (/accounting/*) — Accountant, Accounts Manager, Auditor, Super Admin
+Route::prefix('accounting')->group(function () {
+    Route::get('/', fn () => redirect('/accounting/dashboard'))->name('accounting.home');
+    Route::get('/login', [AccountingController::class, 'showLogin'])->name('accounting.login');
+    Route::post('/login', [AccountingController::class, 'login'])->middleware('throttle:10,1')->name('accounting.login.post');
+    Route::get('/logout', [AccountingController::class, 'logout'])->name('accounting.logout');
+
+    // Read-only routes (Auditor, Accountant, Accounts Manager, Super Admin)
+    Route::middleware('auth.accounting')->group(function () {
+        Route::get('/dashboard', [AccountingController::class, 'dashboard'])->name('accounting.dashboard');
+        Route::get('/resellers', [AccountingController::class, 'resellers'])->name('accounting.resellers');
+        Route::get('/resellers/{id}/statement', [AccountingController::class, 'resellerStatement'])->whereNumber('id')->name('accounting.reseller.statement');
+        Route::get('/clients', [AccountingController::class, 'clients'])->name('accounting.clients');
+        Route::get('/invoices/{id}/print', [AccountingController::class, 'invoicePrint'])->whereNumber('id')->name('accounting.invoice.print');
+        Route::get('/ledger', [AccountingController::class, 'ledger'])->name('accounting.ledger');
+        Route::get('/reconciliation', [AccountingController::class, 'reconciliation'])->name('accounting.reconciliation');
+        Route::get('/expenses', [AccountingController::class, 'expenses'])->name('accounting.expenses');
+        Route::get('/reports', [AccountingController::class, 'reports'])->name('accounting.reports');
+        Route::get('/reports/export/{type}', [AccountingController::class, 'exportCsv'])->whereIn('type', ['gstr1', 'tds', 'trial_balance'])->name('accounting.reports.export');
+        Route::get('/files/{type}/{id}', [AccountingController::class, 'downloadPrivateFile'])->whereIn('type', ['proof', 'receipt'])->whereNumber('id')->name('accounting.files.download');
+    });
+
+    // Write routes (Accountant, Accounts Manager, Super Admin — Auditor blocked with 403)
+    Route::middleware('auth.accounting:write')->group(function () {
+        Route::post('/payouts/batch', [AccountingController::class, 'createPayoutBatch'])->name('accounting.payouts.create');
+        Route::post('/payouts/item/{id}/settle', [AccountingController::class, 'settlePayoutItem'])->whereNumber('id')->name('accounting.payouts.settle');
+        Route::post('/adjustments', [AccountingController::class, 'createAdjustment'])->name('accounting.adjustments.create');
+        Route::post('/tax-profile', [AccountingController::class, 'saveTaxProfile'])->name('accounting.tax_profile.save');
+        Route::post('/invoices', [AccountingController::class, 'createInvoice'])->name('accounting.invoices.create');
+        Route::post('/invoices/{id}/pay', [AccountingController::class, 'recordPayment'])->whereNumber('id')->name('accounting.invoices.pay');
+        Route::post('/invoices/{id}/remind', [AccountingController::class, 'sendReminder'])->whereNumber('id')->name('accounting.invoices.remind');
+        Route::post('/ledger/manual', [AccountingController::class, 'postManualJournal'])->name('accounting.ledger.manual');
+        Route::post('/ledger/{id}/reverse', [AccountingController::class, 'reverseEntry'])->whereNumber('id')->name('accounting.ledger.reverse');
+        Route::post('/reconciliation/import', [AccountingController::class, 'importReconciliation'])->name('accounting.reconciliation.import');
+        Route::post('/reconciliation/{id}', [AccountingController::class, 'updateReconciliation'])->whereNumber('id')->name('accounting.reconciliation.update');
+        Route::post('/refunds/reverse', [AccountingController::class, 'triggerRefundReversal'])->name('accounting.refunds.reverse');
+        Route::post('/expenses', [AccountingController::class, 'storeExpense'])->name('accounting.expenses.store');
+    });
+
+    // Manager-only routes (Accounts Manager, Super Admin — Accountant & Auditor blocked with 403)
+    Route::middleware('auth.accounting:manager')->group(function () {
+        Route::post('/payouts/batch/{id}/approve', [AccountingController::class, 'approvePayoutBatch'])->whereNumber('id')->name('accounting.payouts.approve');
+        Route::post('/adjustments/{id}/approve', [AccountingController::class, 'approveAdjustment'])->whereNumber('id')->name('accounting.adjustments.approve');
+        Route::post('/periods/close', [AccountingController::class, 'closePeriod'])->name('accounting.periods.close');
+        Route::post('/accounts', [AccountingController::class, 'storeAccount'])->name('accounting.accounts.store');
+        Route::post('/settings', [AccountingController::class, 'saveSettings'])->name('accounting.settings.save');
+    });
 });
 
 // JSON API Endpoints (same URLs as legacy PHP for zero JS breakage)
@@ -139,7 +224,7 @@ Route::post('/api/order-payment/verify', [OrderApiController::class, 'verifyPaym
 Route::post('/api/webhooks/razorpay', [OrderApiController::class, 'razorpayWebhook'])->name('api.webhooks.razorpay');
 Route::match(['get', 'post'], '/api/notifications.php', [NotificationApiController::class, 'handle'])->name('api.notifications.legacy');
 Route::match(['get', 'post'], '/api/notifications', [NotificationApiController::class, 'handle'])->name('api.notifications');
-Route::get('/api/live-sync', [LiveSyncController::class, 'poll'])->name('api.live_sync');
+Route::get('/api/live-sync', [LiveSyncController::class, 'poll'])->middleware('throttle:120,1')->name('api.live_sync');
 
 // 301 Redirects for Publicly Linked Legacy *.php URLs
 foreach (['login', 'pricing', 'features', 'how-it-works', 'faq', 'demo-builder', 'track', 'buyer-profile', 'seller-onboarding', 'payment-gateway'] as $legacyPage) {

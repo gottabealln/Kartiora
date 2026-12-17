@@ -24,7 +24,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         zip \
         intl \
         opcache \
-    && a2enmod rewrite headers \
+    && a2enmod rewrite headers deflate expires \
     && rm -rf /var/lib/apt/lists/*
 
 # Safe production defaults (can be overridden by Render environment variables)
@@ -48,6 +48,9 @@ RUN { \
         echo 'memory_limit=256M'; \
         echo 'opcache.enable=1'; \
         echo 'opcache.validate_timestamps=0'; \
+        echo 'opcache.memory_consumption=128'; \
+        echo 'opcache.interned_strings_buffer=16'; \
+        echo 'opcache.max_accelerated_files=10000'; \
     } > /usr/local/etc/php/conf.d/kartiora.ini
 
 # Install Composer

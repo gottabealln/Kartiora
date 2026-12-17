@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Reseller;
 use App\Models\ResellerStaff;
+use App\Services\InviteCodeService;
 use App\Services\ResellerHelperService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -92,7 +93,7 @@ class ResellerAuthController extends Controller
             $email        = strtolower(trim((string) $request->input('email', '')));
             $phone        = trim((string) $request->input('phone', ''));
             $pass         = (string) $request->input('password', '');
-            $refCode      = strtoupper(trim((string) $request->input('referral_code', '')));
+            $inviteCode   = strtoupper(trim((string) $request->input('invite_code', $request->input('referral_code', ''))));
 
             if ($name === '' || $businessName === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($pass) < 6) {
                 return redirect('/reseller/login?mode=register')->with('error', 'Please fill your name, business name, valid email, and a password (6+ chars).');
@@ -100,6 +101,14 @@ class ResellerAuthController extends Controller
 
             if (Reseller::whereRaw('LOWER(email) = ?', [$email])->exists()) {
                 return redirect('/reseller/login?mode=register')->with('error', 'A reseller account with this email already exists.');
+            }
+
+            // If an invite code was provided (optional), validate it strictly before proceeding
+            if ($inviteCode !== '') {
+                $preview = InviteCodeService::preview($inviteCode);
+                if (!$preview['ok']) {
+                    return redirect('/reseller/login?mode=register')->with('error', $preview['error'] ?? 'Invalid or expired invite code.');
+                }
             }
 
             $walletPack = (int) $request->input('wallet_pack', 0);
@@ -111,25 +120,46 @@ class ResellerAuthController extends Controller
                         'email'         => $email,
                         'phone'         => $phone,
                         'password_hash' => Hash::make($pass),
-                        'referral_code' => $refCode,
-                        'level_type'    => $refCode !== '' ? 'sub' : ($walletPack >= 5000 ? 'master' : 'individual'),
+                        'invite_code'   => $inviteCode,
+                        'referral_code' => $inviteCode,
+                        'level_type'    => $inviteCode !== '' ? 'sub' : ($walletPack >= 5000 ? 'master' : 'individual'),
                         'wallet_amount' => $walletPack,
                     ],
                 ]);
                 return redirect('/reseller/payment-gateway?amount=' . $walletPack);
             }
 
+            // Free registration WITH invite code -> redeem strictly into that invite's tier & parent hierarchy
+            if ($inviteCode !== '') {
+                $redeem = InviteCodeService::redeemAndRegister($inviteCode, [
+                    'name'          => $name,
+                    'business_name' => $businessName,
+                    'email'         => $email,
+                    'phone'         => $phone,
+                    'password'      => $pass,
+                ], $request->ip());
+
+                if (!$redeem['ok']) {
+                    return redirect('/reseller/login?mode=register')->with('error', $redeem['error']);
+                }
+
+                $created = $redeem['reseller'];
+                if ($created->status === 'active') {
+                    $request->session()->regenerate();
+                    Auth::guard('reseller')->login($created);
+                    return redirect('/reseller/overview')->with('rs_flash', [
+                        'type' => 'success',
+                        'msg'  => 'Welcome! You joined under your invite hierarchy (' . $created->reseller_code . ').',
+                    ]);
+                }
+
+                return redirect('/reseller/login')->with('info', 'Application submitted under your invite hierarchy (' . $created->reseller_code . ')! Pending approval.');
+            }
+
             $settings    = ResellerHelperService::getPlatformSettings();
             $autoApprove = !empty($settings['auto_approve_resellers']);
             $parentId    = null;
             $levelType   = 'individual';
-            if ($refCode !== '') {
-                $parent = Reseller::where('reseller_code', $refCode)->first();
-                if ($parent) {
-                    $parentId  = (int) $parent->id;
-                    $levelType = 'sub';
-                }
-            }
 
             $resCode = ResellerHelperService::generateUniqueResellerCode();
             $created = Reseller::create([
