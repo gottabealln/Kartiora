@@ -37,6 +37,15 @@ class AdminController extends Controller
         $isSuperAdminImpersonating = (bool) $request->attributes->get('is_superadmin_impersonating', false);
         $vendorModel = $request->attributes->get('active_vendor');
 
+        // Loyalty Points is exclusive to the highest tier (Ultimate / pro)
+        $planTier = strtolower((string) ($vendorModel->plan_tier ?? 'starter'));
+        if ($tab === 'loyalty' && !$isAdminDemo && !$isSuperAdminImpersonating && !in_array($planTier, ['pro', 'ultimate'], true)) {
+            return redirect('/admin/store')->with('admin_flash', [
+                'type' => 'danger',
+                'msg'  => 'Loyalty Points is available exclusively on the Ultimate plan. Upgrade your plan to unlock it.',
+            ]);
+        }
+
         // Handle POST Actions
         if ($request->isMethod('post')) {
             return $this->handlePost($request, $tab, $isAdminDemo, $vendorModel);

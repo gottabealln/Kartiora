@@ -158,7 +158,7 @@
                         <li><i class="bi bi-check-circle-fill text-success me-2"></i>Sales commission: <strong>0%</strong></li>
                         <li><i class="bi bi-check-circle-fill text-success me-2"></i>Product, Inventory &amp; Order management</li>
                         <li><i class="bi bi-check-circle-fill text-success me-2"></i>Payment &amp; Shipping integration</li>
-                        <li class="text-muted"><i class="bi bi-dash-circle text-secondary me-2"></i>Discount &amp; coupons: —</li>
+                        <li class="text-muted"><i class="bi bi-dash-circle text-secondary me-2"></i>Loyalty Points: —</li>
                         <li class="text-muted"><i class="bi bi-dash-circle text-secondary me-2"></i>Marketing tools &amp; CRM integration: —</li>
                         <li><i class="bi bi-check-circle-fill text-success me-2"></i>Staff accounts: <strong>1</strong></li>
                         <li><i class="bi bi-headset text-primary me-2"></i>Support: <strong>Standard</strong></li>
@@ -192,7 +192,7 @@
                         <li><i class="bi bi-check-circle-fill text-success me-2"></i>Sales commission: <strong>0%</strong></li>
                         <li><i class="bi bi-check-circle-fill text-success me-2"></i>Product, Inventory &amp; Order management</li>
                         <li><i class="bi bi-check-circle-fill text-success me-2"></i>Payment &amp; Shipping integration</li>
-                        <li class="text-muted"><i class="bi bi-dash-circle text-secondary me-2"></i>Discount &amp; coupons: —</li>
+                        <li class="text-muted"><i class="bi bi-dash-circle text-secondary me-2"></i>Loyalty Points: —</li>
                         <li class="text-muted"><i class="bi bi-dash-circle text-secondary me-2"></i>Marketing tools &amp; CRM integration: —</li>
                         <li><i class="bi bi-check-circle-fill text-success me-2"></i>Staff accounts: <strong>3</strong></li>
                         <li><i class="bi bi-headset text-success me-2"></i>Support: <strong>Advanced</strong></li>
@@ -226,7 +226,7 @@
                         <li><i class="bi bi-check-circle-fill text-success me-2"></i>Sales commission: <strong>0%</strong></li>
                         <li><i class="bi bi-check-circle-fill text-success me-2"></i>Product, Inventory &amp; Order management</li>
                         <li><i class="bi bi-check-circle-fill text-success me-2"></i>Payment &amp; Shipping integration</li>
-                        <li><i class="bi bi-check-circle-fill text-success me-2"></i>Discount &amp; coupons: <strong>Included</strong></li>
+                        <li><i class="bi bi-check-circle-fill text-success me-2"></i>Loyalty Points: <strong>Included</strong></li>
                         <li><i class="bi bi-check-circle-fill text-success me-2"></i>Marketing tools &amp; CRM integration: <strong>Included</strong></li>
                         <li><i class="bi bi-check-circle-fill text-success me-2"></i>Staff accounts: <strong>10</strong></li>
                         <li><i class="bi bi-headset me-2" style="color:#6D28D9;"></i>Support: <strong>Priority</strong></li>
