@@ -4,6 +4,47 @@
 
 @push('head')
     <style>
+        @if(($vendor['ui_theme'] ?? 'editorial') === 'harvest')
+        body { background: #FDFBF7 !important; }
+        .sf-navbar, .gv-navbar, .card, .pdp-card, .pdp-info-card {
+            background: #FFFFFF !important;
+            border-color: #EAE2D3 !important;
+        }
+        /* Match circular solid primary logo badge & cart pill from Artisan Market header */
+        .gv-brand-avatar, .sf-brand-avatar, .brand-avatar, [class*="logo-badge"], [class*="brand-mark"] {
+            background: var(--brand-primary, #003B95) !important;
+            border-radius: 50% !important;
+        }
+        .pdp-media-stage { background: #FAF7F0 !important; border-color: #E2D7BE !important; }
+        .pdp-thumb { border-color: #EAE2D3 !important; border-radius: 12px !important; }
+        .pdp-thumb.active, .pdp-thumb:hover { border-color: var(--brand-primary, #003B95) !important; box-shadow: 0 0 0 2px rgba(0,59,149,0.15) !important; }
+        /* Match Artisan Market category pill & green savings pill */
+        .badge.bg-light, .pdp-chip, .pdp-cat-pill {
+            background: #DDE6D5 !important;
+            color: #2D4A35 !important;
+            border: 0 !important;
+        }
+        .pdp-save-badge, [class*="save-pill"], .badge[style*="FFF7ED"], span[style*="FFF4E6"], span[style*="EA580C"] {
+            background: #DCE8D4 !important;
+            color: #245B37 !important;
+        }
+        /* Replace orange Buy Now & cart badge with store primary color */
+        #pdpBuyNowBtn, .btn-buy-now, .gv-btn-orange, .btn-orange,
+        button[style*="FF7A00"], a[style*="FF7A00"], .badge[style*="FF7A00"], span[style*="FF7A00"] {
+            background: var(--brand-primary, #003B95) !important;
+            border-color: var(--brand-primary, #003B95) !important;
+            color: #FFFFFF !important;
+        }
+        #pdpAddToCartBtn, .btn-add-cart {
+            border-color: var(--brand-primary, #003B95) !important;
+            color: var(--brand-primary, #003B95) !important;
+            background: #FFFFFF !important;
+        }
+        #pdpAddToCartBtn:hover, .btn-add-cart:hover {
+            background: var(--brand-primary, #003B95) !important;
+            color: #FFFFFF !important;
+        }
+        @endif
         .pdp-media-stage {
             position: relative;
             aspect-ratio: 4 / 3;
@@ -267,6 +308,73 @@
                 </div>
             </div>
         </div>
+
+        @php
+            $pBrochures = !empty($product['brochure_images']) ? (json_decode((string) $product['brochure_images'], true) ?: []) : [];
+            $pSections  = !empty($product['detail_sections']) ? (json_decode((string) $product['detail_sections'], true) ?: []) : [];
+            $pFaqs      = !empty($product['faqs']) ? (json_decode((string) $product['faqs'], true) ?: []) : [];
+        @endphp
+
+        <!-- A+ Brochure / Infographic Photos -->
+        @if(!empty($pBrochures))
+        <section class="mt-4 d-flex flex-column gap-3">
+            @foreach($pBrochures as $bImg)
+                <div class="rounded-4 overflow-hidden border bg-white shadow-sm">
+                    <img src="{{ assetUrl($bImg) }}" alt="{{ $product['name'] }} Brochure" class="w-100 d-block" style="max-height:680px;object-fit:cover;" loading="lazy">
+                </div>
+            @endforeach
+        </section>
+        @endif
+
+        <!-- Dynamic Expandable Detail Accordions -->
+        @if(!empty($pSections))
+        <section class="mt-4 bg-white rounded-4 border p-3 p-md-4 shadow-sm" style="border-color:#EAE2D3!important;">
+            <div class="accordion accordion-flush" id="pdpDynamicAccordion">
+                @foreach($pSections as $sIdx => $sec)
+                    <div class="accordion-item border-bottom">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed fw-semibold bg-white text-dark px-1 py-3 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#pdpSec{{ $sIdx }}">
+                                {{ $sec['title'] ?? 'Details' }}
+                            </button>
+                        </h2>
+                        <div id="pdpSec{{ $sIdx }}" class="accordion-collapse collapse" data-bs-parent="#pdpDynamicAccordion">
+                            <div class="accordion-body px-1 pt-0 pb-3 small text-muted" style="line-height:1.7;">
+                                {!! nl2br(e($sec['content'] ?? '')) !!}
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </section>
+        @endif
+
+        <!-- Dynamic Frequently Asked Questions (Cowberry-inspired Warm Cream Section) -->
+        @if(!empty($pFaqs))
+        <section class="mt-4 rounded-4 p-4 p-md-5" style="background:#FAF3DC;">
+            <div class="text-center mb-4">
+                <h2 class="h4 fw-bold mb-1" style="color:var(--brand-primary, #2F6B48);">Frequently Asked Questions</h2>
+                <div style="width:52px;height:2.5px;background:#C49A6C;margin:8px auto 0;border-radius:99px;"></div>
+            </div>
+            <div class="d-flex flex-column gap-2" style="max-width:760px;margin:0 auto;">
+                @foreach($pFaqs as $fIdx => $fq)
+                    <div class="bg-white rounded-4 shadow-sm overflow-hidden">
+                        <button class="btn w-100 text-start d-flex justify-content-between align-items-center p-3 px-4 fw-bold small text-dark border-0"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#pdpFaq{{ $fIdx }}">
+                            <span>{{ $fq['question'] ?? '' }}</span>
+                            <i class="bi bi-plus-lg flex-shrink-0 ms-2" style="color:var(--brand-primary, #2F6B48);"></i>
+                        </button>
+                        <div class="collapse" id="pdpFaq{{ $fIdx }}">
+                            <div class="px-4 pb-3 small text-muted" style="line-height:1.65;">
+                                {!! nl2br(e($fq['answer'] ?? '')) !!}
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </section>
+        @endif
 
         <!-- PRODUCT REVIEWS SECTION -->
         <section id="product-reviews" class="mt-5 pt-2">

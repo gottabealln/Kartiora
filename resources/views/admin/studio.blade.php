@@ -96,10 +96,29 @@
                    class="studio-tab-btn">
                     <i class="bi bi-palette2"></i>Storefront Editor
                 </a>
+                <a href="/admin/themes"
+                   class="studio-tab-btn">
+                    <i class="bi bi-brush-fill"></i>Themes
+                </a>
                 <a href="products<?= $adminDemoParam ?>"
                    class="studio-tab-btn <?= $tab === 'products' ? 'active' : '' ?>">
                     <i class="bi bi-grid-fill"></i>Products
                     <span class="badge rounded-pill <?= $tab === 'products' ? 'bg-white text-dark' : 'bg-light text-dark' ?>"><?= count($products) ?></span>
+                </a>
+                <?php
+                    $__lowStockNavCnt = 0;
+                    foreach ($products as $__ip) {
+                        $__st = (int) ($__ip['stock'] ?? 0);
+                        $__th = (int) ($__ip['low_stock_threshold'] ?? 5);
+                        if ($__st <= $__th) $__lowStockNavCnt++;
+                    }
+                ?>
+                <a href="inventory<?= $adminDemoParam ?>"
+                   class="studio-tab-btn <?= $tab === 'inventory' ? 'active' : '' ?>">
+                    <i class="bi bi-boxes"></i>Inventory
+                    <?php if ($__lowStockNavCnt > 0): ?>
+                        <span class="badge rounded-pill bg-danger text-white"><?= $__lowStockNavCnt ?></span>
+                    <?php endif; ?>
                 </a>
                 <a href="categories<?= $adminDemoParam ?>"
                    class="studio-tab-btn <?= $tab === 'categories' ? 'active' : '' ?>">
@@ -290,16 +309,19 @@
 
                                     <div class="mb-3">
                                         <label class="studio-label"><i class="bi bi-layout-text-window-reverse"></i>Storefront UI Design</label>
-                                        <?php $currUiTheme = in_array($vendor['ui_theme'] ?? 'editorial', ['classic', 'editorial', 'boutique'], true) ? $vendor['ui_theme'] : 'editorial'; ?>
+                                        <?php $currUiTheme = in_array($vendor['ui_theme'] ?? 'editorial', ['classic', 'editorial', 'boutique', 'harvest'], true) ? $vendor['ui_theme'] : 'editorial'; ?>
                                         <div class="d-flex flex-column gap-3">
                                             <?php
                                                 $uiChoices = [
                                                     'classic'   => ['name' => 'Classic Kartiora', 'desc' => 'Cover banner hero, overlapping logo, tabs & full store sections'],
                                                     'editorial' => ['name' => 'Editorial Story',  'desc' => 'Solid brand header, tall editorial hero, category stories & clean grid'],
                                                     'boutique'  => ['name' => 'Boutique Promo',   'desc' => 'Announcement bar, 50/50 split hero, circular categories & deal spotlight'],
+                                                    'harvest'   => ['name' => 'Artisan Market',   'desc' => 'Warm linen ranked bestseller carousel, social proof badges, ratings & quick-add pills'],
                                                 ];
+                                                $activeDynThemes = \App\Models\Theme::where('status', 'active')->orderBy('name')->get();
+                                                $currDynThemeId  = (int) ($vendor['theme_id'] ?? 0);
                                                 foreach ($uiChoices as $tk => $tMeta):
-                                                    $isSel = ($currUiTheme === $tk);
+                                                    $isSel = ($currDynThemeId === 0 && $currUiTheme === $tk);
                                             ?>
                                                 <label class="d-flex align-items-start justify-content-between gap-3 bg-white border rounded-4 p-3 mb-0"
                                                        style="cursor:pointer;transition:all 0.15s ease;<?= $isSel ? 'border-color:var(--gv-blue)!important;background:#F8FAFF!important;box-shadow:0 0 0 3px rgba(0,59,149,0.1);' : '' ?>">
@@ -316,6 +338,28 @@
                                                         Preview <i class="bi bi-box-arrow-up-right ms-1"></i>
                                                     </a>
                                                 </label>
+                                            <?php endforeach; ?>
+
+                                            <?php foreach ($activeDynThemes as $dt): $isDynSel = ($currDynThemeId === (int) $dt->id); ?>
+                                                <div class="d-flex align-items-start justify-content-between gap-3 bg-white border rounded-4 p-3 mb-0"
+                                                     style="<?= $isDynSel ? 'border-color:var(--gv-blue)!important;background:#F8FAFF!important;box-shadow:0 0 0 3px rgba(0,59,149,0.1);' : '' ?>">
+                                                    <div class="min-w-0">
+                                                        <div class="fw-bold small text-dark mb-1">
+                                                            <?= h($dt->name) ?>
+                                                            <span class="badge rounded-pill bg-primary bg-opacity-10 text-primary ms-1" style="font-size:0.65rem;">Theme Package v<?= h($dt->version) ?></span>
+                                                            <?php if ($isDynSel): ?><span class="badge rounded-pill bg-success ms-1" style="font-size:0.65rem;">Active</span><?php endif; ?>
+                                                        </div>
+                                                        <div class="text-muted" style="font-size:0.75rem;">Custom uploaded storefront theme (<?= h($dt->slug) ?>)</div>
+                                                    </div>
+                                                    <div class="d-flex gap-1 flex-shrink-0">
+                                                        <a href="/admin/themes/<?= (int) $dt->id ?>/preview" target="_blank" class="btn btn-sm btn-light border rounded-pill px-2 py-1 fw-semibold" style="font-size:0.72rem;">Preview</a>
+                                                        <?php if ($isDynSel): ?>
+                                                            <a href="/admin/themes/<?= (int) $dt->id ?>/customize" class="btn btn-sm btn-primary rounded-pill px-3 py-1 fw-semibold" style="font-size:0.72rem;">Customize</a>
+                                                        <?php else: ?>
+                                                            <a href="/admin/themes" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1 fw-semibold" style="font-size:0.72rem;">Select</a>
+                                                        <?php endif; ?>
+                                                    </div>
+                                                </div>
                                             <?php endforeach; ?>
                                         </div>
                                     </div>
@@ -574,6 +618,190 @@
                     </div>
                 <?php endforeach; ?>
             </div>
+        <?php elseif ($tab === 'inventory'): ?>
+            <?php
+                $invTotalUnits = 0;
+                $invLowCount   = 0;
+                $invOutCount   = 0;
+                $invTotalVal   = 0.0;
+                foreach ($products as $ip) {
+                    $st = (int) ($ip['stock'] ?? 0);
+                    $th = (int) ($ip['low_stock_threshold'] ?? 5);
+                    $invTotalUnits += $st;
+                    $invTotalVal   += ($st * (float) ($ip['price'] ?? 0));
+                    if ($st <= 0) $invOutCount++;
+                    elseif ($st <= $th) $invLowCount++;
+                }
+                $invLogs = \Illuminate\Support\Facades\DB::table('inventory_logs as l')
+                    ->leftJoin('products as p', 'p.id', '=', 'l.product_id')
+                    ->where('l.vendor_id', $activeVendorId)
+                    ->select('l.*', 'p.name as product_name')
+                    ->orderByDesc('l.id')
+                    ->limit(30)
+                    ->get();
+            ?>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+                <div>
+                    <h2 class="h4 fw-bold mb-1">Inventory <span class="text-primary">Management</span></h2>
+                    <p class="small text-muted mb-0">Track stock levels, SKUs, low-stock alerts, and every stock movement in real time.</p>
+                </div>
+                <button type="button" class="btn btn-gv-primary rounded-pill px-4" data-bs-toggle="offcanvas" data-bs-target="#productDrawer" onclick="openAddProductDrawer()">
+                    <i class="bi bi-plus-lg me-1"></i>Add New Product
+                </button>
+            </div>
+
+            <!-- Inventory KPI Row -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-lg-3">
+                    <div class="bg-white border rounded-4 p-3 h-100">
+                        <div class="small text-muted fw-semibold">Total SKUs</div>
+                        <div class="h4 fw-bold text-primary mb-0"><?= count($products) ?></div>
+                        <div class="text-muted" style="font-size:0.74rem;">Value: ₹<?= number_format($invTotalVal, 0) ?></div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="bg-white border rounded-4 p-3 h-100">
+                        <div class="small text-muted fw-semibold">Total Units in Stock</div>
+                        <div class="h4 fw-bold text-dark mb-0"><?= number_format($invTotalUnits) ?></div>
+                        <div class="text-muted" style="font-size:0.74rem;">Across all active items</div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="bg-white border rounded-4 p-3 h-100">
+                        <div class="small text-muted fw-semibold">Low Stock Alerts</div>
+                        <div class="h4 fw-bold text-warning mb-0"><?= $invLowCount ?></div>
+                        <div class="text-muted" style="font-size:0.74rem;">At or below threshold</div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="bg-white border rounded-4 p-3 h-100">
+                        <div class="small text-muted fw-semibold">Out of Stock</div>
+                        <div class="h4 fw-bold text-danger mb-0"><?= $invOutCount ?></div>
+                        <div class="text-muted" style="font-size:0.74rem;">Needs immediate restock</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Stock Table -->
+            <div class="bg-white border rounded-4 p-4 mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 inv-filter-btn" data-inv-filt="all">All (<?= count($products) ?>)</button>
+                        <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3 inv-filter-btn" data-inv-filt="in">In Stock</button>
+                        <button type="button" class="btn btn-sm btn-outline-warning rounded-pill px-3 inv-filter-btn" data-inv-filt="low">Low Stock (<?= $invLowCount ?>)</button>
+                        <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 inv-filter-btn" data-inv-filt="out">Out of Stock (<?= $invOutCount ?>)</button>
+                    </div>
+                    <input type="search" id="invSearchInput" class="form-control form-control-sm rounded-pill px-3" style="max-width:240px;" placeholder="Search product or SKU…">
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle small mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Product</th>
+                                <th>SKU</th>
+                                <th>Status</th>
+                                <th class="text-center">In Stock</th>
+                                <th>Quick Stock Adjustment</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($products as $ip):
+                                $st = (int) ($ip['stock'] ?? 0);
+                                $th = (int) ($ip['low_stock_threshold'] ?? 5);
+                                $stKey = $st <= 0 ? 'out' : ($st <= $th ? 'low' : 'in');
+                                $stBadge = $stKey === 'out' ? 'bg-danger' : ($stKey === 'low' ? 'bg-warning text-dark' : 'bg-success');
+                                $stLabel = $stKey === 'out' ? 'Out of Stock' : ($stKey === 'low' ? 'Low Stock' : 'In Stock');
+                                $skuVal  = $ip['sku'] ?: ('SKU-' . str_pad((string) $ip['id'], 4, '0', STR_PAD_LEFT));
+                            ?>
+                            <tr class="inv-row" data-status="<?= $stKey ?>" data-search="<?= h(strtolower($ip['name'] . ' ' . $skuVal . ' ' . ($ip['category'] ?? ''))) ?>">
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <img src="<?= h(assetUrl($ip['image_path'] ?? '')) ?>" alt="" style="width:38px;height:38px;object-fit:cover;border-radius:8px;background:#f1f5f9;">
+                                        <div>
+                                            <div class="fw-bold"><?= h($ip['name']) ?></div>
+                                            <div class="text-muted" style="font-size:0.72rem;"><?= h($ip['category'] ?? 'General') ?> · ₹<?= number_format((float)$ip['price'], 0) ?></div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="font-monospace text-muted"><?= h($skuVal) ?></td>
+                                <td><span class="badge rounded-pill <?= $stBadge ?>"><?= $stLabel ?></span></td>
+                                <td class="text-center fw-bold fs-6"><?= $st ?></td>
+                                <td>
+                                    <form method="POST" action="/admin/inventory" class="d-flex flex-wrap gap-1 align-items-center">
+                                        <input type="hidden" name="_token" value="<?= csrf_token() ?>">
+                                        <input type="hidden" name="action" value="adjust_inventory">
+                                        <input type="hidden" name="product_id" value="<?= (int) $ip['id'] ?>">
+                                        <input type="hidden" name="sku" value="<?= h($skuVal) ?>">
+                                        <input type="hidden" name="low_stock_threshold" value="<?= $th ?>">
+                                        <select name="adjust_mode" class="form-select form-select-sm" style="width:88px;">
+                                            <option value="add">+ Add</option>
+                                            <option value="deduct">- Deduct</option>
+                                            <option value="set">= Set</option>
+                                        </select>
+                                        <input type="number" name="adjust_qty" min="0" value="10" class="form-control form-control-sm" style="width:72px;" required>
+                                        <select name="reason" class="form-select form-select-sm" style="width:125px;">
+                                            <option value="restock">Restock</option>
+                                            <option value="manual_adjustment">Adjustment</option>
+                                            <option value="damage">Damaged</option>
+                                            <option value="return">Customer Return</option>
+                                        </select>
+                                        <button type="submit" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold">Update</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Stock Movement History Ledger -->
+            <div class="bg-white border rounded-4 p-4">
+                <h3 class="h6 fw-bold mb-3"><i class="bi bi-clock-history text-primary me-2"></i>Recent Stock Movements</h3>
+                <div class="table-responsive">
+                    <table class="table table-sm small align-middle mb-0">
+                        <thead class="table-light">
+                            <tr><th>Date</th><th>Product</th><th>Reason</th><th class="text-end">Change</th><th class="text-end">Before → After</th></tr>
+                        </thead>
+                        <tbody>
+                            <?php if ($invLogs->isEmpty()): ?>
+                                <tr><td colspan="5" class="text-center text-muted py-3">No stock adjustments recorded yet. Use the table above to restock or adjust inventory.</td></tr>
+                            <?php else: ?>
+                                <?php foreach ($invLogs as $il): ?>
+                                    <tr>
+                                        <td class="text-muted"><?= h($il->created_at) ?></td>
+                                        <td class="fw-semibold"><?= h($il->product_name ?: ('Product #' . $il->product_id)) ?></td>
+                                        <td><span class="badge bg-light text-dark border"><?= h(ucwords(str_replace('_', ' ', (string) $il->reason))) ?></span></td>
+                                        <td class="text-end fw-bold <?= $il->change_qty >= 0 ? 'text-success' : 'text-danger' ?>">
+                                            <?= $il->change_qty >= 0 ? '+' : '' ?><?= (int) $il->change_qty ?>
+                                        </td>
+                                        <td class="text-end font-monospace"><?= (int) $il->previous_stock ?> → <strong><?= (int) $il->new_stock ?></strong></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <script>
+            document.querySelectorAll('.inv-filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const f = btn.dataset.invFilt;
+                    document.querySelectorAll('.inv-row').forEach(r => {
+                        r.style.display = (f === 'all' || r.dataset.status === f) ? '' : 'none';
+                    });
+                });
+            });
+            document.getElementById('invSearchInput')?.addEventListener('input', (e) => {
+                const q = e.target.value.trim().toLowerCase();
+                document.querySelectorAll('.inv-row').forEach(r => {
+                    r.style.display = (!q || r.dataset.search.includes(q)) ? '' : 'none';
+                });
+            });
+            </script>
+
         <?php elseif ($tab === 'categories'): ?>
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
                 <div>
@@ -2251,19 +2479,43 @@
         <?php endforeach; ?>
     </datalist>
 
-    <!-- SLIDE-OVER PRODUCT EDITOR DRAWER (Add & Edit in One Smooth Place) -->
-    <div class="offcanvas offcanvas-end studio-drawer" tabindex="-1" id="productDrawer" aria-labelledby="productDrawerTitle">
-        <div class="offcanvas-header border-bottom">
-            <h5 class="offcanvas-title fw-bold" id="productDrawerTitle">Add New Product</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    <!-- FULLSCREEN PRODUCT EDITOR WIZARD (Add & Edit) -->
+    <div class="offcanvas offcanvas-end studio-drawer" tabindex="-1" id="productDrawer" aria-labelledby="productDrawerTitle" style="width:100vw!important;max-width:100vw!important;background:#F4F7FC;">
+        <div class="offcanvas-header bg-white border-bottom px-4 py-3">
+            <div class="container d-flex align-items-center justify-content-between" style="max-width:860px;">
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-sm btn-light border rounded-pill px-3" data-bs-dismiss="offcanvas"><i class="bi bi-arrow-left me-1"></i>Back</button>
+                    <h5 class="offcanvas-title fw-bold mb-0 ms-2" id="productDrawerTitle">Add New Product</h5>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+            </div>
         </div>
-        <div class="offcanvas-body">
+        <div class="offcanvas-body py-4 px-3">
+            <div class="container bg-white rounded-4 border shadow-sm p-4 p-md-5" style="max-width:860px;">
             <form method="POST" enctype="multipart/form-data" id="productDrawerForm">
                 <input type="hidden" name="_token" value="<?= csrf_token() ?>">
                 <input type="hidden" name="action" value="save_product">
                 <input type="hidden" name="vendor_id" value="<?= $activeVendorId ?>">
                 <input type="hidden" name="product_id" id="drawerProductId" value="0">
 
+                <!-- Linear Step-by-Step Progress Timeline (Flipkart Seller Hub Style) -->
+                <div class="mb-4 pb-2 border-bottom" id="prodWizardTimeline">
+                    <div class="d-flex align-items-center justify-content-between position-relative px-2">
+                        <div style="position:absolute;top:13px;left:28px;right:28px;height:2px;background:#CBD5E1;z-index:0;">
+                            <div id="pwProgressFill" style="height:100%;width:0%;background:#003B95;transition:width .25s ease;"></div>
+                        </div>
+                        <?php foreach ([1 => 'Photos', 2 => 'Pricing', 3 => 'Description', 4 => 'A+ & FAQs'] as $sn => $sl): ?>
+                            <button type="button" class="btn p-0 border-0 bg-transparent text-center position-relative pw-step-dot" data-pw-goto="<?= $sn ?>" style="z-index:1;min-width:62px;">
+                                <span class="pw-circle d-inline-flex align-items-center justify-content-center rounded-circle fw-bold"
+                                      style="width:26px;height:26px;font-size:0.75rem;background:#fff;border:2px solid <?= $sn === 1 ? '#003B95' : '#CBD5E1' ?>;color:<?= $sn === 1 ? '#003B95' : '#64748B' ?>;"><?= $sn ?></span>
+                                <div class="pw-label mt-1" style="font-size:0.68rem;font-weight:<?= $sn === 1 ? '700' : '500' ?>;color:<?= $sn === 1 ? '#003B95' : '#64748B' ?>;"><?= $sl ?></div>
+                            </button>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+
+                <!-- STEP 1: Product Photos & Videos -->
+                <div class="pw-step-panel" data-pw-step="1">
                 <!-- Unified Multi-Photo & Multi-Video Picker + Reorderable Gallery (First Section) -->
                 <div class="mb-3">
                     <div class="d-flex justify-content-between align-items-center mb-1">
@@ -2292,7 +2544,10 @@
                     <input type="hidden" name="media_order" id="drawerMediaOrderInput" value="[]">
                     <div id="drawerDeleteMediaInputs"></div>
                 </div>
+                </div><!-- /STEP 1 -->
 
+                <!-- STEP 2: Basics, Pricing, Stock & Variants -->
+                <div class="pw-step-panel d-none" data-pw-step="2">
                 <div class="mb-3">
                     <label class="studio-label"><i class="bi bi-tag-fill"></i>Product Name *</label>
                     <input type="text" name="name" id="drawerName" class="form-control" required placeholder="e.g. Minimalist Desk Lamp">
@@ -2379,7 +2634,10 @@
                            placeholder="Custom alert message (leave blank for auto message)">
                     <div class="form-text" style="font-size:0.71rem;">New categories &amp; back-in-stock updates also trigger automatic buyer alerts.</div>
                 </div>
+                </div><!-- /STEP 2 -->
 
+                <!-- STEP 3: Product Description -->
+                <div class="pw-step-panel d-none" data-pw-step="3">
                 <div class="mb-4">
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
                         <label class="studio-label mb-0"><i class="bi bi-card-text"></i>Description</label>
@@ -2398,11 +2656,139 @@
                     <textarea name="description" id="drawerDescription" rows="5" class="form-control" placeholder="Tell buyers about materials, size, or what's included — or click Auto-Generate above!"></textarea>
                     <div id="descGenFeedback" class="form-text mt-1" style="font-size:0.73rem;">Tip: Enter a Product Name &amp; Category first, then click Auto-Generate. Click again for another variation.</div>
                 </div>
+                </div><!-- /STEP 3 -->
 
-                <button type="submit" class="btn btn-gv-primary w-100 py-2" id="drawerSubmitBtn">
-                    <i class="bi bi-check2-circle me-1"></i>Publish Product
-                </button>
+                <!-- STEP 4: Brochure Photos, Dynamic Sections & FAQs -->
+                <div class="pw-step-panel d-none" data-pw-step="4">
+                <!-- A+ Rich Product Content: Brochure Photos, Dynamic Accordion Sections & FAQs -->
+                <input type="hidden" name="has_rich_content_fields" value="1">
+                <div class="p-3 rounded-4 mb-3 border" style="background:#FAFBFD;">
+                    <div class="fw-bold small mb-2"><i class="bi bi-images text-primary me-1"></i>Brochure / Infographic Photos (Below Description)</div>
+                    <div id="drawerExistingBrochures" class="d-flex flex-wrap gap-2 mb-2"></div>
+                    <input type="file" name="brochure_files[]" class="form-control form-control-sm" accept="image/*" multiple>
+                    <div class="form-text" style="font-size:0.72rem;">Upload multiple brochure / A+ story images to display full-width below the product description.</div>
+
+                    <hr class="my-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="fw-bold small"><i class="bi bi-list-nested text-primary me-1"></i>Expandable Detail Sections</span>
+                        <button type="button" class="btn btn-sm btn-outline-primary rounded-pill py-0 px-2" onclick="addRichDetailSection()">+ Add Section</button>
+                    </div>
+                    <div id="drawerDetailSectionsWrap" class="d-flex flex-column gap-2"></div>
+
+                    <hr class="my-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="fw-bold small"><i class="bi bi-question-circle text-primary me-1"></i>Frequently Asked Questions (FAQs)</span>
+                        <button type="button" class="btn btn-sm btn-outline-primary rounded-pill py-0 px-2" onclick="addRichFaqRow()">+ Add FAQ</button>
+                    </div>
+                    <div id="drawerFaqsWrap" class="d-flex flex-column gap-2"></div>
+                </div>
+
+                <script>
+                function addRichDetailSection(title = '', content = '') {
+                    const wrap = document.getElementById('drawerDetailSectionsWrap');
+                    const div = document.createElement('div');
+                    div.className = 'p-2 bg-white border rounded-3';
+                    div.innerHTML = `<div class="d-flex gap-1 mb-1">
+                        <input type="text" name="detail_section_titles[]" class="form-control form-control-sm" placeholder="Section Title (e.g. Specifications, Care, Ingredients)" value="${String(title).replace(/"/g,'&quot;')}">
+                        <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="this.closest('.p-2').remove()">×</button>
+                    </div>
+                    <textarea name="detail_section_contents[]" rows="2" class="form-control form-control-sm" placeholder="Section details...">${String(content).replace(/</g,'&lt;')}</textarea>`;
+                    wrap.appendChild(div);
+                }
+                function addRichFaqRow(q = '', a = '') {
+                    const wrap = document.getElementById('drawerFaqsWrap');
+                    const div = document.createElement('div');
+                    div.className = 'p-2 bg-white border rounded-3';
+                    div.innerHTML = `<div class="d-flex gap-1 mb-1">
+                        <input type="text" name="faq_questions[]" class="form-control form-control-sm" placeholder="Question (e.g. How do I care for this item?)" value="${String(q).replace(/"/g,'&quot;')}">
+                        <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="this.closest('.p-2').remove()">×</button>
+                    </div>
+                    <textarea name="faq_answers[]" rows="2" class="form-control form-control-sm" placeholder="Answer...">${String(a).replace(/</g,'&lt;')}</textarea>`;
+                    wrap.appendChild(div);
+                }
+                </script>
+                </div><!-- /STEP 4 -->
+
+                <!-- Linear Wizard Navigation Footer -->
+                <div class="d-flex justify-content-between align-items-center gap-2 pt-3 border-top mt-3">
+                    <button type="button" class="btn btn-light border rounded-pill px-3 fw-semibold d-none" id="pwBackBtn">
+                        <i class="bi bi-arrow-left me-1"></i>Back
+                    </button>
+                    <div class="ms-auto d-flex gap-2">
+                        <button type="button" class="btn btn-gv-primary rounded-pill px-4 fw-semibold" id="pwNextBtn">
+                            Save &amp; Continue <i class="bi bi-arrow-right ms-1"></i>
+                        </button>
+                        <button type="submit" class="btn btn-gv-primary rounded-pill px-4 fw-semibold d-none" id="drawerSubmitBtn">
+                            <i class="bi bi-check2-circle me-1"></i>Publish Product
+                        </button>
+                    </div>
+                </div>
+
+                <script>
+                (function () {
+                    let currentStep = 1;
+                    const totalSteps = 4;
+
+                    function setWizardStep(step) {
+                        currentStep = Math.max(1, Math.min(totalSteps, step));
+                        document.querySelectorAll('.pw-step-panel').forEach(p => {
+                            p.classList.toggle('d-none', Number(p.dataset.pwStep) !== currentStep);
+                        });
+                        const pct = ((currentStep - 1) / (totalSteps - 1)) * 100;
+                        const fill = document.getElementById('pwProgressFill');
+                        if (fill) fill.style.width = pct + '%';
+
+                        document.querySelectorAll('.pw-step-dot').forEach(dot => {
+                            const s = Number(dot.dataset.pwGoto);
+                            const c = dot.querySelector('.pw-circle');
+                            const l = dot.querySelector('.pw-label');
+                            if (s < currentStep) {
+                                c.innerHTML = '<i class="bi bi-check-lg"></i>';
+                                c.style.background = '#16A34A';
+                                c.style.borderColor = '#16A34A';
+                                c.style.color = '#fff';
+                                l.style.color = '#16A34A';
+                                l.style.fontWeight = '600';
+                            } else if (s === currentStep) {
+                                c.textContent = String(s);
+                                c.style.background = '#fff';
+                                c.style.borderColor = '#003B95';
+                                c.style.color = '#003B95';
+                                l.style.color = '#003B95';
+                                l.style.fontWeight = '700';
+                            } else {
+                                c.textContent = String(s);
+                                c.style.background = '#fff';
+                                c.style.borderColor = '#CBD5E1';
+                                c.style.color = '#64748B';
+                                l.style.color = '#64748B';
+                                l.style.fontWeight = '500';
+                            }
+                        });
+
+                        document.getElementById('pwBackBtn').classList.toggle('d-none', currentStep === 1);
+                        document.getElementById('pwNextBtn').classList.toggle('d-none', currentStep === totalSteps);
+                        document.getElementById('drawerSubmitBtn').classList.toggle('d-none', currentStep !== totalSteps);
+                    }
+
+                    document.getElementById('pwBackBtn')?.addEventListener('click', () => setWizardStep(currentStep - 1));
+                    document.getElementById('pwNextBtn')?.addEventListener('click', () => {
+                        if (currentStep === 2) {
+                            const nameEl = document.getElementById('drawerName');
+                            const catEl  = document.getElementById('drawerCategory');
+                            if (nameEl && !nameEl.value.trim()) { nameEl.focus(); return; }
+                            if (catEl && !catEl.value.trim()) { catEl.focus(); return; }
+                        }
+                        setWizardStep(currentStep + 1);
+                    });
+                    document.querySelectorAll('.pw-step-dot').forEach(dot => {
+                        dot.addEventListener('click', () => setWizardStep(Number(dot.dataset.pwGoto)));
+                    });
+                    document.getElementById('productDrawer')?.addEventListener('show.bs.offcanvas', () => setWizardStep(1));
+                })();
+                </script>
             </form>
+            </div>
         </div>
     </div>
 

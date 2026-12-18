@@ -132,3 +132,48 @@ if (!function_exists('getActiveBannerOffer')) {
         return \App\Services\PlanCatalogService::getActiveBannerOffer();
     }
 }
+
+
+if (!function_exists('theme_asset')) {
+    function theme_asset(string $path): string
+    {
+        return \App\Services\ThemeRuntimeService::assetUrl($path);
+    }
+}
+
+
+if (!function_exists('theme_view')) {
+    /**
+     * Render a storefront/buyer template through the active dynamic theme (`theme::*`)
+     * when the resolved store has an active dynamic theme, otherwise render the legacy fallback view.
+     */
+    function theme_view(
+        string $template,
+        array $pageData = [],
+        ?string $fallbackView = null,
+        array $fallbackData = [],
+        ?\App\Models\Vendor $vendor = null,
+        int $status = 200
+    ): \Illuminate\Http\Response|\Illuminate\Contracts\View\View {
+        $resolvedVendor = $vendor ?? \App\Services\ThemeRuntimeService::resolvedVendor();
+        $activeTheme    = \App\Services\ThemeRuntimeService::resolvedTheme();
+
+        if (!$activeTheme && $resolvedVendor && !empty($resolvedVendor->theme_id) && !request()->filled('theme')) {
+            $activeTheme = \App\Models\Theme::where('id', (int) $resolvedVendor->theme_id)
+                ->where('status', 'active')
+                ->first();
+        }
+
+        if ($activeTheme && $resolvedVendor) {
+            $ctx  = \App\Http\Controllers\ThemeController::buildVendorContext($resolvedVendor, $activeTheme, $pageData);
+            $html = \App\Services\ThemeRuntimeService::render($activeTheme, $template, $ctx);
+            return response($html, $status);
+        }
+
+        if ($fallbackView !== null) {
+            return response()->view($fallbackView, $fallbackData, $status);
+        }
+
+        abort(404);
+    }
+}

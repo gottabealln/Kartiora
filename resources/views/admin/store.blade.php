@@ -210,6 +210,67 @@
                     </div>
                 </div>
 
+                <!-- Storefront Footer Customization (Applies Across All Themes & Pages) -->
+                @php
+                    $fCfg = is_array($vendor['footer_config'] ?? null)
+                        ? $vendor['footer_config']
+                        : (is_string($vendor['footer_config'] ?? null) ? (json_decode($vendor['footer_config'], true) ?: []) : []);
+                @endphp
+                <div class="mt-4 p-3 p-md-4 rounded-4 border" style="background:#FAFBFD;">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div>
+                            <div class="fw-bold small d-flex align-items-center gap-2">
+                                <i class="bi bi-layout-text-window-reverse text-primary"></i>
+                                Storefront Footer Settings
+                            </div>
+                            <div class="text-muted" style="font-size:0.75rem;">Customize contact details, social links, column headings, and copyright text shown in your storefront footer across all themes.</div>
+                        </div>
+                        <span class="badge rounded-pill" style="background:#EBF2FF;color:#003B95;">All Themes</span>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="studio-label"><i class="bi bi-telephone"></i>Footer Phone / Toll-Free</label>
+                            <input type="text" name="footer_phone" class="form-control form-control-sm" placeholder="e.g. 1800 1212 8000" value="{{ $fCfg['phone'] ?? ($vendor['phone'] ?? '') }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="studio-label"><i class="bi bi-envelope"></i>Footer Support Email</label>
+                            <input type="email" name="footer_email" class="form-control form-control-sm" placeholder="customercare@yourstore.com" value="{{ $fCfg['email'] ?? ($vendor['contact_email'] ?? '') }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="studio-label"><i class="bi bi-facebook"></i>Facebook URL</label>
+                            <input type="url" name="footer_facebook" class="form-control form-control-sm" placeholder="https://facebook.com/..." value="{{ $fCfg['facebook'] ?? '' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="studio-label"><i class="bi bi-instagram"></i>Instagram URL / Handle</label>
+                            <input type="text" name="footer_instagram" class="form-control form-control-sm" placeholder="@yourstore" value="{{ $fCfg['instagram'] ?? ($vendor['instagram'] ?? '') }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="studio-label"><i class="bi bi-youtube"></i>YouTube URL</label>
+                            <input type="url" name="footer_youtube" class="form-control form-control-sm" placeholder="https://youtube.com/..." value="{{ $fCfg['youtube'] ?? '' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="studio-label"><i class="bi bi-twitter-x"></i>X (Twitter) URL</label>
+                            <input type="url" name="footer_twitter" class="form-control form-control-sm" placeholder="https://x.com/..." value="{{ $fCfg['twitter'] ?? '' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="studio-label">Column 1 Heading</label>
+                            <input type="text" name="footer_col1_title" class="form-control form-control-sm" value="{{ $fCfg['col1_title'] ?? 'Account' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="studio-label">Column 2 Heading</label>
+                            <input type="text" name="footer_col2_title" class="form-control form-control-sm" value="{{ $fCfg['col2_title'] ?? 'Quick Links' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="studio-label">Column 3 Heading</label>
+                            <input type="text" name="footer_col3_title" class="form-control form-control-sm" value="{{ $fCfg['col3_title'] ?? 'Know Us Better' }}">
+                        </div>
+                        <div class="col-12">
+                            <label class="studio-label"><i class="bi bi-c-circle"></i>Bottom Bar Copyright Text</label>
+                            <input type="text" name="footer_copyright" class="form-control form-control-sm" placeholder="© 2026, YOUR STORE. All rights reserved" value="{{ $fCfg['copyright'] ?? '' }}">
+                        </div>
+                    </div>
+                </div>
+
                 <div class="mt-4 pt-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
                     <span class="small text-muted">Tip: Every edit updates your live storefront instantly after saving.</span>
                     <button type="submit" class="btn btn-gv-primary px-4">

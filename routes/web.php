@@ -22,6 +22,7 @@ use App\Http\Controllers\StorefrontEditorController;
 use App\Http\Controllers\SuperAdminAuthController;
 use App\Http\Controllers\SuperAdminController;
 use App\Http\Controllers\SuperAdminUsersController;
+use App\Http\Controllers\ThemeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -64,21 +65,45 @@ Route::get('/demo-builder', [DemoBuilderController::class, 'show'])->name('demo-
 Route::post('/demo-builder', [DemoBuilderController::class, 'handlePost'])->name('demo-builder.post');
 Route::match(['get', 'post'], '/seller-onboarding', [PublicPagesController::class, 'sellerOnboarding'])->name('seller-onboarding');
 Route::match(['get', 'post'], '/payment-gateway', [PublicPagesController::class, 'paymentGateway'])->name('payment-gateway');
-Route::get('/buyer-profile', [BuyerProfileController::class, 'show'])->name('buyer-profile');
-Route::post('/buyer-profile', [BuyerProfileController::class, 'handlePost'])->name('buyer-profile.post');
-Route::get('/track', [StorefrontController::class, 'track'])->name('track');
+Route::get('/buyer-profile', [BuyerProfileController::class, 'show'])->middleware('theme.resolve')->name('buyer-profile');
+Route::post('/buyer-profile', [BuyerProfileController::class, 'handlePost'])->middleware('theme.resolve')->name('buyer-profile.post');
+Route::get('/track', [StorefrontController::class, 'track'])->middleware('theme.resolve')->name('track');
 
-// Public Storefronts (/store/{slug})
-Route::prefix('store/{slug}')->where(['slug' => '[a-zA-Z0-9\-]+'])->group(function () {
+// Public Storefronts (/store/{slug}) — all buyer-facing routes resolved through active theme
+Route::prefix('store/{slug}')->where(['slug' => '[a-zA-Z0-9\-]+'])->middleware('theme.resolve')->group(function () {
     Route::match(['get', 'post'], '/', [StorefrontController::class, 'show'])->name('store.show');
     Route::get('/categories', [StorefrontController::class, 'categories'])->name('store.categories');
     Route::get('/products', [StorefrontController::class, 'products'])->name('store.products');
+    Route::get('/search', [StorefrontController::class, 'search'])->name('store.search');
     Route::match(['get', 'post'], '/product/{id}', [StorefrontController::class, 'product'])
         ->whereNumber('id')->name('store.product');
+    Route::get('/cart', [StorefrontController::class, 'cart'])->name('store.cart');
     Route::get('/checkout', [StorefrontController::class, 'checkout'])->name('store.checkout');
+    Route::get('/order-confirmation/{orderCode?}', [StorefrontController::class, 'orderConfirmation'])->name('store.order_confirmation');
     Route::get('/return/{orderCode}', [ReturnRequestController::class, 'show'])->name('store.return.show');
     Route::post('/return/{orderCode}', [ReturnRequestController::class, 'submit'])->name('store.return.submit');
     Route::get('/track', [StorefrontController::class, 'track'])->name('store.track');
+
+    // Store-scoped Buyer Auth
+    Route::match(['get', 'post'], '/login', [StorefrontController::class, 'buyerLogin'])->name('store.auth.login');
+    Route::match(['get', 'post'], '/register', [StorefrontController::class, 'buyerRegister'])->name('store.auth.register');
+    Route::match(['get', 'post'], '/forgot-password', [StorefrontController::class, 'buyerForgotPassword'])->name('store.auth.forgot');
+    Route::match(['get', 'post'], '/reset-password', [StorefrontController::class, 'buyerResetPassword'])->name('store.auth.reset');
+    Route::get('/logout', [StorefrontController::class, 'buyerLogout'])->name('store.auth.logout');
+
+    // Store-scoped Buyer Account
+    Route::get('/account', [StorefrontController::class, 'accountDashboard'])->name('store.account.dashboard');
+    Route::match(['get', 'post'], '/account/profile', [StorefrontController::class, 'accountProfile'])->name('store.account.profile');
+    Route::get('/account/orders', [StorefrontController::class, 'accountOrders'])->name('store.account.orders');
+    Route::get('/account/orders/{orderCode}', [StorefrontController::class, 'accountOrderDetail'])->name('store.account.order_detail');
+    Route::match(['get', 'post'], '/account/addresses', [StorefrontController::class, 'accountAddresses'])->name('store.account.addresses');
+    Route::get('/account/wishlist', [StorefrontController::class, 'accountWishlist'])->name('store.account.wishlist');
+
+    // Store-scoped Static & Contact Pages
+    Route::get('/pages/{page}', [StorefrontController::class, 'staticPage'])
+        ->whereIn('page', ['about', 'privacy', 'terms', 'refund-policy', 'faq'])
+        ->name('store.pages.static');
+    Route::match(['get', 'post'], '/contact', [StorefrontController::class, 'contactPage'])->name('store.pages.contact');
 });
 
 // Seller Store Studio (/admin/{tab}) — protected by auth.seller (supports ?preview=demo + Super Admin impersonation)
@@ -97,10 +122,16 @@ Route::prefix('admin/editor')->middleware('auth.seller')->group(function () {
     Route::post('/preview', [StorefrontEditorController::class, 'preview'])->name('admin.editor.preview');
 });
 
+Route::prefix('admin/themes')->middleware('auth.seller')->group(function () {
+    Route::get('/', [ThemeController::class, 'sellerIndex'])->name('admin.themes');
+    Route::post('/{id}/select', [ThemeController::class, 'sellerSelect'])->whereNumber('id')->name('admin.themes.select');
+    Route::get('/{id}/preview', [ThemeController::class, 'sellerPreview'])->whereNumber('id')->name('admin.themes.preview');
+    Route::match(['get', 'post'], '/{id}/customize', [ThemeController::class, 'sellerCustomize'])->whereNumber('id')->name('admin.themes.customize');
+});
 Route::get('/admin/billing', [AccountingController::class, 'clientSelfBilling'])->middleware('auth.seller')->name('admin.billing');
 Route::match(['get', 'post'], '/admin/{tab}', [AdminController::class, 'showTab'])
     ->middleware('auth.seller')
-    ->whereIn('tab', ['store', 'products', 'categories', 'orders', 'returns', 'payments', 'loyalty', 'analytics', 'notifications', 'support'])
+    ->whereIn('tab', ['store', 'products', 'inventory', 'categories', 'orders', 'returns', 'payments', 'loyalty', 'analytics', 'notifications', 'support'])
     ->name('admin.tab');
 
 // White-label partner portals disabled — redirect all /partner/{slug}* to Kartiora main login
@@ -154,6 +185,13 @@ Route::prefix('superadmin')->group(function () {
         Route::post('/invites/generate', [HierarchyController::class, 'adminGenerateInvite'])->name('superadmin.hierarchy.invites.generate');
         Route::post('/invites/{id}/revoke', [HierarchyController::class, 'adminRevokeInvite'])->whereNumber('id')->name('superadmin.hierarchy.invites.revoke');
         Route::get('/export-csv', [HierarchyController::class, 'adminExportCsv'])->name('superadmin.hierarchy.export');
+    });
+    Route::prefix('themes')->middleware('auth.superadmin')->group(function () {
+        Route::get('/', [ThemeController::class, 'adminIndex'])->name('superadmin.themes');
+        Route::post('/upload', [ThemeController::class, 'adminUpload'])->name('superadmin.themes.upload');
+        Route::post('/{id}/activate', [ThemeController::class, 'adminActivate'])->whereNumber('id')->name('superadmin.themes.activate');
+        Route::post('/{id}/disable', [ThemeController::class, 'adminDisable'])->whereNumber('id')->name('superadmin.themes.disable');
+        Route::get('/{id}/preview', [ThemeController::class, 'adminPreview'])->whereNumber('id')->name('superadmin.themes.preview');
     });
     Route::prefix('users')->middleware('auth.superadmin')->group(function () {
         Route::get('/', [SuperAdminUsersController::class, 'index'])->name('superadmin.users');

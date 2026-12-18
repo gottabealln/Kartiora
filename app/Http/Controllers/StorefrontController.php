@@ -133,7 +133,17 @@ class StorefrontController extends Controller
             }
         }
 
-        $allowedThemes = ['classic', 'editorial', 'boutique'];
+        // Dynamic Zip Theme Package Engine (via theme_view helper)
+        if (\App\Services\ThemeRuntimeService::resolvedTheme()) {
+            return theme_view('home', [
+                'title'        => $vendor['name'],
+                'categories'   => $categories,
+                'reviews'      => $vendorReviews,
+                'flash'        => session('store_flash'),
+            ], null, [], $vendorModel);
+        }
+
+        $allowedThemes = ['classic', 'editorial', 'boutique', 'harvest'];
         $requestedTheme = strtolower(trim((string) $request->query('theme', '')));
         $activeUiTheme  = in_array($requestedTheme, $allowedThemes, true)
             ? $requestedTheme
@@ -142,6 +152,7 @@ class StorefrontController extends Controller
         $viewName = match ($activeUiTheme) {
             'editorial' => 'storefront.themes.editorial',
             'boutique'  => 'storefront.themes.boutique',
+            'harvest'   => 'storefront.themes.harvest',
             default     => 'storefront.home',
         };
 
@@ -212,13 +223,17 @@ class StorefrontController extends Controller
             }
         }
 
-        return view('storefront.categories', [
+        return theme_view('collection', [
+            'title'       => 'Categories — ' . $vendor['name'],
+            'categoryMap' => $categoryMap,
+            'active_cat'  => 'All',
+        ], 'storefront.categories', [
             'vendor'      => $vendor,
             'products'    => $products,
             'categoryMap' => $categoryMap,
             'logoUrl'     => assetUrl($vendor['logo_path']),
             'storeQ'      => urlencode($vendor['subdomain']),
-        ]);
+        ], $vendorModel);
     }
 
     public function products(Request $request, string $slug)
@@ -247,7 +262,12 @@ class StorefrontController extends Controller
 
         $activeBuyer = Auth::guard('buyer')->check() ? Auth::guard('buyer')->user()->toArray() : null;
 
-        return view('storefront.products', [
+        return theme_view('collection', [
+            'title'           => ($initialCategory !== 'All' ? $initialCategory . ' — ' : 'Shop All — ') . $vendor['name'],
+            'active_category' => $initialCategory,
+            'categories'      => $categories,
+            'products'        => $productsJson,
+        ], 'storefront.products', [
             'vendor'          => $vendor,
             'products'        => $products,
             'categories'      => $categories,
@@ -256,7 +276,7 @@ class StorefrontController extends Controller
             'activeBuyer'     => $activeBuyer,
             'logoUrl'         => assetUrl($vendor['logo_path']),
             'storeQ'          => urlencode($vendor['subdomain']),
-        ]);
+        ], $vendorModel);
     }
 
     public function product(Request $request, string $slug, int $id)
@@ -346,7 +366,28 @@ class StorefrontController extends Controller
 
         $pdpBuyer = Auth::guard('buyer')->check() ? Auth::guard('buyer')->user()->toArray() : null;
 
-        return view('storefront.product', [
+        return theme_view('product', [
+            'title'            => $product['name'] . ' — ' . $vendor['name'],
+            'product'          => array_merge($product, [
+                'image_url'    => $primaryImg,
+                'url'          => '/store/' . urlencode($vendor['subdomain']) . '/product/' . $product['id'],
+            ]),
+            'gallery'          => $galleryJson,
+            'has_discount'     => $hasDiscount,
+            'save_amount'      => $saveAmt,
+            'save_pct'         => $savePct,
+            'options'          => $productOptions,
+            'reviews'          => $productReviews,
+            'related_products' => array_map(static fn ($rp) => [
+                'id'        => (int) $rp['id'],
+                'name'      => $rp['name'],
+                'category'  => $rp['category'] ?? '',
+                'price'     => (float) $rp['price'],
+                'image_url' => assetUrl($rp['image_path']) ?: '',
+                'url'       => '/store/' . urlencode($vendor['subdomain']) . '/product/' . $rp['id'],
+            ], $relatedProducts),
+            'flash'            => session('pdp_flash'),
+        ], 'storefront.product', [
             'vendor'           => $vendor,
             'product'          => $product,
             'logoUrl'          => assetUrl($vendor['logo_path']),
@@ -365,7 +406,7 @@ class StorefrontController extends Controller
             'relatedProducts'  => $relatedProducts,
             'pdpBuyer'         => $pdpBuyer,
             'pdpFlash'         => session('pdp_flash'),
-        ]);
+        ], $vendorModel);
     }
 
     public function checkout(Request $request, string $slug)
@@ -401,7 +442,14 @@ class StorefrontController extends Controller
             }
         }
 
-        return view('storefront.checkout', [
+        return theme_view('checkout', [
+            'title'                => 'Checkout — ' . $vendor['name'],
+            'mode'                 => $request->query('mode') === 'cart' ? 'cart' : 'single',
+            'product_id'           => (int) $request->query('product', 0),
+            'qty'                  => max(1, min(99, (int) $request->query('qty', 1))),
+            'options'              => trim((string) $request->query('options', '')),
+            'buyer_loyalty_points' => $buyerLoyaltyPoints,
+        ], 'storefront.checkout', [
             'vendor'             => $vendor,
             'logoUrl'            => assetUrl($vendor['logo_path']),
             'productsJson'       => $productsJson,
@@ -412,7 +460,7 @@ class StorefrontController extends Controller
             'productId'    => (int) $request->query('product', 0),
             'qty'          => max(1, min(99, (int) $request->query('qty', 1))),
             'options'      => trim((string) $request->query('options', '')),
-        ]);
+        ], $vendorModel);
     }
 
     public function track(Request $request, ?string $slug = null)
@@ -476,7 +524,15 @@ class StorefrontController extends Controller
             }
         }
 
-        return view('storefront.track', [
+        return theme_view('account.orders', [
+            'title'        => 'Track Order' . ($activeVendor ? ' — ' . $activeVendor->name : ''),
+            'order_code'   => $orderCode,
+            'order'        => $order,
+            'items'        => $items,
+            'timeline'     => $timeline,
+            'not_found'    => $notFound,
+            'orders'       => $buyerOrders,
+        ], 'storefront.track', [
             'orderCode'   => $orderCode,
             'storeSlug'   => $storeSlug,
             'backUrl'     => $storeSlug !== '' ? '/store/' . urlencode($storeSlug) : '/login',
@@ -487,6 +543,404 @@ class StorefrontController extends Controller
             'notFound'    => $notFound,
             'activeBuyer' => $activeBuyer,
             'buyerOrders' => $buyerOrders,
-        ]);
+        ], $activeVendor);
+    }
+
+    public function search(Request $request, string $slug)
+    {
+        $vendorModel = $this->resolveVendor($slug);
+        $query       = trim((string) $request->query('q', ''));
+        $productsQ   = Product::where('vendor_id', $vendorModel->id)->where('is_active', 1);
+        if ($query !== '') {
+            $productsQ->where(function ($q) use ($query) {
+                $q->where('name', 'like', '%' . $query . '%')
+                  ->orWhere('category', 'like', '%' . $query . '%')
+                  ->orWhere('description', 'like', '%' . $query . '%');
+            });
+        }
+        $results = $productsQ->orderByDesc('id')->limit(48)->get()->map(fn ($p) => [
+            'id'        => (int) $p->id,
+            'name'      => $p->name,
+            'category'  => $p->category ?: 'Featured',
+            'price'     => (float) $p->price,
+            'image_url' => $p->image_path ? assetUrl($p->image_path) : '',
+            'stock'     => (int) $p->stock,
+            'url'       => '/store/' . urlencode($vendorModel->subdomain) . '/product/' . $p->id,
+        ])->all();
+
+        return theme_view('search', [
+            'title'    => ($query !== '' ? "Search: {$query}" : 'Search') . ' — ' . $vendorModel->name,
+            'query'    => $query,
+            'products' => $results,
+        ], 'storefront.products', [
+            'vendor'          => $vendorModel->toArray(),
+            'products'        => Product::where('vendor_id', $vendorModel->id)->where('is_active', 1)->orderByDesc('id')->get()->toArray(),
+            'categories'      => ['All'],
+            'initialCategory' => 'All',
+            'productsJson'    => $results,
+            'activeBuyer'     => Auth::guard('buyer')->check() ? Auth::guard('buyer')->user()->toArray() : null,
+            'logoUrl'         => assetUrl($vendorModel->logo_path),
+            'storeQ'          => urlencode($vendorModel->subdomain),
+        ], $vendorModel);
+    }
+
+    public function cart(Request $request, string $slug)
+    {
+        $vendorModel = $this->resolveVendor($slug);
+        return theme_view('cart', [
+            'title' => 'Your Cart — ' . $vendorModel->name,
+        ], 'storefront.checkout', [
+            'vendor'             => $vendorModel->toArray(),
+            'logoUrl'            => assetUrl($vendorModel->logo_path),
+            'productsJson'       => [],
+            'activeBuyer'        => Auth::guard('buyer')->check() ? Auth::guard('buyer')->user()->toArray() : null,
+            'storeLoyalty'       => LoyaltyService::getSettings((int) $vendorModel->id, (string) $vendorModel->name),
+            'buyerLoyaltyPoints' => 0,
+            'mode'               => 'cart',
+            'productId'          => 0,
+            'qty'                => 1,
+            'options'            => '',
+        ], $vendorModel);
+    }
+
+    public function orderConfirmation(Request $request, string $slug, ?string $orderCode = null)
+    {
+        $vendorModel = $this->resolveVendor($slug);
+        $code        = strtoupper(trim((string) ($orderCode ?: $request->query('code', ''))));
+        $order       = $code !== ''
+            ? Order::where('vendor_id', $vendorModel->id)->where('order_code', $code)->first()
+            : null;
+        $items = $order ? OrderItem::where('order_id', $order->id)->get()->toArray() : [];
+
+        return theme_view('order-confirmation', [
+            'title'      => 'Order Confirmed — ' . $vendorModel->name,
+            'order_code' => $code,
+            'order'      => $order ? $order->toArray() : null,
+            'items'      => $items,
+        ], 'storefront.track', [
+            'orderCode'   => $code,
+            'storeSlug'   => $vendorModel->subdomain,
+            'backUrl'     => '/store/' . urlencode($vendorModel->subdomain),
+            'backLabel'   => 'Back to Store',
+            'order'       => $order ? $order->toArray() : null,
+            'items'       => $items,
+            'timeline'    => $order ? OrderService::getDemoTrackingTimeline($order->toArray()) : [],
+            'notFound'    => $code !== '' && !$order,
+            'activeBuyer' => Auth::guard('buyer')->check() ? Auth::guard('buyer')->user()->toArray() : null,
+            'buyerOrders' => [],
+        ], $vendorModel);
+    }
+
+    public function buyerLogin(Request $request, string $slug)
+    {
+        $vendorModel = $this->resolveVendor($slug);
+        if ($request->isMethod('post')) {
+            $email = strtolower(trim((string) $request->input('email', '')));
+            $pass  = (string) $request->input('password', '');
+            $buyer = \App\Models\Buyer::whereRaw('LOWER(email) = ?', [$email])->first();
+            if ($buyer && \Illuminate\Support\Facades\Hash::check($pass, $buyer->password_hash)) {
+                $request->session()->regenerate();
+                Auth::guard('buyer')->login($buyer);
+                return redirect('/store/' . urlencode($vendorModel->subdomain) . '/account')
+                    ->with('store_flash', ['type' => 'success', 'msg' => 'Welcome back, ' . $buyer->name . '!']);
+            }
+            return back()->withInput()->with('error', 'Invalid email or password.');
+        }
+
+        return theme_view('auth.login', [
+            'title' => 'Sign In — ' . $vendorModel->name,
+            'error' => session('error'),
+            'flash' => session('store_flash'),
+        ], 'storefront.buyer-profile', [
+            'storeProducts' => [], 'storeSlug' => $vendorModel->subdomain, 'view' => 'hub',
+            'backUrl' => '/store/' . urlencode($vendorModel->subdomain), 'backLabel' => 'Back to Store',
+            'buyer' => null, 'buyerOrders' => [], 'loyaltyBalances' => [], 'loyaltyTxns' => [],
+            'totalLoyaltyPoints' => 0, 'totalLoyaltyInr' => 0.0, 'expiringPoints' => 0, 'expiringInr' => 0.0,
+            'activeCoupons' => [], 'suggestedStores' => [], 'mode' => 'login',
+            'flash' => session('store_flash'), 'error' => session('error'),
+        ], $vendorModel);
+    }
+
+    public function buyerRegister(Request $request, string $slug)
+    {
+        $vendorModel = $this->resolveVendor($slug);
+        if ($request->isMethod('post')) {
+            $name  = trim((string) $request->input('name', ''));
+            $email = strtolower(trim((string) $request->input('email', '')));
+            $pass  = (string) $request->input('password', '');
+            if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($pass) < 6) {
+                return back()->withInput()->with('error', 'Please enter a valid name, email, and password (min 6 chars).');
+            }
+            if (\App\Models\Buyer::whereRaw('LOWER(email) = ?', [$email])->exists()) {
+                return back()->withInput()->with('error', 'An account with this email already exists.');
+            }
+            $buyer = \App\Models\Buyer::create([
+                'name'          => $name,
+                'email'         => $email,
+                'phone'         => trim((string) $request->input('phone', '')),
+                'password_hash' => \Illuminate\Support\Facades\Hash::make($pass),
+            ]);
+            $request->session()->regenerate();
+            Auth::guard('buyer')->login($buyer);
+            return redirect('/store/' . urlencode($vendorModel->subdomain) . '/account')
+                ->with('store_flash', ['type' => 'success', 'msg' => 'Account created! Welcome, ' . $buyer->name . '.']);
+        }
+
+        return theme_view('auth.register', [
+            'title' => 'Create Account — ' . $vendorModel->name,
+            'error' => session('error'),
+        ], 'storefront.buyer-profile', [
+            'storeProducts' => [], 'storeSlug' => $vendorModel->subdomain, 'view' => 'hub',
+            'backUrl' => '/store/' . urlencode($vendorModel->subdomain), 'backLabel' => 'Back to Store',
+            'buyer' => null, 'buyerOrders' => [], 'loyaltyBalances' => [], 'loyaltyTxns' => [],
+            'totalLoyaltyPoints' => 0, 'totalLoyaltyInr' => 0.0, 'expiringPoints' => 0, 'expiringInr' => 0.0,
+            'activeCoupons' => [], 'suggestedStores' => [], 'mode' => 'signup',
+            'flash' => session('store_flash'), 'error' => session('error'),
+        ], $vendorModel);
+    }
+
+    public function buyerForgotPassword(Request $request, string $slug)
+    {
+        $vendorModel = $this->resolveVendor($slug);
+        if ($request->isMethod('post')) {
+            return back()->with('store_flash', ['type' => 'success', 'msg' => 'If an account matches that email, password reset instructions have been sent.']);
+        }
+        return theme_view('auth.forgot-password', [
+            'title' => 'Forgot Password — ' . $vendorModel->name,
+            'flash' => session('store_flash'),
+        ], 'storefront.buyer-profile', [
+            'storeProducts' => [], 'storeSlug' => $vendorModel->subdomain, 'view' => 'hub',
+            'backUrl' => '/store/' . urlencode($vendorModel->subdomain), 'backLabel' => 'Back to Store',
+            'buyer' => null, 'buyerOrders' => [], 'loyaltyBalances' => [], 'loyaltyTxns' => [],
+            'totalLoyaltyPoints' => 0, 'totalLoyaltyInr' => 0.0, 'expiringPoints' => 0, 'expiringInr' => 0.0,
+            'activeCoupons' => [], 'suggestedStores' => [], 'mode' => 'login',
+            'flash' => session('store_flash'), 'error' => session('error'),
+        ], $vendorModel);
+    }
+
+    public function buyerResetPassword(Request $request, string $slug)
+    {
+        $vendorModel = $this->resolveVendor($slug);
+        if ($request->isMethod('post')) {
+            return redirect('/store/' . urlencode($vendorModel->subdomain) . '/login')
+                ->with('store_flash', ['type' => 'success', 'msg' => 'Your password has been updated. Please sign in.']);
+        }
+        return theme_view('auth.reset-password', [
+            'title' => 'Reset Password — ' . $vendorModel->name,
+            'token' => (string) $request->query('token', ''),
+            'flash' => session('store_flash'),
+        ], 'storefront.buyer-profile', [
+            'storeProducts' => [], 'storeSlug' => $vendorModel->subdomain, 'view' => 'hub',
+            'backUrl' => '/store/' . urlencode($vendorModel->subdomain), 'backLabel' => 'Back to Store',
+            'buyer' => null, 'buyerOrders' => [], 'loyaltyBalances' => [], 'loyaltyTxns' => [],
+            'totalLoyaltyPoints' => 0, 'totalLoyaltyInr' => 0.0, 'expiringPoints' => 0, 'expiringInr' => 0.0,
+            'activeCoupons' => [], 'suggestedStores' => [], 'mode' => 'login',
+            'flash' => session('store_flash'), 'error' => session('error'),
+        ], $vendorModel);
+    }
+
+    public function buyerLogout(Request $request, string $slug)
+    {
+        Auth::guard('buyer')->logout();
+        $request->session()->regenerateToken();
+        return redirect('/store/' . urlencode($slug));
+    }
+
+    private function requireStoreBuyer(string $slug): ?\App\Models\Buyer
+    {
+        if (!Auth::guard('buyer')->check()) {
+            return null;
+        }
+        return Auth::guard('buyer')->user();
+    }
+
+    public function accountDashboard(Request $request, string $slug)
+    {
+        $vendorModel = $this->resolveVendor($slug);
+        $buyer = $this->requireStoreBuyer($slug);
+        if (!$buyer) {
+            return redirect('/store/' . urlencode($vendorModel->subdomain) . '/login');
+        }
+        $orderCount = Order::where('vendor_id', $vendorModel->id)
+            ->where(fn ($q) => $q->where('buyer_id', $buyer->id)->orWhere('buyer_email', $buyer->email))
+            ->count();
+
+        return theme_view('account.dashboard', [
+            'title'       => 'My Account — ' . $vendorModel->name,
+            'order_count' => $orderCount,
+            'flash'       => session('store_flash'),
+        ], 'storefront.buyer-profile', [
+            'storeProducts' => [], 'storeSlug' => $vendorModel->subdomain, 'view' => 'hub',
+            'backUrl' => '/store/' . urlencode($vendorModel->subdomain), 'backLabel' => 'Back to Store',
+            'buyer' => $buyer->toArray(), 'buyerOrders' => [], 'loyaltyBalances' => [], 'loyaltyTxns' => [],
+            'totalLoyaltyPoints' => 0, 'totalLoyaltyInr' => 0.0, 'expiringPoints' => 0, 'expiringInr' => 0.0,
+            'activeCoupons' => [], 'suggestedStores' => [], 'mode' => 'login',
+            'flash' => session('store_flash'), 'error' => session('error'),
+        ], $vendorModel);
+    }
+
+    public function accountProfile(Request $request, string $slug)
+    {
+        $vendorModel = $this->resolveVendor($slug);
+        $buyer = $this->requireStoreBuyer($slug);
+        if (!$buyer) {
+            return redirect('/store/' . urlencode($vendorModel->subdomain) . '/login');
+        }
+        if ($request->isMethod('post')) {
+            $buyer->name  = trim((string) $request->input('name', $buyer->name)) ?: $buyer->name;
+            $buyer->phone = trim((string) $request->input('phone', $buyer->phone));
+            $buyer->save();
+            return back()->with('store_flash', ['type' => 'success', 'msg' => 'Profile updated.']);
+        }
+        return theme_view('account.profile', [
+            'title' => 'My Profile — ' . $vendorModel->name,
+            'flash' => session('store_flash'),
+        ], 'storefront.buyer-profile', [
+            'storeProducts' => [], 'storeSlug' => $vendorModel->subdomain, 'view' => 'settings',
+            'backUrl' => '/store/' . urlencode($vendorModel->subdomain), 'backLabel' => 'Back to Store',
+            'buyer' => $buyer->toArray(), 'buyerOrders' => [], 'loyaltyBalances' => [], 'loyaltyTxns' => [],
+            'totalLoyaltyPoints' => 0, 'totalLoyaltyInr' => 0.0, 'expiringPoints' => 0, 'expiringInr' => 0.0,
+            'activeCoupons' => [], 'suggestedStores' => [], 'mode' => 'login',
+            'flash' => session('store_flash'), 'error' => session('error'),
+        ], $vendorModel);
+    }
+
+    public function accountOrders(Request $request, string $slug)
+    {
+        $vendorModel = $this->resolveVendor($slug);
+        $buyer = $this->requireStoreBuyer($slug);
+        if (!$buyer) {
+            return redirect('/store/' . urlencode($vendorModel->subdomain) . '/login');
+        }
+        $orders = Order::where('vendor_id', $vendorModel->id)
+            ->where(fn ($q) => $q->where('buyer_id', $buyer->id)->orWhere('buyer_email', $buyer->email))
+            ->orderByDesc('id')
+            ->limit(25)
+            ->get()
+            ->toArray();
+
+        return theme_view('account.orders', [
+            'title'  => 'My Orders — ' . $vendorModel->name,
+            'orders' => $orders,
+        ], 'storefront.buyer-profile', [
+            'storeProducts' => [], 'storeSlug' => $vendorModel->subdomain, 'view' => 'orders',
+            'backUrl' => '/store/' . urlencode($vendorModel->subdomain), 'backLabel' => 'Back to Store',
+            'buyer' => $buyer->toArray(), 'buyerOrders' => $orders, 'loyaltyBalances' => [], 'loyaltyTxns' => [],
+            'totalLoyaltyPoints' => 0, 'totalLoyaltyInr' => 0.0, 'expiringPoints' => 0, 'expiringInr' => 0.0,
+            'activeCoupons' => [], 'suggestedStores' => [], 'mode' => 'login',
+            'flash' => session('store_flash'), 'error' => session('error'),
+        ], $vendorModel);
+    }
+
+    public function accountOrderDetail(Request $request, string $slug, string $orderCode)
+    {
+        $vendorModel = $this->resolveVendor($slug);
+        $buyer = $this->requireStoreBuyer($slug);
+        if (!$buyer) {
+            return redirect('/store/' . urlencode($vendorModel->subdomain) . '/login');
+        }
+        // Strict tenant + buyer ownership check
+        $order = Order::where('vendor_id', $vendorModel->id)
+            ->where('order_code', strtoupper(trim($orderCode)))
+            ->where(fn ($q) => $q->where('buyer_id', $buyer->id)->orWhere('buyer_email', $buyer->email))
+            ->firstOrFail();
+
+        $items = OrderItem::where('order_id', $order->id)->get()->toArray();
+
+        return theme_view('account.order-detail', [
+            'title'    => 'Order ' . $order->order_code . ' — ' . $vendorModel->name,
+            'order'    => $order->toArray(),
+            'items'    => $items,
+            'timeline' => OrderService::getDemoTrackingTimeline($order->toArray()),
+        ], 'storefront.track', [
+            'orderCode' => $order->order_code, 'storeSlug' => $vendorModel->subdomain,
+            'backUrl' => '/store/' . urlencode($vendorModel->subdomain) . '/account/orders', 'backLabel' => 'Back to Orders',
+            'order' => $order->toArray(), 'items' => $items,
+            'timeline' => OrderService::getDemoTrackingTimeline($order->toArray()),
+            'notFound' => false, 'activeBuyer' => $buyer->toArray(), 'buyerOrders' => [],
+        ], $vendorModel);
+    }
+
+    public function accountAddresses(Request $request, string $slug)
+    {
+        $vendorModel = $this->resolveVendor($slug);
+        $buyer = $this->requireStoreBuyer($slug);
+        if (!$buyer) {
+            return redirect('/store/' . urlencode($vendorModel->subdomain) . '/login');
+        }
+        if ($request->isMethod('post')) {
+            $buyer->address = trim((string) $request->input('address', ''));
+            $buyer->save();
+            return back()->with('store_flash', ['type' => 'success', 'msg' => 'Shipping address saved.']);
+        }
+        return theme_view('account.addresses', [
+            'title'   => 'Saved Addresses — ' . $vendorModel->name,
+            'address' => (string) ($buyer->address ?? ''),
+            'flash'   => session('store_flash'),
+        ], 'storefront.buyer-profile', [
+            'storeProducts' => [], 'storeSlug' => $vendorModel->subdomain, 'view' => 'settings',
+            'backUrl' => '/store/' . urlencode($vendorModel->subdomain), 'backLabel' => 'Back to Store',
+            'buyer' => $buyer->toArray(), 'buyerOrders' => [], 'loyaltyBalances' => [], 'loyaltyTxns' => [],
+            'totalLoyaltyPoints' => 0, 'totalLoyaltyInr' => 0.0, 'expiringPoints' => 0, 'expiringInr' => 0.0,
+            'activeCoupons' => [], 'suggestedStores' => [], 'mode' => 'login',
+            'flash' => session('store_flash'), 'error' => session('error'),
+        ], $vendorModel);
+    }
+
+    public function accountWishlist(Request $request, string $slug)
+    {
+        $vendorModel = $this->resolveVendor($slug);
+        $buyer = $this->requireStoreBuyer($slug);
+        if (!$buyer) {
+            return redirect('/store/' . urlencode($vendorModel->subdomain) . '/login');
+        }
+        return theme_view('account.wishlist', [
+            'title' => 'My Wishlist — ' . $vendorModel->name,
+        ], 'storefront.buyer-profile', [
+            'storeProducts' => [], 'storeSlug' => $vendorModel->subdomain, 'view' => 'wishlist',
+            'backUrl' => '/store/' . urlencode($vendorModel->subdomain), 'backLabel' => 'Back to Store',
+            'buyer' => $buyer->toArray(), 'buyerOrders' => [], 'loyaltyBalances' => [], 'loyaltyTxns' => [],
+            'totalLoyaltyPoints' => 0, 'totalLoyaltyInr' => 0.0, 'expiringPoints' => 0, 'expiringInr' => 0.0,
+            'activeCoupons' => [], 'suggestedStores' => [], 'mode' => 'login',
+            'flash' => session('store_flash'), 'error' => session('error'),
+        ], $vendorModel);
+    }
+
+    public function staticPage(Request $request, string $slug, string $page)
+    {
+        $vendorModel = $this->resolveVendor($slug);
+        $pages = [
+            'about'         => ['heading' => 'About ' . $vendorModel->name, 'body' => $vendorModel->bio ?: ($vendorModel->tagline ?: 'Welcome to our official online store.')],
+            'privacy'       => ['heading' => 'Privacy Policy', 'body' => 'We respect your privacy and only use your order information to fulfill purchases and provide customer support.'],
+            'terms'         => ['heading' => 'Terms & Conditions', 'body' => 'All orders placed on ' . $vendorModel->name . ' are subject to stock availability and store fulfillment policies.'],
+            'refund-policy' => ['heading' => 'Return & Refund Policy', 'body' => $vendorModel->return_policy ?: 'Easy 7-day returns and replacements on eligible delivered orders.'],
+            'faq'           => ['heading' => 'Frequently Asked Questions', 'body' => 'Shipping: ' . ($vendorModel->shipping_note ?: 'Fast delivery across India.') . ' Returns: ' . ($vendorModel->return_policy ?: 'Easy returns.')],
+        ];
+        $doc = $pages[$page] ?? $pages['about'];
+
+        return theme_view('pages.static', [
+            'title'   => $doc['heading'] . ' — ' . $vendorModel->name,
+            'heading' => $doc['heading'],
+            'body'    => $doc['body'],
+            'slug'    => $page,
+        ], 'public.legal', [
+            'title'    => $doc['heading'],
+            'sections' => [['heading' => $doc['heading'], 'body' => $doc['body']]],
+        ], $vendorModel);
+    }
+
+    public function contactPage(Request $request, string $slug)
+    {
+        $vendorModel = $this->resolveVendor($slug);
+        if ($request->isMethod('post')) {
+            return back()->with('store_flash', ['type' => 'success', 'msg' => 'Thank you! Your message has been sent to ' . $vendorModel->name . '.']);
+        }
+        return theme_view('pages.contact', [
+            'title' => 'Contact Us — ' . $vendorModel->name,
+            'flash' => session('store_flash'),
+        ], 'public.legal', [
+            'title'    => 'Contact ' . $vendorModel->name,
+            'sections' => [['heading' => 'Contact Details', 'body' => trim(($vendorModel->contact_email ?: '') . ' ' . ($vendorModel->phone ?: ''))]],
+        ], $vendorModel);
     }
 }

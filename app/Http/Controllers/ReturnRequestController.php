@@ -40,7 +40,12 @@ class ReturnRequestController extends Controller
         $daysSince      = $orderDate ? (int) now()->diffInDays($orderDate, true) : 0;
         $withinWindow   = $daysSince <= $windowDays;
 
-        return view('storefront.return-request', [
+        return theme_view('account.order-detail', [
+            'title'  => 'Return Request — ' . $order->order_code,
+            'order'  => $order->toArray(),
+            'items'  => $items,
+            'flash'  => session('return_flash'),
+        ], 'storefront.return-request', [
             'vendor'         => $vendor,
             'logoUrl'        => assetUrl($vendor['logo_path']),
             'order'          => $order->toArray(),
@@ -53,7 +58,7 @@ class ReturnRequestController extends Controller
             'withinWindow'   => $withinWindow,
             'statusLabels'   => ReturnNotificationService::STATUS_LABELS,
             'flash'          => session('return_flash'),
-        ]);
+        ], $vendorModel);
     }
 
     public function submit(Request $request, string $slug, string $orderCode)

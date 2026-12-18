@@ -141,6 +141,11 @@ class StorefrontEditorController extends Controller
             $products
         );
 
+        if (is_string($uiTheme) && in_array($uiTheme, ['classic', 'editorial', 'boutique', 'harvest'], true) && $vendorModel->theme_id !== null) {
+            $vendorModel->theme_id = null;
+            $vendorModel->save();
+        }
+
         return response()->json([
             'ok'                => true,
             'draft'             => $result['content'],
@@ -335,7 +340,7 @@ class StorefrontEditorController extends Controller
             : StorefrontContentService::getDraft($vendorModel, $products);
 
         $uiTheme = (string) $request->input('ui_theme', $vendor['ui_theme'] ?: 'editorial');
-        if (!in_array($uiTheme, ['classic', 'editorial', 'boutique'], true)) {
+        if (!in_array($uiTheme, ['classic', 'editorial', 'boutique', 'harvest'], true)) {
             $uiTheme = 'editorial';
         }
         $vendor['ui_theme'] = $uiTheme;
@@ -395,6 +400,7 @@ class StorefrontEditorController extends Controller
         $viewName = match ($uiTheme) {
             'editorial' => 'storefront.themes.editorial',
             'boutique'  => 'storefront.themes.boutique',
+            'harvest'   => 'storefront.themes.harvest',
             default     => 'storefront.home',
         };
 

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1B4D3E"/>
+      <stop offset="100%" stop-color="#0F2E24"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+  </defs>
+  <rect width="200" height="200" rx="44" fill="url(#bg)"/>
+  <circle cx="100" cy="100" r="78" fill="none" stroke="url(#gold)" stroke-width="3" stroke-dasharray="6 5"/>
+  <path d="M100 42 C118 62, 126 84, 100 116 C74 84, 82 62, 100 42 Z" fill="url(#gold)" opacity="0.92"/>
+  <path d="M100 116 C122 104, 140 108, 148 124 C126 132, 110 128, 100 116 Z" fill="#FDE68A" opacity="0.9"/>
+  <path d="M100 116 C78 104, 60 108, 52 124 C74 132, 90 128, 100 116 Z" fill="#FDE68A" opacity="0.9"/>
+  <text x="100" y="160" fill="#FAF8F5" font-family="Georgia,serif" font-size="22" font-weight="700" text-anchor="middle" letter-spacing="3">MALABAR</text>
+</svg>

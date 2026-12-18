@@ -1,0 +1,51 @@
+{
+    "name": "Kartiora Starter Theme",
+    "slug": "kartiora-starter",
+    "version": "1.0.0",
+    "author": "Kartiora",
+    "contract": "1",
+    "preview": "preview.jpg",
+    "templates": [
+        "home",
+        "collection",
+        "search",
+        "product",
+        "cart",
+        "checkout",
+        "order-confirmation",
+        "auth.login",
+        "auth.register",
+        "auth.forgot-password",
+        "auth.reset-password",
+        "account.dashboard",
+        "account.profile",
+        "account.orders",
+        "account.order-detail",
+        "account.addresses",
+        "account.wishlist",
+        "pages.static",
+        "pages.contact",
+        "errors.404",
+        "errors.500"
+    ],
+    "settings": [
+        {
+            "key": "primary_color",
+            "label": "Primary Brand Color",
+            "type": "color",
+            "default": "#003B95"
+        },
+        {
+            "key": "show_announcement_bar",
+            "label": "Show Announcement Bar",
+            "type": "boolean",
+            "default": true
+        },
+        {
+            "key": "announcement_text",
+            "label": "Announcement Text",
+            "type": "text",
+            "default": "Free shipping on orders above \u20b9999"
+        }
+    ]
+}

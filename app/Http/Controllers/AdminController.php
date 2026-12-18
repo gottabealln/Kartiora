@@ -25,7 +25,7 @@ use Illuminate\Http\Request;
 
 class AdminController extends Controller
 {
-    private const ALLOWED_TABS = ['store', 'products', 'categories', 'orders', 'returns', 'payments', 'loyalty', 'analytics', 'notifications', 'support'];
+    private const ALLOWED_TABS = ['store', 'products', 'inventory', 'categories', 'orders', 'returns', 'payments', 'loyalty', 'analytics', 'notifications', 'support'];
 
     public function showTab(Request $request, string $tab = 'store')
     {
@@ -304,6 +304,54 @@ class AdminController extends Controller
             return response()->json(['ok' => true]);
         }
 
+        if ($action === 'adjust_inventory') {
+            $pid   = (int) $request->input('product_id', 0);
+            $mode  = (string) $request->input('adjust_mode', 'add'); // add | deduct | set
+            $qty   = max(0, (int) $request->input('adjust_qty', 0));
+            $reason = in_array($request->input('reason'), ['restock', 'sale', 'return', 'damage', 'manual_adjustment'], true)
+                ? (string) $request->input('reason')
+                : 'manual_adjustment';
+            $notes = mb_substr(trim((string) $request->input('notes', '')), 0, 255);
+            $sku   = mb_substr(trim((string) $request->input('sku', '')), 0, 60);
+            $lowTh = max(0, min(999, (int) $request->input('low_stock_threshold', 5)));
+
+            $resMsg = \Illuminate\Support\Facades\DB::transaction(function () use ($pid, $activeVendorId, $mode, $qty, $reason, $notes, $sku, $lowTh) {
+                $p = Product::where('id', $pid)->where('vendor_id', $activeVendorId)->lockForUpdate()->first();
+                if (!$p) return null;
+                $prev = (int) $p->stock;
+                $next = match ($mode) {
+                    'deduct' => max(0, $prev - $qty),
+                    'set'    => $qty,
+                    default  => $prev + $qty,
+                };
+                $delta = $next - $prev;
+                $p->stock = $next;
+                if ($sku !== '') $p->sku = $sku;
+                $p->low_stock_threshold = $lowTh;
+                $p->save();
+
+                if ($delta !== 0) {
+                    \Illuminate\Support\Facades\DB::table('inventory_logs')->insert([
+                        'vendor_id'      => $activeVendorId,
+                        'product_id'     => $p->id,
+                        'change_qty'     => $delta,
+                        'previous_stock' => $prev,
+                        'new_stock'      => $next,
+                        'reason'         => $reason,
+                        'notes'          => $notes ?: null,
+                        'created_at'     => now(),
+                    ]);
+                }
+                SellerActivityLog::create(['vendor_id' => $activeVendorId, 'action_type' => 'inventory_update', 'summary' => "Inventory updated for {$p->name}: {$prev} → {$next} ({$reason})"]);
+                return "Updated stock for \"{$p->name}\" ({$prev} → {$next} units).";
+            });
+
+            if (!$resMsg) {
+                return redirect('/admin/inventory')->with('admin_flash', ['type' => 'danger', 'msg' => 'Product not found.']);
+            }
+            return redirect('/admin/inventory')->with('admin_flash', ['type' => 'success', 'msg' => $resMsg]);
+        }
+
         if ($action === 'save_return_settings') {
             $vendorModel->returns_enabled    = $request->input('returns_enabled') === '1' ? 1 : 0;
             $vendorModel->return_window_days = max(1, min(60, (int) $request->input('return_window_days', 7)));
@@ -401,12 +449,28 @@ class AdminController extends Controller
                 'response_time'  => trim((string) $request->input('response_time', '')),
                 'theme_primary'  => ThemeService::sanitizeHexColor($request->input('theme_primary'), '#003B95'),
                 'theme_accent'   => ThemeService::sanitizeHexColor($request->input('theme_accent'), '#FF7A00'),
-                'ui_theme'       => in_array($request->input('ui_theme'), ['classic', 'editorial', 'boutique'], true) ? $request->input('ui_theme') : 'editorial',
+                'ui_theme'       => in_array($request->input('ui_theme'), ['classic', 'editorial', 'boutique', 'harvest'], true) ? $request->input('ui_theme') : 'editorial',
                 'layout_order'   => trim((string) $request->input('layout_order', 'products,offers_banner,highlights,policies,reviews')),
                 'logo_path'      => $logoPath,
                 'banner_path'    => $bannerPath,
                 'logo_initials'  => makeInitials($name),
-            ])->save();
+            ]);
+            if (in_array($request->input('ui_theme'), ['classic', 'editorial', 'boutique', 'harvest'], true)) {
+                $vendorModel->theme_id = null;
+            }
+            $vendorModel->footer_config = json_encode([
+                'phone'      => trim((string) $request->input('footer_phone', '')),
+                'email'      => trim((string) $request->input('footer_email', '')),
+                'facebook'   => trim((string) $request->input('footer_facebook', '')),
+                'instagram'  => trim((string) $request->input('footer_instagram', '')),
+                'youtube'    => trim((string) $request->input('footer_youtube', '')),
+                'twitter'    => trim((string) $request->input('footer_twitter', '')),
+                'col1_title' => trim((string) $request->input('footer_col1_title', 'Account')) ?: 'Account',
+                'col2_title' => trim((string) $request->input('footer_col2_title', 'Quick Links')) ?: 'Quick Links',
+                'col3_title' => trim((string) $request->input('footer_col3_title', 'Know Us Better')) ?: 'Know Us Better',
+                'copyright'  => trim((string) $request->input('footer_copyright', '')),
+            ]);
+            $vendorModel->save();
 
             SellerActivityLog::create(['vendor_id' => $activeVendorId, 'action_type' => 'store_update', 'summary' => 'Updated Business Profile & Theme']);
             return redirect('/admin/store')->with('admin_flash', ['type' => 'success', 'msg' => 'Business profile saved! Your storefront is updated live.']);
@@ -578,9 +642,48 @@ class AdminController extends Controller
                     $savedProduct->image_path = $firstImagePath;
                     $savedProduct->save();
                 } elseif (empty($orderList)) {
-                    $savedProduct->image_path = '';
-                    $savedProduct->save();
+                    // keep existing image_path if none specified
                 }
+            }
+
+            // Save A+ Content: Brochure Photos, Dynamic Detail Sections, and Product FAQs
+            $brochures = array_values(array_filter(array_map('trim', (array) $request->input('existing_brochures', []))));
+            $brochureFiles = $request->file('brochure_files', []);
+            if (is_array($brochureFiles)) {
+                foreach ($brochureFiles as $bf) {
+                    if (!$bf || !$bf->isValid()) continue;
+                    $bErr = null;
+                    $bPath = UploadService::handleImageUpload($bf, 'products', $bErr);
+                    if ($bPath && !$bErr) {
+                        $brochures[] = $bPath;
+                    }
+                }
+            }
+            $secTitles   = (array) $request->input('detail_section_titles', []);
+            $secContents = (array) $request->input('detail_section_contents', []);
+            $detailSecs  = [];
+            foreach ($secTitles as $si => $st) {
+                $t = trim((string) $st);
+                $c = trim((string) ($secContents[$si] ?? ''));
+                if ($t !== '' && $c !== '') {
+                    $detailSecs[] = ['title' => mb_substr($t, 0, 120), 'content' => $c];
+                }
+            }
+            $faqQs = (array) $request->input('faq_questions', []);
+            $faqAs = (array) $request->input('faq_answers', []);
+            $faqList = [];
+            foreach ($faqQs as $fi => $fq) {
+                $qStr = trim((string) $fq);
+                $aStr = trim((string) ($faqAs[$fi] ?? ''));
+                if ($qStr !== '' && $aStr !== '') {
+                    $faqList[] = ['question' => mb_substr($qStr, 0, 200), 'answer' => $aStr];
+                }
+            }
+            if ($request->has('has_rich_content_fields')) {
+                $savedProduct->brochure_images = !empty($brochures) ? json_encode($brochures) : null;
+                $savedProduct->detail_sections = !empty($detailSecs) ? json_encode($detailSecs) : null;
+                $savedProduct->faqs            = !empty($faqList) ? json_encode($faqList) : null;
+                $savedProduct->save();
             }
 
             if ($existing) {

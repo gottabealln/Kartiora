@@ -132,6 +132,9 @@
 </head>
 <body data-ui-theme="{{ $resolvedUiTheme }}">
     @yield('content')
+    @if(!empty($vendor))
+        @include('storefront.partials.footer')
+    @endif
 
     <script>
         (function () {

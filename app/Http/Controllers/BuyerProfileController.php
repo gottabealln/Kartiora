@@ -143,7 +143,23 @@ class BuyerProfileController extends Controller
                 ->all();
         }
 
-        return view('storefront.buyer-profile', [
+        $themeTemplate = !$buyer
+            ? ($request->query('mode') === 'signup' ? 'auth.register' : 'auth.login')
+            : match ($view) {
+                'orders'   => 'account.orders',
+                'wishlist' => 'account.wishlist',
+                'settings' => 'account.profile',
+                default    => 'account.dashboard',
+            };
+
+        return theme_view($themeTemplate, [
+            'title'         => ($buyer ? 'My Account' : 'Sign In') . ($activeVendor ? ' — ' . $activeVendor->name : ''),
+            'orders'        => $buyerOrders,
+            'order_count'   => count($buyerOrders),
+            'storeProducts' => $storeProducts,
+            'flash'         => session('buyer_flash'),
+            'error'         => session('error'),
+        ], 'storefront.buyer-profile', [
             'storeProducts'      => $storeProducts,
             'storeSlug'          => $storeSlug,
             'view'               => $view,
@@ -162,7 +178,7 @@ class BuyerProfileController extends Controller
             'mode'               => $request->query('mode') === 'signup' ? 'signup' : 'login',
             'flash'              => session('buyer_flash'),
             'error'              => session('error'),
-        ]);
+        ], $activeVendor);
     }
 
     public function handlePost(Request $request)

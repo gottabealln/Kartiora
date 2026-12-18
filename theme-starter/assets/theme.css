@@ -1,0 +1,18 @@
+.kt { margin: 0; font-family: system-ui, sans-serif; color: #0F172A; background: #F8FAFC; }
+.kt-announcement { background: var(--kt-primary-color, #003B95); color: #fff; text-align: center; padding: 8px 16px; font-size: 0.85rem; font-weight: 600; }
+.kt-container { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+.kt-header { background: #fff; border-bottom: 1px solid #E2E8F0; padding: 14px 0; }
+.kt-header-inner { display: flex; justify-content: space-between; align-items: center; }
+.kt-brand { font-weight: 800; font-size: 1.15rem; color: var(--kt-primary-color, #003B95); text-decoration: none; }
+.kt-nav { display: flex; gap: 16px; }
+.kt-nav-link { color: #334155; text-decoration: none; font-size: 0.9rem; font-weight: 600; }
+.kt-main { padding: 32px 16px; }
+.kt-hero { background: #fff; border: 1px solid #E2E8F0; border-radius: 16px; padding: 32px; margin-bottom: 24px; }
+.kt-hero-title { margin: 0 0 8px; font-size: 1.6rem; }
+.kt-hero-sub { margin: 0; color: #64748B; }
+.kt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.kt-card { background: #fff; border: 1px solid #E2E8F0; border-radius: 14px; padding: 16px; }
+.kt-card-title { font-weight: 700; margin-bottom: 6px; }
+.kt-card-price { font-weight: 800; color: var(--kt-primary-color, #003B95); margin-bottom: 12px; }
+.kt-btn { display: inline-block; background: var(--kt-primary-color, #003B95); color: #fff; padding: 8px 14px; border-radius: 999px; text-decoration: none; font-size: 0.85rem; font-weight: 600; }
+.kt-footer { border-top: 1px solid #E2E8F0; padding: 20px 0; margin-top: 40px; color: #64748B; font-size: 0.85rem; }

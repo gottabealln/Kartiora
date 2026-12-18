@@ -180,15 +180,18 @@
         /* Mobile responsive */
         .sfe-mobile-preview-fab { display: none; }
         @media (max-width: 991.98px) {
-            .sfe-workspace { grid-template-columns: 1fr; height: auto; min-height: calc(100vh - 61px); overflow: visible; }
-            .sfe-sidebar { border-right: 0; padding-bottom: 84px; }
+            html, body { max-width: 100vw; overflow-x: hidden; }
+            .sfe-workspace { grid-template-columns: 1fr; height: auto; min-height: calc(100vh - 61px); overflow: visible; max-width: 100vw; }
+            .sfe-sidebar { border-right: 0; padding-bottom: 88px; max-width: 100%; overflow-x: hidden; }
             .sfe-preview-pane {
                 display: none; position: fixed; inset: 0; z-index: 1050;
                 background: rgba(15, 23, 42, .75); padding: 12px;
             }
             .sfe-preview-pane.mobile-open { display: flex; }
             .sfe-mobile-preview-fab {
-                display: inline-flex; position: fixed; bottom: 16px; right: 16px; z-index: 1040;
+                display: inline-flex; align-items: center; justify-content: center;
+                position: fixed; bottom: 16px; left: 50%; right: auto; transform: translateX(-50%);
+                z-index: 1040; max-width: calc(100vw - 32px); white-space: nowrap;
                 box-shadow: 0 10px 25px rgba(37, 99, 235, .35);
             }
         }
@@ -219,6 +222,10 @@
         <button type="button" class="sfe-pill-btn {{ $uiTheme === 'classic' ? 'active' : '' }}" data-theme="classic">Classic</button>
         <button type="button" class="sfe-pill-btn {{ $uiTheme === 'editorial' ? 'active' : '' }}" data-theme="editorial">Editorial</button>
         <button type="button" class="sfe-pill-btn {{ $uiTheme === 'boutique' ? 'active' : '' }}" data-theme="boutique">Boutique</button>
+        <button type="button" class="sfe-pill-btn {{ $uiTheme === 'harvest' ? 'active' : '' }}" data-theme="harvest">Artisan</button>
+        @foreach(\App\Models\Theme::where('status', 'active')->orderBy('name')->get() as $dynT)
+            <a href="/admin/themes/{{ $dynT->id }}/customize" class="sfe-pill-btn text-decoration-none {{ ((int) ($vendor['theme_id'] ?? 0) === (int) $dynT->id) ? 'active' : '' }}">{{ $dynT->name }}</a>
+        @endforeach
     </div>
 
     <!-- Device Switcher (Desktop) -->
@@ -261,6 +268,15 @@
 <main class="sfe-workspace">
     <!-- Left Panel: Editor Form -->
     <aside class="sfe-sidebar" id="sfeEditorForm" aria-label="Storefront content controls">
+
+        <!-- Categorised Section Toggle Bar -->
+        <div class="d-flex flex-wrap gap-1 mb-3 p-2 rounded-3 border bg-white sticky-top" style="top:0;z-index:5;" id="sfeCatToggleBar" role="tablist" aria-label="Editor section categories">
+            <button type="button" class="btn btn-sm btn-primary rounded-pill px-2 py-1 sfe-cat-pill" data-cat="all" style="font-size:.73rem;font-weight:700;">All</button>
+            <button type="button" class="btn btn-sm btn-light border rounded-pill px-2 py-1 sfe-cat-pill" data-cat="header" style="font-size:.73rem;font-weight:600;">Header &amp; Hero</button>
+            <button type="button" class="btn btn-sm btn-light border rounded-pill px-2 py-1 sfe-cat-pill" data-cat="catalog" style="font-size:.73rem;font-weight:600;">Catalog</button>
+            <button type="button" class="btn btn-sm btn-light border rounded-pill px-2 py-1 sfe-cat-pill" data-cat="promos" style="font-size:.73rem;font-weight:600;">Promos</button>
+            <button type="button" class="btn btn-sm btn-light border rounded-pill px-2 py-1 sfe-cat-pill" data-cat="footer" style="font-size:.73rem;font-weight:600;">Footer</button>
+        </div>
 
         <!-- 1. Announcement Bar -->
         <section class="sfe-acc-item open" data-section="announcement">
@@ -536,9 +552,27 @@
                     <label class="sfe-label" for="ftrFacebook">Facebook URL</label>
                     <input type="url" class="form-control form-control-sm" id="ftrFacebook" placeholder="https://facebook.com/...">
                 </div>
-                <div>
+                <div class="mb-2">
                     <label class="sfe-label" for="ftrTwitter">X / Twitter URL</label>
                     <input type="url" class="form-control form-control-sm" id="ftrTwitter" placeholder="https://x.com/...">
+                </div>
+                <div class="mb-2">
+                    <label class="sfe-label" for="ftrYoutube">YouTube URL</label>
+                    <input type="url" class="form-control form-control-sm" id="ftrYoutube" placeholder="https://youtube.com/...">
+                </div>
+                <div class="row g-2 mb-2">
+                    <div class="col-6">
+                        <label class="sfe-label" for="ftrCol1">Col 1 Title</label>
+                        <input type="text" class="form-control form-control-sm" id="ftrCol1" placeholder="Account">
+                    </div>
+                    <div class="col-6">
+                        <label class="sfe-label" for="ftrCol2">Col 2 Title</label>
+                        <input type="text" class="form-control form-control-sm" id="ftrCol2" placeholder="Quick Links">
+                    </div>
+                </div>
+                <div>
+                    <label class="sfe-label" for="ftrCopyright">Copyright Bar Text</label>
+                    <input type="text" class="form-control form-control-sm" id="ftrCopyright" placeholder="© 2026, YOUR STORE. All rights reserved">
                 </div>
             </div>
         </section>
@@ -823,6 +857,10 @@
         $('ftrInstagram').value = f.instagram || '';
         $('ftrFacebook').value = f.facebook || '';
         $('ftrTwitter').value = f.twitter || '';
+        $('ftrYoutube').value = f.youtube || '';
+        $('ftrCol1').value = f.col1_title || 'Account';
+        $('ftrCol2').value = f.col2_title || 'Quick Links';
+        $('ftrCopyright').value = f.copyright || '';
 
         const w = state.widgets || {};
         $('wdgChatEnabled').checked = !!w.chat_enabled;
@@ -904,6 +942,44 @@
     bindInput('ftrInstagram', v => state.footer.instagram = v);
     bindInput('ftrFacebook', v => state.footer.facebook = v);
     bindInput('ftrTwitter', v => state.footer.twitter = v);
+    bindInput('ftrYoutube', v => state.footer.youtube = v);
+    bindInput('ftrCol1', v => state.footer.col1_title = v);
+    bindInput('ftrCol2', v => state.footer.col2_title = v);
+    bindInput('ftrCopyright', v => state.footer.copyright = v);
+
+    // Categorised Section Toggle Bar — filters & expands matching section editors
+    (function () {
+        const catMap = {
+            header:  ['announcement', 'header', 'hero'],
+            catalog: ['categories', 'products'],
+            promos:  ['promo', 'banners'],
+            footer:  ['footer', 'widgets'],
+        };
+        document.querySelectorAll('.sfe-cat-pill').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const cat = btn.dataset.cat || 'all';
+                document.querySelectorAll('.sfe-cat-pill').forEach(b => {
+                    const active = b === btn;
+                    b.classList.toggle('btn-primary', active);
+                    b.classList.toggle('btn-light', !active);
+                    b.classList.toggle('border', !active);
+                });
+                const allowed = catMap[cat] || null;
+                document.querySelectorAll('#sfeEditorForm .sfe-acc-item').forEach(sec => {
+                    const key = sec.dataset.section || '';
+                    if (!allowed) {
+                        sec.style.display = '';
+                    } else if (allowed.includes(key)) {
+                        sec.style.display = '';
+                        sec.classList.add('open');
+                    } else {
+                        sec.style.display = 'none';
+                        sec.classList.remove('open');
+                    }
+                });
+            });
+        });
+    })();
 
     bindInput('wdgChatEnabled', v => state.widgets.chat_enabled = v);
     bindInput('wdgChatLabel', v => state.widgets.chat_label = v);
@@ -1346,11 +1422,11 @@
         }
     }
 
-    // Live Preview (debounced POST to real storefront renderer)
+    // Live Preview (debounced POST to real storefront renderer, preserves scroll position)
     let previewAbort = null;
     function schedulePreview() {
         clearTimeout(previewTimer);
-        previewTimer = setTimeout(refreshPreview, 250);
+        previewTimer = setTimeout(refreshPreview, 150);
     }
 
     async function refreshPreview() {
@@ -1358,20 +1434,34 @@
         previewAbort = new AbortController();
         $('sfePreviewLoader').classList.add('show');
         try {
+            const frame = $('sfePreviewFrame');
+            let prevScrollY = 0;
+            try { prevScrollY = frame.contentWindow ? frame.contentWindow.scrollY : 0; } catch (e) {}
+
             const res = await fetch('/admin/editor/preview' + (IS_DEMO ? '?preview=demo' : ''), {
                 method: 'POST',
                 credentials: 'same-origin',
                 signal: previewAbort.signal,
                 headers: {
                     'Content-Type': 'application/json',
+                    'Accept': 'text/html',
                     'X-CSRF-TOKEN': CSRF,
                     'X-Requested-With': 'XMLHttpRequest'
                 },
                 body: JSON.stringify({ content: state, ui_theme: currentTheme })
             });
+
+            if (res.redirected && res.url && res.url.includes('/login')) {
+                notify('Your session expired. Redirecting to login…');
+                window.location.href = '/login';
+                return;
+            }
+
             if (res.ok) {
                 const html = await res.text();
-                const frame = $('sfePreviewFrame');
+                frame.onload = function () {
+                    try { if (prevScrollY > 0) frame.contentWindow.scrollTo(0, prevScrollY); } catch (e) {}
+                };
                 frame.srcdoc = html;
             } else {
                 notify('Preview failed (HTTP ' + res.status + '). Please refresh the page.');

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <rect width="800" height="500" fill="#FAF8F5"/>
+  <rect width="800" height="36" fill="#1B4332"/>
+  <text x="400" y="23" fill="#FAF8F5" font-family="sans-serif" font-size="13" text-anchor="middle">IVORY STUDIO — EDITORIAL STOREFRONT</text>
+  <rect x="48" y="64" width="704" height="170" rx="18" fill="#EFECE6"/>
+  <text x="84" y="135" fill="#1B4332" font-family="Georgia,serif" font-size="34" font-weight="700">Crafted for Everyday Living</text>
+  <text x="84" y="168" fill="#525252" font-family="sans-serif" font-size="16">Clean photography, clear pricing, consistent across every page.</text>
+  <rect x="84" y="186" width="136" height="34" rx="17" fill="#1B4332"/>
+  <text x="152" y="208" fill="#FFFFFF" font-family="sans-serif" font-size="13" font-weight="700" text-anchor="middle">Shop Collection</text>
+  <rect x="48" y="264" width="218" height="196" rx="14" fill="#FFFFFF" stroke="#E5E0D8"/>
+  <rect x="291" y="264" width="218" height="196" rx="14" fill="#FFFFFF" stroke="#E5E0D8"/>
+  <rect x="534" y="264" width="218" height="196" rx="14" fill="#FFFFFF" stroke="#E5E0D8"/>
+</svg>
