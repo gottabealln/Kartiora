@@ -553,7 +553,17 @@ class ThemeEditorSettingsService
                 ->delete();
         }
 
-        return self::getThemeState($vendor, $themeKey, $products);
+        $state = self::getThemeState($vendor, $themeKey, $products);
+
+        // Mirror reset draft to legacy storefront_contents for backward compatibility
+        if (\Illuminate\Support\Facades\Schema::hasTable('storefront_contents')) {
+            DB::table('storefront_contents')->updateOrInsert(
+                ['vendor_id' => $vendor->id],
+                ['draft_json' => json_encode($state['draft']), 'updated_at' => now()]
+            );
+        }
+
+        return $state;
     }
 
     /**
@@ -578,7 +588,17 @@ class ThemeEditorSettingsService
             ]
         );
 
-        return self::getThemeState($vendor, $themeKey, $products);
+        $state = self::getThemeState($vendor, $themeKey, $products);
+
+        // Mirror reset draft to legacy storefront_contents for backward compatibility
+        if (\Illuminate\Support\Facades\Schema::hasTable('storefront_contents')) {
+            DB::table('storefront_contents')->updateOrInsert(
+                ['vendor_id' => $vendor->id],
+                ['draft_json' => json_encode($state['draft']), 'updated_at' => now()]
+            );
+        }
+
+        return $state;
     }
 
     /**

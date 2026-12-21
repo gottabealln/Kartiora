@@ -61,7 +61,7 @@
             <div class="container d-flex flex-wrap align-items-center justify-content-between gap-2 small">
                 <div>
                     <span class="badge rounded-pill me-2" style="background:#FF7A00;color:#fff;">Super Admin Mode</span>
-                    <span>Editing seller store: <strong><?= h($vendor['name']) ?></strong> (<?= h($vendor['subdomain']) ?>.kartiora.in)</span>
+                    <span>Editing seller store: <strong><?= h($vendor['name']) ?></strong> (<?= h($vendor['subdomain']) ?>.com)</span>
                 </div>
                 <a href="/superadmin/overview?exit_impersonate=1" class="btn btn-sm btn-light rounded-pill px-3 fw-semibold">
                     <i class="bi bi-arrow-left me-1"></i>Back to Super Admin
@@ -80,9 +80,18 @@
                     <span class="badge rounded-pill flex-shrink-0" style="background:<?= h($vendorPlan['badge_bg']) ?>;color:<?= h($vendorPlan['badge_color']) ?>;font-size:0.68rem;">
                         <?= h($vendorPlan['label']) ?>
                     </span>
+                    <?php if (($vendorTier ?? 'starter') !== 'pro'): ?>
+                        <a href="/admin/upgrade<?= $adminDemoParam ?>" class="badge rounded-pill text-decoration-none flex-shrink-0" style="background:#FF7A00;color:#fff;font-size:0.66rem;">
+                            <i class="bi bi-arrow-up-circle-fill me-1"></i>Upgrade
+                        </a>
+                    <?php else: ?>
+                        <a href="/admin/upgrade<?= $adminDemoParam ?>" class="badge rounded-pill text-decoration-none flex-shrink-0 border" style="background:#F8FAFC;color:#475569;font-size:0.66rem;">
+                            Manage Plan
+                        </a>
+                    <?php endif; ?>
                 </div>
-                <div class="small text-muted studio-subdomain-text text-truncate" title="<?= h($vendor['subdomain'] ?? '') ?>.kartiora.com">
-                    <?= h($vendor['subdomain'] ?? '') ?>.kartiora.com
+                <div class="small text-muted studio-subdomain-text text-truncate" title="<?= h($vendor['subdomain'] ?? '') ?>.com">
+                    <?= h($vendor['subdomain'] ?? '') ?>.com
                 </div>
             </div>
 
@@ -145,21 +154,52 @@
                    class="studio-tab-btn <?= $tab === 'payments' ? 'active' : '' ?>">
                     <i class="bi bi-wallet2"></i>Payments
                 </a>
-                <a href="loyalty<?= $adminDemoParam ?>"
-                   class="studio-tab-btn <?= $tab === 'loyalty' ? 'active' : '' ?>">
-                    <i class="bi bi-award-fill"></i>Loyalty
-                </a>
+                <?php if (!empty($sellerRazorpayEnabled)): ?>
+                    <span class="studio-tab-btn" title="Auto-verified via Razorpay — manual UPI approval not required" style="opacity:0.42;pointer-events:none;cursor:not-allowed;">
+                        <i class="bi bi-patch-check"></i>Payment Approvals
+                    </span>
+                <?php else: ?>
+                    <a href="payment-approvals<?= $adminDemoParam ?>"
+                       class="studio-tab-btn <?= $tab === 'payment-approvals' ? 'active' : '' ?>">
+                        <i class="bi bi-patch-check-fill"></i>Payment Approvals
+                        <?php if (!empty($pendingUpiApprovalsCnt)): ?>
+                            <span class="badge rounded-pill" style="background:#FF7A00;color:#fff;"><?= (int) $pendingUpiApprovalsCnt ?></span>
+                        <?php endif; ?>
+                    </a>
+                <?php endif; ?>
+                <?php if (!empty($canLoyalty)): ?>
+                    <a href="loyalty<?= $adminDemoParam ?>"
+                       class="studio-tab-btn <?= $tab === 'loyalty' ? 'active' : '' ?>">
+                        <i class="bi bi-award-fill"></i>Loyalty
+                    </a>
+                <?php else: ?>
+                    <button type="button"
+                            class="studio-tab-btn js-locked-feature"
+                            data-feature="loyalty"
+                            style="opacity:0.78;">
+                        <i class="bi bi-lock-fill text-warning"></i>Loyalty
+                    </button>
+                <?php endif; ?>
                 <?php if ($showAnalyticsTab): ?>
                     <a href="analytics<?= $adminDemoParam ?>"
                        class="studio-tab-btn <?= $tab === 'analytics' ? 'active' : '' ?>">
                         <i class="bi bi-graph-up-arrow"></i>Analytics
                     </a>
                 <?php endif; ?>
-                <a href="notifications<?= $adminDemoParam ?>"
-                   class="studio-tab-btn <?= $tab === 'notifications' ? 'active' : '' ?>">
-                    <i class="bi bi-bell-fill"></i>Alerts
-                    <span class="badge rounded-pill <?= $tab === 'notifications' ? 'bg-white text-dark' : 'bg-light text-dark' ?>"><?= count($storeNotifications) ?></span>
-                </a>
+                <?php if (!empty($canMarketing)): ?>
+                    <a href="notifications<?= $adminDemoParam ?>"
+                       class="studio-tab-btn <?= $tab === 'notifications' ? 'active' : '' ?>">
+                        <i class="bi bi-bell-fill"></i>Alerts
+                        <span class="badge rounded-pill <?= $tab === 'notifications' ? 'bg-white text-dark' : 'bg-light text-dark' ?>"><?= count($storeNotifications) ?></span>
+                    </a>
+                <?php else: ?>
+                    <button type="button"
+                            class="studio-tab-btn js-locked-feature"
+                            data-feature="marketing"
+                            style="opacity:0.78;">
+                        <i class="bi bi-lock-fill text-warning"></i>Alerts
+                    </button>
+                <?php endif; ?>
                 <a href="support<?= $adminDemoParam ?>"
                    class="studio-tab-btn <?= $tab === 'support' ? 'active' : '' ?>">
                     <i class="bi bi-chat-dots-fill"></i>Support
@@ -171,9 +211,15 @@
 
             <!-- Right Quick Actions (icon-only on mobile) -->
             <div class="studio-actions">
-                <button type="button" class="studio-action-btn is-primary" id="openAddProductBtn" title="Add Product">
-                    <i class="bi bi-plus-lg"></i><span>Add Product</span>
-                </button>
+                <?php if (!empty($productLimitHit)): ?>
+                    <button type="button" class="studio-action-btn is-primary js-locked-feature" data-feature="product_limit" title="Upgrade to add more products">
+                        <i class="bi bi-lock-fill"></i><span>Add Product</span>
+                    </button>
+                <?php else: ?>
+                    <button type="button" class="studio-action-btn is-primary" id="openAddProductBtn" title="Add Product">
+                        <i class="bi bi-plus-lg"></i><span>Add Product</span>
+                    </button>
+                <?php endif; ?>
                 <button type="button" class="studio-action-btn" data-bs-toggle="modal" data-bs-target="#storeQrModal" title="Share Store QR Code">
                     <i class="bi bi-qr-code"></i><span>Store QR</span>
                 </button>
@@ -309,7 +355,7 @@
 
                                     <div class="mb-3">
                                         <label class="studio-label"><i class="bi bi-layout-text-window-reverse"></i>Storefront UI Design</label>
-                                        <?php $currUiTheme = in_array($vendor['ui_theme'] ?? 'editorial', ['classic', 'editorial', 'boutique', 'harvest'], true) ? $vendor['ui_theme'] : 'editorial'; ?>
+                                        <?php $rawUiTheme = $vendor['ui_theme'] ?? 'editorial'; $currUiTheme = in_array($rawUiTheme, ['classic', 'editorial', 'boutique', 'harvest'], true) ? $rawUiTheme : 'editorial'; ?>
                                         <div class="d-flex flex-column gap-3">
                                             <?php
                                                 $uiChoices = [
@@ -386,7 +432,7 @@
                                         <label class="studio-label"><i class="bi bi-globe2"></i>Store Subdomain</label>
                                         <div class="input-group input-group-sm">
                                             <input type="text" name="subdomain" class="form-control" required value="<?= h($vendor['subdomain']) ?>">
-                                            <span class="input-group-text bg-white text-muted">.kartiora.com</span>
+                                            <span class="input-group-text bg-white text-muted">.com</span>
                                         </div>
                                     </div>
 
@@ -1597,12 +1643,141 @@
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
                 <div>
                     <h1 class="h4 fw-bold mb-1">Customer Payments</h1>
-                    <p class="text-muted small mb-0">Track all completed user payments, prepaid UPI/Card transactions, pending COD collections, and receipts.</p>
+                    <p class="text-muted small mb-0">Connect your own UPI account to receive payments directly, and track all UPI, Card &amp; COD transactions.</p>
                 </div>
                 <?php if (!empty($paymentRows)): ?>
                     <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold" id="exportPaymentsCsvBtn">
                         <i class="bi bi-download me-1"></i>Export CSV
                     </button>
+                <?php endif; ?>
+            </div>
+
+            <!-- Direct Seller UPI Account Setup Card -->
+            <?php
+                $sellerUpiId    = trim((string) ($vendor['upi_id'] ?? ''));
+                $sellerUpiName  = trim((string) ($vendor['upi_payee_name'] ?? '')) ?: (string) ($vendor['name'] ?? '');
+                $sellerUpiOn    = !array_key_exists('upi_enabled', $vendor) || (bool) $vendor['upi_enabled'];
+                $upiDeepLink    = $sellerUpiId !== '' ? ('upi://pay?pa=' . rawurlencode($sellerUpiId) . '&pn=' . rawurlencode($sellerUpiName) . '&cu=INR') : '';
+            ?>
+            <!-- Seller Razorpay Payment Gateway Settings -->
+            <?php $sellerRzp = \App\Services\RazorpayService::getVendorPublicConfig($vendor); ?>
+            <div class="studio-card p-4 mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                    <div>
+                        <h2 class="h6 fw-bold mb-1 d-flex align-items-center gap-2">
+                            <i class="bi bi-credit-card-2-front-fill" style="color:#003B95;"></i>
+                            Razorpay Payment Gateway (Cards, UPI, NetBanking &amp; Wallets)
+                        </h2>
+                        <p class="text-muted small mb-0">Connect your own Razorpay account so customer online payments go directly to you. Both Razorpay and Direct UPI stay available at checkout.</p>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <?php if (!empty($sellerRzp['is_configured'])): ?>
+                            <span class="badge rounded-pill px-3 py-2" style="background:#ECFDF5;color:#047857;">
+                                <i class="bi bi-check-circle-fill me-1"></i>Connected · <?= strtoupper(h($sellerRzp['mode'])) ?>
+                            </span>
+                        <?php else: ?>
+                            <span class="badge rounded-pill px-3 py-2" style="background:#FEF3C7;color:#92400E;">Not Configured</span>
+                        <?php endif; ?>
+                        <?php if (!empty($sellerRzp['key_id']) && !empty($sellerRzp['has_secret'])): ?>
+                            <form method="POST" action="/admin/payments" class="m-0">
+                                <input type="hidden" name="_token" value="<?= csrf_token() ?>">
+                                <input type="hidden" name="action" value="test_razorpay_settings">
+                                <button type="submit" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold">
+                                    <i class="bi bi-plug-fill me-1"></i>Test Connection
+                                </button>
+                            </form>
+                        <?php endif; ?>
+                    </div>
+                </div>
+                <form method="POST" action="/admin/payments" class="row g-3 align-items-end">
+                    <input type="hidden" name="_token" value="<?= csrf_token() ?>">
+                    <input type="hidden" name="action" value="save_razorpay_settings">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold mb-1">Razorpay Key ID</label>
+                        <input type="text" name="razorpay_key_id" class="form-control form-control-sm"
+                               placeholder="rzp_test_xxxxxxxxxxxxx"
+                               value="<?= h($sellerRzp['key_id']) ?>" autocomplete="off">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold mb-1">
+                            Razorpay Key Secret
+                            <?php if (!empty($sellerRzp['has_secret'])): ?>
+                                <span class="text-success fw-normal">(Saved: <?= h($sellerRzp['secret_mask']) ?>)</span>
+                            <?php endif; ?>
+                        </label>
+                        <input type="password" name="razorpay_key_secret" class="form-control form-control-sm"
+                               placeholder="<?= !empty($sellerRzp['has_secret']) ? 'Leave blank to keep existing secret' : 'Enter Razorpay Key Secret' ?>"
+                               autocomplete="new-password">
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <label class="form-label small fw-semibold mb-1">Mode</label>
+                        <select name="razorpay_mode" class="form-select form-select-sm">
+                            <option value="test" <?= ($sellerRzp['mode'] ?? 'test') === 'test' ? 'selected' : '' ?>>Test Mode</option>
+                            <option value="live" <?= ($sellerRzp['mode'] ?? 'test') === 'live' ? 'selected' : '' ?>>Live Mode</option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-2 d-flex flex-column gap-2">
+                        <div class="form-check form-switch mb-0">
+                            <input class="form-check-input" type="checkbox" id="sellerRzpEnabled" name="razorpay_enabled" value="1" <?= !empty($sellerRzp['enabled']) ? 'checked' : '' ?>>
+                            <label class="form-check-label small fw-semibold" for="sellerRzpEnabled">Enable</label>
+                        </div>
+                        <button type="submit" class="btn btn-sm btn-primary rounded-pill fw-semibold w-100">
+                            <i class="bi bi-save me-1"></i>Save Keys
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="studio-card p-4 mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div>
+                        <h2 class="h6 fw-bold mb-1 d-flex align-items-center gap-2">
+                            <i class="bi bi-qr-code-scan text-primary"></i>
+                            Direct UPI Account (Google Pay / PhonePe / Paytm / BHIM)
+                        </h2>
+                        <p class="text-muted small mb-0">Add your own UPI ID (VPA) so customer UPI payments on checkout go directly into your bank account with 0% gateway hold.</p>
+                    </div>
+                    <?php if ($sellerUpiId !== '' && $sellerUpiOn): ?>
+                        <span class="badge rounded-pill px-3 py-2" style="background:#ECFDF5;color:#047857;"><i class="bi bi-check-circle-fill me-1"></i>Direct UPI Active</span>
+                    <?php else: ?>
+                        <span class="badge rounded-pill px-3 py-2" style="background:#FEF3C7;color:#92400E;">Not Connected</span>
+                    <?php endif; ?>
+                </div>
+                <form method="POST" action="/admin/payments" class="row g-3 align-items-end">
+                    <input type="hidden" name="_token" value="<?= csrf_token() ?>">
+                    <input type="hidden" name="action" value="save_upi_settings">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold mb-1">Your UPI ID (VPA) *</label>
+                        <input type="text" name="upi_id" class="form-control form-control-sm" required
+                               placeholder="e.g. yourstore@okicici or 9876543210@ybl"
+                               value="<?= h($sellerUpiId) ?>">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold mb-1">Payee / Account Name</label>
+                        <input type="text" name="upi_payee_name" class="form-control form-control-sm"
+                               placeholder="e.g. <?= h($vendor['name'] ?? 'Your Store') ?>"
+                               value="<?= h($sellerUpiName) ?>">
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-check form-switch mb-1">
+                            <input class="form-check-input" type="checkbox" name="upi_enabled" id="upiEnabledToggle" value="1" <?= $sellerUpiOn ? 'checked' : '' ?>>
+                            <label class="form-check-label small fw-semibold" for="upiEnabledToggle">Active</label>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-gv-primary btn-sm w-100 rounded-pill fw-bold">
+                            <i class="bi bi-check2-circle me-1"></i>Save UPI
+                        </button>
+                    </div>
+                </form>
+                <?php if ($sellerUpiId !== ''): ?>
+                    <div class="mt-3 pt-3 border-top d-flex flex-wrap align-items-center gap-3 small">
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=96x96&data=<?= urlencode($upiDeepLink) ?>" alt="Store UPI QR" class="rounded-3 border p-1 bg-white" width="76" height="76">
+                        <div>
+                            <div class="fw-bold text-dark">Connected UPI: <span class="text-primary"><?= h($sellerUpiId) ?></span></div>
+                            <div class="text-muted">Payee: <?= h($sellerUpiName) ?> · Buyers at checkout will see your dynamic QR code &amp; one-tap GPay / PhonePe / Paytm buttons.</div>
+                        </div>
+                    </div>
                 <?php endif; ?>
             </div>
 
@@ -1894,6 +2069,253 @@
                     });
                 </script>
             <?php endif; ?>
+        <?php elseif ($tab === 'payment-approvals'): ?>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+                <div>
+                    <h1 class="h4 fw-bold mb-1">UPI Payment Approvals</h1>
+                    <p class="small text-muted mb-0">Cross-check each buyer's Transaction ID / UTR and amount against your bank statement before approving the order.</p>
+                </div>
+                <span class="badge rounded-pill px-3 py-2 fw-semibold" style="background:#FFF7ED;color:#C2410C;border:1px solid #FED7AA;">
+                    <?= (int) ($pendingUpiApprovalsCnt ?? 0) ?> Pending Approval
+                </span>
+            </div>
+
+            <?php if (!empty($sellerRazorpayEnabled)): ?>
+                <div class="alert alert-info rounded-4 border-0 small">
+                    <i class="bi bi-info-circle-fill me-1"></i>
+                    Razorpay is enabled for your store, so online payments are verified automatically without manual approval.
+                </div>
+            <?php endif; ?>
+
+            <div class="studio-card overflow-hidden">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light small text-uppercase text-muted">
+                            <tr>
+                                <th class="ps-4">Order</th>
+                                <th>Buyer</th>
+                                <th>Transaction ID / UTR</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th class="text-end pe-4">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php if (empty($upiApprovalOrders)): ?>
+                                <tr>
+                                    <td colspan="6" class="text-center py-5 text-muted small">
+                                        <i class="bi bi-patch-check fs-2 d-block mb-2 opacity-50"></i>
+                                        No UPI payments waiting for verification yet.
+                                    </td>
+                                </tr>
+                            <?php else: ?>
+                                <?php foreach ($upiApprovalOrders as $uo):
+                                    $uStatus = (string) ($uo['upi_approval_status'] ?? 'pending');
+                                    $uUtr    = (string) ($uo['upi_utr'] ?: $uo['payment_ref'] ?: '—');
+                                    $uItems  = $upiOrderItemsByOrder[(int) $uo['id']] ?? [];
+                                ?>
+                                    <tr style="cursor:pointer;" data-bs-toggle="modal" data-bs-target="#upiDetailModal<?= (int) $uo['id'] ?>">
+                                        <td class="ps-4">
+                                            <div class="fw-bold small text-primary"><?= h($uo['order_code'] ?? '') ?> <i class="bi bi-box-arrow-up-right ms-1" style="font-size:0.65rem;"></i></div>
+                                            <div class="text-muted" style="font-size:0.72rem;"><?= h(date('d M Y, h:i A', strtotime((string) ($uo['created_at'] ?? 'now')))) ?></div>
+                                        </td>
+                                        <td>
+                                            <div class="small fw-semibold"><?= h($uo['buyer_name'] ?? '') ?></div>
+                                            <div class="text-muted" style="font-size:0.72rem;"><?= h($uo['buyer_phone'] ?? '') ?></div>
+                                        </td>
+                                        <td>
+                                            <div class="d-inline-flex align-items-center gap-1">
+                                                <code class="px-2 py-1 rounded bg-light border text-dark fw-semibold small"><?= h($uUtr) ?></code>
+                                                <?php if ($uUtr !== '—'): ?>
+                                                    <button type="button" class="btn btn-sm btn-link p-0 text-secondary" title="Copy UTR"
+                                                            data-copy-utr="<?= h($uUtr) ?>"
+                                                            onclick="navigator.clipboard && navigator.clipboard.writeText(this.dataset.copyUtr); this.innerHTML='<i class=\'bi bi-check2 text-success\'></i>';">
+                                                        <i class="bi bi-clipboard"></i>
+                                                    </button>
+                                                <?php endif; ?>
+                                            </div>
+                                            <?php if (!empty($uo['upi_flag_note'])): ?>
+                                                <div class="text-danger mt-1" style="font-size:0.7rem;">Note: <?= h($uo['upi_flag_note']) ?></div>
+                                            <?php endif; ?>
+                                        </td>
+                                        <td>
+                                            <span class="fw-bold" style="color:#003B95;font-size:0.95rem;">₹<?= number_format((float) ($uo['total_amount'] ?? 0), 0) ?></span>
+                                        </td>
+                                        <td>
+                                            <?php if ($uStatus === 'approved'): ?>
+                                                <span class="badge rounded-pill" style="background:#ECFDF5;color:#047857;"><i class="bi bi-check-circle-fill me-1"></i>Approved</span>
+                                            <?php elseif ($uStatus === 'flagged'): ?>
+                                                <span class="badge rounded-pill" style="background:#FEE2E2;color:#B91C1C;"><i class="bi bi-flag-fill me-1"></i>Flagged · Re-submit Requested</span>
+                                            <?php else: ?>
+                                                <span class="badge rounded-pill" style="background:#FEF3C7;color:#92400E;"><i class="bi bi-hourglass-split me-1"></i>Pending Approval</span>
+                                            <?php endif; ?>
+                                        </td>
+                                        <td class="text-end pe-4" onclick="event.stopPropagation();">
+                                            <?php if ($uStatus !== 'approved'): ?>
+                                                <div class="d-inline-flex gap-1 align-items-center">
+                                                    <form method="POST" action="/admin/payment-approvals" class="m-0">
+                                                        <input type="hidden" name="_token" value="<?= csrf_token() ?>">
+                                                        <input type="hidden" name="action" value="approve_upi_payment">
+                                                        <input type="hidden" name="order_id" value="<?= (int) $uo['id'] ?>">
+                                                        <button type="submit" class="btn btn-sm btn-success rounded-pill px-3 fw-semibold">
+                                                            <i class="bi bi-check2-circle me-1"></i>Approve
+                                                        </button>
+                                                    </form>
+                                                    <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-semibold"
+                                                            data-bs-toggle="modal" data-bs-target="#flagUpiModal<?= (int) $uo['id'] ?>">
+                                                        <i class="bi bi-flag me-1"></i>Flag
+                                                    </button>
+                                                </div>
+
+                                                <!-- Flag / Re-submit Modal -->
+                                                <div class="modal fade text-start" id="flagUpiModal<?= (int) $uo['id'] ?>" tabindex="-1" aria-hidden="true">
+                                                    <div class="modal-dialog modal-dialog-centered">
+                                                        <form method="POST" action="/admin/payment-approvals" class="modal-content border-0 rounded-4 shadow">
+                                                            <input type="hidden" name="_token" value="<?= csrf_token() ?>">
+                                                            <input type="hidden" name="action" value="flag_upi_payment">
+                                                            <input type="hidden" name="order_id" value="<?= (int) $uo['id'] ?>">
+                                                            <div class="modal-header border-0 pb-0">
+                                                                <h5 class="modal-title fw-bold fs-6">Flag Payment · <?= h($uo['order_code'] ?? '') ?></h5>
+                                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                            </div>
+                                                            <div class="modal-body">
+                                                                <p class="small text-muted mb-2">This will prompt the buyer to re-submit their correct Transaction ID / UTR number.</p>
+                                                                <label class="form-label small fw-semibold">Reason (shown to buyer)</label>
+                                                                <textarea name="flag_note" class="form-control form-control-sm" rows="3" placeholder="e.g. UTR not found on our bank statement or amount mismatch. Please re-check and submit again."></textarea>
+                                                            </div>
+                                                            <div class="modal-footer border-0 pt-0">
+                                                                <button type="button" class="btn btn-sm btn-light rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+                                                                <button type="submit" class="btn btn-sm btn-danger rounded-pill px-3 fw-semibold">Flag &amp; Request Re-submit</button>
+                                                            </div>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            <?php else: ?>
+                                                <span class="small text-muted">Verified</span>
+                                            <?php endif; ?>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <?php foreach ($upiApprovalOrders as $uo):
+                $uStatus = (string) ($uo['upi_approval_status'] ?? 'pending');
+                $uUtr    = (string) ($uo['upi_utr'] ?: $uo['payment_ref'] ?: '—');
+                $uItems  = $upiOrderItemsByOrder[(int) $uo['id']] ?? [];
+            ?>
+                <div class="modal fade" id="upiDetailModal<?= (int) $uo['id'] ?>" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-lg modal-dialog-centered">
+                        <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
+                            <div class="modal-header border-bottom bg-light py-3">
+                                <div>
+                                    <h5 class="modal-title fw-bold mb-0">Order <?= h($uo['order_code'] ?? '') ?></h5>
+                                    <div class="small text-muted">Placed <?= h(date('d M Y, h:i A', strtotime((string) ($uo['created_at'] ?? 'now')))) ?></div>
+                                </div>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body p-4">
+                                <div class="row g-3 mb-4">
+                                    <div class="col-md-6">
+                                        <div class="p-3 rounded-3 border bg-light h-100">
+                                            <div class="text-uppercase small fw-bold text-muted mb-2" style="font-size:0.68rem;">Buyer &amp; Shipping</div>
+                                            <div class="fw-bold small"><?= h($uo['buyer_name'] ?? '') ?></div>
+                                            <div class="small text-muted"><?= h($uo['buyer_phone'] ?? '') ?><?= !empty($uo['buyer_email']) ? ' · ' . h($uo['buyer_email']) : '' ?></div>
+                                            <div class="small text-muted mt-1">
+                                                <?= h($uo['shipping_address'] ?? '') ?><?= !empty($uo['city']) ? ', ' . h($uo['city']) : '' ?><?= !empty($uo['pincode']) ? ' - ' . h($uo['pincode']) : '' ?>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="p-3 rounded-3 border h-100" style="background:#EEF4FF;border-color:#BFDBFE!important;">
+                                            <div class="text-uppercase small fw-bold mb-2" style="font-size:0.68rem;color:#1E40AF;">Payment Cross-Check</div>
+                                            <div class="d-flex justify-content-between align-items-baseline mb-2">
+                                                <span class="small text-muted">Order Amount</span>
+                                                <span class="h4 fw-bold mb-0" style="color:#003B95;">₹<?= number_format((float) ($uo['total_amount'] ?? 0), 0) ?></span>
+                                            </div>
+                                            <div class="small text-muted mb-1">Transaction ID / UTR</div>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <code class="px-2 py-1 rounded bg-white border text-dark fw-bold small flex-grow-1"><?= h($uUtr) ?></code>
+                                                <?php if ($uUtr !== '—'): ?>
+                                                    <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-2 py-0"
+                                                            data-copy-utr="<?= h($uUtr) ?>"
+                                                            onclick="navigator.clipboard && navigator.clipboard.writeText(this.dataset.copyUtr); this.textContent='Copied!';">
+                                                        Copy
+                                                    </button>
+                                                <?php endif; ?>
+                                            </div>
+                                            <?php if (!empty($uo['upi_flag_note'])): ?>
+                                                <div class="small text-danger mt-2"><i class="bi bi-flag-fill me-1"></i><?= h($uo['upi_flag_note']) ?></div>
+                                            <?php endif; ?>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <h6 class="fw-bold small text-uppercase text-muted mb-2" style="font-size:0.72rem;">Ordered Items</h6>
+                                <div class="table-responsive border rounded-3 mb-4">
+                                    <table class="table table-sm align-middle mb-0">
+                                        <thead class="table-light small">
+                                            <tr>
+                                                <th class="ps-3">Item</th>
+                                                <th class="text-center">Qty</th>
+                                                <th class="text-end pe-3">Price</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="small">
+                                            <?php if (empty($uItems)): ?>
+                                                <tr><td colspan="3" class="text-center text-muted py-2">No line items found.</td></tr>
+                                            <?php else: ?>
+                                                <?php foreach ($uItems as $it): ?>
+                                                    <tr>
+                                                        <td class="ps-3 fw-semibold"><?= h($it['product_name'] ?? 'Item') ?></td>
+                                                        <td class="text-center"><?= (int) ($it['qty'] ?? 1) ?></td>
+                                                        <td class="text-end pe-3">₹<?= number_format((float) ($it['price'] ?? 0) * (int) ($it['qty'] ?? 1), 0) ?></td>
+                                                    </tr>
+                                                <?php endforeach; ?>
+                                            <?php endif; ?>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <?php if ($uStatus !== 'approved'): ?>
+                                    <div class="row g-3 pt-2 border-top">
+                                        <div class="col-md-5">
+                                            <form method="POST" action="/admin/payment-approvals">
+                                                <input type="hidden" name="_token" value="<?= csrf_token() ?>">
+                                                <input type="hidden" name="action" value="approve_upi_payment">
+                                                <input type="hidden" name="order_id" value="<?= (int) $uo['id'] ?>">
+                                                <button type="submit" class="btn btn-success w-100 rounded-pill py-2 fw-bold">
+                                                    <i class="bi bi-check2-circle me-1"></i>Approve Payment &amp; Confirm Order
+                                                </button>
+                                            </form>
+                                        </div>
+                                        <div class="col-md-7">
+                                            <form method="POST" action="/admin/payment-approvals" class="d-flex gap-2">
+                                                <input type="hidden" name="_token" value="<?= csrf_token() ?>">
+                                                <input type="hidden" name="action" value="flag_upi_payment">
+                                                <input type="hidden" name="order_id" value="<?= (int) $uo['id'] ?>">
+                                                <input type="text" name="flag_note" class="form-control form-control-sm rounded-pill px-3" placeholder="Flag reason (e.g. UTR mismatch)">
+                                                <button type="submit" class="btn btn-outline-danger rounded-pill px-3 fw-semibold text-nowrap">
+                                                    <i class="bi bi-flag me-1"></i>Flag
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                <?php else: ?>
+                                    <div class="alert alert-success rounded-3 small mb-0">
+                                        <i class="bi bi-check-circle-fill me-1"></i>
+                                        Payment verified and approved<?= !empty($uo['upi_approved_at']) ? ' on ' . h(date('d M Y, h:i A', strtotime((string) $uo['upi_approved_at']))) : '' ?>.
+                                    </div>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <?php endforeach; ?>
+
         <?php elseif ($tab === 'loyalty'):
             $lTotalIssued   = 0;
             $lTotalRedeemed = 0;
@@ -3716,7 +4138,7 @@ function brandSafe(hex, maxL) {
                     <div class="p-4 rounded-4 border d-inline-block mb-3 bg-white shadow-sm">
                         <div id="sellerQrCodeBox" class="d-flex justify-content-center"></div>
                         <div class="fw-bold small mt-3 text-dark"><?= h($vendor['name']) ?></div>
-                        <div class="font-monospace text-primary" style="font-size:0.75rem;"><?= h($vendor['subdomain']) ?>.kartiora.in</div>
+                        <div class="font-monospace text-primary" style="font-size:0.75rem;"><?= h($vendor['subdomain']) ?>.com</div>
                     </div>
 
                     <div class="input-group input-group-sm mb-3">
@@ -3745,7 +4167,7 @@ function brandSafe(hex, maxL) {
         (function () {
             const storeUrl   = <?= json_encode($shareStoreUrl, JSON_UNESCAPED_SLASHES) ?>;
             const storeName  = <?= json_encode($vendor['name'] ?? 'My Store') ?>;
-            const storeSub   = <?= json_encode(($vendor['subdomain'] ?? 'store') . '.kartiora.in') ?>;
+            const storeSub   = <?= json_encode(($vendor['subdomain'] ?? 'store') . '.com') ?>;
             const brandColor = <?= json_encode($vendor['theme_primary'] ?: '#003B95') ?>;
             const qrBox      = document.getElementById('sellerQrCodeBox');
             let qrGenerated  = false;
@@ -3830,6 +4252,76 @@ function brandSafe(hex, maxL) {
             });
         })();
     </script>
+    <!-- Plan Feature Upgrade Modal -->
+    <?php
+        $__upgradePromptsMap = [
+            'loyalty'       => \App\Services\PlanCatalogService::buildUpgradePrompt('loyalty', $vendorTier ?? 'starter'),
+            'marketing'     => \App\Services\PlanCatalogService::buildUpgradePrompt('marketing', $vendorTier ?? 'starter'),
+            'product_limit' => \App\Services\PlanCatalogService::buildUpgradePrompt('product_limit', $vendorTier ?? 'starter'),
+            'staff_limit'   => \App\Services\PlanCatalogService::buildUpgradePrompt('staff_limit', $vendorTier ?? 'starter'),
+            'analytics'     => \App\Services\PlanCatalogService::buildUpgradePrompt('analytics', $vendorTier ?? 'starter'),
+        ];
+    ?>
+    <div class="modal fade" id="upgradeFeatureModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" style="max-width:440px;">
+            <div class="modal-content border-0 shadow-lg" style="border-radius:22px;overflow:hidden;">
+                <div class="modal-body p-4 text-center">
+                    <div class="mx-auto mb-3 d-flex align-items-center justify-content-center"
+                         style="width:58px;height:58px;border-radius:16px;background:#FFF7ED;color:#EA580C;font-size:1.6rem;">
+                        <i class="bi bi-lock-fill"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2" id="ufmTitle">Upgrade Required</h5>
+                    <p class="small text-muted mb-3" id="ufmDesc">This feature requires a higher subscription plan.</p>
+                    <div class="d-flex justify-content-center align-items-center gap-2 mb-4 small">
+                        <span class="badge rounded-pill bg-light text-secondary border px-3 py-2" id="ufmCurrent"><?= h($vendorPlan['label'] ?? 'Explorer') ?></span>
+                        <i class="bi bi-arrow-right text-muted"></i>
+                        <span class="badge rounded-pill px-3 py-2 fw-bold" style="background:#133984;color:#fff;" id="ufmRequired">Ultimate · ₹2,999/mo</span>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <a href="/admin/upgrade" id="ufmUpgradeBtn" class="btn rounded-pill py-2 fw-bold text-white" style="background:linear-gradient(135deg,#FF9142,#E0600C);border:0;">
+                            Upgrade Plan <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                        <button type="button" class="btn btn-light rounded-pill py-2 small fw-semibold text-secondary" data-bs-dismiss="modal">Maybe Later</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        (function () {
+            const prompts = <?= json_encode($__upgradePromptsMap) ?>;
+            const autoPrompt = <?= json_encode($upgradePrompt ?? null) ?>;
+            const modalEl = document.getElementById('upgradeFeatureModal');
+            if (!modalEl || typeof bootstrap === 'undefined') return;
+            const modal = new bootstrap.Modal(modalEl);
+
+            function showUpgradePrompt(p) {
+                if (!p) return;
+                document.getElementById('ufmTitle').textContent = p.title;
+                document.getElementById('ufmDesc').textContent = p.description;
+                document.getElementById('ufmCurrent').textContent = p.current_label;
+                document.getElementById('ufmRequired').textContent = p.required_label + ' · ₹' + p.required_price + '/mo';
+                const btn = document.getElementById('ufmUpgradeBtn');
+                btn.href = p.upgrade_url;
+                btn.innerHTML = 'Upgrade to ' + p.required_label + ' <i class="bi bi-arrow-right ms-1"></i>';
+                modal.show();
+            }
+
+            document.querySelectorAll('.js-locked-feature').forEach(el => {
+                el.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const key = el.dataset.feature;
+                    showUpgradePrompt(prompts[key] || prompts.loyalty);
+                });
+            });
+
+            if (autoPrompt && autoPrompt.title) {
+                showUpgradePrompt(autoPrompt);
+            }
+        })();
+    </script>
+
     <?php if (empty($isAdminDemo)): ?>
         <script src="/assets/js/live-sync.js?v=1" data-live-sync="seller"></script>
     <?php endif; ?>

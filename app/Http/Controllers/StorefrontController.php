@@ -147,7 +147,7 @@ class StorefrontController extends Controller
         $requestedTheme = strtolower(trim((string) $request->query('theme', '')));
         $activeUiTheme  = in_array($requestedTheme, $allowedThemes, true)
             ? $requestedTheme
-            : (in_array($vendor['ui_theme'] ?? 'editorial', $allowedThemes, true) ? $vendor['ui_theme'] : 'editorial');
+            : (in_array($vendor['ui_theme'] ?? 'editorial', $allowedThemes, true) ? ($vendor['ui_theme'] ?? 'editorial') : 'editorial');
 
         $viewName = match ($activeUiTheme) {
             'editorial' => 'storefront.themes.editorial',
