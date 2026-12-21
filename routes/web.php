@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\NotificationApiController;
 use App\Http\Controllers\Api\OrderApiController;
 use App\Http\Controllers\BuyerProfileController;
 use App\Http\Controllers\DemoBuilderController;
+use App\Http\Controllers\ForgotPasswordController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\HierarchyController;
 use App\Http\Controllers\LandingController;
@@ -44,6 +45,41 @@ Route::get('/', function (Request $request) {
     return view('public.landing');
 })->name('home');
 
+// Health check endpoint (exposes no sensitive data)
+Route::get('/health', function () {
+    $checks = ['db' => 'ok', 'cache' => 'ok', 'storage' => 'ok'];
+    $healthy = true;
+
+    try {
+        \Illuminate\Support\Facades\DB::select('SELECT 1');
+    } catch (\Throwable $e) {
+        $checks['db'] = 'error';
+        $healthy = false;
+    }
+
+    try {
+        \Illuminate\Support\Facades\Cache::put('health_ping', '1', 10);
+        if (\Illuminate\Support\Facades\Cache::get('health_ping') !== '1') {
+            $checks['cache'] = 'error';
+            $healthy = false;
+        }
+    } catch (\Throwable $e) {
+        $checks['cache'] = 'error';
+        $healthy = false;
+    }
+
+    if (!is_writable(storage_path('logs'))) {
+        $checks['storage'] = 'error';
+        $healthy = false;
+    }
+
+    return response()->json([
+        'status'    => $healthy ? 'ok' : 'degraded',
+        'checks'    => $checks,
+        'timestamp' => now()->toIso8601String(),
+    ], $healthy ? 200 : 503);
+})->name('health');
+
 // PWA Manifest (served at exact legacy URL /manifest.php and clean /manifest.json)
 Route::get('/manifest.php', [ManifestController::class, 'show'])->name('manifest.php');
 Route::get('/manifest.json', [ManifestController::class, 'show'])->name('manifest.json');
@@ -54,6 +90,12 @@ Route::post('/login', [LandingController::class, 'handleAuth'])->middleware('thr
 Route::get('/logout', [LandingController::class, 'logout'])->name('logout');
 Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->middleware('throttle:20,1')->name('auth.google');
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->middleware('throttle:20,1')->name('auth.google.callback');
+Route::get('/forgot-password', [ForgotPasswordController::class, 'showRequestForm'])->name('password.request');
+Route::post('/forgot-password/send-otp', [ForgotPasswordController::class, 'sendOtp'])->middleware('throttle:5,1')->name('password.send_otp');
+Route::get('/forgot-password/verify', [ForgotPasswordController::class, 'showVerifyForm'])->name('password.verify.form');
+Route::post('/forgot-password/verify', [ForgotPasswordController::class, 'verifyOtp'])->middleware('throttle:10,1')->name('password.verify_otp');
+Route::get('/forgot-password/reset', [ForgotPasswordController::class, 'showResetForm'])->name('password.reset.form');
+Route::post('/forgot-password/reset', [ForgotPasswordController::class, 'resetPassword'])->middleware('throttle:10,1')->name('password.update');
 Route::get('/pricing', [PublicPagesController::class, 'pricing'])->name('pricing');
 Route::get('/features', [PublicPagesController::class, 'features'])->name('features');
 Route::get('/how-it-works', [PublicPagesController::class, 'howItWorks'])->name('how-it-works');

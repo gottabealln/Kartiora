@@ -42,7 +42,7 @@
                         Smart Stores<br>Designed to<br><span class="hero-title-accent">Sell.</span>
                     </h1>
                     <p class="hero-subtitle mb-4">
-                        Get your own branded subdomain storefront, showcase your business photos &amp; products, and manage everything from one effortless Seller Studio.
+                        Get your own custom domain storefront, showcase your business photos &amp; products, and manage everything from one effortless Seller Studio.
                     </p>
                     <div class="hero-cta-row">
                         <a href="/demo-builder" class="btn btn-smartb-navy px-4 py-2">
@@ -72,9 +72,9 @@
                             </button>
                         </div>
 
-                        @if($error)
+                        @if($error || session('auth_error'))
                             <div class="alert alert-danger rounded-4 py-2 px-3 small border-0 mb-3">
-                                <i class="bi bi-exclamation-circle-fill me-1"></i>{{ $error }}
+                                <i class="bi bi-exclamation-circle-fill me-1"></i>{{ $error ?: session('auth_error') }}
                             </div>
                         @endif
 
@@ -91,7 +91,10 @@
                             </div>
 
                             <div class="mb-3">
-                                <label class="form-label small fw-semibold">Password</label>
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <label class="form-label small fw-semibold mb-0">Password</label>
+                                    <a href="{{ route('password.request') }}" class="small text-decoration-none fw-semibold" style="color:var(--smartb-navy, #003B95);">Forgot password?</a>
+                                </div>
                                 <div class="position-relative">
                                     <input type="password" name="password" id="loginPassword" class="form-control pe-5" required placeholder="Enter your password">
                                     <button type="button" class="btn btn-link position-absolute top-50 end-0 translate-middle-y text-muted text-decoration-none toggle-pass" data-target="loginPassword" tabindex="-1">
@@ -108,6 +111,20 @@
                             <button type="submit" class="btn btn-smartb-navy w-100 py-2">
                                 Sign In to Store Studio <i class="bi bi-arrow-right ms-1"></i>
                             </button>
+                            <div class="d-flex align-items-center gap-2 my-3">
+                                <hr class="flex-grow-1 m-0 opacity-25">
+                                <span class="small text-muted fw-medium">or</span>
+                                <hr class="flex-grow-1 m-0 opacity-25">
+                            </div>
+                            <a href="/auth/google?intent=seller" class="btn btn-outline-secondary w-100 py-2 d-flex align-items-center justify-content-center gap-2 fw-semibold bg-white text-dark" style="border-color:#CBD5E1;">
+                                <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+                                    <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.6 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/>
+                                    <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+                                    <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+                                    <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/>
+                                </svg>
+                                <span>Continue with Google</span>
+                            </a>
                         </form>
 
                         <!-- SIGN UP FORM -->
@@ -138,7 +155,7 @@
                                     <input type="text" name="subdomain" id="signupSubdomain" class="form-control" required
                                            placeholder="velvetbean"
                                            value="{{ old('subdomain', request('slug', '')) }}">
-                                    <span class="input-group-text bg-light text-muted small" style="border-radius:0 14px 14px 0;">.kartiora.com</span>
+                                    <span class="input-group-text bg-light text-muted small" style="border-radius:0 14px 14px 0;">.com</span>
                                 </div>
                             </div>
 
@@ -156,6 +173,20 @@
                             <button type="submit" class="btn btn-smartb-navy w-100 py-2">
                                 Create My Smart Store <i class="bi bi-rocket-takeoff ms-1"></i>
                             </button>
+                            <div class="d-flex align-items-center gap-2 my-3">
+                                <hr class="flex-grow-1 m-0 opacity-25">
+                                <span class="small text-muted fw-medium">or</span>
+                                <hr class="flex-grow-1 m-0 opacity-25">
+                            </div>
+                            <a href="/auth/google?intent=seller" class="btn btn-outline-secondary w-100 py-2 d-flex align-items-center justify-content-center gap-2 fw-semibold bg-white text-dark" style="border-color:#CBD5E1;">
+                                <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+                                    <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.6 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/>
+                                    <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+                                    <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+                                    <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/>
+                                </svg>
+                                <span>Sign up with Google</span>
+                            </a>
                         </form>
 
                         <!-- Become a Reseller Callout -->
@@ -207,7 +238,7 @@
                         <span class="step-number">01</span>
                         <h3 class="h5 fw-bold mb-2">Claim Your Subdomain</h3>
                         <p class="text-muted small mb-0">
-                            Create your seller account and pick your custom store address like <strong>yourbrand.kartiora.com</strong>. Your dedicated storefront is provisioned immediately.
+                            Create your seller account and pick your custom store domain like <strong>yourbrand.com</strong>. Your dedicated storefront is provisioned immediately.
                         </p>
                     </div>
                 </div>
@@ -252,7 +283,7 @@
                 <div class="col-md-6 col-lg-4">
                     <div class="feature-card">
                         <span class="feature-icon"><i class="bi bi-globe2"></i></span>
-                        <h4 class="h6 fw-bold mb-2">Your Own Branded Subdomain</h4>
+                        <h4 class="h6 fw-bold mb-2">Your Own Custom Domain</h4>
                         <p class="text-muted small mb-0">
                             Stand out with a clean, memorable storefront URL dedicated strictly to your business—no competing sellers distracting your customers.
                         </p>
@@ -381,7 +412,7 @@
                     </h3>
                     <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#sellerFaqAccordion">
                         <div class="accordion-body text-muted small">
-                            Simply switch to the <strong>Create Seller Store</strong> tab at the top of this page, enter your business name and desired subdomain (for example, <code>yourbrand.kartiora.com</code>), and your store is created immediately.
+                            Simply switch to the <strong>Create Seller Store</strong> tab at the top of this page, enter your business name and desired domain (for example, <code>yourbrand.com</code>), and your store is created immediately.
                         </div>
                     </div>
                 </div>
