@@ -828,7 +828,7 @@
         const dynFields = $('sfeDynamicSchemaFields');
         const dynTitle = $('sfeDynamicSchemaTitle');
         const allowedSections = (currentSchema && Array.isArray(currentSchema.sections))
-            ? currentSchema.sections.map(s => s.key)
+            ? currentSchema.sections.map(s => (typeof s === 'string' ? s : (s && s.key ? s.key : ''))).filter(Boolean)
             : null;
 
         // Show/hide built-in accordion sections based on theme schema
