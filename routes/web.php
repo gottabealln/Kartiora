@@ -19,6 +19,7 @@ use App\Http\Controllers\ResellerClientSupportController;
 use App\Http\Controllers\ResellerController;
 use App\Http\Controllers\ResellerPaymentController;
 use App\Http\Controllers\ReturnRequestController;
+use App\Http\Controllers\SellerInvoiceController;
 use App\Http\Controllers\StorefrontController;
 use App\Http\Controllers\StorefrontEditorController;
 use App\Http\Controllers\SuperAdminAuthController;
@@ -91,7 +92,7 @@ Route::get('/logout', [LandingController::class, 'logout'])->name('logout');
 Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->middleware('throttle:20,1')->name('auth.google');
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->middleware('throttle:20,1')->name('auth.google.callback');
 Route::get('/forgot-password', [ForgotPasswordController::class, 'showRequestForm'])->name('password.request');
-Route::post('/forgot-password/send-otp', [ForgotPasswordController::class, 'sendOtp'])->middleware('throttle:5,1')->name('password.send_otp');
+Route::post('/forgot-password/send-otp', [ForgotPasswordController::class, 'sendOtp'])->middleware('throttle:20,1')->name('password.send_otp');
 Route::get('/forgot-password/verify', [ForgotPasswordController::class, 'showVerifyForm'])->name('password.verify.form');
 Route::post('/forgot-password/verify', [ForgotPasswordController::class, 'verifyOtp'])->middleware('throttle:10,1')->name('password.verify_otp');
 Route::get('/forgot-password/reset', [ForgotPasswordController::class, 'showResetForm'])->name('password.reset.form');
@@ -112,6 +113,9 @@ Route::match(['get', 'post'], '/seller-onboarding', [PublicPagesController::clas
 Route::match(['get', 'post'], '/payment-gateway', [PublicPagesController::class, 'paymentGateway'])->name('payment-gateway');
 Route::get('/buyer-profile', [BuyerProfileController::class, 'show'])->middleware('theme.resolve')->name('buyer-profile');
 Route::post('/buyer-profile', [BuyerProfileController::class, 'handlePost'])->middleware('theme.resolve')->name('buyer-profile.post');
+Route::get('/invoice/verify/{publicId}', [SellerInvoiceController::class, 'verifyPublic'])->middleware('throttle:30,1')->name('invoice.verify');
+Route::get('/invoice/download/{publicId}', [SellerInvoiceController::class, 'downloadGuestSigned'])->middleware(['signed', 'throttle:20,1'])->name('invoice.guest_download');
+Route::get('/buyer/invoice/{publicId}/download', [SellerInvoiceController::class, 'downloadBuyer'])->middleware('throttle:20,1')->name('buyer.invoice.download');
 Route::get('/track', [StorefrontController::class, 'track'])->middleware('theme.resolve')->name('track');
 
 // Public Storefronts (/store/{slug}) — all buyer-facing routes resolved through active theme
@@ -175,6 +179,18 @@ Route::prefix('admin/themes')->middleware('auth.seller')->group(function () {
     Route::match(['get', 'post'], '/{id}/customize', [ThemeController::class, 'sellerCustomize'])->whereNumber('id')->name('admin.themes.customize');
 });
 Route::get('/admin/billing', [AccountingController::class, 'clientSelfBilling'])->middleware('auth.seller')->name('admin.billing');
+Route::prefix('admin/invoices')->middleware('auth.seller')->group(function () {
+    Route::get('/', [SellerInvoiceController::class, 'index'])->name('admin.invoices.index');
+    Route::get('/settings', [SellerInvoiceController::class, 'settings'])->name('admin.invoices.settings');
+    Route::post('/settings', [SellerInvoiceController::class, 'saveSettings'])->name('admin.invoices.settings.save');
+    Route::get('/export-csv', [SellerInvoiceController::class, 'exportCsv'])->name('admin.invoices.export_csv');
+    Route::post('/bulk-zip', [SellerInvoiceController::class, 'bulkZip'])->name('admin.invoices.bulk_zip');
+    Route::post('/order/{orderId}/generate', [SellerInvoiceController::class, 'generateForOrder'])->whereNumber('orderId')->name('admin.invoices.generate');
+    Route::get('/{publicId}', [SellerInvoiceController::class, 'show'])->name('admin.invoices.show');
+    Route::get('/{publicId}/download', [SellerInvoiceController::class, 'downloadSeller'])->middleware('throttle:30,1')->name('admin.invoices.download');
+    Route::post('/{publicId}/resend', [SellerInvoiceController::class, 'resendEmail'])->middleware('throttle:10,1')->name('admin.invoices.resend');
+    Route::post('/{publicId}/credit-note', [SellerInvoiceController::class, 'issueCreditNote'])->name('admin.invoices.credit_note');
+});
 Route::get('/admin/upgrade', [AdminController::class, 'showUpgrade'])->middleware('auth.seller')->name('admin.upgrade');
 Route::post('/admin/upgrade', [AdminController::class, 'handleUpgrade'])->middleware('auth.seller')->name('admin.upgrade.post');
 Route::post('/admin/upgrade/verify', [AdminController::class, 'verifyUpgradePayment'])->middleware('auth.seller')->name('admin.upgrade.verify');
