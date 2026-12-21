@@ -534,7 +534,7 @@
                                                     'business_name' => $c['business_name'],
                                                     'email'         => $c['email'],
                                                     'phone'         => ($c['phone'] ?? '') ?: 'Not provided',
-                                                    'domain_name'   => ($c['domain_name'] ?? '') ?: ($storeSlug . '.kartiora.in'),
+                                                    'domain_name'   => ($c['domain_name'] ?? '') ?: ($storeSlug . '.com'),
                                                     'plan_label'    => ucfirst($c['plan_key']) . ' · ' . ucfirst($c['billing_cycle']),
                                                     'status'        => strtoupper((string)$c['status']),
                                                     'starts_at'     => !empty($c['starts_at']) ? date('d M Y', strtotime($c['starts_at'])) : '—',

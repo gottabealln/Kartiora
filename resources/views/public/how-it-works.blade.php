@@ -75,7 +75,7 @@
                     <span class="step-number orange">02</span>
                     <h2 class="h5 fw-bold mb-2">Claim Subdomain, Complete KYC &amp; Activate</h2>
                     <p class="text-muted small mb-3">
-                        Pick your store address (like <strong>yourbrand.kartiora.in</strong>), add your seller name, phone, registered business address, and optional GST number, then activate your chosen plan through our secure checkout with coupon code support.
+                        Pick your store address (like <strong>yourbrand.com</strong>), add your seller name, phone, registered business address, and optional GST number, then activate your chosen plan through our secure checkout with coupon code support.
                     </p>
                     <a href="/pricing" class="small fw-bold text-decoration-none" style="color:#FF7A00;">
                         View Starter, Growth &amp; Pro Plans <i class="bi bi-arrow-right ms-1"></i>

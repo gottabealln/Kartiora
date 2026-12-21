@@ -87,72 +87,111 @@
                 <div class="pg-card p-4">
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <h1 class="h5 fw-bold mb-0">Choose Payment Method</h1>
-                        <span class="badge rounded-pill" style="background:#FFF2E6;color:#C2410C;"><?= $isSandbox ? 'Sandbox Gateway' : 'Live Gateway' ?></span>
+                        <?php if (!empty($razorpayConfigured)): ?>
+                            <span class="badge rounded-pill" style="background:#ECFDF5;color:#047857;">
+                                <i class="bi bi-shield-check me-1"></i>Razorpay · <?= strtoupper(h($razorpayMode ?? 'test')) ?>
+                            </span>
+                        <?php else: ?>
+                            <span class="badge rounded-pill" style="background:#FFF2E6;color:#C2410C;"><?= $isSandbox ? 'Sandbox Gateway' : 'Live Gateway' ?></span>
+                        <?php endif; ?>
                     </div>
 
                     <form method="POST" action="/payment-gateway" id="gatewayForm">
                         <input type="hidden" name="_token" value="<?= csrf_token() ?>">
                         <input type="hidden" name="action" value="complete_payment">
+                        <input type="hidden" name="razorpay_order_id" id="onbRzpOrderId" value="">
+                        <input type="hidden" name="razorpay_payment_id" id="onbRzpPaymentId" value="">
+                        <input type="hidden" name="razorpay_signature" id="onbRzpSignature" value="">
 
-                        <div class="d-flex flex-column gap-2 mb-4">
-                            <label class="pay-method-card active d-flex align-items-center gap-3" data-method="upi">
-                                <input class="form-check-input m-0" type="radio" name="payment_method" value="upi" checked>
-                                <div class="flex-grow-1">
-                                    <div class="fw-bold small">UPI (GPay / PhonePe / Paytm)</div>
-                                    <div class="text-muted" style="font-size:0.75rem;">Instant verification with zero gateway fee</div>
+                        <?php if (!empty($razorpayConfigured)): ?>
+                            <input type="hidden" name="payment_method" value="razorpay">
+                            <div class="p-4 rounded-4 border mb-4" style="background:#F8FAFC;border-color:#CBD5E1!important;">
+                                <div class="d-flex align-items-center gap-3 mb-3">
+                                    <div class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0"
+                                         style="width:44px;height:44px;background:#EBF2FF;color:#133984;font-size:1.3rem;">
+                                        <i class="bi bi-shield-lock-fill"></i>
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold small text-dark">Razorpay Secure Checkout</div>
+                                        <div class="text-muted" style="font-size:0.78rem;">Choose UPI, GPay, PhonePe, Cards, NetBanking, or Wallets inside Razorpay.</div>
+                                    </div>
                                 </div>
-                                <i class="bi bi-qr-code-scan fs-4 text-primary"></i>
-                            </label>
-
-                            <label class="pay-method-card d-flex align-items-center gap-3" data-method="card">
-                                <input class="form-check-input m-0" type="radio" name="payment_method" value="card">
-                                <div class="flex-grow-1">
-                                    <div class="fw-bold small">Credit / Debit Card</div>
-                                    <div class="text-muted" style="font-size:0.75rem;">Visa, Mastercard, RuPay</div>
-                                </div>
-                                <i class="bi bi-credit-card-2-front fs-4 text-primary"></i>
-                            </label>
-
-                            <label class="pay-method-card d-flex align-items-center gap-3" data-method="netbanking">
-                                <input class="form-check-input m-0" type="radio" name="payment_method" value="netbanking">
-                                <div class="flex-grow-1">
-                                    <div class="fw-bold small">Net Banking</div>
-                                    <div class="text-muted" style="font-size:0.75rem;">HDFC, ICICI, SBI, Axis &amp; all major Indian banks</div>
-                                </div>
-                                <i class="bi bi-bank fs-4 text-primary"></i>
-                            </label>
-                        </div>
-
-                        <!-- Dynamic Demo Input -->
-                        <div id="upiBox" class="p-3 rounded-4 border mb-4" style="background:#FAFBFD;">
-                            <label class="form-label small fw-semibold mb-1">UPI ID</label>
-                            <input type="text" class="form-control rounded-3" placeholder="yourname@okaxis" value="seller@upi">
-                        </div>
-
-                        <div id="cardBox" class="p-3 rounded-4 border mb-4 d-none" style="background:#FAFBFD;">
-                            <div class="mb-2">
-                                <label class="form-label small fw-semibold mb-1">Card Number</label>
-                                <input type="text" class="form-control rounded-3 font-monospace" placeholder="4242 •••• •••• 4242">
-                            </div>
-                            <div class="row g-2">
-                                <div class="col-6">
-                                    <label class="form-label small fw-semibold mb-1">Expiry</label>
-                                    <input type="text" class="form-control rounded-3" placeholder="12/28">
-                                </div>
-                                <div class="col-6">
-                                    <label class="form-label small fw-semibold mb-1">CVV</label>
-                                    <input type="password" class="form-control rounded-3" placeholder="123" maxlength="4">
+                                <div class="d-flex flex-wrap gap-2">
+                                    <span class="badge rounded-pill bg-white text-dark border fw-semibold"><i class="bi bi-qr-code-scan me-1 text-primary"></i>UPI / GPay / PhonePe</span>
+                                    <span class="badge rounded-pill bg-white text-dark border fw-semibold"><i class="bi bi-credit-card me-1 text-primary"></i>Cards</span>
+                                    <span class="badge rounded-pill bg-white text-dark border fw-semibold"><i class="bi bi-bank me-1 text-primary"></i>NetBanking</span>
+                                    <span class="badge rounded-pill bg-white text-dark border fw-semibold"><i class="bi bi-wallet2 me-1 text-primary"></i>Wallets</span>
                                 </div>
                             </div>
-                        </div>
 
-                        <button type="submit" class="btn-pay-now w-100 d-flex align-items-center justify-content-center gap-2">
-                            <i class="bi bi-lock-fill"></i>
-                            <span>Pay <?= formatINR($grandTotal) ?> &amp; Activate Subdomain</span>
-                        </button>
-                        <div class="text-center text-muted mt-2" style="font-size:0.74rem;">
-                            Demo payment gateway active — ready for Razorpay / Cashfree live API keys.
-                        </div>
+                            <button type="submit" class="btn-pay-now w-100 d-flex align-items-center justify-content-center gap-2">
+                                <i class="bi bi-lock-fill"></i>
+                                <span>Pay <?= formatINR($grandTotal) ?> with Razorpay</span>
+                            </button>
+                            <div class="text-center text-muted mt-2" style="font-size:0.74rem;">
+                                Secured by Razorpay · 256-bit SSL encrypted checkout.
+                            </div>
+                        <?php else: ?>
+                            <div class="d-flex flex-column gap-2 mb-4">
+                                <label class="pay-method-card active d-flex align-items-center gap-3" data-method="upi">
+                                    <input class="form-check-input m-0" type="radio" name="payment_method" value="upi" checked>
+                                    <div class="flex-grow-1">
+                                        <div class="fw-bold small">UPI (GPay / PhonePe / Paytm)</div>
+                                        <div class="text-muted" style="font-size:0.75rem;">Instant verification with zero gateway fee</div>
+                                    </div>
+                                    <i class="bi bi-qr-code-scan fs-4 text-primary"></i>
+                                </label>
+
+                                <label class="pay-method-card d-flex align-items-center gap-3" data-method="card">
+                                    <input class="form-check-input m-0" type="radio" name="payment_method" value="card">
+                                    <div class="flex-grow-1">
+                                        <div class="fw-bold small">Credit / Debit Card</div>
+                                        <div class="text-muted" style="font-size:0.75rem;">Visa, Mastercard, RuPay</div>
+                                    </div>
+                                    <i class="bi bi-credit-card-2-front fs-4 text-primary"></i>
+                                </label>
+
+                                <label class="pay-method-card d-flex align-items-center gap-3" data-method="netbanking">
+                                    <input class="form-check-input m-0" type="radio" name="payment_method" value="netbanking">
+                                    <div class="flex-grow-1">
+                                        <div class="fw-bold small">Net Banking</div>
+                                        <div class="text-muted" style="font-size:0.75rem;">HDFC, ICICI, SBI, Axis &amp; all major Indian banks</div>
+                                    </div>
+                                    <i class="bi bi-bank fs-4 text-primary"></i>
+                                </label>
+                            </div>
+
+                            <!-- Dynamic Demo Input -->
+                            <div id="upiBox" class="p-3 rounded-4 border mb-4" style="background:#FAFBFD;">
+                                <label class="form-label small fw-semibold mb-1">UPI ID</label>
+                                <input type="text" class="form-control rounded-3" placeholder="yourname@okaxis" value="seller@upi">
+                            </div>
+
+                            <div id="cardBox" class="p-3 rounded-4 border mb-4 d-none" style="background:#FAFBFD;">
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold mb-1">Card Number</label>
+                                    <input type="text" class="form-control rounded-3 font-monospace" placeholder="4242 •••• •••• 4242">
+                                </div>
+                                <div class="row g-2">
+                                    <div class="col-6">
+                                        <label class="form-label small fw-semibold mb-1">Expiry</label>
+                                        <input type="text" class="form-control rounded-3" placeholder="12/28">
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label small fw-semibold mb-1">CVV</label>
+                                        <input type="password" class="form-control rounded-3" placeholder="123" maxlength="4">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn-pay-now w-100 d-flex align-items-center justify-content-center gap-2">
+                                <i class="bi bi-lock-fill"></i>
+                                <span>Pay <?= formatINR($grandTotal) ?> &amp; Activate Subdomain</span>
+                            </button>
+                            <div class="text-center text-muted mt-2" style="font-size:0.74rem;">
+                                Demo payment gateway active — ready for Razorpay / Cashfree live API keys.
+                            </div>
+                        <?php endif; ?>
                     </form>
                 </div>
             </div>
@@ -164,7 +203,7 @@
 
                     <div class="p-3 rounded-4 mb-3" style="background:#F4F7FC;border:1px solid #DCE5F4;">
                         <div class="fw-bold text-dark"><?= h($pending['business_name']) ?></div>
-                        <div class="font-monospace small text-primary mb-2"><?= h($pending['subdomain']) ?>.kartiora.in</div>
+                        <div class="font-monospace small text-primary mb-2"><?= h($pending['subdomain']) ?>.com</div>
                         <div class="small text-muted">
                             <div><i class="bi bi-person me-1"></i><?= h($pending['seller_name']) ?> · <?= h($pending['phone']) ?></div>
                             <?php if (!empty($pending['gst_number'])): ?>
@@ -231,5 +270,43 @@
             });
         });
     </script>
+    <?php if (!empty($razorpayConfigured) && !empty($razorpayOrder['order_id'])): ?>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script>
+        (function () {
+            const form = document.getElementById('gatewayForm');
+            if (!form) return;
+            form.addEventListener('submit', function (e) {
+                if (document.getElementById('onbRzpPaymentId').value !== '') return;
+                e.preventDefault();
+                if (typeof Razorpay === 'undefined') {
+                    alert('Unable to load Razorpay Checkout. Please check your internet connection.');
+                    return;
+                }
+                const rzp = new Razorpay({
+                    key: <?= json_encode((string) ($razorpayOrder['key_id'] ?? '')) ?>,
+                    amount: <?= (int) ($razorpayOrder['amount'] ?? 0) ?>,
+                    currency: 'INR',
+                    name: 'Kartiora',
+                    description: <?= json_encode(($planMeta['label'] ?? 'Plan') . ' (' . ucfirst($billingCycle ?? 'monthly') . ') — ' . ($pending['business_name'] ?? 'Store')) ?>,
+                    order_id: <?= json_encode((string) ($razorpayOrder['order_id'] ?? '')) ?>,
+                    prefill: {
+                        name: <?= json_encode((string) ($pending['seller_name'] ?? '')) ?>,
+                        email: <?= json_encode((string) ($pending['email'] ?? '')) ?>,
+                        contact: <?= json_encode((string) ($pending['phone'] ?? '')) ?>
+                    },
+                    theme: { color: '#133984' },
+                    handler: function (resp) {
+                        document.getElementById('onbRzpOrderId').value   = resp.razorpay_order_id;
+                        document.getElementById('onbRzpPaymentId').value = resp.razorpay_payment_id;
+                        document.getElementById('onbRzpSignature').value = resp.razorpay_signature;
+                        form.submit();
+                    }
+                });
+                rzp.open();
+            });
+        })();
+    </script>
+    <?php endif; ?>
 </body>
 </html>

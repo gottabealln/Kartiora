@@ -84,12 +84,11 @@ class LandingController extends Controller
                 return redirect('/login?mode=signup')->withInput()->with('error', 'Please enter a valid email address.');
             }
 
-            $exists = Vendor::where('subdomain', $subdomain)
-                ->orWhereRaw('LOWER(owner_email) = ?', [$email])
-                ->exists();
-
-            if ($exists) {
-                return redirect('/login?mode=signup')->withInput()->with('error', 'That subdomain or email is already registered. Try another one or log in.');
+            if (Vendor::whereRaw('LOWER(subdomain) = ?', [$subdomain])->exists()) {
+                return redirect('/login?mode=signup')->withInput()->with('error', "The domain \"{$subdomain}.com\" is already taken by another store. Please choose a different domain.");
+            }
+            if (Vendor::whereRaw('LOWER(owner_email) = ?', [$email])->exists()) {
+                return redirect('/login?mode=signup')->withInput()->with('error', 'An account with this email address already exists. Please sign in instead.');
             }
 
             session([

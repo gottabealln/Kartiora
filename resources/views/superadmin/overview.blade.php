@@ -145,7 +145,7 @@
                                     <div class="fw-bold small text-dark text-truncate">{{ $ns['name'] }}</div>
                                     <div class="d-flex align-items-center gap-2 flex-wrap mt-1">
                                         <a href="/store/{{ urlencode($ns['subdomain']) }}" target="_blank" class="sa-subdomain-link">
-                                            {{ $ns['subdomain'] }}.kartiora.in
+                                            {{ $ns['subdomain'] }}.com
                                         </a>
                                         <span class="text-muted" style="font-size: 0.72rem;">{{ $nsDate }}</span>
                                     </div>
@@ -181,7 +181,7 @@
                             <tr>
                                 <td style="width: 210px;">
                                     <div class="fw-bold small text-dark">{{ $log['vendor_name'] }}</div>
-                                    <div class="text-muted" style="font-size: 0.74rem;">{{ $log['vendor_subdomain'] }}.kartiora.in</div>
+                                    <div class="text-muted" style="font-size: 0.74rem;">{{ $log['vendor_subdomain'] }}.com</div>
                                 </td>
                                 <td style="width: 150px;">
                                     <span class="sa-act-pill" style="background: {{ $badge['bg'] }}; color: {{ $badge['color'] }};">

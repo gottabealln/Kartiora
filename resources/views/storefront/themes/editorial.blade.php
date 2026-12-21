@@ -375,6 +375,36 @@
             </a>
 
             <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                @php
+                    $edHeaderCats = [];
+                    foreach ($products as $__ep) {
+                        $__ec = trim((string) ($__ep['category'] ?? '')) ?: 'General';
+                        $edHeaderCats[$__ec] = ($edHeaderCats[$__ec] ?? 0) + 1;
+                    }
+                @endphp
+                @if(count($edHeaderCats) > 0)
+                <div class="dropdown">
+                    <button class="ed-icon-btn w-auto px-2 dropdown-toggle d-inline-flex align-items-center gap-1 text-nowrap" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="font-size:0.75rem;font-weight:700;">
+                        <i class="bi bi-grid-fill"></i><span class="d-none d-md-inline">All Categories</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm border rounded-4 py-2" style="min-width:220px;max-height:340px;overflow-y:auto;">
+                        @foreach($edHeaderCats as $__cn => $__cc)
+                            <li>
+                                <a class="dropdown-item d-flex justify-content-between align-items-center small py-2" href="store/{{ urlencode($vendor['subdomain']) }}/products?category={{ urlencode($__cn) }}">
+                                    <span>{{ $__cn }}</span>
+                                    <span class="badge rounded-pill bg-light text-muted border">{{ $__cc }}</span>
+                                </a>
+                            </li>
+                        @endforeach
+                        <li><hr class="dropdown-divider my-1"></li>
+                        <li>
+                            <a class="dropdown-item small fw-bold text-center py-2" style="color:var(--gv-blue);" href="store/{{ urlencode($vendor['subdomain']) }}/categories">
+                                View All Categories <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                @endif
                 @if($showLoyalty)
                 <a href="buyer-profile?store={{ urlencode($vendor['subdomain']) }}&view=rewards"
                    class="d-inline-flex align-items-center gap-1 text-decoration-none px-2 py-1 rounded-pill"
@@ -523,6 +553,12 @@
         @php
             $tab1Title = $sfProdSecs[0]['title'] ?? 'Best Sellers';
             $tab2Title = $sfProdSecs[1]['title'] ?? 'New Arrivals';
+            $edGrouped = [];
+            foreach ($products as $ep) {
+                $ec = trim((string) ($ep['category'] ?? '')) ?: 'General';
+                $edGrouped[$ec][] = $ep;
+            }
+            $edFeatured = array_slice($edGrouped, 0, 3, true);
         @endphp
         @if(($sfVis['products'] ?? true) !== false)
         <section id="edProductsSection" style="order:{{ $sfOrder['products'] ?? 2 }};">
@@ -531,46 +567,67 @@
                     <button type="button" class="ed-tab-btn active" data-tab="all">{{ $tab1Title }}</button>
                     <button type="button" class="ed-tab-btn" data-tab="new">{{ $tab2Title }}</button>
                 </div>
-                <span class="small text-muted fw-semibold" id="edProdCount">{{ count($products) }} items</span>
+                <a href="store/{{ urlencode($vendor['subdomain']) }}/categories" class="small fw-semibold text-decoration-none" style="color:var(--gv-blue);" id="edProdCount">All Categories ({{ count($edGrouped) }}) →</a>
             </div>
 
-            <div class="row g-3" id="edProductGrid">
-                @foreach($products as $p)
-                    @php
-                        $pImg = assetUrl($p['image_path']) ?: 'https://placehold.co/600x600/F7F8FA/003B95?text=Product';
-                        $orig = $p['original_price'] !== null ? (float)$p['original_price'] : 0;
-                        $prc  = (float)$p['price'];
-                        $savePct = ($orig > $prc && $orig > 0) ? (int)round((($orig - $prc) / $orig) * 100) : 0;
-                    @endphp
-                    <div class="col-6 col-md-4 col-lg-3 ed-prod-col"
-                         data-cat="{{ $p['category'] }}"
-                         data-new="{{ !empty($p['is_new_arrival']) ? '1' : '0' }}"
-                         data-name="{{ strtolower($p['name'] . ' ' . $p['category']) }}">
-                        <article class="ed-prod-card">
-                            <a href="store/{{ urlencode($vendor['subdomain']) }}/product/{{ (int)$p['id'] }}" class="ed-prod-media text-decoration-none">
-                                <img src="{{ $pImg }}" alt="{{ $p['name'] }}" loading="lazy">
-                                <button type="button" class="sf-wish-btn" data-wish-id="{{ (int)$p['id'] }}" aria-label="Add to wishlist"><i class="bi bi-heart"></i></button>
-                                @if($savePct > 0)
-                                    <span class="ed-save-badge">Save {{ $savePct }}%</span>
-                                @endif
-                                <span class="ed-rating-pill"><i class="bi bi-star-fill text-warning me-1"></i>{{ number_format((float)$p['rating'], 1) }}</span>
-                            </a>
-                            <div class="p-2 p-sm-3 d-flex flex-column flex-grow-1">
-                                <div class="text-uppercase text-muted fw-semibold" style="font-size:0.64rem;letter-spacing:0.05em;">{{ $p['category'] }}</div>
-                                <a href="store/{{ urlencode($vendor['subdomain']) }}/product/{{ (int)$p['id'] }}" class="text-decoration-none text-dark fw-semibold small text-truncate mb-1">{{ $p['name'] }}</a>
-                                <div class="d-flex align-items-baseline gap-2 mb-2">
-                                    <span class="fw-bold" style="color:var(--gv-blue);font-size:0.9rem;">{{ formatINR($prc) }}</span>
-                                    @if($orig > $prc)
-                                        <span class="text-muted text-decoration-line-through" style="font-size:0.72rem;">{{ formatINR($orig) }}</span>
-                                    @endif
-                                </div>
-                                <button type="button" class="ed-choose-btn mt-auto quick-view-btn" data-id="{{ (int)$p['id'] }}">
-                                    Choose options
-                                </button>
+            <div id="edCategoryShelves" class="d-flex flex-column gap-4 mt-3">
+                @foreach($edFeatured as $edCatName => $edItems)
+                    <div class="ed-cat-shelf p-3 p-md-4 rounded-4 border bg-light" data-shelf-cat="{{ $edCatName }}">
+                        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                            <div class="d-flex align-items-center gap-2">
+                                <h3 class="h6 fw-bold mb-0">{{ $edCatName }}</h3>
+                                <span class="badge rounded-pill bg-light text-muted border" style="font-size:0.68rem;">{{ count($edItems) }}</span>
                             </div>
-                        </article>
+                            <a href="store/{{ urlencode($vendor['subdomain']) }}/products?category={{ urlencode($edCatName) }}" class="small fw-semibold text-decoration-none" style="color:var(--gv-blue);">
+                                View all {{ count($edItems) }} →
+                            </a>
+                        </div>
+                        <div class="row g-3">
+                            @foreach(array_slice($edItems, 0, 4) as $p)
+                                @php
+                                    $pImg = assetUrl($p['image_path']) ?: 'https://placehold.co/600x600/F7F8FA/003B95?text=Product';
+                                    $orig = $p['original_price'] !== null ? (float)$p['original_price'] : 0;
+                                    $prc  = (float)$p['price'];
+                                    $savePct = ($orig > $prc && $orig > 0) ? (int)round((($orig - $prc) / $orig) * 100) : 0;
+                                @endphp
+                                <div class="col-6 col-md-4 col-lg-3 ed-prod-col"
+                                     data-cat="{{ $p['category'] }}"
+                                     data-new="{{ !empty($p['is_new_arrival']) ? '1' : '0' }}"
+                                     data-name="{{ strtolower($p['name'] . ' ' . $p['category']) }}">
+                                    <article class="ed-prod-card">
+                                        <a href="store/{{ urlencode($vendor['subdomain']) }}/product/{{ (int)$p['id'] }}" class="ed-prod-media text-decoration-none">
+                                            <img src="{{ $pImg }}" alt="{{ $p['name'] }}" loading="lazy">
+                                            <button type="button" class="sf-wish-btn" data-wish-id="{{ (int)$p['id'] }}" aria-label="Add to wishlist"><i class="bi bi-heart"></i></button>
+                                            @if($savePct > 0)
+                                                <span class="ed-save-badge">Save {{ $savePct }}%</span>
+                                            @endif
+                                            <span class="ed-rating-pill"><i class="bi bi-star-fill text-warning me-1"></i>{{ number_format((float)$p['rating'], 1) }}</span>
+                                        </a>
+                                        <div class="p-2 p-sm-3 d-flex flex-column flex-grow-1">
+                                            <div class="text-uppercase text-muted fw-semibold" style="font-size:0.64rem;letter-spacing:0.05em;">{{ $p['category'] }}</div>
+                                            <a href="store/{{ urlencode($vendor['subdomain']) }}/product/{{ (int)$p['id'] }}" class="text-decoration-none text-dark fw-semibold small text-truncate mb-1">{{ $p['name'] }}</a>
+                                            <div class="d-flex align-items-baseline gap-2 mb-2">
+                                                <span class="fw-bold" style="color:var(--gv-blue);font-size:0.9rem;">{{ formatINR($prc) }}</span>
+                                                @if($orig > $prc)
+                                                    <span class="text-muted text-decoration-line-through" style="font-size:0.72rem;">{{ formatINR($orig) }}</span>
+                                                @endif
+                                            </div>
+                                            <button type="button" class="ed-choose-btn mt-auto quick-view-btn" data-id="{{ (int)$p['id'] }}">
+                                                Choose options
+                                            </button>
+                                        </div>
+                                    </article>
+                                </div>
+                            @endforeach
+                        </div>
                     </div>
                 @endforeach
+            </div>
+
+            <div class="text-center mt-4">
+                <a href="store/{{ urlencode($vendor['subdomain']) }}/products" class="btn btn-outline-dark rounded-pill px-4 fw-semibold">
+                    Browse All {{ count($products) }} Products →
+                </a>
             </div>
         </section>
         @endif
@@ -649,13 +706,18 @@
 
             function applyFilter() {
                 let shown = 0;
-                cols.forEach((el) => {
-                    const okCat = activeCat === 'All' || el.dataset.cat === activeCat;
-                    const okTab = activeTab === 'all' || el.dataset.new === '1';
-                    const okQ   = !searchQ || (el.dataset.name || '').includes(searchQ);
-                    const vis = okCat && okTab && okQ;
-                    el.classList.toggle('d-none', !vis);
-                    if (vis) shown++;
+                document.querySelectorAll('.ed-cat-shelf').forEach((shelf) => {
+                    const okShelfCat = activeCat === 'All' || shelf.dataset.shelfCat === activeCat;
+                    let shelfShown = 0;
+                    shelf.querySelectorAll('.ed-prod-col').forEach((el) => {
+                        const okCat = activeCat === 'All' || el.dataset.cat === activeCat;
+                        const okTab = activeTab === 'all' || el.dataset.new === '1';
+                        const okQ   = !searchQ || (el.dataset.name || '').includes(searchQ);
+                        const vis   = okCat && okTab && okQ;
+                        el.classList.toggle('d-none', !vis);
+                        if (vis) { shelfShown++; shown++; }
+                    });
+                    shelf.classList.toggle('d-none', !(okShelfCat && shelfShown > 0));
                 });
                 if (countEl) countEl.textContent = shown + ' items';
             }

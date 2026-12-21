@@ -220,9 +220,23 @@ class OrderApiController extends Controller
         $method   = strtolower(trim((string) ($data['payment_method'] ?? 'cod')));
         $vendorId = (int) ($data['vendor_id'] ?? 0);
         $items    = is_array($data['items'] ?? null) ? $data['items'] : [];
+        $upiUtr   = trim((string) ($data['upi_utr'] ?? ''));
 
-        // Enforce server-verified payment for all prepaid methods (UPI / Card / NetBanking)
-        if ($method !== 'cod' && $method !== 'cash on delivery') {
+        $vendorRow = $vendorId > 0 ? \App\Models\Vendor::find($vendorId) : null;
+        $isDirectUpiSeller = $vendorRow
+            && trim((string) ($vendorRow->upi_id ?? '')) !== ''
+            && (!isset($vendorRow->upi_enabled) || (bool) $vendorRow->upi_enabled);
+        $isManualUpiFlow = ($method === 'upi' && $isDirectUpiSeller);
+
+        if ($isManualUpiFlow) {
+            if ($upiUtr === '' || strlen($upiUtr) < 6) {
+                return response()->json([
+                    'ok'    => false,
+                    'error' => 'Please enter a valid UPI Transaction ID / UTR number (minimum 6 characters) to place your order.',
+                ], 422);
+            }
+            $data['payment_ref'] = $upiUtr;
+        } elseif ($method !== 'cod' && $method !== 'cash on delivery') {
             $intentId  = trim((string) ($data['payment_intent_id'] ?? ''));
             $signature = trim((string) ($data['payment_signature'] ?? ''));
             $intents   = session('order_payment_intents', []);
@@ -265,7 +279,102 @@ class OrderApiController extends Controller
         // Loyalty point deduction is handled atomically inside OrderService::placeOrder()
         $res = OrderService::placeOrder($data, $buyerId);
 
+        if ($isManualUpiFlow && ($res['status'] ?? 500) < 300) {
+            $orderCode = (string) ($res['body']['order_code'] ?? $res['body']['order']['order_code'] ?? '');
+            if ($orderCode !== '') {
+                \App\Models\Order::where('order_code', $orderCode)->update([
+                    'upi_utr'             => $upiUtr,
+                    'upi_approval_status' => 'pending',
+                    'payment_status'      => 'pending_approval',
+                    'payment_ref'         => $upiUtr,
+                ]);
+                $res['body']['upi_approval_status'] = 'pending';
+                $res['body']['upi_utr'] = $upiUtr;
+            }
+        }
+
         return response()->json($res['body'], $res['status']);
+    }
+
+    /**
+     * GET /api/buyer-upi-alerts — Check for unacknowledged approved/flagged UPI orders for the buyer.
+     */
+    public function buyerUpiAlerts(Request $request)
+    {
+        $codes = array_values(array_filter(array_map('trim', explode(',', (string) $request->query('order_codes', '')))));
+        $buyerId = Auth::guard('buyer')->check() ? (int) Auth::guard('buyer')->id() : 0;
+
+        if ($buyerId === 0 && empty($codes)) {
+            return response()->json(['ok' => true, 'alerts' => []]);
+        }
+
+        $q = \App\Models\Order::query()
+            ->whereIn('upi_approval_status', ['approved', 'flagged'])
+            ->whereNull('buyer_notified_at');
+
+        $q->where(function ($sub) use ($buyerId, $codes) {
+            if ($buyerId > 0) {
+                $sub->orWhere('buyer_id', $buyerId);
+            }
+            if (!empty($codes)) {
+                $sub->orWhereIn('order_code', array_slice($codes, 0, 20));
+            }
+        });
+
+        $orders = $q->orderByDesc('updated_at')->limit(5)->get([
+            'id', 'order_code', 'vendor_id', 'total_amount', 'upi_utr',
+            'upi_approval_status', 'upi_flag_note', 'upi_approved_at',
+        ]);
+
+        return response()->json(['ok' => true, 'alerts' => $orders]);
+    }
+
+    /**
+     * POST /api/buyer-upi-ack — Mark an approved/flagged UPI dialog as acknowledged by the buyer.
+     */
+    public function buyerUpiAck(Request $request)
+    {
+        $code = trim((string) $request->input('order_code', ''));
+        if ($code === '') {
+            return response()->json(['ok' => false], 422);
+        }
+        \App\Models\Order::where('order_code', $code)->update(['buyer_notified_at' => now()]);
+        return response()->json(['ok' => true]);
+    }
+
+    /**
+     * POST /api/buyer-upi-resubmit — Re-submit a corrected UTR / Transaction ID for a flagged UPI order.
+     */
+    public function buyerUpiResubmit(Request $request)
+    {
+        $code = trim((string) $request->input('order_code', ''));
+        $utr  = trim((string) $request->input('upi_utr', ''));
+
+        if ($code === '' || strlen($utr) < 6) {
+            return response()->json(['ok' => false, 'error' => 'Please enter a valid UTR / Transaction ID (minimum 6 characters).'], 422);
+        }
+
+        $order = \App\Models\Order::where('order_code', $code)
+            ->where('upi_approval_status', 'flagged')
+            ->first();
+
+        if (!$order) {
+            return response()->json(['ok' => false, 'error' => 'Order not found or not awaiting resubmission.'], 404);
+        }
+
+        $order->update([
+            'upi_utr'             => $utr,
+            'payment_ref'         => $utr,
+            'upi_approval_status' => 'pending',
+            'payment_status'      => 'pending_approval',
+            'upi_flag_note'       => null,
+            'buyer_notified_at'   => null,
+        ]);
+
+        return response()->json([
+            'ok'  => true,
+            'msg' => 'Updated Transaction ID / UTR submitted! The seller will verify it shortly.',
+        ]);
     }
 
     /**

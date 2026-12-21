@@ -90,7 +90,7 @@
                 </div>
                 <div class="rounded-3 px-3 py-2 text-end" style="background:#EBF2FF;">
                     <div class="small fw-bold text-primary"><?= h($pending['business_name']) ?></div>
-                    <div class="font-monospace" style="font-size:0.76rem;color:#07193A;"><?= h($pending['subdomain']) ?>.kartiora.in</div>
+                    <div class="font-monospace" style="font-size:0.76rem;color:#07193A;"><?= h($pending['subdomain']) ?>.com</div>
                 </div>
             </div>
 
@@ -102,6 +102,28 @@
 
             <form method="POST" action="/seller-onboarding">
                 <input type="hidden" name="_token" value="<?= csrf_token() ?>">
+
+                <?php if (!empty($pending['from_google'])): ?>
+                    <div class="alert alert-success border-0 rounded-4 py-2 px-3 small mb-3 d-flex align-items-center gap-2">
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>Signed in with Google as <strong><?= h($pending['email'] ?? '') ?></strong>. Please enter your store, address, and business details to finish setup.</span>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-12 col-md-6">
+                            <label class="form-label small fw-semibold" for="obBizName">Business / Store Name *</label>
+                            <input type="text" class="form-control rounded-3" id="obBizName" name="business_name" required
+                                   value="<?= h($_POST['business_name'] ?? $pending['business_name'] ?? '') ?>">
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label small fw-semibold" for="obSubdomain">Your Store Domain *</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="obSubdomain" name="subdomain" required
+                                       value="<?= h($_POST['subdomain'] ?? $pending['subdomain'] ?? '') ?>">
+                                <span class="input-group-text bg-light text-muted small">.com</span>
+                            </div>
+                        </div>
+                    </div>
+                <?php endif; ?>
 
                 <div class="row g-3 mb-3">
                     <div class="col-12 col-md-6">
@@ -158,7 +180,7 @@
                 <div class="p-3 rounded-4 border mb-4" style="background:#FAFBFD;">
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                         <label class="form-label small fw-bold text-uppercase text-muted mb-0">Selected Plan for Subdomain</label>
-                        <select name="billing_cycle" class="form-select form-select-sm rounded-pill" style="width:auto;">
+                        <select name="billing_cycle" id="obBillingCycle" class="form-select form-select-sm rounded-pill" style="width:auto;">
                             <option value="monthly" <?= $currCycle === 'monthly' ? 'selected' : '' ?>>Monthly Billing</option>
                             <option value="yearly" <?= $currCycle === 'yearly' ? 'selected' : '' ?>>Yearly (Save 20%)</option>
                         </select>
@@ -169,7 +191,11 @@
                                 <input type="radio" name="plan_tier" id="obPlan_<?= h($tk) ?>" value="<?= h($tk) ?>" <?= $currTier === $tk ? 'checked' : '' ?>>
                                 <label for="obPlan_<?= h($tk) ?>">
                                     <span class="fw-bold small text-dark"><?= h($pm['label']) ?></span>
-                                    <span class="text-primary fw-bold" style="font-size:0.78rem;"><?= formatINR($pm['monthly_price']) ?>/mo</span>
+                                    <span class="text-primary fw-bold ob-plan-price" style="font-size:0.78rem;"
+                                          data-monthly="<?= h(formatINR($pm['monthly_price'])) ?>/mo"
+                                          data-yearly="<?= h(formatINR($pm['yearly_total'])) ?>/yr">
+                                        <?= $currCycle === 'yearly' ? formatINR($pm['yearly_total']) . '/yr' : formatINR($pm['monthly_price']) . '/mo' ?>
+                                    </span>
                                 </label>
                             </div>
                         <?php endforeach; ?>
@@ -194,6 +220,15 @@
                 regAddr.value = sellerAddr.value;
             }
         });
+        const cycleSelect = document.getElementById('obBillingCycle');
+        function syncPlanPrices() {
+            const cycle = cycleSelect?.value === 'yearly' ? 'yearly' : 'monthly';
+            document.querySelectorAll('.ob-plan-price').forEach(el => {
+                el.textContent = el.dataset[cycle] || el.dataset.monthly;
+            });
+        }
+        cycleSelect?.addEventListener('change', syncPlanPrices);
+        syncPlanPrices();
     </script>
 </body>
 </html>

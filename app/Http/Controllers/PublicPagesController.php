@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Vendor;
 use App\Services\PaymentGatewayService;
 use App\Services\PlanCatalogService;
+use App\Services\RazorpayService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 
@@ -108,6 +109,19 @@ class PublicPagesController extends Controller
         $plans   = PlanCatalogService::getPlanCatalog();
 
         if ($request->isMethod('post')) {
+            if ($request->filled('business_name')) {
+                $pending['business_name'] = trim((string) $request->input('business_name'));
+            }
+            if ($request->filled('subdomain')) {
+                $cleanSlug = strtolower(preg_replace('/[^a-zA-Z0-9\-]/', '', trim((string) $request->input('subdomain'))));
+                if ($cleanSlug === '') {
+                    return redirect('/seller-onboarding')->with('error', 'Please enter a valid store domain name.');
+                }
+                if (Vendor::whereRaw('LOWER(subdomain) = ?', [$cleanSlug])->exists()) {
+                    return redirect('/seller-onboarding')->with('error', 'That domain ("' . $cleanSlug . '.com") is already taken. Please choose a different domain.');
+                }
+                $pending['subdomain'] = $cleanSlug;
+            }
             $pending['seller_name']        = trim((string) $request->input('seller_name', ''));
             $pending['address']            = trim((string) $request->input('address', ''));
             $pending['location']           = trim((string) $request->input('location', ''));
@@ -171,9 +185,28 @@ class PublicPagesController extends Controller
         $appliedOffer = $offerCode !== '' ? PaymentGatewayService::findOffer($offerCode, $tier) : null;
         $quote        = PaymentGatewayService::quote($base, $appliedOffer);
 
+        $rzpConfig     = RazorpayService::getPublicConfig();
+        $rzpConfigured = !empty($rzpConfig['is_configured']);
+        $rzpOrder      = null;
+
         if ($request->isMethod('post') && $action === 'complete_payment') {
-            $method = in_array($request->input('payment_method'), ['upi', 'card', 'netbanking'], true) ? $request->input('payment_method') : 'upi';
-            $res    = PaymentGatewayService::charge($quote['total'], $method, ['card_number' => $request->input('card_number')]);
+            $method = in_array($request->input('payment_method'), ['upi', 'card', 'netbanking', 'razorpay'], true) ? $request->input('payment_method') : 'upi';
+
+            if ($rzpConfigured) {
+                $rOrderId = trim((string) $request->input('razorpay_order_id', ''));
+                $rPayId   = trim((string) $request->input('razorpay_payment_id', ''));
+                $rSig     = trim((string) $request->input('razorpay_signature', ''));
+                $savedOrd = (string) session('onboarding_rzp_order_id', '');
+
+                if ($rOrderId === '' || $rOrderId !== $savedOrd || !RazorpayService::verifySignature($rOrderId, $rPayId, $rSig)) {
+                    $res = ['ok' => false, 'error' => 'Razorpay payment verification failed. Please complete the payment to activate your store.'];
+                } else {
+                    session()->forget('onboarding_rzp_order_id');
+                    $res = ['ok' => true, 'ref' => $rPayId];
+                }
+            } else {
+                $res = PaymentGatewayService::charge($quote['total'], $method, ['card_number' => $request->input('card_number')]);
+            }
 
             if (!$res['ok']) {
                 $payError = $res['error'];
@@ -182,6 +215,7 @@ class PublicPagesController extends Controller
                 return redirect('/login')->with('error', 'That store or email was already registered. Please log in.');
             } else {
                 $defaults = $plans[$tier]['defaults'] ?? [];
+                unset($defaults['can_loyalty'], $defaults['can_marketing']);
                 $name     = $pending['business_name'];
                 $vendor   = Vendor::create(array_merge($defaults, [
                     'subdomain'          => $pending['subdomain'],
@@ -215,19 +249,37 @@ class PublicPagesController extends Controller
             }
         }
 
+        if ($rzpConfigured) {
+            $amountPaise = (int) round($quote['total'] * 100);
+            $ordResp = RazorpayService::createOrder($amountPaise, 'kt_onb_' . time(), [
+                'store' => (string) ($pending['subdomain'] ?? ''),
+                'plan'  => $tier,
+                'cycle' => $cycle,
+            ]);
+            if (!empty($ordResp['ok']) && !empty($ordResp['order_id'])) {
+                $rzpOrder = $ordResp;
+                session(['onboarding_rzp_order_id' => $ordResp['order_id']]);
+            } else {
+                $payError = $payError ?: ('Razorpay order error: ' . ($ordResp['error'] ?? 'Unknown error'));
+            }
+        }
+
         return view('public.payment-gateway', [
-            'pending'      => $pending,
-            'planMeta'     => $plans[$tier],
-            'billingCycle' => $cycle,
-            'baseAmount'   => $base,
-            'discountAmt'  => $quote['discount'],
-            'gstTax'       => $quote['gst'],
-            'grandTotal'   => $quote['total'],
-            'appliedOffer' => $appliedOffer,
-            'couponMsg'    => $couponMsg,
-            'couponErr'    => $couponErr,
-            'payError'     => $payError,
-            'isSandbox'    => PaymentGatewayService::isSandbox(),
+            'pending'            => $pending,
+            'planMeta'           => $plans[$tier],
+            'billingCycle'       => $cycle,
+            'baseAmount'         => $base,
+            'discountAmt'        => $quote['discount'],
+            'gstTax'             => $quote['gst'],
+            'grandTotal'         => $quote['total'],
+            'appliedOffer'       => $appliedOffer,
+            'couponMsg'          => $couponMsg,
+            'couponErr'          => $couponErr,
+            'payError'           => $payError,
+            'isSandbox'          => !$rzpConfigured && PaymentGatewayService::isSandbox(),
+            'razorpayConfigured' => $rzpConfigured,
+            'razorpayMode'       => $rzpConfig['mode'] ?? 'test',
+            'razorpayOrder'      => $rzpOrder,
         ]);
     }
 }

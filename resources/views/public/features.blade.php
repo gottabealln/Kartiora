@@ -50,7 +50,7 @@
             <?php
             $featureList = [
                 ['bi-palette-fill', '#003B95', '#EBF2FF', 'Auto Logo-Matched Branding', 'Upload your logo and Kartiora automatically extracts your brand’s primary & accent colors to theme your buttons, badges, and storefront canvas.'],
-                ['bi-globe2', '#FF7A00', '#FFF2E6', 'Dedicated Store Subdomains', 'Every business gets its own branded storefront address (yourbrand.kartiora.in) with optional custom domain support on Growth & Pro plans.'],
+                ['bi-globe2', '#FF7A00', '#FFF2E6', 'Dedicated Store Subdomains', 'Every business gets its own branded storefront address (yourbrand.com) with optional custom domain support on Growth & Pro plans.'],
                 ['bi-bag-check-fill', '#047857', '#ECFDF5', 'Orders & Unique Order IDs', 'Included on every plan — even Starter. Receive buyer orders with unique Order IDs (SB-YYYY-XXXX) and update status from Placed to Delivered.'],
                 ['bi-truck', '#003B95', '#EBF2FF', 'Live Order Tracking & Courier API', 'Share courier partner & AWB tracking numbers with buyers. Built-in 6-step shipment tracker ready for Shiprocket, Delhivery, or BlueDart APIs.'],
                 ['bi-person-badge-fill', '#7C3AED', '#F3E8FF', 'Buyer Profiles & Saved Addresses', 'Shoppers can save their name, phone, and delivery address once for 1-click prefilled checkout and track all past orders from their Buyer Profile.'],

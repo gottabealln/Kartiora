@@ -16,6 +16,7 @@ use App\Models\SellerActivityLog;
 use App\Models\SupportMessage;
 use App\Models\Vendor;
 use App\Services\PlanCatalogService;
+use App\Services\RazorpayService;
 use App\Services\ResellerHelperService;
 use App\Services\ResellerWalletService;
 use Illuminate\Http\Request;
@@ -429,6 +430,7 @@ class SuperAdminController extends Controller
             'saResellerCusts'       => $saResellerCusts,
             'saWalletTxns'          => $saWalletTxns,
             'saPlatformSettings'    => $saPlatformSettings,
+            'razorpayConfig'        => RazorpayService::getPublicConfig(),
             'workspace'             => $workspace,
             'rsPendingCount'        => $rsPendingCount,
             'rsSubsCount'           => $rsSubsCount,
@@ -570,6 +572,31 @@ class SuperAdminController extends Controller
             ]);
         }
 
+        if ($action === 'sa_save_razorpay') {
+            $enabled   = $request->boolean('razorpay_enabled');
+            $mode      = $request->input('razorpay_mode') === 'live' ? 'live' : 'test';
+            $keyId     = trim((string) $request->input('razorpay_key_id', ''));
+            $keySecret = trim((string) $request->input('razorpay_key_secret', ''));
+
+            if ($enabled && $keyId === '') {
+                return redirect('/superadmin/payments')->with('sa_flash', ['type' => 'danger', 'msg' => 'Razorpay Key ID is required when enabling Razorpay.']);
+            }
+            RazorpayService::saveConfig($enabled, $mode, $keyId, $keySecret);
+            $cfg = RazorpayService::getPublicConfig();
+            $note = $cfg['is_configured']
+                ? 'Razorpay settings saved & active (' . strtoupper($mode) . ' mode).'
+                : 'Razorpay settings saved. Enter both Key ID and Secret Key and enable to accept subscription payments.';
+            return redirect('/superadmin/payments')->with('sa_flash', ['type' => 'success', 'msg' => $note]);
+        }
+
+        if ($action === 'sa_test_razorpay') {
+            $res = RazorpayService::testConnection();
+            return redirect('/superadmin/payments')->with('sa_flash', [
+                'type' => $res['ok'] ? 'success' : 'danger',
+                'msg'  => $res['ok'] ? $res['msg'] : $res['error'],
+            ]);
+        }
+
         if ($action === 'sa_save_reseller_settings') {
             foreach (['kartiora_revenue_share_pct' => 'kartiora_share_pct', 'reseller_min_wallet_balance' => 'min_wallet_balance', 'gst_rate_pct' => 'gst_pct', 'auto_approve_resellers' => 'auto_approve_resellers'] as $dbKey => $inKey) {
                 if ($request->has($inKey)) {
@@ -592,7 +619,9 @@ class SuperAdminController extends Controller
                     'status'        => in_array($request->input('status'), ['active', 'trial', 'suspended'], true) ? $request->input('status') : 'active',
                 ];
                 foreach (array_keys($features) as $fk) {
-                    $data[$fk] = $request->filled($fk) ? 1 : 0;
+                    if (\Illuminate\Support\Facades\Schema::hasColumn('vendors', $fk)) {
+                        $data[$fk] = $request->filled($fk) ? 1 : 0;
+                    }
                 }
                 $v->update($data);
                 SellerActivityLog::create(['vendor_id' => $v->id, 'action_type' => 'plan_updated', 'summary' => 'Super Admin updated plan to ' . $plans[$tier]['label']]);
@@ -603,7 +632,7 @@ class SuperAdminController extends Controller
         if ($action === 'toggle_feature') {
             $vid = (int) $request->input('vendor_id', 0);
             $col = (string) $request->input('feature', '');
-            if (array_key_exists($col, $features)) {
+            if (array_key_exists($col, $features) && \Illuminate\Support\Facades\Schema::hasColumn('vendors', $col)) {
                 $v = Vendor::find($vid);
                 if ($v) {
                     $v->{$col} = empty($v->{$col}) ? 1 : 0;

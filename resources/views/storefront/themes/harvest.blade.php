@@ -240,6 +240,36 @@
         @endif
 
         <div class="d-flex align-items-center gap-2 flex-shrink-0">
+            @php
+                $hvHeaderCats = [];
+                foreach ($products as $__hp) {
+                    $__hc = trim((string) ($__hp['category'] ?? '')) ?: 'General';
+                    $hvHeaderCats[$__hc] = ($hvHeaderCats[$__hc] ?? 0) + 1;
+                }
+            @endphp
+            @if(count($hvHeaderCats) > 0)
+            <div class="dropdown">
+                <button class="btn btn-sm btn-light border rounded-pill px-2 px-sm-3 dropdown-toggle d-inline-flex align-items-center gap-1 fw-semibold text-nowrap" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="font-size:0.8rem;color:var(--hv-primary);">
+                    <i class="bi bi-grid-fill"></i><span class="d-none d-sm-inline">All Categories</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow-sm border rounded-4 py-2" style="min-width:220px;max-height:340px;overflow-y:auto;">
+                    @foreach($hvHeaderCats as $__cn => $__cc)
+                        <li>
+                            <a class="dropdown-item d-flex justify-content-between align-items-center small py-2" href="/store/{{ urlencode($vendor['subdomain']) }}/products?category={{ urlencode($__cn) }}">
+                                <span>{{ $__cn }}</span>
+                                <span class="badge rounded-pill bg-light text-muted border">{{ $__cc }}</span>
+                            </a>
+                        </li>
+                    @endforeach
+                    <li><hr class="dropdown-divider my-1"></li>
+                    <li>
+                        <a class="dropdown-item small fw-bold text-center py-2" style="color:var(--hv-primary);" href="/store/{{ urlencode($vendor['subdomain']) }}/categories">
+                            View All Categories <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            @endif
             @if($showWallet)
                 <a href="/buyer-profile?store={{ urlencode($vendor['subdomain']) }}" class="btn btn-sm rounded-pill fw-semibold px-2 px-sm-3 d-inline-flex align-items-center gap-1 text-nowrap" style="background:#EEF6EE;color:var(--hv-primary);border:1px solid #C8DFC9;font-size:0.78rem;">
                     <i class="bi bi-stars"></i><span>Loyalty</span>
@@ -437,53 +467,84 @@
     @endforeach
 
     <!-- Full Catalog with Universal Category Filter Pills -->
+    @php
+        $hvGrouped = [];
+        foreach ($products as $hp) {
+            $hc = trim((string) ($hp['category'] ?? '')) ?: 'General';
+            $hvGrouped[$hc][] = $hp;
+        }
+        $hvFeatured = array_slice($hvGrouped, 0, 3, true);
+    @endphp
     <section id="harvestAllProducts" class="mb-5">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <h2 class="h5 fw-bold mb-0" style="color:var(--hv-primary);">Explore All Products</h2>
-            <div class="d-flex gap-2 overflow-auto pb-1">
-                <button type="button" class="hv-cat-pill active" data-hv-cat="all">All</button>
-                @foreach($categoriesList as $catName)
-                    <button type="button" class="hv-cat-pill" data-hv-cat="{{ strtolower($catName) }}">{{ $catName }}</button>
-                @endforeach
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+            <div>
+                <span class="badge rounded-pill mb-1" style="background:#EFE7D4;color:var(--hv-primary);font-size:0.7rem;letter-spacing:0.05em;">FEATURED COLLECTIONS</span>
+                <h2 class="h5 fw-bold mb-0" style="color:var(--hv-primary);">Highlighted Categories</h2>
             </div>
+            <a href="/store/{{ urlencode($vendor['subdomain']) }}/categories" class="btn btn-sm rounded-pill fw-semibold px-3" style="border:1.5px solid var(--hv-primary);color:var(--hv-primary);">
+                All Categories ({{ count($hvGrouped) }}) <i class="bi bi-arrow-right ms-1"></i>
+            </a>
         </div>
 
-        <div class="row g-3" id="hvCatalogGrid">
-            @foreach($products as $p)
-                @php
-                    $price = (float) ($p['price'] ?? 0);
-                    $mrp   = (float) ($p['original_price'] ?? 0);
-                    $save  = $mrp > $price ? round($mrp - $price) : 0;
-                @endphp
-                <div class="col-6 col-md-4 col-lg-3 hv-grid-item" data-cat="{{ strtolower((string)($p['category'] ?? '')) }}" data-name="{{ strtolower((string)($p['name'] ?? '')) }}">
-                    <div class="hv-card bg-white p-2 rounded-4 border h-100">
-                        <div class="hv-img-box mb-2" style="box-shadow:none;">
-                            <button type="button" class="hv-wish-btn wishlist-toggle-btn" data-product-id="{{ $p['id'] }}"><i class="bi bi-heart"></i></button>
-                            @php $pImg2 = !empty($p['image_path']) ? assetUrl($p['image_path']) : '/assets/images/placeholder-product.png'; @endphp
-                            <a href="/store/{{ urlencode($vendor['subdomain']) }}/product/{{ $p['id'] }}">
-                                <img src="{{ $pImg2 }}" alt="{{ $p['name'] ?? '' }}" loading="lazy">
-                            </a>
-                            <button type="button"
-                                    class="hv-add-pill add-to-cart-btn"
-                                    data-id="{{ $p['id'] }}"
-                                    data-name="{{ $p['name'] ?? '' }}"
-                                    data-price="{{ $price }}"
-                                    data-img="{{ $pImg2 }}">
-                                <i class="bi bi-cart-plus"></i> Add
-                            </button>
+        <div id="hvCategoryShelves" class="d-flex flex-column gap-4">
+            @foreach($hvFeatured as $catName => $catItems)
+                @php $catSlug = strtolower($catName); @endphp
+                <div class="hv-cat-shelf p-3 p-md-4 rounded-4 border" data-shelf-cat="{{ $catSlug }}" style="background:#FAF7F0;border-color:#E5DCC8!important;">
+                    <div class="d-flex justify-content-between align-items-center mb-3 pb-2" style="border-bottom:1.5px solid #E5DCC8;">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="d-inline-block rounded-circle" style="width:8px;height:8px;background:var(--hv-primary);"></span>
+                            <h3 class="h6 fw-bold mb-0" style="color:var(--hv-primary);">{{ $catName }}</h3>
+                            <span class="badge rounded-pill bg-white border" style="color:var(--hv-primary);font-size:0.7rem;">{{ count($catItems) }} {{ count($catItems) === 1 ? 'item' : 'items' }}</span>
                         </div>
-                        <div class="hv-variant-pill">{{ ($p['category'] ?? '') ?: 'Featured' }}</div>
-                        <a href="/store/{{ urlencode($vendor['subdomain']) }}/product/{{ $p['id'] }}" class="hv-prod-title">{{ $p['name'] }}</a>
-                        <div class="hv-price-row mt-auto pt-1">
-                            <div>
-                                <span class="hv-price">₹{{ number_format($price, 0) }}</span>
-                                @if($mrp > $price)<span class="hv-mrp">₹{{ number_format($mrp, 0) }}</span>@endif
+                        <a href="/store/{{ urlencode($vendor['subdomain']) }}/products?category={{ urlencode($catName) }}" class="small fw-semibold text-decoration-none" style="color:var(--hv-primary);">
+                            View all {{ count($catItems) }} <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                    <div class="row g-3">
+                        @foreach(array_slice($catItems, 0, 4) as $p)
+                            @php
+                                $price = (float) ($p['price'] ?? 0);
+                                $mrp   = (float) ($p['original_price'] ?? 0);
+                                $save  = $mrp > $price ? round($mrp - $price) : 0;
+                            @endphp
+                            <div class="col-6 col-md-4 col-lg-3 hv-grid-item" data-cat="{{ $catSlug }}" data-name="{{ strtolower((string)($p['name'] ?? '')) }}">
+                                <div class="hv-card bg-white p-2 rounded-4 border h-100">
+                                    <div class="hv-img-box mb-2" style="box-shadow:none;">
+                                        <button type="button" class="hv-wish-btn wishlist-toggle-btn" data-product-id="{{ $p['id'] }}"><i class="bi bi-heart"></i></button>
+                                        @php $pImg2 = !empty($p['image_path']) ? assetUrl($p['image_path']) : '/assets/images/placeholder-product.png'; @endphp
+                                        <a href="/store/{{ urlencode($vendor['subdomain']) }}/product/{{ $p['id'] }}">
+                                            <img src="{{ $pImg2 }}" alt="{{ $p['name'] ?? '' }}" loading="lazy">
+                                        </a>
+                                        <button type="button"
+                                                class="hv-add-pill add-to-cart-btn"
+                                                data-id="{{ $p['id'] }}"
+                                                data-name="{{ $p['name'] ?? '' }}"
+                                                data-price="{{ $price }}"
+                                                data-img="{{ $pImg2 }}">
+                                            <i class="bi bi-cart-plus"></i> Add
+                                        </button>
+                                    </div>
+                                    <div class="hv-variant-pill">{{ ($p['category'] ?? '') ?: 'Featured' }}</div>
+                                    <a href="/store/{{ urlencode($vendor['subdomain']) }}/product/{{ $p['id'] }}" class="hv-prod-title">{{ $p['name'] }}</a>
+                                    <div class="hv-price-row mt-auto pt-1">
+                                        <div>
+                                            <span class="hv-price">₹{{ number_format($price, 0) }}</span>
+                                            @if($mrp > $price)<span class="hv-mrp">₹{{ number_format($mrp, 0) }}</span>@endif
+                                        </div>
+                                        @if($save > 0)<span class="hv-save-pill">₹{{ $save }} off</span>@endif
+                                    </div>
+                                </div>
                             </div>
-                            @if($save > 0)<span class="hv-save-pill">₹{{ $save }} off</span>@endif
-                        </div>
+                        @endforeach
                     </div>
                 </div>
             @endforeach
+        </div>
+
+        <div class="text-center mt-4">
+            <a href="/store/{{ urlencode($vendor['subdomain']) }}/categories" class="btn rounded-pill px-4 fw-semibold text-white" style="background:var(--hv-primary);">
+                Explore All {{ count($hvGrouped) }} Categories <i class="bi bi-arrow-right ms-1"></i>
+            </a>
         </div>
     </section>
 
@@ -590,8 +651,20 @@ document.querySelectorAll('[data-hv-cat]').forEach(btn => {
         document.querySelectorAll('[data-hv-cat]').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         const cat = btn.dataset.hvCat;
-        document.querySelectorAll('.hv-grid-item').forEach(el => {
-            el.style.display = (cat === 'all' || el.dataset.cat === cat) ? '' : 'none';
+        document.querySelectorAll('.hv-cat-shelf').forEach(shelf => {
+            const match = (cat === 'all' || shelf.dataset.shelfCat === cat);
+            shelf.style.display = match ? '' : 'none';
+            if (match) {
+                shelf.querySelectorAll('.hv-grid-item').forEach(el => {
+                    if (cat === 'all') {
+                        el.classList.toggle('d-none', el.dataset.extra === '1');
+                        el.style.display = '';
+                    } else {
+                        el.classList.remove('d-none');
+                        el.style.display = '';
+                    }
+                });
+            }
         });
     });
 });
@@ -599,8 +672,21 @@ const hvSearch = document.getElementById('hvSearchInput');
 if (hvSearch) {
     hvSearch.addEventListener('input', () => {
         const q = hvSearch.value.trim().toLowerCase();
-        document.querySelectorAll('.hv-grid-item').forEach(el => {
-            el.style.display = (!q || el.dataset.name.includes(q) || el.dataset.cat.includes(q)) ? '' : 'none';
+        document.querySelectorAll('.hv-cat-shelf').forEach(shelf => {
+            let visible = 0;
+            shelf.querySelectorAll('.hv-grid-item').forEach(el => {
+                if (!q) {
+                    el.classList.toggle('d-none', el.dataset.extra === '1');
+                    el.style.display = '';
+                    if (el.dataset.extra !== '1') visible++;
+                } else {
+                    const hit = el.dataset.name.includes(q) || el.dataset.cat.includes(q);
+                    el.classList.toggle('d-none', !hit);
+                    el.style.display = hit ? '' : 'none';
+                    if (hit) visible++;
+                }
+            });
+            shelf.style.display = visible > 0 ? '' : 'none';
         });
     });
 }

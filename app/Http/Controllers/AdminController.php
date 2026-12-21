@@ -17,6 +17,7 @@ use App\Models\VendorCategory;
 use App\Services\LoyaltyService;
 use App\Services\OrderService;
 use App\Services\PlanCatalogService;
+use App\Services\RazorpayService;
 use App\Services\ReturnNotificationService;
 use App\Services\ThemeService;
 use App\Services\UploadService;
@@ -25,7 +26,7 @@ use Illuminate\Http\Request;
 
 class AdminController extends Controller
 {
-    private const ALLOWED_TABS = ['store', 'products', 'inventory', 'categories', 'orders', 'returns', 'payments', 'loyalty', 'analytics', 'notifications', 'support'];
+    private const ALLOWED_TABS = ['store', 'products', 'inventory', 'categories', 'orders', 'returns', 'payments', 'payment-approvals', 'loyalty', 'analytics', 'notifications', 'support'];
 
     public function showTab(Request $request, string $tab = 'store')
     {
@@ -37,13 +38,27 @@ class AdminController extends Controller
         $isSuperAdminImpersonating = (bool) $request->attributes->get('is_superadmin_impersonating', false);
         $vendorModel = $request->attributes->get('active_vendor');
 
-        // Loyalty Points is exclusive to the highest tier (Ultimate / pro)
-        $planTier = strtolower((string) ($vendorModel->plan_tier ?? 'starter'));
-        if ($tab === 'loyalty' && !$isAdminDemo && !$isSuperAdminImpersonating && !in_array($planTier, ['pro', 'ultimate'], true)) {
-            return redirect('/admin/store')->with('admin_flash', [
-                'type' => 'danger',
-                'msg'  => 'Loyalty Points is available exclusively on the Ultimate plan. Upgrade your plan to unlock it.',
-            ]);
+        // Strict plan-tier feature gates (enforced server-side)
+        $planTier     = PlanCatalogService::normalizeTier((string) ($vendorModel->plan_tier ?? 'starter'));
+        $entitlements = PlanCatalogService::getEntitlements($planTier);
+        $bypassGates  = $isAdminDemo || $isSuperAdminImpersonating;
+
+        if ($tab === 'loyalty' && !$bypassGates && !$entitlements['can_loyalty']) {
+            return redirect('/admin/store')
+                ->with('admin_flash', [
+                    'type' => 'warning',
+                    'msg'  => 'Loyalty Points is available exclusively on the Ultimate plan (₹2,999/mo). Upgrade your plan to unlock it.',
+                ])
+                ->with('upgrade_prompt', PlanCatalogService::buildUpgradePrompt('loyalty', $planTier));
+        }
+
+        if ($tab === 'notifications' && !$bypassGates && !$entitlements['can_marketing']) {
+            return redirect('/admin/store')
+                ->with('admin_flash', [
+                    'type' => 'warning',
+                    'msg'  => 'Marketing Tools & Customer Alerts are available exclusively on the Ultimate plan (₹2,999/mo). Upgrade your plan to unlock it.',
+                ])
+                ->with('upgrade_prompt', PlanCatalogService::buildUpgradePrompt('marketing', $planTier));
         }
 
         // Handle POST Actions
@@ -232,8 +247,14 @@ class AdminController extends Controller
             }
         }
 
-        $vendorTier       = isset($planCatalog[$vendor['plan_tier'] ?? 'starter']) ? $vendor['plan_tier'] : 'starter';
+        $vendorTier       = PlanCatalogService::normalizeTier($vendor['plan_tier'] ?? 'starter');
         $vendorPlan       = $planCatalog[$vendorTier];
+        $entitlements     = PlanCatalogService::getEntitlements($vendorTier);
+        $canLoyalty       = $bypassGates || $entitlements['can_loyalty'];
+        $canMarketing     = $bypassGates || $entitlements['can_marketing'];
+        $productLimit     = $entitlements['product_limit'];
+        $productCount     = $activeVendorId > 0 ? Product::where('vendor_id', $activeVendorId)->count() : count($products);
+        $productLimitHit  = !$bypassGates && $productLimit !== null && $productCount >= $productLimit;
         $canAnalytics     = !empty($vendor['can_analytics']) || ($vendorTier !== 'starter');
         $showAnalyticsTab = ($vendorTier !== 'starter') || !empty($vendor['can_analytics']);
         $adminDemoParam   = $isAdminDemo ? '?preview=demo' : '';
@@ -241,9 +262,51 @@ class AdminController extends Controller
         $currCover        = assetUrl($vendor['banner_path'] ?? null, '/');
         $shareStoreUrl    = url('/store/' . urlencode($vendor['subdomain'] ?? '') . ($isAdminDemo ? '?preview=demo' : ''));
 
+        $sellerRzpCfg            = RazorpayService::getVendorPublicConfig($vendor);
+        $sellerRazorpayEnabled   = !empty($sellerRzpCfg['is_configured']);
+        $pendingUpiApprovalsCnt  = $activeVendorId > 0
+            ? Order::where('vendor_id', $activeVendorId)
+                ->where(function ($q) {
+                    $q->whereIn('upi_approval_status', ['pending', 'flagged'])
+                      ->orWhere(function ($q2) {
+                          $q2->where('payment_method', 'upi')
+                             ->where(function ($q3) {
+                                 $q3->whereNull('upi_approval_status')
+                                    ->orWhere('upi_approval_status', 'not_required');
+                             });
+                      });
+                })
+                ->count()
+            : 0;
+        $upiApprovalOrders       = ($activeVendorId > 0 && $tab === 'payment-approvals')
+            ? Order::where('vendor_id', $activeVendorId)
+                ->where(function ($q) {
+                    $q->where('payment_method', 'upi')
+                      ->orWhereIn('upi_approval_status', ['pending', 'approved', 'flagged']);
+                })
+                ->orderByRaw("FIELD(upi_approval_status, 'pending', 'flagged', 'approved', 'not_required')")
+                ->orderByDesc('id')
+                ->limit(100)
+                ->get()
+                ->toArray()
+            : [];
+
+        $upiOrderItemsByOrder    = [];
+        if (!empty($upiApprovalOrders)) {
+            $orderIds = array_column($upiApprovalOrders, 'id');
+            $allItems = OrderItem::whereIn('order_id', $orderIds)->get()->toArray();
+            foreach ($allItems as $oi) {
+                $upiOrderItemsByOrder[(int) $oi['order_id']][] = $oi;
+            }
+        }
+
         // Legacy helper aliases for verbatim Blade partial compatibility
         return view('admin.studio', [
             'tab'                       => $tab,
+            'sellerRazorpayEnabled'     => $sellerRazorpayEnabled,
+            'pendingUpiApprovalsCnt'    => $pendingUpiApprovalsCnt,
+            'upiApprovalOrders'         => $upiApprovalOrders,
+            'upiOrderItemsByOrder'      => $upiOrderItemsByOrder,
             'isAdminDemo'               => $isAdminDemo,
             'adminDemoParam'            => $adminDemoParam,
             'isSuperAdminImpersonating' => $isSuperAdminImpersonating,
@@ -251,6 +314,14 @@ class AdminController extends Controller
             'vendor'                    => $vendor,
             'vendorTier'                => $vendorTier,
             'vendorPlan'                => $vendorPlan,
+            'entitlements'              => $entitlements,
+            'canLoyalty'                => $canLoyalty,
+            'canMarketing'              => $canMarketing,
+            'productLimit'              => $productLimit,
+            'productCount'              => $productCount,
+            'productLimitHit'           => $productLimitHit,
+            'upgradePrompt'             => session('upgrade_prompt'),
+            'planCatalog'               => $planCatalog,
             'canAnalytics'              => $canAnalytics,
             'showAnalyticsTab'          => $showAnalyticsTab,
             'products'                  => $products,
@@ -295,6 +366,9 @@ class AdminController extends Controller
         }
 
         $activeVendorId = (int) $vendorModel->id;
+        $planTier       = PlanCatalogService::normalizeTier((string) ($vendorModel->plan_tier ?? 'starter'));
+        $entitlements   = PlanCatalogService::getEntitlements($planTier);
+        $isSuperAdmin   = (bool) $request->attributes->get('is_superadmin_impersonating', false);
 
         if ($action === 'mark_order_opened') {
             $orderId = (int) $request->input('order_id', 0);
@@ -375,12 +449,18 @@ class AdminController extends Controller
         }
 
         if ($action === 'save_loyalty_settings') {
+            if (!$isSuperAdmin && !$entitlements['can_loyalty']) {
+                return redirect('/admin/store')->with('upgrade_prompt', PlanCatalogService::buildUpgradePrompt('loyalty', $planTier));
+            }
             LoyaltyService::saveSettings($activeVendorId, $request->all());
             SellerActivityLog::create(['vendor_id' => $activeVendorId, 'action_type' => 'store_update', 'summary' => 'Updated Loyalty Points settings']);
             return redirect('/admin/loyalty')->with('admin_flash', ['type' => 'success', 'msg' => 'Loyalty Points program settings saved.']);
         }
 
         if ($action === 'adjust_loyalty_points') {
+            if (!$isSuperAdmin && !$entitlements['can_loyalty']) {
+                return redirect('/admin/store')->with('upgrade_prompt', PlanCatalogService::buildUpgradePrompt('loyalty', $planTier));
+            }
             $bName  = trim((string) $request->input('buyer_name', ''));
             $bPhone = trim((string) $request->input('buyer_phone', ''));
             $bEmail = trim((string) $request->input('buyer_email', ''));
@@ -400,6 +480,12 @@ class AdminController extends Controller
             $subdomain = preg_replace('/[^a-z0-9\-]/', '', strtolower(trim((string) $request->input('subdomain', ''))));
             if ($name === '' || $subdomain === '') {
                 return redirect('/admin/store')->with('admin_flash', ['type' => 'danger', 'msg' => 'Business name and subdomain are required.']);
+            }
+            if (Vendor::whereRaw('LOWER(subdomain) = ?', [$subdomain])->where('id', '!=', $activeVendorId)->exists()) {
+                return redirect('/admin/store')->with('admin_flash', [
+                    'type' => 'danger',
+                    'msg'  => "The subdomain \"{$subdomain}\" is already in use by another store. Please choose a different subdomain.",
+                ]);
             }
 
             $logoPath   = $vendorModel->logo_path;
@@ -476,8 +562,160 @@ class AdminController extends Controller
             return redirect('/admin/store')->with('admin_flash', ['type' => 'success', 'msg' => 'Business profile saved! Your storefront is updated live.']);
         }
 
+        if ($action === 'save_upi_settings') {
+            $upiId = strtolower(trim((string) $request->input('upi_id', '')));
+            $payee = trim((string) $request->input('upi_payee_name', '')) ?: (string) $vendorModel->name;
+            $enabled = (bool) $request->boolean('upi_enabled');
+
+            if ($upiId !== '' && !preg_match('/^[a-z0-9.\-_]{2,64}@[a-z]{2,32}$/i', $upiId)) {
+                return redirect('/admin/payments')->with('admin_flash', [
+                    'type' => 'danger',
+                    'msg'  => 'Please enter a valid UPI ID (e.g. yourstore@okicici or 9876543210@ybl).',
+                ]);
+            }
+
+            $vendorModel->upi_id         = $upiId !== '' ? $upiId : null;
+            $vendorModel->upi_payee_name = $payee;
+            $vendorModel->upi_enabled    = $enabled;
+            $vendorModel->save();
+
+            SellerActivityLog::create([
+                'vendor_id'   => $activeVendorId,
+                'action_type' => 'upi_update',
+                'summary'     => $upiId !== '' ? "Updated Direct UPI account ({$upiId})" : 'Cleared Direct UPI account',
+            ]);
+
+            return redirect('/admin/payments')->with('admin_flash', [
+                'type' => 'success',
+                'msg'  => $upiId !== ''
+                    ? "Direct UPI account ({$upiId}) saved! Customer UPI payments will now route directly to your account."
+                    : 'Direct UPI settings updated.',
+            ]);
+        }
+
+        if ($action === 'save_razorpay_settings') {
+            $enabled   = (bool) $request->boolean('razorpay_enabled');
+            $mode      = $request->input('razorpay_mode') === 'live' ? 'live' : 'test';
+            $keyId     = trim((string) $request->input('razorpay_key_id', ''));
+            $keySecret = trim((string) $request->input('razorpay_key_secret', ''));
+
+            if ($enabled && $keyId === '') {
+                return redirect('/admin/payments')->with('admin_flash', [
+                    'type' => 'danger',
+                    'msg'  => 'Razorpay Key ID is required when enabling Razorpay.',
+                ]);
+            }
+
+            $vendorModel->razorpay_enabled = $enabled;
+            $vendorModel->razorpay_mode    = $mode;
+            $vendorModel->razorpay_key_id  = $keyId !== '' ? $keyId : null;
+            if ($keySecret !== '') {
+                $vendorModel->razorpay_key_secret_enc = RazorpayService::encryptSecret($keySecret);
+            }
+            $vendorModel->save();
+
+            SellerActivityLog::create([
+                'vendor_id'   => $activeVendorId,
+                'action_type' => 'razorpay_update',
+                'summary'     => $enabled ? "Updated Razorpay gateway ({$mode} mode)" : 'Disabled Razorpay gateway',
+            ]);
+
+            $cfg = RazorpayService::getVendorPublicConfig($vendorModel);
+            return redirect('/admin/payments')->with('admin_flash', [
+                'type' => 'success',
+                'msg'  => $cfg['is_configured']
+                    ? 'Razorpay settings saved & active (' . strtoupper($mode) . ' mode)! Buyers can now pay with Razorpay or Direct UPI.'
+                    : 'Razorpay settings saved. Add both Key ID and Secret Key and enable to accept online payments.',
+            ]);
+        }
+
+        if ($action === 'test_razorpay_settings') {
+            $keyId  = trim((string) ($vendorModel->razorpay_key_id ?? ''));
+            $secret = RazorpayService::decryptSecret($vendorModel->razorpay_key_secret_enc ?? null);
+            $res    = RazorpayService::testCredentials($keyId, $secret);
+            return redirect('/admin/payments')->with('admin_flash', [
+                'type' => $res['ok'] ? 'success' : 'danger',
+                'msg'  => $res['ok'] ? $res['msg'] : $res['error'],
+            ]);
+        }
+
+        if ($action === 'approve_upi_payment') {
+            $orderId = (int) $request->input('order_id', 0);
+            $order   = Order::where('id', $orderId)->where('vendor_id', $activeVendorId)->first();
+            if ($order) {
+                $order->update([
+                    'payment_status'      => 'paid',
+                    'upi_approval_status' => 'approved',
+                    'upi_approved_at'     => now(),
+                    'upi_flag_note'       => null,
+                    'buyer_notified_at'   => null,
+                ]);
+                StoreNotification::create([
+                    'vendor_id'  => $activeVendorId,
+                    'title'      => 'Order Approved: ' . $order->order_code,
+                    'body'       => 'Your UPI payment (UTR: ' . ($order->upi_utr ?: 'N/A') . ') for ₹' . number_format((float) $order->total_amount, 0) . ' has been verified and your order is approved!',
+                    'notif_type' => 'custom',
+                    'target_url' => '/store/' . urlencode((string) $vendorModel->subdomain) . '/track?order=' . urlencode((string) $order->order_code),
+                ]);
+                SellerActivityLog::create([
+                    'vendor_id'   => $activeVendorId,
+                    'action_type' => 'upi_approved',
+                    'summary'     => 'Approved UPI payment for ' . $order->order_code . ' (UTR: ' . ($order->upi_utr ?: 'N/A') . ')',
+                ]);
+                return redirect('/admin/payment-approvals')->with('admin_flash', [
+                    'type' => 'success',
+                    'msg'  => 'Payment for order ' . $order->order_code . ' approved! The buyer has been notified.',
+                ]);
+            }
+            return redirect('/admin/payment-approvals')->with('admin_flash', ['type' => 'danger', 'msg' => 'Order not found.']);
+        }
+
+        if ($action === 'flag_upi_payment') {
+            $orderId = (int) $request->input('order_id', 0);
+            $note    = trim((string) $request->input('flag_note', '')) ?: 'Transaction ID / UTR could not be matched with our bank statement. Please submit the correct details.';
+            $order   = Order::where('id', $orderId)->where('vendor_id', $activeVendorId)->first();
+            if ($order) {
+                $order->update([
+                    'payment_status'      => 'flagged',
+                    'upi_approval_status' => 'flagged',
+                    'upi_flag_note'       => substr($note, 0, 250),
+                    'buyer_notified_at'   => null,
+                ]);
+                StoreNotification::create([
+                    'vendor_id'  => $activeVendorId,
+                    'title'      => 'Action Required: Order ' . $order->order_code,
+                    'body'       => 'We could not verify your UPI payment (UTR: ' . ($order->upi_utr ?: 'N/A') . '). ' . $note,
+                    'notif_type' => 'custom',
+                    'target_url' => '/store/' . urlencode((string) $vendorModel->subdomain) . '/track?order=' . urlencode((string) $order->order_code),
+                ]);
+                SellerActivityLog::create([
+                    'vendor_id'   => $activeVendorId,
+                    'action_type' => 'upi_flagged',
+                    'summary'     => 'Flagged UPI payment for ' . $order->order_code . ': ' . $note,
+                ]);
+                return redirect('/admin/payment-approvals')->with('admin_flash', [
+                    'type' => 'warning',
+                    'msg'  => 'Order ' . $order->order_code . ' flagged for review. Buyer will be prompted to re-submit UTR details.',
+                ]);
+            }
+            return redirect('/admin/payment-approvals')->with('admin_flash', ['type' => 'danger', 'msg' => 'Order not found.']);
+        }
+
         if ($action === 'save_product') {
             $productId = (int) $request->input('product_id', 0);
+
+            // Enforce plan product listing limit when creating a new product
+            if ($productId === 0 && !$isSuperAdmin && $entitlements['product_limit'] !== null) {
+                $currentCount = Product::where('vendor_id', $activeVendorId)->count();
+                if ($currentCount >= $entitlements['product_limit']) {
+                    return redirect('/admin/products')
+                        ->with('admin_flash', [
+                            'type' => 'warning',
+                            'msg'  => 'You have reached the ' . $entitlements['product_limit'] . '-product limit on the ' . $entitlements['label'] . ' plan. Upgrade to add more products.',
+                        ])
+                        ->with('upgrade_prompt', PlanCatalogService::buildUpgradePrompt('product_limit', $planTier));
+                }
+            }
             $name      = trim((string) $request->input('name', ''));
             $category  = trim((string) $request->input('category', '')) ?: 'General';
             $realPrice = (float) $request->input('real_price', $request->input('price', 0));
@@ -759,6 +997,9 @@ class AdminController extends Controller
         }
 
         if ($action === 'send_custom_notification') {
+            if (!$isSuperAdmin && !$entitlements['can_marketing']) {
+                return redirect('/admin/store')->with('upgrade_prompt', PlanCatalogService::buildUpgradePrompt('marketing', $planTier));
+            }
             $title = trim((string) $request->input('notif_title', ''));
             $body  = trim((string) $request->input('notif_body', ''));
             $type  = trim((string) $request->input('notif_type', 'offer')) ?: 'offer';
@@ -771,6 +1012,9 @@ class AdminController extends Controller
         }
 
         if ($action === 'edit_notification') {
+            if (!$isSuperAdmin && !$entitlements['can_marketing']) {
+                return redirect('/admin/store')->with('upgrade_prompt', PlanCatalogService::buildUpgradePrompt('marketing', $planTier));
+            }
             $nid = (int) $request->input('notif_id', 0);
             StoreNotification::where('id', $nid)->where('vendor_id', $activeVendorId)->update([
                 'title'      => trim((string) $request->input('notif_title', '')),
@@ -782,6 +1026,9 @@ class AdminController extends Controller
         }
 
         if ($action === 'delete_notification') {
+            if (!$isSuperAdmin && !$entitlements['can_marketing']) {
+                return redirect('/admin/store')->with('upgrade_prompt', PlanCatalogService::buildUpgradePrompt('marketing', $planTier));
+            }
             $nid = (int) $request->input('notif_id', 0);
             StoreNotification::where('id', $nid)->where('vendor_id', $activeVendorId)->delete();
             return redirect('/admin/notifications')->with('admin_flash', ['type' => 'success', 'msg' => 'Alert deleted.']);
@@ -802,5 +1049,188 @@ class AdminController extends Controller
         }
 
         return redirect('/admin/' . urlencode($tab));
+    }
+
+    public function showUpgrade(Request $request)
+    {
+        $isAdminDemo = (bool) $request->attributes->get('is_admin_demo', false);
+        $vendorModel = $request->attributes->get('active_vendor');
+        $planCatalog = PlanCatalogService::getPlanCatalog();
+
+        $currentTier  = PlanCatalogService::normalizeTier((string) ($vendorModel->plan_tier ?? 'starter'));
+        $currentRank  = PlanCatalogService::tierRank($currentTier);
+        $currentCycle = strtolower((string) ($vendorModel->billing_cycle ?? 'monthly')) === 'yearly' ? 'yearly' : 'monthly';
+        $entitlements = PlanCatalogService::getEntitlements($currentTier);
+        $vendorId     = (int) ($vendorModel->id ?? 0);
+        $productCount = $vendorId > 0 ? Product::where('vendor_id', $vendorId)->count() : 0;
+
+        $recommended = (string) $request->query('recommended', '');
+        if ($recommended !== '') {
+            $recommended = PlanCatalogService::normalizeTier($recommended);
+        }
+
+        return view('admin.upgrade', [
+            'vendor'             => is_object($vendorModel) ? $vendorModel->toArray() : (array) $vendorModel,
+            'isAdminDemo'        => $isAdminDemo,
+            'planCatalog'        => $planCatalog,
+            'currentTier'        => $currentTier,
+            'currentRank'        => $currentRank,
+            'currentCycle'       => $currentCycle,
+            'entitlements'       => $entitlements,
+            'productCount'       => $productCount,
+            'featureParam'       => (string) $request->query('feature', ''),
+            'recommended'        => $recommended,
+            'razorpayConfigured' => RazorpayService::isConfigured(),
+            'razorpayMode'       => RazorpayService::getPublicConfig()['mode'],
+            'flash'              => session('admin_flash'),
+        ]);
+    }
+
+    public function handleUpgrade(Request $request)
+    {
+        $isAdminDemo = (bool) $request->attributes->get('is_admin_demo', false);
+        if ($isAdminDemo) {
+            return redirect('/admin/upgrade?preview=demo')->with('admin_flash', [
+                'type' => 'warning',
+                'msg'  => 'Demo Preview Mode — publish your store live to upgrade plans.',
+            ]);
+        }
+
+        $vendorModel = $request->attributes->get('active_vendor');
+        $planCatalog = PlanCatalogService::getPlanCatalog();
+        $targetTier  = PlanCatalogService::normalizeTier((string) $request->input('plan_tier', ''));
+        $cycle       = strtolower((string) $request->input('billing_cycle', 'monthly')) === 'yearly' ? 'yearly' : 'monthly';
+
+        $currentTier = PlanCatalogService::normalizeTier((string) ($vendorModel->plan_tier ?? 'starter'));
+        $currentRank = PlanCatalogService::tierRank($currentTier);
+        $targetRank  = PlanCatalogService::tierRank($targetTier);
+
+        if ($targetRank < $currentRank) {
+            return redirect('/admin/upgrade')->with('admin_flash', [
+                'type' => 'danger',
+                'msg'  => 'Self-service downgrades are not supported here. Please contact Kartiora Support to downgrade your plan.',
+            ]);
+        }
+
+        if ($targetRank === $currentRank && strtolower((string) ($vendorModel->billing_cycle ?? 'monthly')) === $cycle) {
+            return redirect('/admin/upgrade')->with('admin_flash', [
+                'type' => 'info',
+                'msg'  => 'You are already on the ' . $planCatalog[$targetTier]['label'] . ' (' . ucfirst($cycle) . ') plan.',
+            ]);
+        }
+
+        $targetPlan  = $planCatalog[$targetTier];
+        $newPrice    = $cycle === 'yearly' ? (float) $targetPlan['yearly_total'] : (float) $targetPlan['monthly_price'];
+        $amountPaise = (int) round($newPrice * 100);
+        $feature     = (string) $request->input('feature', '');
+
+        if (!RazorpayService::isConfigured()) {
+            return redirect('/admin/upgrade')->with('admin_flash', [
+                'type' => 'danger',
+                'msg'  => 'Online payment gateway (Razorpay) is not configured yet. Please contact Kartiora Super Admin to add the API Key and Secret Key under Payments.',
+            ]);
+        }
+
+        $receipt = 'kt_upg_' . $vendorModel->id . '_' . time();
+        $order   = RazorpayService::createOrder($amountPaise, $receipt, [
+            'vendor_id'     => (string) $vendorModel->id,
+            'plan_tier'     => $targetTier,
+            'billing_cycle' => $cycle,
+            'store'         => (string) ($vendorModel->subdomain ?? ''),
+        ]);
+
+        if (empty($order['ok']) || empty($order['order_id'])) {
+            return redirect('/admin/upgrade')->with('admin_flash', [
+                'type' => 'danger',
+                'msg'  => 'Could not initiate Razorpay payment: ' . ($order['error'] ?? 'Unknown error.'),
+            ]);
+        }
+
+        session([
+            'pending_upgrade' => [
+                'vendor_id'         => (int) $vendorModel->id,
+                'razorpay_order_id' => $order['order_id'],
+                'plan_tier'         => $targetTier,
+                'billing_cycle'     => $cycle,
+                'amount_inr'        => $newPrice,
+                'amount_paise'      => $order['amount'],
+                'feature'           => $feature,
+            ],
+        ]);
+
+        return view('admin.upgrade-checkout', [
+            'vendor'      => $vendorModel->toArray(),
+            'targetTier'  => $targetTier,
+            'targetPlan'  => $targetPlan,
+            'cycle'       => $cycle,
+            'amountInr'   => $newPrice,
+            'amountPaise' => $order['amount'],
+            'orderId'     => $order['order_id'],
+            'keyId'       => $order['key_id'],
+        ]);
+    }
+
+    public function verifyUpgradePayment(Request $request)
+    {
+        $vendorModel = $request->attributes->get('active_vendor');
+        $pending     = session('pending_upgrade');
+
+        if (!is_array($pending) || (int) ($pending['vendor_id'] ?? 0) !== (int) $vendorModel->id) {
+            return redirect('/admin/upgrade')->with('admin_flash', [
+                'type' => 'danger',
+                'msg'  => 'Upgrade session expired or invalid. Please try again.',
+            ]);
+        }
+
+        $orderId   = trim((string) $request->input('razorpay_order_id', ''));
+        $paymentId = trim((string) $request->input('razorpay_payment_id', ''));
+        $signature = trim((string) $request->input('razorpay_signature', ''));
+
+        if ($orderId !== (string) $pending['razorpay_order_id'] || !RazorpayService::verifySignature($orderId, $paymentId, $signature)) {
+            return redirect('/admin/upgrade')->with('admin_flash', [
+                'type' => 'danger',
+                'msg'  => 'Payment signature verification failed. Your plan was NOT changed. Contact support if money was debited.',
+            ]);
+        }
+
+        $planCatalog = PlanCatalogService::getPlanCatalog();
+        $targetTier  = PlanCatalogService::normalizeTier((string) $pending['plan_tier']);
+        $cycle       = $pending['billing_cycle'] === 'yearly' ? 'yearly' : 'monthly';
+        $targetPlan  = $planCatalog[$targetTier];
+        $defs        = $targetPlan['defaults'];
+        $newPrice    = (float) $pending['amount_inr'];
+
+        $vendorModel->update([
+            'plan_tier'              => $targetTier,
+            'billing_cycle'          => $cycle,
+            'plan_price'             => $newPrice,
+            'can_analytics'          => (int) ($defs['can_analytics'] ?? 1),
+            'can_video'              => (int) ($defs['can_video'] ?? 1),
+            'can_custom_domain'      => (int) ($defs['can_custom_domain'] ?? 1),
+            'can_unlimited_products' => (int) ($defs['can_unlimited_products'] ?? 0),
+            'can_multi_staff'        => (int) ($defs['can_multi_staff'] ?? 0),
+            'can_zero_fees'          => (int) ($defs['can_zero_fees'] ?? 1),
+        ]);
+
+        SellerActivityLog::create([
+            'vendor_id'   => (int) $vendorModel->id,
+            'action_type' => 'plan_upgrade_paid',
+            'summary'     => 'Upgraded to ' . $targetPlan['label'] . ' (' . ucfirst($cycle) . ' · ₹' . number_format($newPrice, 0) . ') via Razorpay · Payment ID: ' . $paymentId,
+        ]);
+
+        $feature = (string) ($pending['feature'] ?? '');
+        session()->forget('pending_upgrade');
+
+        $redirectTo = match ($feature) {
+            'loyalty'       => '/admin/loyalty',
+            'marketing'     => '/admin/notifications',
+            'product_limit' => '/admin/products',
+            default         => '/admin/upgrade',
+        };
+
+        return redirect($redirectTo)->with('admin_flash', [
+            'type' => 'success',
+            'msg'  => 'Payment verified (' . $paymentId . ')! Your store is now on the ' . $targetPlan['label'] . ' plan (' . ucfirst($cycle) . ').',
+        ]);
     }
 }

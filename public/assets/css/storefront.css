@@ -40,7 +40,7 @@ body {
     background-repeat: no-repeat;
     color: var(--gv-indigo);
     -webkit-font-smoothing: antialiased;
-    padding-bottom: 5rem;
+    padding-bottom: 0;
 }
 
 @media (min-width: 992px) {

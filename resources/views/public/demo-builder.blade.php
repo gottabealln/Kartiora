@@ -279,7 +279,7 @@
                             <span style="background:#FFBD2E;"></span>
                             <span style="background:#27C93F;"></span>
                         </div>
-                        <div class="preview-url-pill" id="prevUrl">auracraftbakery.kartiora.com</div>
+                        <div class="preview-url-pill" id="prevUrl">auracraftbakery.com</div>
                         <button type="button" class="btn btn-sm rounded-pill px-3 py-1 fw-bold launch-preview-btn" style="background:#003B95;color:#fff;font-size:0.74rem;">
                             Live Preview <i class="bi bi-box-arrow-up-right ms-1"></i>
                         </button>
@@ -343,7 +343,7 @@
                     Ready to publish <span id="publishStoreTitle" style="color:#003B95;">Aura Craft Bakery</span> live?
                 </h2>
                 <p class="text-muted mx-auto mb-4" style="max-width: 560px;">
-                    Unlock your live custom subdomain (<strong id="publishSubdomain">auracraftbakery.kartiora.com</strong>), unlimited product uploads, customer reviews, and direct orders by choosing a plan.
+                    Unlock your live custom domain (<strong id="publishSubdomain">auracraftbakery.com</strong>), unlimited product uploads, customer reviews, and direct orders by choosing a plan.
                 </p>
                 <div class="d-flex flex-wrap justify-content-center gap-2">
                     <a href="/pricing" id="goToPricingBtn" class="btn btn-gv-primary px-5 py-2 fs-6">
@@ -424,12 +424,12 @@
 
             document.getElementById('prevNavName').textContent = name;
             document.getElementById('prevHeroName').textContent = name;
-            document.getElementById('prevUrl').textContent = slug + '.kartiora.com';
+            document.getElementById('prevUrl').textContent = slug + '.com';
             document.getElementById('prevType').textContent = typeInput.value.trim() || 'Online Store';
             document.getElementById('prevTagline').textContent = tagInput.value.trim();
             document.getElementById('prevBio').textContent = bioInput.value.trim();
             document.getElementById('publishStoreTitle').textContent = name;
-            document.getElementById('publishSubdomain').textContent = slug + '.kartiora.com';
+            document.getElementById('publishSubdomain').textContent = slug + '.com';
 
             if (!document.getElementById('prevHeroLogo').querySelector('img')) {
                 document.getElementById('prevHeroLogo').textContent = initials;

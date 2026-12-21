@@ -336,7 +336,7 @@
                                                     <div class="fw-bold small text-dark text-truncate"><?= h($ns['name']) ?></div>
                                                     <div class="d-flex align-items-center gap-2 flex-wrap mt-1">
                                                         <a href="/store/<?= urlencode($ns['subdomain']) ?>" target="_blank" class="sa-subdomain-link">
-                                                            <?= h($ns['subdomain']) ?>.kartiora.in
+                                                            <?= h($ns['subdomain']) ?>.com
                                                         </a>
                                                         <span class="text-muted" style="font-size: 0.72rem;"><?= h($nsDate) ?></span>
                                                     </div>
@@ -371,7 +371,7 @@
                                             <tr>
                                                 <td style="width: 210px;">
                                                     <div class="fw-bold small text-dark"><?= h($log['vendor_name']) ?></div>
-                                                    <div class="text-muted" style="font-size: 0.74rem;"><?= h($log['vendor_subdomain']) ?>.kartiora.in</div>
+                                                    <div class="text-muted" style="font-size: 0.74rem;"><?= h($log['vendor_subdomain']) ?>.com</div>
                                                 </td>
                                                 <td style="width: 150px;">
                                                     <span class="sa-act-pill" style="background: <?= $badge['bg'] ?>; color: <?= $badge['color'] ?>;">
@@ -492,7 +492,7 @@
                                             </td>
                                             <td>
                                                 <a href="/store/<?= urlencode($s['subdomain']) ?>" target="_blank" class="sa-subdomain-link">
-                                                    <?= h($s['subdomain']) ?>.kartiora.in <i class="bi bi-box-arrow-up-right" style="font-size:0.7rem;"></i>
+                                                    <?= h($s['subdomain']) ?>.com <i class="bi bi-box-arrow-up-right" style="font-size:0.7rem;"></i>
                                                 </a>
                                             </td>
                                             <td>
@@ -564,7 +564,7 @@
                     <div class="sa-page-head">
                         <div>
                             <h1 class="sa-page-title">Onboard New Seller</h1>
-                            <p class="sa-page-sub">Provision a branded subdomain storefront, assign a pricing plan, and configure feature permissions in one step.</p>
+                            <p class="sa-page-sub">Provision a custom domain storefront, assign a pricing plan, and configure feature permissions in one step.</p>
                         </div>
                         <a href="/superadmin/sellers" class="sa-btn-ghost">
                             <i class="bi bi-arrow-left"></i> Back to All Sellers
@@ -597,7 +597,7 @@
                                                 <div class="input-group">
                                                     <span class="input-group-text bg-light text-muted small">https://</span>
                                                     <input type="text" class="form-control" id="obSubdomain" name="subdomain" required placeholder="terrahome">
-                                                    <span class="input-group-text bg-light text-muted small">.kartiora.in</span>
+                                                    <span class="input-group-text bg-light text-muted small">.com</span>
                                                 </div>
                                                 <div class="form-text">Lowercase letters, numbers, and hyphens only.</div>
                                             </div>
@@ -1365,6 +1365,75 @@
                         </div>
                     </div>
 
+                    <!-- Razorpay Subscription Payment Gateway Settings -->
+                    <?php $rzp = $razorpayConfig ?? ['enabled' => false, 'mode' => 'test', 'key_id' => '', 'has_secret' => false, 'secret_mask' => '', 'is_configured' => false]; ?>
+                    <div class="sa-card p-4 mb-4">
+                        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+                            <div>
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <i class="bi bi-credit-card-2-front-fill" style="color:#003B95;font-size:1.15rem;"></i>
+                                    <h2 class="h6 fw-bold mb-0">Razorpay Subscription Gateway</h2>
+                                    <?php if (!empty($rzp['is_configured'])): ?>
+                                        <span class="badge rounded-pill" style="background:#ECFDF5;color:#047857;font-size:0.7rem;">
+                                            <i class="bi bi-check-circle-fill me-1"></i>Connected · <?= strtoupper(h($rzp['mode'])) ?>
+                                        </span>
+                                    <?php else: ?>
+                                        <span class="badge rounded-pill" style="background:#FEF3C7;color:#92400E;font-size:0.7rem;">
+                                            <i class="bi bi-exclamation-circle-fill me-1"></i>Not Configured
+                                        </span>
+                                    <?php endif; ?>
+                                </div>
+                                <p class="small text-muted mb-0">Add your Razorpay API Key ID and Secret Key to collect seller subscription upgrade payments. Secrets are encrypted at rest and never exposed in browser code.</p>
+                            </div>
+                            <?php if (!empty($rzp['key_id']) && !empty($rzp['has_secret'])): ?>
+                                <form method="POST" action="/superadmin/payments" class="m-0">
+                                    <?= csrf_field() ?>
+                                    <input type="hidden" name="action" value="sa_test_razorpay">
+                                    <button type="submit" class="sa-btn-ghost">
+                                        <i class="bi bi-plug-fill me-1"></i>Test Connection
+                                    </button>
+                                </form>
+                            <?php endif; ?>
+                        </div>
+                        <form method="POST" action="/superadmin/payments" class="row g-3 align-items-end">
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="action" value="sa_save_razorpay">
+                            <div class="col-12 col-md-4">
+                                <label class="form-label small fw-semibold mb-1">Razorpay Key ID</label>
+                                <input type="text" name="razorpay_key_id" class="form-control form-control-sm"
+                                       value="<?= h($rzp['key_id']) ?>"
+                                       placeholder="rzp_test_xxxxxxxxxxxxx" autocomplete="off">
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label class="form-label small fw-semibold mb-1">
+                                    Razorpay Key Secret
+                                    <?php if (!empty($rzp['has_secret'])): ?>
+                                        <span class="text-success fw-normal">(Saved: <?= h($rzp['secret_mask']) ?>)</span>
+                                    <?php endif; ?>
+                                </label>
+                                <input type="password" name="razorpay_key_secret" class="form-control form-control-sm"
+                                       placeholder="<?= !empty($rzp['has_secret']) ? 'Leave blank to keep existing secret' : 'Enter Razorpay Key Secret' ?>"
+                                       autocomplete="new-password">
+                            </div>
+                            <div class="col-6 col-md-2">
+                                <label class="form-label small fw-semibold mb-1">Mode</label>
+                                <select name="razorpay_mode" class="form-select form-select-sm">
+                                    <option value="test" <?= ($rzp['mode'] ?? 'test') === 'test' ? 'selected' : '' ?>>Test Mode</option>
+                                    <option value="live" <?= ($rzp['mode'] ?? 'test') === 'live' ? 'selected' : '' ?>>Live Mode</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-2 d-flex flex-column gap-2">
+                                <div class="form-check form-switch mb-0">
+                                    <input class="form-check-input" type="checkbox" id="rzpEnabled" name="razorpay_enabled" value="1" <?= !empty($rzp['enabled']) ? 'checked' : '' ?>>
+                                    <label class="form-check-label small fw-semibold" for="rzpEnabled">Enable</label>
+                                </div>
+                                <button type="submit" class="sa-btn-primary w-100 justify-content-center py-1">
+                                    <i class="bi bi-save me-1"></i>Save Keys
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
                     <!-- Platform Payments KPI Row -->
                     <div class="row g-3 mb-4">
                         <div class="col-6 col-lg-3">
@@ -1516,7 +1585,7 @@
                                                     <td class="py-3">
                                                         <div class="fw-semibold small text-dark"><?= h($pp['store_name']) ?></div>
                                                         <div class="text-muted" style="font-size:0.74rem;">
-                                                            <?= h($pp['subdomain']) ?>.kartiora.in · <?= (int)($pp['product_count'] ?? 0) ?> products
+                                                            <?= h($pp['subdomain']) ?>.com · <?= (int)($pp['product_count'] ?? 0) ?> products
                                                         </div>
                                                     </td>
                                                     <td class="py-3">
@@ -1614,7 +1683,7 @@
                                                 <tr data-review='<?= h(json_encode($dashPayload, JSON_UNESCAPED_SLASHES)) ?>'>
                                                     <td class="ps-3 py-3">
                                                         <div class="fw-bold small text-dark"><?= h($s['name']) ?></div>
-                                                        <div class="text-muted" style="font-size:0.74rem;"><?= h($s['subdomain']) ?>.kartiora.in · <?= h($s['business_type'] ?: 'Online Store') ?></div>
+                                                        <div class="text-muted" style="font-size:0.74rem;"><?= h($s['subdomain']) ?>.com · <?= h($s['business_type'] ?: 'Online Store') ?></div>
                                                     </td>
                                                     <td class="py-3">
                                                         <div class="fw-semibold small text-dark"><?= h($sOwner) ?></div>
@@ -1700,7 +1769,7 @@
                                                         </td>
                                                         <td class="py-3">
                                                             <div class="fw-semibold small text-dark"><?= h($bo['store_name'] ?? 'Store') ?></div>
-                                                            <div class="text-muted" style="font-size:0.74rem;"><?= h($bo['store_subdomain'] ?? '') ?>.kartiora.in</div>
+                                                            <div class="text-muted" style="font-size:0.74rem;"><?= h($bo['store_subdomain'] ?? '') ?>.com</div>
                                                         </td>
                                                         <td class="py-3">
                                                             <div class="fw-semibold small text-dark"><?= h($bo['buyer_name']) ?></div>
@@ -1837,7 +1906,7 @@
                                     document.getElementById('revGstNum').textContent = d.gst_number || 'Not provided';
                                     document.getElementById('revRegAddr').textContent = d.registered_address || 'Not provided';
                                     document.getElementById('revStoreName').textContent = d.store_name || '—';
-                                    document.getElementById('revSubdomain').textContent = (d.subdomain || '') + '.kartiora.in';
+                                    document.getElementById('revSubdomain').textContent = (d.subdomain || '') + '.com';
                                     document.getElementById('revBizType').textContent = `${d.business_type || 'Online Store'} · ${d.vendor_status || 'ACTIVE'}`;
                                     document.getElementById('revLocation').textContent = [d.location, d.address !== '—' ? d.address : ''].filter(Boolean).join(' — ');
                                     document.getElementById('revMetrics').textContent = `${d.product_count ?? 0} products · ${d.order_count ?? 0} orders (${d.order_revenue || '₹0'})`;
@@ -2250,7 +2319,7 @@
                                                         </div>
                                                         <div>
                                                             <div class="fw-bold small text-dark"><?= h($log['vendor_name']) ?></div>
-                                                            <div class="text-muted" style="font-size: 0.72rem;"><?= h($log['vendor_subdomain']) ?>.kartiora.in</div>
+                                                            <div class="text-muted" style="font-size: 0.72rem;"><?= h($log['vendor_subdomain']) ?>.com</div>
                                                         </div>
                                                     </div>
                                                 </td>
@@ -2491,7 +2560,7 @@
         btn.addEventListener('click', () => {
             const seller = JSON.parse(btn.dataset.seller);
             document.getElementById('mpVendorId').value = seller.id;
-            document.getElementById('mpSellerMeta').textContent = seller.name + ' · ' + seller.subdomain + '.kartiora.in';
+            document.getElementById('mpSellerMeta').textContent = seller.name + ' · ' + seller.subdomain + '.com';
             const r = document.getElementById('mpTier_' + seller.plan_tier);
             if (r) r.checked = true;
             document.getElementById('mpBillingCycle').value = seller.billing_cycle;

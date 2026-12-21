@@ -1,0 +1,633 @@
+/* Kartiora — High-Contrast Editorial Commerce Landing Page
+   Inspired directly by the structural layout rhythm, z-index layering,
+   negative-space asymmetry, progressive ink-fade, pill buttons, and
+   monumental footer wordmark of the Behance editorial reference.
+   Colors harmonized strictly to Kartiora's Navy (#003B95 / #141B29) & Orange (#FF5A14). */
+
+:root {
+    --ke-orange: #FF7A00;
+    --ke-orange-deep: #E0600C;
+    --ke-navy: #003B95;
+    --ke-dark: #07193A;
+    --ke-dark-deep: #050E24;
+    --ke-cream: #FFFFFF;
+    --ke-sand: #F3F6FB;
+    --ke-sand-alt: #EBF0F8;
+    --ke-line: #D5DFEE;
+    --ke-muted: #51617E;
+    --ke-white: #F8FAFF;
+    --ke-max: 1280px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+body {
+    margin: 0;
+    font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+    background: var(--ke-cream);
+    color: var(--ke-dark);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+}
+
+h1, h2, h3, h4 {
+    font-family: 'Outfit', system-ui, sans-serif;
+    margin: 0;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+}
+a { color: inherit; text-decoration: none; }
+img { max-width: 100%; display: block; }
+
+.ke-wrap {
+    max-width: var(--ke-max);
+    margin: 0 auto;
+    padding: 0 clamp(20px, 5.5vw, 84px);
+}
+
+/* Signature Parenthesized Micro-Kicker: ( Label ) */
+.ke-kicker {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--ke-orange);
+    letter-spacing: 0.02em;
+}
+
+/* Pill Buttons */
+.ke-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border-radius: 999px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    border: 1px solid transparent;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform .18s ease, background .18s ease, color .18s ease, border-color .18s ease;
+    white-space: nowrap;
+}
+.ke-pill:hover { transform: translateY(-1px); }
+.ke-pill-cream { background: var(--ke-cream); color: var(--ke-dark); }
+.ke-pill-cream:hover { background: #FFFFFF; }
+.ke-pill-outline-light { background: transparent; border-color: rgba(250, 247, 242, 0.75); color: var(--ke-white); }
+.ke-pill-outline-light:hover { background: rgba(255,255,255,0.14); }
+.ke-pill-dark { background: var(--ke-dark); color: var(--ke-white); }
+.ke-pill-dark:hover { background: #003B95; }
+.ke-pill-outline-dark { background: transparent; border-color: var(--ke-dark); color: var(--ke-dark); }
+.ke-pill-outline-dark:hover { background: var(--ke-dark); color: var(--ke-white); }
+.ke-pill-orange { background: var(--ke-orange); color: #FFFFFF; }
+.ke-pill-orange:hover { background: var(--ke-orange-deep); }
+
+/* Editorial Underlined Link + Arrow */
+.ke-u-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 500;
+    border-bottom: 1.5px solid currentColor;
+    padding-bottom: 4px;
+    transition: gap .2s ease, opacity .2s ease;
+}
+.ke-u-link:hover { gap: 18px; opacity: 0.85; }
+
+/* 1. Transparent Top Navbar sitting directly on full-bleed Hero */
+.ke-nav-wrap {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    z-index: 40;
+}
+.ke-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 76px;
+    gap: 24px;
+}
+.ke-nav-left { display: flex; align-items: center; gap: 40px; }
+.ke-nav-logo {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.94);
+    padding: 5px 12px;
+    border-radius: 999px;
+}
+.ke-nav-logo img { height: 26px; width: auto; }
+.ke-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 26px;
+    font-size: 0.86rem;
+    color: var(--ke-white);
+}
+.ke-nav-links a { opacity: 0.92; transition: opacity .15s; }
+.ke-nav-links a:hover { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
+.ke-nav-right { display: flex; align-items: center; gap: 12px; }
+.ke-icon-circle {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.45);
+    background: rgba(255,255,255,0.14);
+    color: #fff;
+    display: inline-grid;
+    place-items: center;
+    font-size: 0.88rem;
+    transition: background .18s;
+}
+.ke-icon-circle:hover { background: rgba(255,255,255,0.28); }
+.ke-burger {
+    display: none;
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.45);
+    color: #fff;
+    border-radius: 50%;
+    width: 38px; height: 38px;
+    font-size: 1.1rem;
+    cursor: pointer;
+}
+
+/* 2. Full-Bleed Layered Hero — Exact Kartiora Navy + Highly Visible Isometric Cubes + Animated Boxes */
+.ke-hero {
+    position: relative;
+    min-height: min(94vh, 840px);
+    background:
+        radial-gradient(circle at 18% 35%, rgba(0, 59, 149, 0.42) 0%, transparent 55%),
+        radial-gradient(circle at 86% 28%, rgba(255, 122, 0, 0.24) 0%, transparent 50%),
+        linear-gradient(180deg, #050B1C 0%, #0A1636 100%);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding-top: 96px;
+    padding-bottom: 42px;
+    color: var(--ke-white);
+}
+#isoCubesCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%; height: 100%;
+    opacity: 0.92;
+    mix-blend-mode: normal;
+    pointer-events: auto;
+    z-index: 1;
+}
+.ke-hero-wordmark {
+    position: absolute;
+    left: 50%;
+    top: 41%;
+    transform: translate(-50%, -50%);
+    font-family: 'Outfit', sans-serif;
+    font-weight: 800;
+    font-size: clamp(4.2rem, 16.5vw, 15.5rem);
+    letter-spacing: -0.045em;
+    line-height: 0.88;
+    color: rgba(255, 255, 255, 0.92);
+    text-shadow: 0 12px 48px rgba(0, 59, 149, 0.45);
+    white-space: nowrap;
+    user-select: none;
+    pointer-events: none;
+    z-index: 2;
+    will-change: transform;
+}
+.ke-hero-product {
+    position: relative;
+    z-index: 3;
+    width: min(560px, 78vw);
+    margin: 24px auto 0;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 36px 86px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 122, 0, 0.25);
+    will-change: transform;
+    transform-style: preserve-3d;
+    transition: box-shadow .3s ease;
+}
+.ke-hero-product img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    animation: keBagFloat 6s ease-in-out infinite;
+    transform-origin: center center;
+}
+.ke-hero-product:hover {
+    box-shadow: 0 42px 96px rgba(255, 122, 0, 0.26), 0 0 0 1.5px rgba(255, 122, 0, 0.55);
+}
+@keyframes keBagFloat {
+    0%, 100% { transform: translateY(0px) scale(1.01); }
+    50% { transform: translateY(-10px) scale(1.045); }
+}
+.ke-hero-bottom {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 28px;
+    margin-top: -110px;
+}
+.ke-hero-copy { max-width: 410px; }
+.ke-hero-copy h1 {
+    font-size: clamp(1.65rem, 2.5vw, 2.15rem);
+    font-weight: 600;
+    color: var(--ke-white);
+    margin-bottom: 10px;
+    line-height: 1.18;
+    text-shadow: 0 2px 16px rgba(0,0,0,0.22);
+}
+.ke-hero-copy p {
+    font-size: 0.88rem;
+    color: rgba(250, 247, 242, 0.90);
+    margin: 0 0 18px;
+    line-height: 1.5;
+}
+.ke-hero-btns { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* Floating Bottom-Right Mini Card */
+.ke-hero-card {
+    background: var(--ke-cream);
+    color: var(--ke-dark);
+    border-radius: 16px;
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 310px;
+    box-shadow: 0 18px 40px rgba(20, 12, 8, 0.24);
+}
+.ke-hero-card-thumb {
+    width: 68px; height: 68px;
+    border-radius: 12px;
+    background: #141414;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+.ke-hero-card-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.ke-hero-card-meta small { display: block; font-size: 0.68rem; color: var(--ke-muted); }
+.ke-hero-card-meta b { display: block; font-size: 0.86rem; font-family: 'Outfit', sans-serif; color: var(--ke-dark); margin: 2px 0; }
+.ke-hero-card-meta span { display: block; font-size: 0.72rem; color: var(--ke-muted); line-height: 1.35; }
+
+/* 3. Editorial About Split with Progressive Ink-Fade */
+.ke-about { background: var(--ke-cream); padding: 96px 0 76px; }
+.ke-about-grid {
+    display: grid;
+    grid-template-columns: 0.38fr 0.62fr;
+    gap: clamp(32px, 6vw, 96px);
+    align-items: start;
+}
+.ke-about-photo { border-radius: 14px; overflow: hidden; }
+.ke-about-photo img { width: 100%; aspect-ratio: 4 / 3.4; object-fit: cover; }
+.ke-ink-fade {
+    font-family: 'Outfit', sans-serif;
+    font-size: clamp(1.35rem, 2.3vw, 1.85rem);
+    font-weight: 500;
+    line-height: 1.34;
+    margin: 14px 0 26px;
+    color: var(--ke-dark);
+}
+.ke-ink-fade .faded { color: #9E988E; }
+
+/* 4. Monochrome Brand / Capability Strip */
+.ke-strip {
+    background: var(--ke-white);
+    border-top: 1px solid var(--ke-line);
+    border-bottom: 1px solid var(--ke-line);
+    overflow: hidden;
+}
+.ke-strip-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+}
+.ke-strip-cell {
+    padding: 26px 16px;
+    text-align: center;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 700;
+    font-size: 0.88rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ke-dark);
+    border-right: 1px solid var(--ke-line);
+}
+.ke-strip-cell:last-child { border-right: 0; }
+
+/* 5. Asymmetric 35/65 Showcase Grid (Features / Platform Modules) */
+.ke-sand { background: var(--ke-sand); padding: 92px 0; }
+.ke-asym-grid {
+    display: grid;
+    grid-template-columns: 0.34fr 0.66fr;
+    gap: clamp(28px, 5vw, 64px);
+    align-items: start;
+}
+.ke-cards-2x2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px 20px;
+}
+.ke-prod-tile { display: block; }
+.ke-prod-box {
+    background: #E8EEF7;
+    border-radius: 10px;
+    padding: 24px;
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: background .2s ease;
+}
+.ke-prod-tile.is-bright .ke-prod-box,
+.ke-prod-tile:hover .ke-prod-box { background: var(--ke-white); }
+.ke-prod-idx { font-size: 0.72rem; color: var(--ke-orange); font-weight: 600; }
+.ke-prod-list { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 5px; font-size: 0.82rem; color: #524E48; }
+.ke-prod-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 2px 0;
+}
+.ke-prod-meta small { display: block; font-size: 0.76rem; color: var(--ke-muted); }
+.ke-prod-meta b { display: block; font-size: 0.94rem; font-family: 'Outfit', sans-serif; color: var(--ke-dark); }
+.ke-bag-btn {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    border: 1px solid #C8C0B2;
+    background: transparent;
+    color: var(--ke-dark);
+    display: inline-grid;
+    place-items: center;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+    transition: background .18s, color .18s, border-color .18s;
+}
+.ke-prod-tile.is-bright .ke-bag-btn,
+.ke-prod-tile:hover .ke-bag-btn {
+    background: var(--ke-dark);
+    color: #fff;
+    border-color: var(--ke-dark);
+}
+.ke-big-ulink { font-size: clamp(1.45rem, 2.5vw, 2rem); margin-top: 40px; }
+
+/* 6. Full-Bleed Kartiora Navy Discovery Band */
+.ke-orange-band {
+    background:
+        radial-gradient(600px 340px at 90% 10%, rgba(255, 122, 0, 0.30), transparent 60%),
+        linear-gradient(155deg, #003B95 0%, #07193A 100%);
+    padding: 84px 0;
+    color: var(--ke-white);
+}
+.ke-orange-grid {
+    display: grid;
+    grid-template-columns: 0.40fr 0.60fr;
+    gap: 36px;
+    align-items: stretch;
+}
+.ke-white-promo {
+    background: #FFFFFF;
+    color: var(--ke-dark);
+    border-radius: 18px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+.ke-white-promo-img { position: relative; flex: 1; min-height: 280px; }
+.ke-white-promo-img img { width: 100%; height: 100%; object-fit: cover; }
+.ke-white-promo-img::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 0; height: 55%;
+    background: linear-gradient(180deg, transparent 0%, #FFFFFF 100%);
+}
+.ke-white-promo-body { padding: 0 24px 26px; position: relative; z-index: 2; margin-top: -18px; }
+.ke-white-promo-body p { font-size: 0.94rem; color: var(--ke-dark); margin: 0 0 16px; line-height: 1.45; font-weight: 500; }
+.ke-orange-right { display: flex; flex-direction: column; justify-content: space-between; gap: 28px; }
+.ke-duo-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.ke-duo-photos img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 12px; }
+.ke-cat-links { display: flex; flex-direction: column; gap: 16px; }
+.ke-cat-links .ke-u-link { font-size: clamp(1.05rem, 1.8vw, 1.3rem); color: var(--ke-white); border-bottom-color: rgba(250,247,242,0.7); align-self: flex-start; }
+
+/* 7. Inline Comparison / Pricing Showcase (Sand Band) */
+.ke-cmp-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 28px;
+}
+.ke-cmp-box {
+    border-radius: 16px;
+    padding: 30px 28px;
+    background: var(--ke-white);
+    border: 1px solid var(--ke-line);
+}
+.ke-cmp-box.dark { background: var(--ke-dark); color: var(--ke-white); border-color: var(--ke-dark); }
+.ke-cmp-box.dark h3 { color: var(--ke-white); }
+.ke-cmp-box ul { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 10px; font-size: 0.92rem; }
+.ke-cmp-box li { display: flex; align-items: center; gap: 10px; }
+.ke-dot-bad { color: #C0392B; font-weight: 700; }
+.ke-dot-good { color: var(--ke-orange); font-weight: 700; }
+
+/* Pricing Grid — Clean Editorial Flat */
+.ke-price-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 28px; }
+.ke-price-card {
+    background: var(--ke-white);
+    border: 1px solid var(--ke-line);
+    border-radius: 16px;
+    padding: 30px 26px;
+    display: flex; flex-direction: column;
+}
+.ke-price-card.active { background: var(--ke-dark); color: var(--ke-white); border-color: var(--ke-dark); }
+.ke-price-card.active h3, .ke-price-card.active .ke-price-num { color: var(--ke-white); }
+.ke-price-card.active .ke-price-sub, .ke-price-card.active .ke-price-yr { color: #B7B0A6; }
+.ke-price-tag {
+    align-self: flex-start;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 85, 18, 0.14);
+    color: var(--ke-orange);
+    margin-bottom: 14px;
+}
+.ke-price-num { font-family: 'Outfit', sans-serif; font-size: 2.5rem; font-weight: 700; color: var(--ke-dark); line-height: 1.05; }
+.ke-price-num small { font-size: 0.9rem; font-weight: 400; color: var(--ke-muted); }
+.ke-price-sub { font-size: 0.88rem; color: var(--ke-muted); margin: 4px 0 12px; }
+.ke-price-yr { font-size: 0.82rem; color: var(--ke-muted); margin: 6px 0 0; }
+.ke-price-ul { list-style: none; padding: 18px 0 0; margin: 18px 0 24px; border-top: 1px solid var(--ke-line); display: grid; gap: 8px; font-size: 0.86rem; flex: 1; }
+.ke-price-card.active .ke-price-ul { border-top-color: rgba(255,255,255,0.14); }
+.ke-price-ul li.no { opacity: 0.45; }
+
+/* 8. Centered FAQ Accordion (Exact Behance Active Dark Header + Sand Body) */
+.ke-faq-sec { background: var(--ke-cream); padding: 92px 0; }
+.ke-faq-head { text-align: center; max-width: 560px; margin: 0 auto 44px; }
+.ke-faq-head h2 { font-size: clamp(1.8rem, 3.2vw, 2.5rem); margin: 10px 0 12px; }
+.ke-faq-head h2 span { color: var(--ke-orange); }
+.ke-faq-head p { margin: 0; font-size: 0.9rem; color: var(--ke-muted); }
+.ke-faq-head p a { color: var(--ke-orange); text-decoration: underline; }
+.ke-faq-list { max-width: 720px; margin: 0 auto; }
+.ke-faq-item { border-bottom: 1px solid var(--ke-line); }
+.ke-faq-item summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 20px;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 500;
+    font-size: 1rem;
+    color: var(--ke-dark);
+    border-radius: 10px;
+    transition: background .18s, color .18s;
+}
+.ke-faq-item summary::-webkit-details-marker { display: none; }
+.ke-faq-ico {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 1px solid var(--ke-line);
+    display: inline-grid;
+    place-items: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+.ke-faq-item[open] { border-bottom: 0; margin: 10px 0; }
+.ke-faq-item[open] summary { background: var(--ke-dark); color: var(--ke-white); border-radius: 10px 10px 0 0; }
+.ke-faq-item[open] .ke-faq-ico { background: #fff; color: var(--ke-dark); border-color: #fff; }
+.ke-faq-item p {
+    margin: 0;
+    padding: 18px 20px;
+    background: var(--ke-sand-alt);
+    border-radius: 0 0 10px 10px;
+    font-size: 0.9rem;
+    color: #46423C;
+    line-height: 1.6;
+}
+
+/* 9. Deep Kartiora Navy Asymmetric Split */
+.ke-dark-band { background: #07193A; color: var(--ke-white); padding: 92px 0; }
+.ke-dark-grid {
+    display: grid;
+    grid-template-columns: 0.42fr 0.58fr;
+    gap: clamp(32px, 5vw, 72px);
+    align-items: start;
+}
+.ke-dark-left { display: flex; flex-direction: column; justify-content: space-between; min-height: 360px; }
+.ke-dark-author b { display: block; font-family: 'Outfit', sans-serif; font-size: 1.55rem; color: var(--ke-white); margin-bottom: 4px; }
+.ke-dark-author span { font-size: 0.88rem; color: #9F998E; }
+.ke-dark-quote { font-size: 1.05rem; color: rgba(250,247,242,0.88); line-height: 1.6; margin: 0 0 24px; }
+.ke-dark-photo { border-radius: 14px; overflow: hidden; margin-bottom: 20px; }
+.ke-dark-photo img { width: 100%; aspect-ratio: 16 / 9.5; object-fit: cover; }
+.ke-dark-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ke-dark-step { padding: 14px 16px; border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; font-size: 0.84rem; color: #D4CEC4; }
+.ke-dark-step b { color: var(--ke-orange); margin-right: 6px; }
+
+/* 10. Overlapping Contact / Lead Form Banner */
+.ke-contact-sec { background: var(--ke-cream); padding: 88px 0; }
+.ke-contact-frame {
+    background: #F3F6FB;
+    border: 1px solid var(--ke-line);
+    border-radius: 22px;
+    padding: clamp(28px, 4.5vw, 52px);
+    display: grid;
+    grid-template-columns: 1fr 0.85fr;
+    gap: 40px;
+    align-items: center;
+}
+.ke-badge-dark {
+    display: inline-block;
+    background: var(--ke-dark);
+    color: var(--ke-white);
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 999px;
+    margin-bottom: 18px;
+}
+.ke-contact-left h2 { font-size: clamp(1.9rem, 3.4vw, 2.6rem); color: var(--ke-dark); margin-bottom: 14px; }
+.ke-contact-left h2 span { color: var(--ke-orange); }
+.ke-contact-left p { color: var(--ke-muted); margin: 0 0 24px; max-width: 420px; font-size: 0.94rem; }
+.ke-form-card {
+    background: #07193A;
+    color: var(--ke-white);
+    border-radius: 18px;
+    padding: 32px 28px;
+}
+.ke-form-card h3 { color: var(--ke-white); font-size: 1.25rem; margin-bottom: 20px; }
+.ke-uline-input {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid rgba(255,255,255,0.24);
+    color: var(--ke-white);
+    padding: 12px 0;
+    margin-bottom: 16px;
+    font: inherit;
+    font-size: 0.92rem;
+}
+.ke-uline-input::placeholder { color: #9E988E; }
+.ke-uline-input:focus { outline: none; border-bottom-color: var(--ke-orange); }
+
+/* 11. Monumental Deep Navy Footer with Faded Edge-to-Edge Wordmark */
+.ke-footer {
+    background: #050E24;
+    color: #CBD5E1;
+    padding: 72px 0 0;
+    overflow: hidden;
+}
+.ke-footer-top {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 0.9fr;
+    gap: 40px;
+    padding-bottom: 56px;
+}
+.ke-footer-label { font-size: 0.72rem; color: #8D877D; margin-bottom: 14px; display: block; }
+.ke-footer p, .ke-footer a { font-size: 0.86rem; color: var(--ke-white); margin: 0 0 8px; display: block; }
+.ke-footer a:hover { color: var(--ke-orange); }
+.ke-footer-social a { color: var(--ke-orange); font-weight: 500; }
+.ke-footer-monument {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 800;
+    font-size: clamp(4rem, 18.2vw, 17.5rem);
+    letter-spacing: -0.05em;
+    line-height: 0.78;
+    text-align: center;
+    white-space: nowrap;
+    user-select: none;
+    background: linear-gradient(180deg, rgba(250,247,242,0.88) 0%, rgba(250,247,242,0.06) 95%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding-top: 8px;
+}
+.ke-footer-copy {
+    border-top: 1px solid rgba(255,255,255,0.08);
+    padding: 16px 0;
+    text-align: center;
+    font-size: 0.78rem;
+    color: #8D877D;
+}
+
+@media (max-width: 960px) {
+    .ke-nav-links { display: none; }
+    .ke-burger { display: inline-grid; place-items: center; }
+    .ke-nav-links.open {
+        display: flex; flex-direction: column; position: absolute;
+        top: 72px; left: 20px; right: 20px;
+        background: var(--ke-dark); padding: 20px; border-radius: 16px;
+        box-shadow: 0 18px 40px rgba(0,0,0,0.32);
+    }
+    .ke-hero-bottom { flex-direction: column; align-items: flex-start; margin-top: 24px; }
+    .ke-about-grid, .ke-asym-grid, .ke-orange-grid, .ke-dark-grid, .ke-contact-frame, .ke-cmp-split { grid-template-columns: 1fr; }
+    .ke-strip-row { grid-template-columns: repeat(2, 1fr); }
+    .ke-strip-cell { border-bottom: 1px solid var(--ke-line); }
+    .ke-price-grid { grid-template-columns: 1fr; }
+    .ke-footer-top { grid-template-columns: 1fr 1fr; }
+    .ke-dark-left { min-height: auto; gap: 24px; }
+}
+@media (max-width: 600px) {
+    .ke-cards-2x2, .ke-duo-photos, .ke-dark-steps, .ke-footer-top { grid-template-columns: 1fr; }
+    .ke-hero-wordmark { top: 28%; }
+}

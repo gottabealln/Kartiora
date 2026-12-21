@@ -54,11 +54,11 @@
             ],
             [
                 'What details are required to activate my subdomain?',
-                'During onboarding you provide your Business Name, desired subdomain (e.g. <code>yourstore.kartiora.in</code>), Seller Name, Phone Number, Seller Address, and Registered Business Address. <strong>GST Number is completely optional</strong> — you can leave it blank if you are not GST-registered yet.'
+                'During onboarding you provide your Business Name, desired custom domain (e.g. <code>yourstore.com</code>), Seller Name, Phone Number, Seller Address, and Registered Business Address. <strong>GST Number is completely optional</strong> — you can leave it blank if you are not GST-registered yet.'
             ],
             [
                 'What is the difference between Starter, Growth, and Pro Brand plans?',
-                'Every plan — including <strong>Starter</strong> — includes your branded subdomain, Store Studio, and the full <strong>Orders &amp; Shipment Tracking</strong> tab. Upgrading to <strong>Growth</strong> or <strong>Pro Brand</strong> unlocks the <strong>Store Analytics Dashboard</strong>, unlimited products, product video galleries, custom domain support, multi-staff access, and zero transaction fees.'
+                'Every plan — including <strong>Starter</strong> — includes your own custom domain, Store Studio, and the full <strong>Orders &amp; Shipment Tracking</strong> tab. Upgrading to <strong>Growth</strong> or <strong>Pro Brand</strong> unlocks the <strong>Store Analytics Dashboard</strong>, unlimited products, product video galleries, multi-staff access, and zero transaction fees.'
             ],
             [
                 'How do buyers place orders and track deliveries?',

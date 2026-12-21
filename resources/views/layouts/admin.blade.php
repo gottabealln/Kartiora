@@ -48,7 +48,7 @@
             <div class="container d-flex flex-wrap align-items-center justify-content-between gap-2 small">
                 <div>
                     <span class="badge rounded-pill me-2" style="background:#FF7A00;color:#fff;">Super Admin Mode</span>
-                    <span>Editing seller store: <strong>{{ $vendor['name'] }}</strong> ({{ $vendor['subdomain'] }}.kartiora.in)</span>
+                    <span>Editing seller store: <strong>{{ $vendor['name'] }}</strong> ({{ $vendor['subdomain'] }}.com)</span>
                 </div>
                 <a href="/superadmin/overview?exit_impersonate=1" class="btn btn-sm btn-light rounded-pill px-3 fw-semibold">
                     <i class="bi bi-arrow-left me-1"></i>Back to Super Admin
@@ -68,8 +68,8 @@
                         {{ $vendorPlan['label'] }}
                     </span>
                 </div>
-                <div class="small text-muted studio-subdomain-text text-truncate" title="{{ $vendor['subdomain'] ?? '' }}.kartiora.com">
-                    {{ $vendor['subdomain'] ?? '' }}.kartiora.com
+                <div class="small text-muted studio-subdomain-text text-truncate" title="{{ $vendor['subdomain'] ?? '' }}.com">
+                    {{ $vendor['subdomain'] ?? '' }}.com
                 </div>
             </div>
 

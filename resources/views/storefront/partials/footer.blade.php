@@ -51,7 +51,7 @@
     .kt-uni-links a:hover { color: {{ $fPrimary }}; }
     .kt-uni-top-btn { position: absolute; right: 24px; top: 36px; width: 38px; height: 38px; border-radius: 50%; border: 1px solid #E5E7EB; background: #FFFFFF; color: #111827; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,.08); cursor: pointer; transition: transform .2s ease; }
     .kt-uni-top-btn:hover { transform: translateY(-3px); }
-    .kt-uni-footer-bar { background: {{ $fPrimary }}; color: #FFFFFF; padding: 14px 24px; font-size: 0.84rem; }
+    .kt-uni-footer-bar { background: {{ $fPrimary }}; color: #FFFFFF; padding: 14px 24px calc(14px + env(safe-area-inset-bottom, 0px)); font-size: 0.84rem; }
     .kt-uni-footer-bar-inner { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
     .kt-uni-bar-links { display: flex; gap: 20px; flex-wrap: wrap; }
     .kt-uni-bar-links a { color: rgba(255,255,255,0.92); text-decoration: none; }

@@ -307,6 +307,36 @@
             </div>
 
             <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                @php
+                    $bqHeaderCats = [];
+                    foreach ($products as $__bp) {
+                        $__bc = trim((string) ($__bp['category'] ?? '')) ?: 'General';
+                        $bqHeaderCats[$__bc] = ($bqHeaderCats[$__bc] ?? 0) + 1;
+                    }
+                @endphp
+                @if(count($bqHeaderCats) > 0)
+                <div class="dropdown">
+                    <button class="btn btn-sm btn-light border rounded-pill px-2 px-sm-3 dropdown-toggle d-inline-flex align-items-center gap-1 fw-semibold text-nowrap" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="font-size:0.76rem;color:var(--gv-blue);">
+                        <i class="bi bi-grid-fill"></i><span class="d-none d-sm-inline">All Categories</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm border rounded-4 py-2" style="min-width:220px;max-height:340px;overflow-y:auto;">
+                        @foreach($bqHeaderCats as $__cn => $__cc)
+                            <li>
+                                <a class="dropdown-item d-flex justify-content-between align-items-center small py-2" href="store/{{ urlencode($vendor['subdomain']) }}/products?category={{ urlencode($__cn) }}">
+                                    <span>{{ $__cn }}</span>
+                                    <span class="badge rounded-pill bg-light text-muted border">{{ $__cc }}</span>
+                                </a>
+                            </li>
+                        @endforeach
+                        <li><hr class="dropdown-divider my-1"></li>
+                        <li>
+                            <a class="dropdown-item small fw-bold text-center py-2" style="color:var(--gv-blue);" href="store/{{ urlencode($vendor['subdomain']) }}/categories">
+                                View All Categories <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                @endif
                 @if($showLoyalty)
                 <a href="buyer-profile?store={{ urlencode($vendor['subdomain']) }}&view=rewards"
                    class="d-inline-flex align-items-center gap-1 text-decoration-none px-2 py-1 rounded-pill"
@@ -417,47 +447,67 @@
         @php
             $bqSec = $sfProdSecs[0] ?? [];
             $bqProducts = !empty($bqSec) ? \App\Services\StorefrontContentService::resolveSectionProducts($bqSec, $products) : $products;
+            $bqGrouped = [];
+            foreach ($bqProducts as $bp) {
+                $bc = trim((string) ($bp['category'] ?? '')) ?: 'General';
+                $bqGrouped[$bc][] = $bp;
+            }
+            $bqFeatured = array_slice($bqGrouped, 0, 3, true);
         @endphp
         @if(($sfVis['products'] ?? true) !== false)
         <section id="bqBestSellers" class="mb-3" style="order:{{ $sfOrder['products'] ?? 2 }};">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-                <h2 class="h6 fw-bold mb-0">{{ !empty($bqSec['title']) ? $bqSec['title'] : 'Best Sellers' }}</h2>
-                <a href="store/{{ urlencode($vendor['subdomain']) }}/products" class="small fw-semibold text-decoration-none" style="color:var(--gv-blue);">{{ !empty($bqSec['swipe_label']) ? $bqSec['swipe_label'] : 'Swipe →' }}</a>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <span class="badge rounded-pill mb-1" style="background:#EEF2FF;color:var(--gv-blue);font-size:0.64rem;letter-spacing:0.05em;">FEATURED COLLECTIONS</span>
+                    <h2 class="h6 fw-bold mb-0">{{ !empty($bqSec['title']) ? $bqSec['title'] : 'Highlighted Categories' }}</h2>
+                </div>
+                <a href="store/{{ urlencode($vendor['subdomain']) }}/categories" class="small fw-semibold text-decoration-none" style="color:var(--gv-blue);">All Categories ({{ count($bqGrouped) }}) →</a>
             </div>
 
-            <div class="bq-carousel" id="bqCarousel">
-                @foreach($bqProducts as $p)
-                    @php
-                        $pImg = assetUrl($p['image_path']) ?: 'https://placehold.co/600x600/F6F8FC/003B95?text=Product';
-                        $orig = $p['original_price'] !== null ? (float)$p['original_price'] : 0;
-                        $prc  = (float)$p['price'];
-                        $savePct = ($orig > $prc && $orig > 0) ? (int)round((($orig - $prc) / $orig) * 100) : 0;
-                    @endphp
-                    <article class="bq-prod-card bq-prod-item"
-                             data-cat="{{ $p['category'] }}"
-                             data-name="{{ strtolower($p['name'] . ' ' . $p['category']) }}">
-                        <a href="store/{{ urlencode($vendor['subdomain']) }}/product/{{ (int)$p['id'] }}" class="bq-prod-img text-decoration-none">
-                            <img src="{{ $pImg }}" alt="{{ $p['name'] }}" loading="lazy">
-                            <button type="button" class="sf-wish-btn" data-wish-id="{{ (int)$p['id'] }}" aria-label="Add to wishlist"><i class="bi bi-heart"></i></button>
-                            @if($savePct > 0)
-                                <span class="bq-save-pill">Save {{ $savePct }}%</span>
-                            @endif
-                        </a>
-                        <div class="p-2 p-sm-3 d-flex flex-column flex-grow-1">
-                            <a href="store/{{ urlencode($vendor['subdomain']) }}/product/{{ (int)$p['id'] }}" class="text-decoration-none text-dark fw-bold small text-truncate mb-1">{{ $p['name'] }}</a>
-                            <div class="d-flex align-items-baseline gap-2 mb-2">
-                                <span class="fw-bold" style="color:var(--gv-blue);font-size:0.88rem;">{{ formatINR($prc) }}</span>
-                                @if($orig > $prc)
-                                    <span class="text-muted text-decoration-line-through" style="font-size:0.7rem;">{{ formatINR($orig) }}</span>
-                                @endif
-                            </div>
-                            <button type="button" class="bq-choose-solid mt-auto quick-view-btn" data-id="{{ (int)$p['id'] }}">
-                                Choose options
-                            </button>
+            @foreach($bqFeatured as $bqCatName => $bqItems)
+                <div class="bq-cat-shelf mb-4 p-3 rounded-4 border bg-light" data-shelf-cat="{{ $bqCatName }}">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <h3 class="small fw-bold text-dark mb-0">{{ $bqCatName }}</h3>
+                            <span class="badge rounded-pill bg-light text-muted border" style="font-size:0.65rem;">{{ count($bqItems) }}</span>
                         </div>
-                    </article>
-                @endforeach
-            </div>
+                        <a href="store/{{ urlencode($vendor['subdomain']) }}/products?category={{ urlencode($bqCatName) }}" class="small fw-semibold text-decoration-none" style="color:var(--gv-blue);font-size:0.78rem;">View all →</a>
+                    </div>
+                    <div class="bq-carousel">
+                        @foreach(array_slice($bqItems, 0, 6) as $p)
+                            @php
+                                $pImg = assetUrl($p['image_path']) ?: 'https://placehold.co/600x600/F6F8FC/003B95?text=Product';
+                                $orig = $p['original_price'] !== null ? (float)$p['original_price'] : 0;
+                                $prc  = (float)$p['price'];
+                                $savePct = ($orig > $prc && $orig > 0) ? (int)round((($orig - $prc) / $orig) * 100) : 0;
+                            @endphp
+                            <article class="bq-prod-card bq-prod-item"
+                                     data-cat="{{ $p['category'] }}"
+                                     data-name="{{ strtolower($p['name'] . ' ' . $p['category']) }}">
+                                <a href="store/{{ urlencode($vendor['subdomain']) }}/product/{{ (int)$p['id'] }}" class="bq-prod-img text-decoration-none">
+                                    <img src="{{ $pImg }}" alt="{{ $p['name'] }}" loading="lazy">
+                                    <button type="button" class="sf-wish-btn" data-wish-id="{{ (int)$p['id'] }}" aria-label="Add to wishlist"><i class="bi bi-heart"></i></button>
+                                    @if($savePct > 0)
+                                        <span class="bq-save-pill">Save {{ $savePct }}%</span>
+                                    @endif
+                                </a>
+                                <div class="p-2 p-sm-3 d-flex flex-column flex-grow-1">
+                                    <a href="store/{{ urlencode($vendor['subdomain']) }}/product/{{ (int)$p['id'] }}" class="text-decoration-none text-dark fw-bold small text-truncate mb-1">{{ $p['name'] }}</a>
+                                    <div class="d-flex align-items-baseline gap-2 mb-2">
+                                        <span class="fw-bold" style="color:var(--gv-blue);font-size:0.88rem;">{{ formatINR($prc) }}</span>
+                                        @if($orig > $prc)
+                                            <span class="text-muted text-decoration-line-through" style="font-size:0.7rem;">{{ formatINR($orig) }}</span>
+                                        @endif
+                                    </div>
+                                    <button type="button" class="bq-choose-solid mt-auto quick-view-btn" data-id="{{ (int)$p['id'] }}">
+                                        Choose options
+                                    </button>
+                                </div>
+                            </article>
+                        @endforeach
+                    </div>
+                </div>
+            @endforeach
         </section>
         @endif
 
@@ -546,10 +596,17 @@
             let searchQ = '';
 
             function applyFilter() {
-                items.forEach((el) => {
-                    const okCat = activeCat === 'All' || el.dataset.cat === activeCat;
-                    const okQ   = !searchQ || (el.dataset.name || '').includes(searchQ);
-                    el.classList.toggle('d-none', !(okCat && okQ));
+                document.querySelectorAll('.bq-cat-shelf').forEach((shelf) => {
+                    const okShelfCat = activeCat === 'All' || shelf.dataset.shelfCat === activeCat;
+                    let visible = 0;
+                    shelf.querySelectorAll('.bq-prod-item').forEach((el) => {
+                        const okCat = activeCat === 'All' || el.dataset.cat === activeCat;
+                        const okQ   = !searchQ || (el.dataset.name || '').includes(searchQ);
+                        const show  = okCat && okQ;
+                        el.classList.toggle('d-none', !show);
+                        if (show) visible++;
+                    });
+                    shelf.classList.toggle('d-none', !(okShelfCat && visible > 0));
                 });
             }
 

@@ -122,7 +122,7 @@
                                 <label class="studio-label"><i class="bi bi-globe2"></i>Store Subdomain</label>
                                 <div class="input-group input-group-sm">
                                     <input type="text" name="subdomain" class="form-control" required value="{{ $vendor['subdomain'] }}">
-                                    <span class="input-group-text bg-white text-muted">.kartiora.com</span>
+                                    <span class="input-group-text bg-white text-muted">.com</span>
                                 </div>
                             </div>
 
