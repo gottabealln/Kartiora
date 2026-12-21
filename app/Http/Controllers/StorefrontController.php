@@ -156,10 +156,10 @@ class StorefrontController extends Controller
             default     => 'storefront.home',
         };
 
-        $sfContent = StorefrontContentService::getPublished($vendorModel, $products);
+        $sfContent = \App\Services\ThemeEditorSettingsService::getPublishedForStorefront($vendorModel, $activeUiTheme, $products);
 
         return view($viewName, [
-            'vendor' => $vendor, 'sfContent' => $sfContent, 'isDemoPreview' => false, 'subdomainDisplay' => $vendor['subdomain'] . '.kartiora.com',
+            'vendor' => $vendor, 'sfContent' => $sfContent, 'isDemoPreview' => false, 'subdomainDisplay' => $vendor['subdomain'] . '.com',
             'logoUrl' => assetUrl($vendor['logo_path']), 'bannerUrl' => assetUrl($vendor['banner_path']),
             'buyerLoyaltyPoints' => $buyerLoyaltyPoints, 'buyerLoyaltyInr' => $buyerLoyaltyInr, 'activeUiTheme' => $activeUiTheme,
             'joinedYear' => !empty($vendor['created_at']) ? date('Y', strtotime($vendor['created_at'])) : date('Y'),

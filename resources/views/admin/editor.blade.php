@@ -213,18 +213,19 @@
         </a>
         <div>
             <div class="sfe-title">Storefront Editor</div>
-            <div class="sfe-sub">{{ $vendor['name'] }} · {{ $vendor['subdomain'] }}.kartiora.com</div>
+            <div class="sfe-sub">{{ $vendor['name'] }} · {{ $vendor['subdomain'] }}.com</div>
         </div>
     </div>
 
-    <!-- Layout Switcher -->
-    <div class="sfe-pill-group" role="group" aria-label="Storefront layout switcher">
-        <button type="button" class="sfe-pill-btn {{ $uiTheme === 'classic' ? 'active' : '' }}" data-theme="classic">Classic</button>
-        <button type="button" class="sfe-pill-btn {{ $uiTheme === 'editorial' ? 'active' : '' }}" data-theme="editorial">Editorial</button>
-        <button type="button" class="sfe-pill-btn {{ $uiTheme === 'boutique' ? 'active' : '' }}" data-theme="boutique">Boutique</button>
-        <button type="button" class="sfe-pill-btn {{ $uiTheme === 'harvest' ? 'active' : '' }}" data-theme="harvest">Artisan</button>
-        @foreach(\App\Models\Theme::where('status', 'active')->orderBy('name')->get() as $dynT)
-            <a href="/admin/themes/{{ $dynT->id }}/customize" class="sfe-pill-btn text-decoration-none {{ ((int) ($vendor['theme_id'] ?? 0) === (int) $dynT->id) ? 'active' : '' }}">{{ $dynT->name }}</a>
+    <!-- Layout Switcher (Built-in + Dynamic Zip Themes, all per-theme scoped) -->
+    <div class="sfe-pill-group" id="sfeThemeTabs" role="group" aria-label="Storefront layout switcher">
+        @foreach(($availableThemes ?? []) as $tItem)
+            <button type="button"
+                    class="sfe-pill-btn {{ ($activeThemeKey ?? $uiTheme) === $tItem['key'] ? 'active' : '' }}"
+                    data-theme="{{ $tItem['key'] }}"
+                    data-theme-type="{{ $tItem['type'] ?? 'builtin' }}">
+                {{ $tItem['name'] }}
+            </button>
         @endforeach
     </div>
 
@@ -249,8 +250,9 @@
                 <i class="bi bi-three-dots"></i>
             </button>
             <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                <li><button class="dropdown-item small" type="button" id="btnCopyFromTheme" data-bs-toggle="modal" data-bs-target="#sfeCopyThemeModal"><i class="bi bi-files me-2"></i>Copy Settings from Another Theme…</button></li>
                 <li><button class="dropdown-item small" type="button" id="btnDiscardDraft"><i class="bi bi-arrow-counterclockwise me-2"></i>Discard Draft Changes</button></li>
-                <li><button class="dropdown-item small text-danger" type="button" id="btnRevertDefault"><i class="bi bi-trash3 me-2"></i>Revert to Default</button></li>
+                <li><button class="dropdown-item small text-danger" type="button" id="btnRevertDefault"><i class="bi bi-trash3 me-2"></i>Reset This Theme to Defaults</button></li>
                 <li><hr class="dropdown-divider"></li>
                 <li><a class="dropdown-item small" href="{{ $storeUrl }}" target="_blank"><i class="bi bi-box-arrow-up-right me-2"></i>Open Live Storefront</a></li>
             </ul>
@@ -277,6 +279,21 @@
             <button type="button" class="btn btn-sm btn-light border rounded-pill px-2 py-1 sfe-cat-pill" data-cat="promos" style="font-size:.73rem;font-weight:600;">Promos</button>
             <button type="button" class="btn btn-sm btn-light border rounded-pill px-2 py-1 sfe-cat-pill" data-cat="footer" style="font-size:.73rem;font-weight:600;">Footer</button>
         </div>
+
+        <!-- Theme Switch Loading / Error Banner -->
+        <div id="sfeSwitchAlert" class="alert alert-warning py-2 px-3 small d-none align-items-center justify-content-between mb-3" role="alert">
+            <span id="sfeSwitchAlertText">Loading theme settings…</span>
+            <button type="button" class="btn btn-sm btn-outline-dark py-0 px-2 d-none" id="sfeSwitchRetryBtn">Retry</button>
+        </div>
+
+        <!-- Dynamic Theme Schema Panel (shown for uploaded zip themes) -->
+        <section class="sfe-acc-item open d-none" id="sfeDynamicSchemaSection" data-section="theme_customizer">
+            <button type="button" class="sfe-acc-btn">
+                <span><i class="bi bi-palette2 me-2 text-primary"></i><span id="sfeDynamicSchemaTitle">Theme Settings</span></span>
+                <i class="bi bi-chevron-down"></i>
+            </button>
+            <div class="sfe-acc-body" id="sfeDynamicSchemaFields"></div>
+        </section>
 
         <!-- 1. Announcement Bar -->
         <section class="sfe-acc-item open" data-section="announcement">
@@ -727,18 +744,45 @@
     </div>
 </div>
 
+<!-- Copy Settings from Another Theme Modal -->
+<div class="modal fade" id="sfeCopyThemeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header border-0 pb-1">
+                <h6 class="modal-title fw-bold"><i class="bi bi-files me-2 text-primary"></i>Copy Settings into <span id="sfeCopyTargetName">current theme</span></h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body pt-2">
+                <p class="small text-muted mb-3">Only compatible settings that exist in both themes with matching types will be copied into your current theme's draft. Your live storefront will not change until you click <strong>Publish</strong>.</p>
+                <label class="sfe-label" for="sfeCopySourceSelect">Copy from theme</label>
+                <select class="form-select form-select-sm" id="sfeCopySourceSelect"></select>
+            </div>
+            <div class="modal-footer border-0 pt-1">
+                <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-sm btn-primary fw-semibold" id="btnConfirmCopyTheme" {{ $isAdminDemo ? 'disabled' : '' }}>Copy Compatible Settings</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
 (() => {
     const CSRF = document.querySelector('meta[name="csrf-token"]').content;
     const IS_DEMO = @json($isAdminDemo);
     const ALL_PRODUCTS = @json($products);
+    const AVAILABLE_THEMES = @json($availableThemes ?? []);
     let state = @json($draft);
-    let currentTheme = @json($uiTheme);
+    let currentTheme = @json($activeThemeKey ?? $uiTheme);
+    let currentEtag = @json($etag ?? null);
+    let currentSchema = @json($themeSchema ?? ['type' => 'builtin', 'sections' => []]);
     let mediaLibrary = @json($mediaLibrary);
     let versions = @json($versions);
     let isDirty = false;
+    let isSwitching = false;
+    let lastFailedTheme = null;
     let previewTimer = null;
+    let autosaveAbort = null;
     let imageCallback = null;
 
     const $ = (id) => document.getElementById(id);
@@ -777,12 +821,196 @@
         });
     });
 
+    // Apply schema-driven section visibility & dynamic theme customizer fields
+    function applySchemaPanels() {
+        const isDynamic = currentSchema && currentSchema.type === 'dynamic';
+        const dynSec = $('sfeDynamicSchemaSection');
+        const dynFields = $('sfeDynamicSchemaFields');
+        const dynTitle = $('sfeDynamicSchemaTitle');
+        const allowedSections = (currentSchema && Array.isArray(currentSchema.sections))
+            ? currentSchema.sections.map(s => s.key)
+            : null;
+
+        // Show/hide built-in accordion sections based on theme schema
+        document.querySelectorAll('#sfeEditorForm > section.sfe-acc-item[data-section]').forEach(sec => {
+            const key = sec.dataset.section;
+            if (key === 'theme_customizer') return;
+            if (isDynamic) {
+                const sharedAllowed = ['announcement', 'header', 'footer'];
+                sec.classList.toggle('d-none', !sharedAllowed.includes(key));
+            } else if (allowedSections && allowedSections.length > 0) {
+                sec.classList.toggle('d-none', !allowedSections.includes(key));
+            } else {
+                sec.classList.remove('d-none');
+            }
+        });
+
+        if (isDynamic && dynSec && dynFields) {
+            dynSec.classList.remove('d-none');
+            if (dynTitle) dynTitle.textContent = (currentSchema.name || currentTheme) + ' Settings';
+            const schemaDefs = Array.isArray(currentSchema.settings) ? currentSchema.settings : [];
+            const customValues = (state && typeof state.theme_customizer === 'object' && state.theme_customizer) ? state.theme_customizer : {};
+            if (!schemaDefs.length) {
+                dynFields.innerHTML = '<div class="text-muted small">This theme has no customizer settings defined in theme.json.</div>';
+            } else {
+                dynFields.innerHTML = schemaDefs.map(def => {
+                    const k = String(def.key || '');
+                    const label = esc(def.label || k);
+                    const type = String(def.type || 'text');
+                    const val = (k in customValues) ? customValues[k] : (def.default ?? '');
+                    if (type === 'boolean') {
+                        return `<div class="form-check form-switch mb-2">
+                            <input class="form-check-input sfe-dyn-input" type="checkbox" data-dyn-key="${esc(k)}" data-dyn-type="boolean" ${val ? 'checked' : ''}>
+                            <label class="form-check-label small fw-semibold">${label}</label>
+                        </div>`;
+                    }
+                    if (type === 'color') {
+                        return `<div class="mb-2">
+                            <label class="sfe-label">${label}</label>
+                            <div class="d-flex gap-2 align-items-center">
+                                <input type="color" class="form-control form-control-color form-control-sm sfe-dyn-input" data-dyn-key="${esc(k)}" data-dyn-type="color" value="${esc(String(val || '#111111'))}" style="width:42px;height:30px;">
+                                <input type="text" class="form-control form-control-sm sfe-dyn-text" data-dyn-key="${esc(k)}" value="${esc(String(val || ''))}">
+                            </div>
+                        </div>`;
+                    }
+                    if (type === 'textarea') {
+                        return `<div class="mb-2">
+                            <label class="sfe-label">${label}</label>
+                            <textarea class="form-control form-control-sm sfe-dyn-input" rows="2" data-dyn-key="${esc(k)}" data-dyn-type="textarea">${esc(String(val || ''))}</textarea>
+                        </div>`;
+                    }
+                    if (type === 'select' && Array.isArray(def.options)) {
+                        const opts = def.options.map(o => {
+                            const ov = typeof o === 'object' ? (o.value ?? '') : o;
+                            const ol = typeof o === 'object' ? (o.label ?? ov) : o;
+                            return `<option value="${esc(String(ov))}" ${String(val) === String(ov) ? 'selected' : ''}>${esc(String(ol))}</option>`;
+                        }).join('');
+                        return `<div class="mb-2">
+                            <label class="sfe-label">${label}</label>
+                            <select class="form-select form-select-sm sfe-dyn-input" data-dyn-key="${esc(k)}" data-dyn-type="select">${opts}</select>
+                        </div>`;
+                    }
+                    const inputType = type === 'number' ? 'number' : 'text';
+                    return `<div class="mb-2">
+                        <label class="sfe-label">${label}</label>
+                        <input type="${inputType}" class="form-control form-control-sm sfe-dyn-input" data-dyn-key="${esc(k)}" data-dyn-type="${esc(type)}" value="${esc(String(val ?? ''))}">
+                    </div>`;
+                }).join('');
+
+                dynFields.querySelectorAll('.sfe-dyn-input').forEach(inp => {
+                    const evt = (inp.type === 'checkbox' || inp.tagName === 'SELECT') ? 'change' : 'input';
+                    inp.addEventListener(evt, () => {
+                        if (!state.theme_customizer || typeof state.theme_customizer !== 'object') {
+                            state.theme_customizer = {};
+                        }
+                        const k = inp.dataset.dynKey;
+                        const t = inp.dataset.dynType;
+                        state.theme_customizer[k] = t === 'boolean' ? inp.checked : (t === 'number' ? Number(inp.value) : inp.value);
+                        if (t === 'color') {
+                            const txt = dynFields.querySelector(`.sfe-dyn-text[data-dyn-key="${k}"]`);
+                            if (txt) txt.value = inp.value;
+                        }
+                        markDirty(true);
+                    });
+                });
+                dynFields.querySelectorAll('.sfe-dyn-text').forEach(txt => {
+                    txt.addEventListener('input', () => {
+                        if (!state.theme_customizer || typeof state.theme_customizer !== 'object') {
+                            state.theme_customizer = {};
+                        }
+                        const k = txt.dataset.dynKey;
+                        state.theme_customizer[k] = txt.value;
+                        markDirty(true);
+                    });
+                });
+            }
+        } else if (dynSec) {
+            dynSec.classList.add('d-none');
+        }
+    }
+
+    function setSwitchAlert(msg, isError = false, showRetry = false) {
+        const box = $('sfeSwitchAlert');
+        const txt = $('sfeSwitchAlertText');
+        const btn = $('sfeSwitchRetryBtn');
+        if (!box || !txt) return;
+        if (!msg) {
+            box.classList.add('d-none');
+            box.classList.remove('d-flex');
+            return;
+        }
+        box.classList.remove('d-none', 'alert-warning', 'alert-danger');
+        box.classList.add('d-flex', isError ? 'alert-danger' : 'alert-warning');
+        txt.textContent = msg;
+        if (btn) btn.classList.toggle('d-none', !showRetry);
+    }
+
+    // Safe per-theme switcher: cancels in-flight autosave, flushes dirty draft to outgoing theme, fetches incoming theme state
+    async function switchTheme(newTheme) {
+        if (!newTheme || newTheme === currentTheme || isSwitching) return;
+        isSwitching = true;
+        lastFailedTheme = null;
+
+        if (previewTimer) { clearTimeout(previewTimer); previewTimer = null; }
+        if (autosaveAbort) { autosaveAbort.abort(); autosaveAbort = null; }
+
+        setSwitchAlert('Switching theme…', false, false);
+
+        try {
+            if (isDirty && !IS_DEMO) {
+                await saveDraft(true, currentTheme);
+            }
+
+            const res = await fetch('/admin/editor/state?theme=' + encodeURIComponent(newTheme) + (IS_DEMO ? '&preview=demo' : ''), {
+                method: 'GET',
+                credentials: 'same-origin',
+                cache: 'no-store',
+                headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+            });
+            const data = await res.json();
+            if (!res.ok || !data.ok) {
+                throw new Error(data.error || ('HTTP ' + res.status));
+            }
+
+            currentTheme = data.theme_key || newTheme;
+            currentEtag = data.etag || null;
+            currentSchema = data.schema || { type: 'builtin', sections: [] };
+            state = data.draft || {};
+            versions = data.versions || [];
+            isDirty = false;
+
+            document.querySelectorAll('#sfeThemeTabs [data-theme]').forEach(b => {
+                b.classList.toggle('active', b.dataset.theme === currentTheme);
+            });
+            $('sfeStatusDot').classList.remove('is-dirty');
+            $('sfeStatusText').textContent = data.published_version > 0
+                ? ('Published v' + data.published_version)
+                : (data.has_draft ? 'Draft loaded' : 'Using defaults');
+
+            applySchemaPanels();
+            hydrateForm();
+            renderVersions();
+            setSwitchAlert(null);
+            refreshPreview();
+        } catch (err) {
+            console.error('Theme switch error', err);
+            lastFailedTheme = newTheme;
+            setSwitchAlert('Failed to load theme "' + newTheme + '": ' + (err.message || 'Network error'), true, true);
+        } finally {
+            isSwitching = false;
+        }
+    }
+
+    if ($('sfeSwitchRetryBtn')) {
+        $('sfeSwitchRetryBtn').addEventListener('click', () => {
+            if (lastFailedTheme) switchTheme(lastFailedTheme);
+        });
+    }
+
     // Layout switcher
-    document.querySelectorAll('[data-theme]').forEach(btn => {
+    document.querySelectorAll('#sfeThemeTabs [data-theme]').forEach(btn => {
         btn.addEventListener('click', () => {
-            currentTheme = btn.dataset.theme;
-            document.querySelectorAll('[data-theme]').forEach(b => b.classList.toggle('active', b === btn));
-            markDirty(true);
+            switchTheme(btn.dataset.theme);
         });
     });
 
@@ -1448,7 +1676,7 @@
                     'X-CSRF-TOKEN': CSRF,
                     'X-Requested-With': 'XMLHttpRequest'
                 },
-                body: JSON.stringify({ content: state, ui_theme: currentTheme })
+                body: JSON.stringify({ content: state, theme_key: currentTheme, ui_theme: currentTheme })
             });
 
             if (res.redirected && res.url && res.url.includes('/login')) {
@@ -1476,35 +1704,47 @@
         }
     }
 
-    // Save Draft
-    async function saveDraft(silent = false) {
+    // Save Draft (explicitly scoped to themeKey + etag)
+    async function saveDraft(silent = false, explicitTheme = null) {
         if (IS_DEMO) return;
+        const targetTheme = explicitTheme || currentTheme;
+        if (autosaveAbort) autosaveAbort.abort();
+        autosaveAbort = new AbortController();
         try {
             const res = await fetch('/admin/editor/draft', {
                 method: 'POST',
+                signal: autosaveAbort.signal,
                 headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': CSRF, 'Accept': 'application/json' },
-                body: JSON.stringify({ content: state })
+                body: JSON.stringify({ content: state, theme_key: targetTheme, etag: currentEtag })
             });
             const data = await res.json();
             if (res.ok && data.ok) {
-                isDirty = false;
-                $('sfeStatusDot').classList.remove('is-dirty');
-                $('sfeStatusText').textContent = 'Draft saved · ' + data.saved_at;
-                if (!silent) notify('Draft saved!');
+                if (targetTheme === currentTheme) {
+                    currentEtag = data.etag || currentEtag;
+                    isDirty = false;
+                    $('sfeStatusDot').classList.remove('is-dirty');
+                    $('sfeStatusText').textContent = 'Draft saved · ' + data.saved_at;
+                }
+                if (!silent) notify('Draft saved for ' + targetTheme + '!');
+            } else if (res.status === 409) {
+                notify(data.error || 'This theme was updated elsewhere. Reloading latest state…');
+                if (data.etag) currentEtag = data.etag;
             } else if (!silent) {
                 notify(data.error || 'Failed to save draft.');
             }
         } catch (e) {
-            if (!silent) notify('Network error while saving draft.');
+            if (e.name !== 'AbortError' && !silent) notify('Network error while saving draft.');
+        } finally {
+            autosaveAbort = null;
         }
     }
 
     $('btnSaveDraft').addEventListener('click', () => saveDraft(false));
 
-    // Autosave every 30s when dirty
-    setInterval(() => { if (isDirty && !IS_DEMO) saveDraft(true); }, 30000);
+    // Autosave every 30s when dirty and not switching themes
+    setInterval(() => { if (isDirty && !IS_DEMO && !isSwitching) saveDraft(true); }, 30000);
 
-    // Publish
+    // Publish (publishes currentTheme + activates it in one transaction)
     $('btnPublish').addEventListener('click', async () => {
         if (IS_DEMO) return;
         const btn = $('btnPublish');
@@ -1513,17 +1753,18 @@
             const res = await fetch('/admin/editor/publish', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': CSRF, 'Accept': 'application/json' },
-                body: JSON.stringify({ content: state, ui_theme: currentTheme })
+                body: JSON.stringify({ content: state, theme_key: currentTheme, ui_theme: currentTheme, etag: currentEtag })
             });
             const data = await res.json();
             if (res.ok && data.ok) {
                 state = data.draft;
+                currentEtag = data.etag || currentEtag;
                 versions = data.versions || versions;
                 isDirty = false;
                 $('sfeStatusDot').classList.remove('is-dirty');
                 $('sfeStatusText').textContent = 'Published v' + data.published_version;
                 renderVersions();
-                notify('Storefront published (v' + data.published_version + ')!');
+                notify('Storefront published (' + currentTheme + ' v' + data.published_version + ')!');
             } else {
                 notify(data.error || 'Publish failed.');
             }
@@ -1534,45 +1775,86 @@
         }
     });
 
-    // Discard Draft
+    // Discard Draft (for currentTheme only)
     $('btnDiscardDraft').addEventListener('click', async () => {
-        if (IS_DEMO || !confirm('Discard all unsaved draft changes and restore the currently published version?')) return;
+        if (IS_DEMO || !confirm('Discard all unsaved draft changes for this theme and restore its published version?')) return;
         const res = await fetch('/admin/editor/discard', {
-            method: 'POST', headers: { 'X-CSRF-TOKEN': CSRF, 'Accept': 'application/json' }
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': CSRF, 'Accept': 'application/json' },
+            body: JSON.stringify({ theme_key: currentTheme })
         });
         const data = await res.json();
         if (res.ok && data.ok) {
-            state = data.draft; hydrateForm(); markDirty(false);
+            state = data.draft; currentEtag = data.etag || null;
+            applySchemaPanels(); hydrateForm(); markDirty(false);
             $('sfeStatusText').textContent = 'Draft discarded';
-            notify('Reverted to published version.');
+            notify('Reverted to published version for ' + currentTheme + '.');
         }
     });
 
-    // Revert to Default
+    // Reset This Theme to Defaults
     $('btnRevertDefault').addEventListener('click', async () => {
-        if (IS_DEMO || !confirm('Reset draft to factory defaults? Your live storefront will not change until you click Publish.')) return;
+        if (IS_DEMO || !confirm('Reset this theme\'s draft to factory defaults? Shared store content is preserved and your live storefront will not change until you click Publish.')) return;
         const res = await fetch('/admin/editor/revert', {
-            method: 'POST', headers: { 'X-CSRF-TOKEN': CSRF, 'Accept': 'application/json' }
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': CSRF, 'Accept': 'application/json' },
+            body: JSON.stringify({ theme_key: currentTheme })
         });
         const data = await res.json();
         if (res.ok && data.ok) {
-            state = data.draft; hydrateForm(); markDirty(true);
-            notify('Draft reset to defaults. Click Publish to apply live.');
+            state = data.draft; currentEtag = data.etag || null;
+            applySchemaPanels(); hydrateForm(); markDirty(true);
+            notify('Theme reset to defaults. Click Publish to apply live.');
         }
     });
 
-    // Version History
+    // Copy Settings from Another Theme
+    if ($('sfeCopyThemeModal')) {
+        $('sfeCopyThemeModal').addEventListener('show.bs.modal', () => {
+            const sel = $('sfeCopySourceSelect');
+            if (!sel) return;
+            sel.innerHTML = AVAILABLE_THEMES
+                .filter(t => t.key !== currentTheme)
+                .map(t => `<option value="${esc(t.key)}">${esc(t.name)}</option>`)
+                .join('');
+            if ($('sfeCopyTargetName')) $('sfeCopyTargetName').textContent = currentTheme;
+        });
+    }
+    if ($('btnConfirmCopyTheme')) {
+        $('btnConfirmCopyTheme').addEventListener('click', async () => {
+            if (IS_DEMO) return;
+            const src = $('sfeCopySourceSelect')?.value;
+            if (!src) return;
+            const res = await fetch('/admin/editor/copy-theme', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': CSRF, 'Accept': 'application/json' },
+                body: JSON.stringify({ source_theme: src, target_theme: currentTheme })
+            });
+            const data = await res.json();
+            if (res.ok && data.ok) {
+                state = data.draft;
+                currentEtag = data.etag || currentEtag;
+                applySchemaPanels(); hydrateForm(); markDirty(true);
+                bootstrap.Modal.getInstance($('sfeCopyThemeModal'))?.hide();
+                notify('Copied ' + (data.copied_keys || []).length + ' compatible setting(s) from ' + src + ' into draft.');
+            } else {
+                notify(data.error || 'Could not copy settings.');
+            }
+        });
+    }
+
+    // Version History (per theme)
     function renderVersions() {
         const wrap = $('sfeVersionsList');
         if (!versions.length) {
-            wrap.innerHTML = '<div class="text-muted small py-3 text-center">No published versions yet. Click <strong>Publish</strong> to create version 1.</div>';
+            wrap.innerHTML = '<div class="text-muted small py-3 text-center">No published versions yet for <strong>' + esc(currentTheme) + '</strong>. Click <strong>Publish</strong> to create version 1.</div>';
             return;
         }
         wrap.innerHTML = versions.map(v => `
             <div class="d-flex align-items-center justify-content-between py-2 border-bottom">
                 <div>
                     <div class="fw-bold small">v${v.version_number} · ${esc(v.label)}</div>
-                    <div class="text-muted" style="font-size:0.74rem;">${esc(v.created_at)} · Layout: ${esc(v.ui_theme)}</div>
+                    <div class="text-muted" style="font-size:0.74rem;">${esc(v.created_at)} · Theme: ${esc(v.theme_key || v.ui_theme || currentTheme)}</div>
                 </div>
                 <button type="button" class="btn btn-sm btn-outline-primary rounded-3" data-restore="${v.id}" ${IS_DEMO ? 'disabled' : ''}>Restore</button>
             </div>
@@ -1581,22 +1863,24 @@
             btn.addEventListener('click', async () => {
                 const vid = btn.dataset.restore;
                 const res = await fetch('/admin/editor/restore/' + vid, {
-                    method: 'POST', headers: { 'X-CSRF-TOKEN': CSRF, 'Accept': 'application/json' }
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': CSRF, 'Accept': 'application/json' },
+                    body: JSON.stringify({ theme_key: currentTheme })
                 });
                 const data = await res.json();
                 if (res.ok && data.ok) {
                     state = data.draft;
-                    if (data.ui_theme) {
-                        currentTheme = data.ui_theme;
-                        document.querySelectorAll('[data-theme]').forEach(b => b.classList.toggle('active', b.dataset.theme === currentTheme));
-                    }
-                    hydrateForm(); markDirty(true);
+                    currentEtag = data.etag || currentEtag;
+                    applySchemaPanels(); hydrateForm(); markDirty(true);
                     bootstrap.Modal.getInstance($('sfeHistoryModal'))?.hide();
-                    notify('Restored v' + data.version_number + ' into draft. Click Publish to go live.');
+                    notify('Restored v' + data.version_number + ' into ' + currentTheme + ' draft. Click Publish to go live.');
                 }
             });
         });
     }
+
+    // Apply initial schema panels on load
+    applySchemaPanels();
 
     function esc(str) {
         return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));

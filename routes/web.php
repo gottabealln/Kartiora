@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\NotificationApiController;
 use App\Http\Controllers\Api\OrderApiController;
 use App\Http\Controllers\BuyerProfileController;
 use App\Http\Controllers\DemoBuilderController;
+use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\HierarchyController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\ManifestController;
@@ -34,13 +35,13 @@ use Illuminate\Support\Facades\Route;
 | Controllers will be progressively wired in Phases 2–4.
 */
 
-// Root -> /login (or ?store=<slug> redirect for legacy links)
+// Root -> Kartiora Premium SaaS Landing Page (or ?store=<slug> redirect for legacy links)
 Route::get('/', function (Request $request) {
     if ($request->filled('store')) {
         $qs = $request->filled('preview') ? ('?preview=' . urlencode((string) $request->query('preview'))) : '';
         return redirect('/store/' . urlencode((string) $request->query('store')) . $qs, 301);
     }
-    return redirect('/login');
+    return view('public.landing');
 })->name('home');
 
 // PWA Manifest (served at exact legacy URL /manifest.php and clean /manifest.json)
@@ -51,6 +52,8 @@ Route::get('/manifest.json', [ManifestController::class, 'show'])->name('manifes
 Route::get('/login', [LandingController::class, 'showLogin'])->name('login');
 Route::post('/login', [LandingController::class, 'handleAuth'])->middleware('throttle:10,1')->name('login.post');
 Route::get('/logout', [LandingController::class, 'logout'])->name('logout');
+Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->middleware('throttle:20,1')->name('auth.google');
+Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->middleware('throttle:20,1')->name('auth.google.callback');
 Route::get('/pricing', [PublicPagesController::class, 'pricing'])->name('pricing');
 Route::get('/features', [PublicPagesController::class, 'features'])->name('features');
 Route::get('/how-it-works', [PublicPagesController::class, 'howItWorks'])->name('how-it-works');
@@ -117,6 +120,7 @@ Route::prefix('admin/editor')->middleware('auth.seller')->group(function () {
     Route::post('/publish', [StorefrontEditorController::class, 'publish'])->name('admin.editor.publish');
     Route::post('/discard', [StorefrontEditorController::class, 'discard'])->name('admin.editor.discard');
     Route::post('/revert', [StorefrontEditorController::class, 'revert'])->name('admin.editor.revert');
+    Route::post('/copy-theme', [StorefrontEditorController::class, 'copyTheme'])->name('admin.editor.copy_theme');
     Route::post('/restore/{versionId}', [StorefrontEditorController::class, 'restore'])->whereNumber('versionId')->name('admin.editor.restore');
     Route::post('/upload', [StorefrontEditorController::class, 'upload'])->name('admin.editor.upload');
     Route::post('/preview', [StorefrontEditorController::class, 'preview'])->name('admin.editor.preview');
@@ -129,9 +133,12 @@ Route::prefix('admin/themes')->middleware('auth.seller')->group(function () {
     Route::match(['get', 'post'], '/{id}/customize', [ThemeController::class, 'sellerCustomize'])->whereNumber('id')->name('admin.themes.customize');
 });
 Route::get('/admin/billing', [AccountingController::class, 'clientSelfBilling'])->middleware('auth.seller')->name('admin.billing');
+Route::get('/admin/upgrade', [AdminController::class, 'showUpgrade'])->middleware('auth.seller')->name('admin.upgrade');
+Route::post('/admin/upgrade', [AdminController::class, 'handleUpgrade'])->middleware('auth.seller')->name('admin.upgrade.post');
+Route::post('/admin/upgrade/verify', [AdminController::class, 'verifyUpgradePayment'])->middleware('auth.seller')->name('admin.upgrade.verify');
 Route::match(['get', 'post'], '/admin/{tab}', [AdminController::class, 'showTab'])
     ->middleware('auth.seller')
-    ->whereIn('tab', ['store', 'products', 'inventory', 'categories', 'orders', 'returns', 'payments', 'loyalty', 'analytics', 'notifications', 'support'])
+    ->whereIn('tab', ['store', 'products', 'inventory', 'categories', 'orders', 'returns', 'payments', 'payment-approvals', 'loyalty', 'analytics', 'notifications', 'support'])
     ->name('admin.tab');
 
 // White-label partner portals disabled — redirect all /partner/{slug}* to Kartiora main login
@@ -259,6 +266,9 @@ Route::post('/api/place_order.php', [OrderApiController::class, 'placeOrder'])->
 Route::post('/api/place_order', [OrderApiController::class, 'placeOrder'])->middleware('throttle:30,1')->name('api.place_order');
 Route::post('/api/order-payment/init', [OrderApiController::class, 'initPayment'])->middleware('throttle:30,1')->name('api.order_payment.init');
 Route::post('/api/order-payment/verify', [OrderApiController::class, 'verifyPayment'])->middleware('throttle:30,1')->name('api.order_payment.verify');
+Route::get('/api/buyer-upi-alerts', [OrderApiController::class, 'buyerUpiAlerts'])->middleware('throttle:60,1')->name('api.buyer_upi_alerts');
+Route::post('/api/buyer-upi-ack', [OrderApiController::class, 'buyerUpiAck'])->middleware('throttle:60,1')->name('api.buyer_upi_ack');
+Route::post('/api/buyer-upi-resubmit', [OrderApiController::class, 'buyerUpiResubmit'])->middleware('throttle:20,1')->name('api.buyer_upi_resubmit');
 Route::post('/api/webhooks/razorpay', [OrderApiController::class, 'razorpayWebhook'])->name('api.webhooks.razorpay');
 Route::match(['get', 'post'], '/api/notifications.php', [NotificationApiController::class, 'handle'])->name('api.notifications.legacy');
 Route::match(['get', 'post'], '/api/notifications', [NotificationApiController::class, 'handle'])->name('api.notifications');

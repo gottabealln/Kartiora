@@ -4,10 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\StorefrontContent;
+use App\Models\Theme;
 use App\Models\Vendor;
 use App\Models\VendorReview;
 use App\Services\LoyaltyService;
 use App\Services\StorefrontContentService;
+use App\Services\ThemeEditorSettingsService;
+use App\Services\ThemeRuntimeService;
 use Illuminate\Http\Request;
 
 class StorefrontEditorController extends Controller
@@ -40,12 +43,12 @@ class StorefrontEditorController extends Controller
             return redirect('/login');
         }
 
-        $vendor   = $vendorModel->toArray();
-        $products = Product::where('vendor_id', $vendorModel->id)->where('is_active', true)->orderByDesc('id')->get()->toArray();
-        $draft    = StorefrontContentService::getDraft($vendorModel, $products);
-        $row      = StorefrontContent::where('vendor_id', $vendorModel->id)->first();
-        $versions = StorefrontContentService::listVersions($vendorModel);
-        $media    = StorefrontContentService::getMediaLibrary($vendorModel, $products);
+        $vendor          = $vendorModel->toArray();
+        $products        = Product::where('vendor_id', $vendorModel->id)->where('is_active', true)->orderByDesc('id')->get()->toArray();
+        $activeThemeKey  = ThemeEditorSettingsService::normalizeThemeKey($request->query('theme'), $vendorModel);
+        $themeState      = ThemeEditorSettingsService::getThemeState($vendorModel, $activeThemeKey, $products);
+        $media           = StorefrontContentService::getMediaLibrary($vendorModel, $products);
+        $availableThemes = ThemeEditorSettingsService::availableThemes();
 
         $adminDemoParam = $isAdminDemo ? '?preview=demo' : '';
 
@@ -54,17 +57,21 @@ class StorefrontEditorController extends Controller
             'isAdminDemo'      => $isAdminDemo,
             'adminDemoParam'   => $adminDemoParam,
             'products'         => $products,
-            'draft'            => $draft,
-            'publishedVersion' => (int) ($row->published_version ?? 0),
-            'publishedAt'      => $row && $row->published_at ? $row->published_at->format('M j, Y · g:i A') : null,
-            'versions'         => $versions,
+            'draft'            => $themeState['draft'],
+            'publishedVersion' => $themeState['published_version'],
+            'publishedAt'      => $themeState['published_at'],
+            'versions'         => $themeState['versions'],
             'mediaLibrary'     => $media,
-            'uiTheme'          => (string) ($vendor['ui_theme'] ?: 'editorial'),
+            'uiTheme'          => $activeThemeKey,
+            'themeSchema'      => $themeState['schema'],
+            'themeEtag'        => $themeState['etag'],
+            'themeVersion'     => $themeState['version'],
+            'availableThemes'  => $availableThemes,
         ]);
     }
 
     /**
-     * GET /admin/editor/state — JSON state for the editor.
+     * GET /admin/editor/state?theme=<key> — Per-theme JSON state for the editor.
      */
     public function state(Request $request)
     {
@@ -74,21 +81,26 @@ class StorefrontEditorController extends Controller
         }
 
         $products = Product::where('vendor_id', $vendorModel->id)->where('is_active', true)->orderByDesc('id')->get()->toArray();
-        $row      = StorefrontContent::where('vendor_id', $vendorModel->id)->first();
+        $themeKey = ThemeEditorSettingsService::normalizeThemeKey((string) $request->query('theme', ''), $vendorModel);
+        $state    = ThemeEditorSettingsService::getThemeState($vendorModel, $themeKey, $products);
 
         return response()->json([
             'ok'                => true,
-            'ui_theme'          => (string) ($vendorModel->ui_theme ?: 'editorial'),
-            'draft'             => StorefrontContentService::getDraft($vendorModel, $products),
-            'published_version' => (int) ($row->published_version ?? 0),
-            'published_at'      => $row && $row->published_at ? $row->published_at->format('M j, Y · g:i A') : null,
-            'versions'          => StorefrontContentService::listVersions($vendorModel),
+            'theme_key'         => $state['theme_key'],
+            'ui_theme'          => $state['theme_key'],
+            'schema'            => $state['schema'],
+            'draft'             => $state['draft'],
+            'version'           => $state['version'],
+            'etag'              => $state['etag'],
+            'published_version' => $state['published_version'],
+            'published_at'      => $state['published_at'],
+            'versions'          => $state['versions'],
             'media'             => StorefrontContentService::getMediaLibrary($vendorModel, $products),
-        ]);
+        ])->header('Cache-Control', 'no-store, no-cache, must-revalidate');
     }
 
     /**
-     * POST /admin/editor/draft — Save draft (manual or autosave).
+     * POST /admin/editor/draft — Save draft strictly scoped to (store_id, theme_key).
      */
     public function saveDraft(Request $request)
     {
@@ -100,23 +112,32 @@ class StorefrontEditorController extends Controller
             return response()->json(['ok' => false, 'error' => 'Unauthorized'], 401);
         }
 
-        $payload = $request->input('content');
+        $payload  = $request->input('content');
+        $themeKey = trim((string) ($request->input('theme_key') ?: $request->input('ui_theme') ?: ''));
+        $etag     = $request->input('etag');
         if (!is_array($payload)) {
             return response()->json(['ok' => false, 'error' => 'Invalid content payload.'], 422);
         }
 
         $products = Product::where('vendor_id', $vendorModel->id)->where('is_active', true)->orderByDesc('id')->get()->toArray();
-        $saved    = StorefrontContentService::saveDraft($vendorModel, $payload, $products);
+        $res      = ThemeEditorSettingsService::saveDraft(
+            $vendorModel,
+            $themeKey,
+            $payload,
+            $products,
+            is_string($etag) ? $etag : null,
+            (int) $vendorModel->id
+        );
 
-        return response()->json([
-            'ok'       => true,
-            'draft'    => $saved,
-            'saved_at' => now()->format('g:i:s A'),
-        ]);
+        if (empty($res['ok'])) {
+            return response()->json($res, (int) ($res['code'] ?? 422));
+        }
+
+        return response()->json($res)->header('Cache-Control', 'no-store');
     }
 
     /**
-     * POST /admin/editor/publish — Publish draft to live storefront & create version snapshot.
+     * POST /admin/editor/publish — Publish ONLY the selected theme and activate it in one transaction.
      */
     public function publish(Request $request)
     {
@@ -128,36 +149,37 @@ class StorefrontEditorController extends Controller
             return response()->json(['ok' => false, 'error' => 'Unauthorized'], 401);
         }
 
-        $payload = $request->input('content');
-        $uiTheme = $request->input('ui_theme');
-        $label   = $request->input('label');
+        $payload  = $request->input('content');
+        $themeKey = trim((string) ($request->input('theme_key') ?: $request->input('ui_theme') ?: ''));
+        $label    = $request->input('label');
 
         $products = Product::where('vendor_id', $vendorModel->id)->where('is_active', true)->orderByDesc('id')->get()->toArray();
-        $result   = StorefrontContentService::publish(
+        $result   = ThemeEditorSettingsService::publish(
             $vendorModel,
+            $themeKey,
             is_array($payload) ? $payload : null,
-            is_string($uiTheme) ? $uiTheme : null,
             is_string($label) ? $label : null,
-            $products
+            $products,
+            (int) $vendorModel->id
         );
 
-        if (is_string($uiTheme) && in_array($uiTheme, ['classic', 'editorial', 'boutique', 'harvest'], true) && $vendorModel->theme_id !== null) {
-            $vendorModel->theme_id = null;
-            $vendorModel->save();
+        if (empty($result['ok'])) {
+            return response()->json($result, (int) ($result['code'] ?? 422));
         }
 
         return response()->json([
             'ok'                => true,
-            'draft'             => $result['content'],
+            'theme_key'         => $result['theme_key'],
+            'ui_theme'          => $result['theme_key'],
+            'draft'             => $result['draft'],
             'published_version' => $result['published_version'],
-            'published_at'      => now()->format('M j, Y · g:i A'),
-            'ui_theme'          => $result['ui_theme'],
-            'versions'          => StorefrontContentService::listVersions($vendorModel),
-        ]);
+            'published_at'      => $result['published_at'],
+            'versions'          => $result['versions'],
+        ])->header('Cache-Control', 'no-store');
     }
 
     /**
-     * POST /admin/editor/discard — Discard draft changes and revert draft to published version.
+     * POST /admin/editor/discard — Discard draft changes ONLY for the selected theme.
      */
     public function discard(Request $request)
     {
@@ -169,14 +191,21 @@ class StorefrontEditorController extends Controller
             return response()->json(['ok' => false, 'error' => 'Unauthorized'], 401);
         }
 
+        $themeKey = trim((string) ($request->input('theme_key') ?: $request->input('ui_theme') ?: ''));
         $products = Product::where('vendor_id', $vendorModel->id)->where('is_active', true)->orderByDesc('id')->get()->toArray();
-        $draft    = StorefrontContentService::discardDraft($vendorModel, $products);
+        $state    = ThemeEditorSettingsService::discardDraft($vendorModel, $themeKey, $products);
 
-        return response()->json(['ok' => true, 'draft' => $draft]);
+        return response()->json([
+            'ok'        => true,
+            'theme_key' => $state['theme_key'],
+            'draft'     => $state['draft'],
+            'version'   => $state['version'],
+            'etag'      => $state['etag'],
+        ]);
     }
 
     /**
-     * POST /admin/editor/revert — Reset draft to factory defaults.
+     * POST /admin/editor/revert — Reset ONLY the selected theme to its defaults (shared content untouched).
      */
     public function revert(Request $request)
     {
@@ -188,14 +217,53 @@ class StorefrontEditorController extends Controller
             return response()->json(['ok' => false, 'error' => 'Unauthorized'], 401);
         }
 
+        $themeKey = trim((string) ($request->input('theme_key') ?: $request->input('ui_theme') ?: ''));
         $products = Product::where('vendor_id', $vendorModel->id)->where('is_active', true)->orderByDesc('id')->get()->toArray();
-        $draft    = StorefrontContentService::revertToDefault($vendorModel, $products);
+        $state    = ThemeEditorSettingsService::resetThemeToDefaults($vendorModel, $themeKey, $products, (int) $vendorModel->id);
 
-        return response()->json(['ok' => true, 'draft' => $draft]);
+        return response()->json([
+            'ok'        => true,
+            'theme_key' => $state['theme_key'],
+            'draft'     => $state['draft'],
+            'version'   => $state['version'],
+            'etag'      => $state['etag'],
+        ]);
     }
 
     /**
-     * POST /admin/editor/restore/{versionId} — Restore a previous published version into draft.
+     * POST /admin/editor/copy-theme — Copy compatible settings from another theme into the selected theme.
+     */
+    public function copyTheme(Request $request)
+    {
+        if ($request->attributes->get('is_admin_demo', false)) {
+            return response()->json(['ok' => false, 'error' => 'Demo mode is read-only.'], 403);
+        }
+        $vendorModel = $this->resolveActiveVendor($request, false);
+        if (!$vendorModel) {
+            return response()->json(['ok' => false, 'error' => 'Unauthorized'], 401);
+        }
+
+        $source = trim((string) $request->input('source_theme', ''));
+        $target = trim((string) ($request->input('target_theme') ?: $request->input('theme_key') ?: ''));
+        if ($source === '' || $target === '') {
+            return response()->json(['ok' => false, 'error' => 'Source and target themes are required.'], 422);
+        }
+
+        $products = Product::where('vendor_id', $vendorModel->id)->where('is_active', true)->orderByDesc('id')->get()->toArray();
+        $res      = ThemeEditorSettingsService::copyFromTheme($vendorModel, $source, $target, $products, (int) $vendorModel->id);
+
+        return response()->json([
+            'ok'          => true,
+            'copied_keys' => $res['copied_keys'],
+            'theme_key'   => $res['state']['theme_key'],
+            'draft'       => $res['state']['draft'],
+            'version'     => $res['state']['version'],
+            'etag'        => $res['state']['etag'],
+        ]);
+    }
+
+    /**
+     * POST /admin/editor/restore/{versionId} — Restore a per-theme history snapshot into that theme's draft.
      */
     public function restore(Request $request, int $versionId)
     {
@@ -207,18 +275,22 @@ class StorefrontEditorController extends Controller
             return response()->json(['ok' => false, 'error' => 'Unauthorized'], 401);
         }
 
+        $themeKey = trim((string) ($request->input('theme_key') ?: $request->input('ui_theme') ?: ''));
         $products = Product::where('vendor_id', $vendorModel->id)->where('is_active', true)->orderByDesc('id')->get()->toArray();
-        $restored = StorefrontContentService::restoreVersion($vendorModel, $versionId, $products);
+        $restored = ThemeEditorSettingsService::restoreHistory($vendorModel, $themeKey, $versionId, $products, (int) $vendorModel->id);
 
         if (!$restored) {
-            return response()->json(['ok' => false, 'error' => 'Version not found for this store.'], 404);
+            return response()->json(['ok' => false, 'error' => 'Version not found for this store and theme.'], 404);
         }
 
         return response()->json([
             'ok'             => true,
-            'draft'          => $restored['content'],
+            'theme_key'      => $restored['state']['theme_key'],
+            'ui_theme'       => $restored['state']['theme_key'],
+            'draft'          => $restored['state']['draft'],
+            'version'        => $restored['state']['version'],
+            'etag'           => $restored['state']['etag'],
             'version_number' => $restored['version_number'],
-            'ui_theme'       => $restored['ui_theme'],
         ]);
     }
 
@@ -335,14 +407,26 @@ class StorefrontEditorController extends Controller
             $rawContent = is_array($decoded) ? $decoded : null;
         }
 
+        $themeKey = ThemeEditorSettingsService::normalizeThemeKey(
+            (string) ($request->input('theme_key') ?: $request->input('ui_theme') ?: ''),
+            $vendorModel
+        );
+
         $sfContent = is_array($rawContent)
             ? StorefrontContentService::validateAndSanitize($rawContent, $defaults)
-            : StorefrontContentService::getDraft($vendorModel, $products);
+            : ThemeEditorSettingsService::getThemeState($vendorModel, $themeKey, $products)['draft'];
 
-        $uiTheme = (string) $request->input('ui_theme', $vendor['ui_theme'] ?: 'editorial');
-        if (!in_array($uiTheme, ['classic', 'editorial', 'boutique', 'harvest'], true)) {
-            $uiTheme = 'editorial';
+        // If previewing a dynamic uploaded zip theme (e.g. ivory-studio, midnight-luxe)
+        $schema = ThemeEditorSettingsService::getThemeSchema($themeKey);
+        if (($schema['kind'] ?? 'builtin') === 'package' && !empty($schema['theme_id'])) {
+            $themeRow = Theme::find((int) $schema['theme_id']);
+            if ($themeRow) {
+                $ctx = ThemeController::buildVendorContext($vendorModel, $themeRow);
+                return response(ThemeRuntimeService::render($themeRow, 'home', $ctx));
+            }
         }
+
+        $uiTheme = in_array($themeKey, ['classic', 'editorial', 'boutique', 'harvest'], true) ? $themeKey : 'editorial';
         $vendor['ui_theme'] = $uiTheme;
 
         $vendorReviews = VendorReview::where('vendor_id', $vendorModel->id)->orderByDesc('id')->get()->toArray();
@@ -411,7 +495,7 @@ class StorefrontEditorController extends Controller
             'sfContent'          => $sfContent,
             'isEditorPreview'    => true,
             'isDemoPreview'      => false,
-            'subdomainDisplay'   => ($vendor['subdomain'] ?? '') . '.kartiora.com',
+            'subdomainDisplay'   => ($vendor['subdomain'] ?? '') . '.com',
             'logoUrl'            => !empty($sfContent['header']['logo']) ? $sfContent['header']['logo'] : assetUrl($vendor['logo_path'] ?? ''),
             'bannerUrl'          => !empty($sfContent['hero']['slides'][0]['image']) ? $sfContent['hero']['slides'][0]['image'] : assetUrl($vendor['banner_path'] ?? ''),
             'joinedYear'         => !empty($vendor['created_at']) ? date('Y', strtotime($vendor['created_at'])) : date('Y'),
