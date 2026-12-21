@@ -88,8 +88,8 @@
 @include('partials.subscription-renewal-alert', [
     'subDaysLeft'   => $__rnDaysLeft,
     'subExpiresAt'  => $__rnExpRaw ? \Carbon\Carbon::parse($__rnExpRaw)->format('M j, Y') : null,
-    'subPlanLabel'  => 'Reseller Partner Subscription',
-    'subRenewUrl'   => '/reseller/payment-gateway?recharge=1',
+    'subPlanLabel'  => 'Channel Partner Partner Subscription',
+    'subRenewUrl'   => '/channel partner/payment-gateway?recharge=1',
     'subStorageKey' => 'krt_renewal_reseller_' . ($me->id ?? 0),
 ])
 @if(session('superadmin_auth') && session('superadmin_impersonating_reseller_id'))
@@ -100,7 +100,7 @@
             <strong>Super Admin View:</strong> Viewing <strong>{{ $me->name }}</strong> ({{ $myTier?->name ?? 'Reseller' }} · {{ $me->reseller_code }})
         </div>
         <div class="d-flex gap-2">
-            <a href="/reseller/overview" class="btn btn-sm btn-outline-light rounded-pill py-0 px-3">Full Reseller Console</a>
+            <a href="/reseller/overview" class="btn btn-sm btn-outline-light rounded-pill py-0 px-3">Full Channel Partner Console</a>
             <a href="/superadmin/hierarchy/stop-impersonate" class="btn btn-sm btn-warning text-dark fw-bold rounded-pill py-0 px-3">← Back to Super Admin Hierarchy</a>
         </div>
     </div>
@@ -209,7 +209,7 @@
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                 <div>
                     <h2 class="h6 fw-bold mb-0"><i class="bi bi-link-45deg me-1 text-primary"></i>Your Permanent {{ $permanentInvite['tier_name'] }} Invite Link</h2>
-                    <div class="text-muted small">Share this link — it redirects to Kartiora Reseller Signup with your invite code auto-filled and locked.</div>
+                    <div class="text-muted small">Share this link — it redirects to Kartiora Channel Partner Signup with your invite code auto-filled and locked.</div>
                 </div>
                 <span class="badge rounded-pill bg-primary bg-opacity-10 text-primary px-3 py-2 fw-semibold">Used {{ $permanentInvite['uses'] }} times · Never expires</span>
             </div>
@@ -337,7 +337,7 @@
                             <td><span class="badge bg-{{ $d->status === 'active' ? 'success' : ($d->status === 'pending' ? 'warning text-dark' : 'danger') }}">{{ $d->status }}</span></td>
                         </tr>
                     @empty
-                        <tr><td colspan="4" class="text-muted text-center py-3">No downline resellers yet.</td></tr>
+                        <tr><td colspan="4" class="text-muted text-center py-3">No downline channel partners yet.</td></tr>
                     @endforelse
                 </tbody>
             </table>

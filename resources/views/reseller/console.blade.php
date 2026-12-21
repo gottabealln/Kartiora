@@ -6,7 +6,7 @@
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <link rel="icon" id="resellerFaviconLink" type="image/png" href="/favicon.png">
     <meta name="csrf-token" content="<?= csrf_token() ?>">
-    <title><?= h($reseller['business_name']) ?> — Reseller Console</title>
+    <title><?= h($reseller['business_name']) ?> — Channel Partner Console</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
@@ -51,16 +51,16 @@
     @include('partials.subscription-renewal-alert', [
         'subDaysLeft'   => $__rDaysLeft,
         'subExpiresAt'  => $__rExpRaw ? \Carbon\Carbon::parse($__rExpRaw)->format('M j, Y') : null,
-        'subPlanLabel'  => 'Reseller Partner Subscription',
-        'subRenewUrl'   => '/reseller/payment-gateway?recharge=1',
-        'subStorageKey' => 'krt_renewal_reseller_' . ($reseller['id'] ?? 0),
+        'subPlanLabel'  => 'Channel Partner Partner Subscription',
+        'subRenewUrl'   => '/channel partner/payment-gateway?recharge=1',
+        'subStorageKey' => 'krt_renewal_reseller_' . ($channel partner['id'] ?? 0),
     ])
     <?php if (!empty($isImpersonatingReseller)): ?>
         <div class="py-2 px-3" style="background:var(--sa-ink);color:#fff;position:relative;z-index:1060;">
             <div class="container-xl d-flex flex-wrap align-items-center justify-content-between gap-2 small">
                 <div>
                     <span class="badge rounded-pill me-2" style="background:var(--sa-accent);color:#fff;">Super Admin Support Mode</span>
-                    Impersonating Reseller: <strong><?= h($reseller['business_name']) ?></strong> (<?= h($reseller['reseller_code']) ?>)
+                    Impersonating Channel Partner: <strong><?= h($reseller['business_name']) ?></strong> (<?= h($reseller['reseller_code']) ?>)
                 </div>
                 <a href="/superadmin/resellers?exit_impersonate_reseller=1" class="btn btn-sm btn-light rounded-pill px-3 fw-semibold">
                     <i class="bi bi-arrow-left me-1"></i>Back to Super Admin
@@ -78,7 +78,7 @@
             <a href="/reseller/overview" class="sa-brand text-decoration-none flex-grow-1" style="min-width:0;overflow:hidden;">
                 <img src="/assets/images/kartiora-logo.png" alt="Kartiora" style="height:24px;width:auto;display:block;flex-shrink:0;">
             </a>
-            <span class="sa-role-badge flex-shrink-0" style="font-size:0.65rem;padding:0.2rem 0.5rem;">Reseller</span>
+            <span class="sa-role-badge flex-shrink-0" style="font-size:0.65rem;padding:0.2rem 0.5rem;">Channel Partner</span>
             <button type="button" class="btn btn-sm btn-light border d-lg-none flex-shrink-0" id="closeSidebarBtn" aria-label="Close Menu">
                 <i class="bi bi-x-lg"></i>
             </button>
@@ -261,7 +261,7 @@
                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                             <div>
                                 <div class="fw-bold small"><i class="bi bi-link-45deg me-1 text-primary"></i>Your Permanent <?= h($permInviteOverview['tier_name']) ?> Invite Link</div>
-                                <div class="text-muted" style="font-size:0.74rem;">Auto-fills and locks your invite code on the Kartiora Reseller Signup page.</div>
+                                <div class="text-muted" style="font-size:0.74rem;">Auto-fills and locks your invite code on the Kartiora Channel Partner Signup page.</div>
                             </div>
                             <span class="badge rounded-pill bg-light text-primary border px-2 py-1" style="font-size:0.72rem;">Used <?= (int) $permInviteOverview['uses'] ?> times · Permanent</span>
                         </div>
@@ -414,7 +414,7 @@
                     <div class="sa-page-head">
                         <div>
                             <h1 class="sa-page-title">Enroll New Customer</h1>
-                            <p class="sa-page-sub">Launch a new eCommerce store under your brand. Plan activation is auto-deducted from your reseller wallet.</p>
+                            <p class="sa-page-sub">Launch a new eCommerce store under your brand. Plan activation is auto-deducted from your channel partner wallet.</p>
                         </div>
                         <a href="/reseller/customers" class="sa-btn-ghost"><i class="bi bi-arrow-left"></i> Back to My Customers</a>
                     </div>
@@ -1117,7 +1117,7 @@
                                                 <button type="button" class="btn btn-sm btn-outline-danger rounded-3 flex-shrink-0" id="rsRemoveFaviconBtn" title="Reset to Default Favicon"><i class="bi bi-trash"></i></button>
                                             <?php endif; ?>
                                         </div>
-                                        <div class="text-muted mt-1" style="font-size:0.74rem;">Shown on your Reseller Console, Partner Portal, and Client Support pages.</div>
+                                        <div class="text-muted mt-1" style="font-size:0.74rem;">Shown on your Channel Partner Console, Partner Portal, and Client Support pages.</div>
                                     </div>
                                 </div>
                             </div>
@@ -1343,7 +1343,7 @@ function extractColorsFromLogo(imgEl) {
                     <div class="sa-page-head">
                         <div>
                             <h1 class="sa-page-title">Marketing Tools &amp; Referrals</h1>
-                            <p class="sa-page-sub">Ready-to-share promotional templates and your Sub-Reseller referral link.</p>
+                            <p class="sa-page-sub">Ready-to-share promotional templates and your Sub-Channel Partner referral link.</p>
                         </div>
                     </div>
                     <div class="row g-3">
@@ -1356,8 +1356,8 @@ function extractColorsFromLogo(imgEl) {
                         </div>
                         <div class="col-md-6">
                             <div class="sa-card p-4 h-100">
-                                <h2 class="h6 fw-bold mb-2"><i class="bi bi-link-45deg text-primary me-1"></i>Your Sub-Reseller Referral Link</h2>
-                                <p class="small text-muted">Share your referral code <code><?= h($reseller['reseller_code']) ?></code> to onboard Sub-Resellers under your network.</p>
+                                <h2 class="h6 fw-bold mb-2"><i class="bi bi-link-45deg text-primary me-1"></i>Your Sub-Channel Partner Referral Link</h2>
+                                <p class="small text-muted">Share your referral code <code><?= h($reseller['reseller_code']) ?></code> to onboard Sub-Channel Partners under your network.</p>
                                 <input type="text" class="form-control form-control-sm rounded-3 mb-2 font-monospace" readonly id="refLinkBox" value="reseller/login.php?mode=register&ref=<?= h($reseller['reseller_code']) ?>">
                                 <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="navigator.clipboard?.writeText(window.location.origin + '/' + document.getElementById('refLinkBox').value);this.textContent='Copied!';">Copy Referral Link</button>
                             </div>
@@ -1374,7 +1374,7 @@ function extractColorsFromLogo(imgEl) {
                     <div class="row g-4">
                         <div class="col-lg-5">
                             <div class="sa-card p-4">
-                                <h2 class="h6 fw-bold mb-3">Add Reseller Staff Account</h2>
+                                <h2 class="h6 fw-bold mb-3">Add Channel Partner Staff Account</h2>
                                 <form method="POST" action="/reseller/staff">
                                     <input type="hidden" name="_token" value="<?= csrf_token() ?>">
                                     <input type="hidden" name="action" value="add_staff">

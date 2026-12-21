@@ -72,7 +72,7 @@
                     <a href="/accounting/resellers" class="small fw-semibold text-decoration-none" style="color:#003B95;">+ New Payout</a>
                 @endif
             </div>
-            <div class="small text-muted mb-2">Total Unpaid Reseller Commissions: <strong class="text-dark">₹{{ number_format($payablesTotalPaise / 100, 2) }}</strong></div>
+            <div class="small text-muted mb-2">Total Unpaid Channel Partner Commissions: <strong class="text-dark">₹{{ number_format($payablesTotalPaise / 100, 2) }}</strong></div>
             <div class="progress rounded-pill mb-3" style="height:10px;background:#E2E8F0;">
                 <div class="progress-bar" style="width:{{ $payablesTotalPaise > 0 ? $payCurrPct : 100 }}%;background:#0F766E;"></div>
                 @if($payablesOverduePaise > 0)

@@ -18,7 +18,7 @@
     <div class="col-6 col-md-3"><div class="acc-card p-3"><div class="small text-muted">GST Taxable Value</div><div class="h5 fw-bold mb-0">₹{{ number_format($gstSummary['taxable_paise']/100, 2) }}</div></div></div>
     <div class="col-6 col-md-3"><div class="acc-card p-3"><div class="small text-muted">CGST + SGST</div><div class="h5 fw-bold text-primary mb-0">₹{{ number_format(($gstSummary['cgst_paise'] + $gstSummary['sgst_paise'])/100, 2) }}</div></div></div>
     <div class="col-6 col-md-3"><div class="acc-card p-3"><div class="small text-muted">IGST</div><div class="h5 fw-bold text-info mb-0">₹{{ number_format($gstSummary['igst_paise']/100, 2) }}</div></div></div>
-    <div class="col-6 col-md-3"><div class="acc-card p-3"><div class="small text-muted">TDS Deducted (Resellers)</div><div class="h5 fw-bold text-danger mb-0">₹{{ number_format($tdsSummaryPaise/100, 2) }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="acc-card p-3"><div class="small text-muted">TDS Deducted (Channel Partners)</div><div class="h5 fw-bold text-danger mb-0">₹{{ number_format($tdsSummaryPaise/100, 2) }}</div></div></div>
 </div>
 
 <!-- Trial Balance -->

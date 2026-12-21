@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="/favicon.png">
-    <title>Join Kartiora Reseller Network</title>
+    <title>Join Kartiora Channel Partner Network</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
@@ -20,8 +20,8 @@
         <img src="/assets/images/kartiora-logo.png" alt="Kartiora" style="height:32px;">
     </div>
     <div class="join-card p-4 p-md-5">
-        <h1 class="h4 fw-bold mb-1">Reseller Sign Up</h1>
-        <p class="small text-muted mb-3">Enter your invite code to join the Kartiora reseller network. Your tier is assigned automatically from your invite code.</p>
+        <h1 class="h4 fw-bold mb-1">Channel Partner Sign Up</h1>
+        <p class="small text-muted mb-3">Enter your invite code to join the Kartiora channel partner network. Your tier is assigned automatically from your invite code.</p>
 
         @if(!empty($error))
             <div class="alert alert-danger py-2 px-3 small rounded-3">{{ $error }}</div>
@@ -58,7 +58,7 @@
                 <input type="password" id="rPass" name="password" class="form-control rounded-3" required minlength="6">
             </div>
             <button type="submit" class="btn btn-primary w-100 rounded-pill py-2 fw-bold" style="background:#003B95;border:0;">
-                Create Reseller Account
+                Create Channel Partner Account
             </button>
         </form>
         <div class="text-center small text-muted mt-3">

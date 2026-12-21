@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    @php $resellerFavicon = !empty($reseller['favicon_path']) ? assetUrl($reseller['favicon_path'], '/') : null; @endphp
+    @php $resellerFavicon = !empty($channel partner['favicon_path']) ? assetUrl($channel partner['favicon_path'], '/') : null; @endphp
     @if ($resellerFavicon)
     <link rel="icon" href="{{ $resellerFavicon }}">
     @else
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <link rel="icon" type="image/png" href="/favicon.png">
     @endif
-    <title>{{ $reseller['business_name'] }} — Reseller Console</title>
+    <title>{{ $reseller['business_name'] }} — Channel Partner Console</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -55,7 +55,7 @@
             <div class="container-xl d-flex flex-wrap align-items-center justify-content-between gap-2 small">
                 <div>
                     <span class="badge rounded-pill me-2" style="background:var(--sa-accent);color:#fff;">Super Admin Support Mode</span>
-                    Impersonating Reseller: <strong>{{ $reseller['business_name'] }}</strong> ({{ $reseller['reseller_code'] }})
+                    Impersonating Channel Partner: <strong>{{ $reseller['business_name'] }}</strong> ({{ $reseller['reseller_code'] }})
                 </div>
                 <a href="/superadmin/resellers?exit_impersonate_reseller=1" class="btn btn-sm btn-light rounded-pill px-3 fw-semibold">
                     <i class="bi bi-arrow-left me-1"></i>Back to Super Admin
@@ -83,7 +83,7 @@
                     <span class="fw-bold text-truncate" style="color:var(--sa-ink);font-size:0.88rem;min-width:0;">{{ $reseller['business_name'] }}</span>
                 @endif
             </a>
-            <span class="sa-role-badge flex-shrink-0" style="font-size:0.65rem;padding:0.2rem 0.5rem;">Reseller</span>
+            <span class="sa-role-badge flex-shrink-0" style="font-size:0.65rem;padding:0.2rem 0.5rem;">Channel Partner</span>
             <button type="button" class="btn btn-sm btn-light border d-lg-none flex-shrink-0" id="closeSidebarBtn" aria-label="Close Menu">
                 <i class="bi bi-x-lg"></i>
             </button>

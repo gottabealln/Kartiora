@@ -128,7 +128,7 @@
                 <i class="bi bi-chevron-down small text-muted"></i>
             </button>
             <div class="collapse show zb-subnav" id="zbPurchNav">
-                <a href="/accounting/resellers" class="zb-sublink {{ ($activeNav ?? '') === 'resellers' ? 'active' : '' }}"><i class="bi bi-diagram-3"></i> Vendors (Resellers)</a>
+                <a href="/accounting/resellers" class="zb-sublink {{ ($activeNav ?? '') === 'resellers' ? 'active' : '' }}"><i class="bi bi-diagram-3"></i> Vendors (Channel Partners)</a>
                 <a href="/accounting/resellers#payouts" class="zb-sublink"><i class="bi bi-bank"></i> Payout Batches</a>
                 <a href="/accounting/expenses" class="zb-sublink {{ ($activeNav ?? '') === 'expenses' ? 'active' : '' }}"><i class="bi bi-cash-stack"></i> Expenses</a>
                 <a href="/accounting/resellers#adjustments" class="zb-sublink"><i class="bi bi-sliders"></i> Adjustments</a>

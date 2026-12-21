@@ -85,7 +85,7 @@
                     <input type="hidden" name="_token" value="<?= csrf_token() ?>">
                     <input type="hidden" name="code" value="<?= h($code) ?>">
                     <input type="hidden" name="email" value="<?= h($email) ?>">
-                    <input type="text" name="message" class="form-control rounded-pill px-3" required placeholder="Write a message to <?= h($reseller['business_name']) ?>...">
+                    <input type="text" name="message" class="form-control rounded-pill px-3" required placeholder="Write a message to <?= h($channel partner['business_name']) ?>...">
                     <button type="submit" class="btn btn-cs-primary px-4 flex-shrink-0">
                         <i class="bi bi-send-fill me-1"></i>Send
                     </button>

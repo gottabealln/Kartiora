@@ -45,7 +45,7 @@
                         Sell Smart Stores<br>Under Your<br><span class="hero-title-accent">Own Brand.</span>
                     </h1>
                     <p class="hero-subtitle mb-4">
-                        Join the Kartiora Reseller Network for free. Set your own customer-facing prices, keep {{ (float)(100 - $sharePct) }}% of base plans plus 100% of your markup, and manage all clients from your isolated partner dashboard.
+                        Join the Kartiora Channel Partner Network for free. Set your own customer-facing prices, keep {{ (float)(100 - $sharePct) }}% of base plans plus 100% of your markup, and manage all clients from your isolated partner dashboard.
                     </p>
                     <div class="hero-cta-row">
                         <a href="#reseller-plans" class="btn btn-smartb-navy px-4 py-2">
@@ -86,8 +86,8 @@
                             <input type="hidden" name="action" value="login">
 
                             <div class="mb-3">
-                                <label class="form-label small fw-semibold">Reseller or Staff Email</label>
-                                <input type="email" name="email" id="rsLoginEmail" class="form-control" required placeholder="reseller@youragency.in">
+                                <label class="form-label small fw-semibold">Channel Partner or Staff Email</label>
+                                <input type="email" name="email" id="rsLoginEmail" class="form-control" required placeholder="channel partner@youragency.in">
                             </div>
 
                             <div class="mb-3">
@@ -101,7 +101,7 @@
                             </div>
 
                             <div class="demo-chip mb-3 d-flex justify-content-between align-items-center" id="fillDemoReseller" title="Click to autofill demo partner credentials">
-                                <span><i class="bi bi-person-check-fill me-1" style="color:var(--smartb-orange);"></i><strong>Demo:</strong> reseller@apexdigital.in / reseller123</span>
+                                <span><i class="bi bi-person-check-fill me-1" style="color:var(--smartb-orange);"></i><strong>Demo:</strong> channel partner@apexdigital.in / reseller123</span>
                                 <span class="badge rounded-pill bg-white text-dark border">Fill</span>
                             </div>
 
@@ -196,7 +196,7 @@
                                 <select name="wallet_pack" id="rsWalletPackSelect" class="form-control form-select">
                                     <option value="1000" {{ $selPack === 1000 ? 'selected' : '' }}>₹1,000 Starter Wallet — Instant Activation via UPI / Card</option>
                                     <option value="2500" {{ $selPack === 2500 ? 'selected' : '' }}>₹2,500 Growth Agency Pack — Instant Activation (Recommended)</option>
-                                    <option value="5000" {{ $selPack === 5000 ? 'selected' : '' }}>₹5,000 Master Reseller Pack — Instant Activation</option>
+                                    <option value="5000" {{ $selPack === 5000 ? 'selected' : '' }}>₹5,000 Master Channel Partner Pack — Instant Activation</option>
                                     <option value="0" {{ $selPack === 0 ? 'selected' : '' }}>₹0 Free Application Only (Requires Super Admin Approval)</option>
                                 </select>
                             </div>
@@ -237,7 +237,7 @@
             <!-- Scroll Down Cue -->
             <div class="text-center mt-4 pt-2">
                 <a href="#reseller-plans" class="scroll-cue">
-                    <span>Explore reseller plans &amp; earnings</span>
+                    <span>Explore channel partner plans &amp; earnings</span>
                     <i class="bi bi-arrow-down"></i>
                 </a>
             </div>
@@ -251,7 +251,7 @@
     <section id="reseller-plans" class="landing-light-section py-5">
         <div class="container py-4" style="max-width: 1140px;">
             <div class="text-center mb-5">
-                <div class="section-eyebrow-light mb-2">RESELLER PRICING &amp; EARNINGS MODEL</div>
+                <div class="section-eyebrow-light mb-2">CHANNEL PARTNER PRICING &amp; EARNINGS MODEL</div>
                 <h2 class="section-heading mb-2">Keep {{ (float)(100 - $sharePct) }}% of base plans + 100% of your markup</h2>
                 <p class="text-muted mx-auto" style="max-width: 620px;">
                     0% sales commission on customer stores · 2 Months Free on Annual plans · Just ₹14 for 14-Day Trials.
@@ -341,7 +341,7 @@
             <div class="d-flex align-items-center gap-2">
                 <img src="/assets/images/kartiora-logo.png" alt="Kartiora" style="height:22px;width:auto;vertical-align:middle;">
                 <span class="opacity-50">•</span>
-                <span>Multi-Tenant Reseller Partner Network</span>
+                <span>Multi-Tenant Channel Partner Partner Network</span>
             </div>
             <div class="d-flex gap-3 flex-wrap">
                 <a href="/login" class="text-decoration-none text-muted">Seller Portal</a>

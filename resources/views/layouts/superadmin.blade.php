@@ -46,9 +46,9 @@
                 <span class="sa-nav-left"><i class="bi bi-person-plus-fill"></i> Onboard Seller</span>
             </a>
 
-            <div class="sa-nav-section-label mt-2">Reseller Network</div>
+            <div class="sa-nav-section-label mt-2">Channel Partner Network</div>
             <a href="/superadmin/resellers" class="sa-nav-link {{ $section === 'resellers' ? 'active' : '' }}">
-                <span class="sa-nav-left"><i class="bi bi-diagram-3-fill"></i> Resellers &amp; Hierarchy</span>
+                <span class="sa-nav-left"><i class="bi bi-diagram-3-fill"></i> Channel Partners &amp; Hierarchy</span>
                 <span class="sa-nav-badge">{{ $resellerCountSA }}</span>
             </a>
             <a href="/superadmin/wallets" class="sa-nav-link {{ $section === 'wallets' ? 'active' : '' }}">
@@ -80,7 +80,7 @@
                 <span class="sa-nav-left"><i class="bi bi-box-arrow-up-right"></i> Public Pricing Page</span>
             </a>
             <a href="/reseller/login" target="_blank" class="sa-nav-link">
-                <span class="sa-nav-left"><i class="bi bi-diagram-3"></i> Reseller Portal</span>
+                <span class="sa-nav-left"><i class="bi bi-diagram-3"></i> Channel Partner Portal</span>
             </a>
             <a href="/login" target="_blank" class="sa-nav-link">
                 <span class="sa-nav-left"><i class="bi bi-person-badge"></i> Seller Portal</span>

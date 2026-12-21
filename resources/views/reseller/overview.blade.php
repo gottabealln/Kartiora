@@ -3,8 +3,8 @@
 @section('content')
     <div class="sa-page-head">
         <div>
-            <h1 class="sa-page-title">Reseller Overview &amp; Earnings</h1>
-            <p class="sa-page-sub">Isolated partner console for <strong>{{ $reseller['business_name'] }}</strong> · {{ ucfirst(str_replace('_', ' ', $reseller['level_type'])) }} Reseller · Split: {{ (float)(100 - $sharePct) }}% base + 100% markup.</p>
+            <h1 class="sa-page-title">Channel Partner Overview &amp; Earnings</h1>
+            <p class="sa-page-sub">Isolated partner console for <strong>{{ $reseller['business_name'] }}</strong> · {{ ucfirst(str_replace('_', ' ', $reseller['level_type'])) }} Channel Partner · Split: {{ (float)(100 - $sharePct) }}% base + 100% markup.</p>
         </div>
         <div class="d-flex flex-wrap gap-2">
             <a href="/reseller/brand" class="sa-btn-ghost"><i class="bi bi-palette-fill"></i> Logo &amp; Colors</a>

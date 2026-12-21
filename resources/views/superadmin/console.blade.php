@@ -41,7 +41,7 @@
             </a>
             <a href="/superadmin/reseller-overview" role="tab" aria-selected="<?= $workspace === 'resellers' ? 'true' : 'false' ?>"
                class="sa-workspace-opt <?= $workspace === 'resellers' ? 'active' : '' ?>">
-                <i class="bi bi-diagram-3-fill"></i> Resellers
+                <i class="bi bi-diagram-3-fill"></i> Channel Partners
                 <?php if (($rsUnreadMsgs + $rsPendingCount) > 0 && $workspace !== 'resellers'): ?><span class="sa-workspace-dot"></span><?php endif; ?>
             </a>
         </div>
@@ -49,16 +49,16 @@
         <nav class="sa-sidebar-nav">
         <?php if ($workspace === 'resellers'): ?>
             <!-- ================= RESELLER WORKSPACE NAV ================= -->
-            <div class="sa-nav-section-label">Reseller Network</div>
+            <div class="sa-nav-section-label">Channel Partner Network</div>
             <a href="/superadmin/reseller-overview" class="sa-nav-link <?= $section === 'reseller-overview' ? 'active' : '' ?>">
-                <span class="sa-nav-left"><i class="bi bi-grid-1x2-fill"></i> Reseller Overview</span>
+                <span class="sa-nav-left"><i class="bi bi-grid-1x2-fill"></i> Channel Partner Overview</span>
             </a>
             <a href="/superadmin/hierarchy" class="sa-nav-link">
                 <span class="sa-nav-left"><i class="bi bi-diagram-3"></i> Hierarchy Tree &amp; Tiers</span>
                 <span class="sa-nav-badge">Tree</span>
             </a>
             <a href="/superadmin/resellers" class="sa-nav-link <?= $section === 'resellers' ? 'active' : '' ?>">
-                <span class="sa-nav-left"><i class="bi bi-diagram-3-fill"></i> Resellers &amp; Hierarchy</span>
+                <span class="sa-nav-left"><i class="bi bi-diagram-3-fill"></i> Channel Partners &amp; Hierarchy</span>
                 <?php if ($rsPendingCount > 0): ?>
                     <span class="sa-nav-badge is-alert" title="Pending approval"><?= $rsPendingCount ?></span>
                 <?php else: ?>
@@ -83,7 +83,7 @@
 
             <div class="sa-nav-section-label mt-2">Operations</div>
             <a href="/superadmin/reseller-messages" class="sa-nav-link <?= $section === 'reseller-messages' ? 'active' : '' ?>">
-                <span class="sa-nav-left"><i class="bi bi-chat-left-text-fill"></i> Reseller Support</span>
+                <span class="sa-nav-left"><i class="bi bi-chat-left-text-fill"></i> Channel Partner Support</span>
                 <?php if ($rsUnreadMsgs > 0): ?>
                     <span class="sa-nav-badge is-alert"><?= $rsUnreadMsgs ?></span>
                 <?php endif; ?>
@@ -91,10 +91,10 @@
 
             <div class="sa-nav-section-label mt-3">Quick Links</div>
             <a href="/reseller/login" target="_blank" class="sa-nav-link">
-                <span class="sa-nav-left"><i class="bi bi-box-arrow-up-right"></i> Reseller Login Page</span>
+                <span class="sa-nav-left"><i class="bi bi-box-arrow-up-right"></i> Channel Partner Login Page</span>
             </a>
             <a href="/reseller/login?mode=register" target="_blank" class="sa-nav-link">
-                <span class="sa-nav-left"><i class="bi bi-person-plus"></i> Reseller Sign-up Page</span>
+                <span class="sa-nav-left"><i class="bi bi-person-plus"></i> Channel Partner Sign-up Page</span>
             </a>
         <?php else: ?>
             <!-- ================= SELLER WORKSPACE NAV ================= -->
@@ -141,7 +141,7 @@
                 <span class="sa-nav-left"><i class="bi bi-box-arrow-up-right"></i> Public Pricing Page</span>
             </a>
             <a href="/reseller/login" target="_blank" class="sa-nav-link">
-                <span class="sa-nav-left"><i class="bi bi-diagram-3"></i> Reseller Portal</span>
+                <span class="sa-nav-left"><i class="bi bi-diagram-3"></i> Channel Partner Portal</span>
             </a>
             <a href="/login" target="_blank" class="sa-nav-link">
                 <span class="sa-nav-left"><i class="bi bi-person-badge"></i> Seller Portal</span>
@@ -174,7 +174,7 @@
             </div>
             <div class="sa-mobile-ws-pill" role="tablist" aria-label="Switch workspace">
                 <a href="/superadmin/overview" class="<?= $workspace === 'sellers' ? 'active' : '' ?>">Sellers</a>
-                <a href="/superadmin/reseller-overview" class="<?= $workspace === 'resellers' ? 'active' : '' ?>">Resellers</a>
+                <a href="/superadmin/reseller-overview" class="<?= $workspace === 'resellers' ? 'active' : '' ?>">Channel Partners</a>
             </div>
         </div>
 
@@ -717,12 +717,12 @@
                 ?>
                     <div class="sa-page-head">
                         <div>
-                            <h1 class="sa-page-title">Reseller Network Overview</h1>
-                            <p class="sa-page-sub">Live performance, client subscriptions, wallet pool, and partner support across all resellers.</p>
+                            <h1 class="sa-page-title">Channel Partner Network Overview</h1>
+                            <p class="sa-page-sub">Live performance, client subscriptions, wallet pool, and partner support across all channel partners.</p>
                         </div>
                         <div class="d-flex align-items-center gap-2 flex-wrap">
                             <a href="/superadmin/resellers" class="sa-btn-primary">
-                                <i class="bi bi-diagram-3-fill"></i> Manage Resellers
+                                <i class="bi bi-diagram-3-fill"></i> Manage Channel Partners
                             </a>
                             <a href="/superadmin/wallets" class="sa-btn-ghost">
                                 <i class="bi bi-cash-coin"></i> Wallets &amp; Rules
@@ -735,7 +735,7 @@
                         <div class="col-6 col-xl-3">
                             <div class="sa-kpi-card">
                                 <div class="sa-kpi-top">
-                                    <span class="sa-kpi-label">Reseller Partners</span>
+                                    <span class="sa-kpi-label">Channel Partner Partners</span>
                                     <span class="sa-kpi-icon" style="background: #EBF2FF; color: #003B95;"><i class="bi bi-diagram-3-fill"></i></span>
                                 </div>
                                 <div class="sa-kpi-value"><?= count($saResellers) ?></div>
@@ -776,12 +776,12 @@
                         <div class="col-6 col-xl-3">
                             <div class="sa-kpi-card">
                                 <div class="sa-kpi-top">
-                                    <span class="sa-kpi-label">Reseller Support Inbox</span>
+                                    <span class="sa-kpi-label">Channel Partner Support Inbox</span>
                                     <span class="sa-kpi-icon" style="background: #FEF2F2; color: #DC2626;"><i class="bi bi-chat-dots-fill"></i></span>
                                 </div>
                                 <div class="sa-kpi-value"><?= $rsUnreadMsgs ?></div>
                                 <div class="sa-kpi-meta">
-                                    <a href="/superadmin/reseller-messages" class="text-decoration-none fw-semibold">Open Reseller Inbox →</a>
+                                    <a href="/superadmin/reseller-messages" class="text-decoration-none fw-semibold">Open Channel Partner Inbox →</a>
                                 </div>
                             </div>
                         </div>
@@ -858,16 +858,16 @@
                         <div class="col-12">
                             <div class="sa-card overflow-hidden">
                                 <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
-                                    <span class="fw-bold small"><i class="bi bi-people-fill text-primary me-1"></i>Newest Reseller Client Subscriptions</span>
+                                    <span class="fw-bold small"><i class="bi bi-people-fill text-primary me-1"></i>Newest Channel Partner Client Subscriptions</span>
                                     <a href="/superadmin/subscriptions" class="small fw-semibold text-decoration-none">Manage Subscriptions →</a>
                                 </div>
                                 <?php if (empty($rsRecentSubs)): ?>
-                                    <div class="p-4 text-center text-muted small">No reseller clients enrolled yet.</div>
+                                    <div class="p-4 text-center text-muted small">No channel partner clients enrolled yet.</div>
                                 <?php else: ?>
                                     <div class="table-responsive">
                                         <table class="table table-hover align-middle mb-0 small">
                                             <thead style="background:#F8FAFC;font-size:0.72rem;text-transform:uppercase;color:#64748B;">
-                                                <tr><th class="ps-3 py-2.5">Client Store</th><th>Reseller</th><th>Plan</th><th>Status</th><th class="text-end">Price</th><th class="pe-3 text-end">Expires</th></tr>
+                                                <tr><th class="ps-3 py-2.5">Client Store</th><th>Channel Partner</th><th>Plan</th><th>Status</th><th class="text-end">Price</th><th class="pe-3 text-end">Expires</th></tr>
                                             </thead>
                                             <tbody>
                                                 <?php foreach ($rsRecentSubs as $sub): ?>
@@ -897,11 +897,11 @@
                 <?php elseif ($section === 'subscriptions'): ?>
                     <div class="sa-page-head">
                         <div>
-                            <h1 class="sa-page-title">Reseller Client Subscriptions</h1>
-                            <p class="sa-page-sub">Track active plans, upcoming renewals, trials, and suspensions across all reseller-managed storefronts.</p>
+                            <h1 class="sa-page-title">Channel Partner Client Subscriptions</h1>
+                            <p class="sa-page-sub">Track active plans, upcoming renewals, trials, and suspensions across all channel partner-managed storefronts.</p>
                         </div>
                         <div class="d-flex gap-2 flex-wrap">
-                            <a href="/superadmin/resellers" class="sa-btn-ghost"><i class="bi bi-diagram-3-fill"></i> All Resellers</a>
+                            <a href="/superadmin/resellers" class="sa-btn-ghost"><i class="bi bi-diagram-3-fill"></i> All Channel Partners</a>
                             <a href="/superadmin/wallets" class="sa-btn-ghost"><i class="bi bi-cash-coin"></i> Wallets &amp; Rules</a>
                         </div>
                     </div>
@@ -910,7 +910,7 @@
                         <div class="col-6 col-lg-3"><div class="sa-card p-3"><div class="small text-muted">Active Subscriptions</div><div class="h4 fw-bold mb-0 text-success"><?= (int)$rsSubsTotals['active'] ?></div><div class="text-muted" style="font-size:0.74rem;"><?= (int)$rsSubsTotals['trial'] ?> on trial · <?= (int)$rsSubsTotals['suspended'] ?> suspended</div></div></div>
                         <div class="col-6 col-lg-3"><div class="sa-card p-3"><div class="small text-muted">Renewals Due (15d)</div><div class="h4 fw-bold mb-0 text-warning"><?= $rsExpiringCount ?></div><div class="text-muted" style="font-size:0.74rem;"><?= (int)$rsSubsTotals['expired'] ?> already expired</div></div></div>
                         <div class="col-6 col-lg-3"><div class="sa-card p-3"><div class="small text-muted">Kartiora Share (Active)</div><div class="h4 fw-bold mb-0 text-primary"><?= formatINR($rsSubsTotals['kartiora']) ?></div><div class="text-muted" style="font-size:0.74rem;">Normalized MRR: <?= formatINR($rsSubsTotals['mrr']) ?></div></div></div>
-                        <div class="col-6 col-lg-3"><div class="sa-card p-3"><div class="small text-muted">Reseller Earnings</div><div class="h4 fw-bold mb-0" style="color:#D95800;"><?= formatINR($rsSubsTotals['earning']) ?></div><div class="text-muted" style="font-size:0.74rem;">40% base + reseller markup</div></div></div>
+                        <div class="col-6 col-lg-3"><div class="sa-card p-3"><div class="small text-muted">Channel Partner Earnings</div><div class="h4 fw-bold mb-0" style="color:#D95800;"><?= formatINR($rsSubsTotals['earning']) ?></div><div class="text-muted" style="font-size:0.74rem;">40% base + channel partner markup</div></div></div>
                     </div>
 
                     <div class="sa-card overflow-hidden">
@@ -938,7 +938,7 @@
                             <div class="d-flex align-items-center gap-2">
                                 <input type="hidden" name="status" value="<?= h($rsSubsFilterStatus) ?>">
                                 <select name="reseller_id" class="form-select form-select-sm rounded-pill" style="min-width:190px;" onchange="this.form.submit()">
-                                    <option value="0">All Resellers</option>
+                                    <option value="0">All Channel Partners</option>
                                     <?php foreach ($saResellers as $r): ?>
                                         <option value="<?= (int)$r['id'] ?>" <?= $rsSubsFilterReseller === (int)$r['id'] ? 'selected' : '' ?>>
                                             <?= h($r['business_name']) ?> (<?= h($r['reseller_code']) ?>)
@@ -956,7 +956,7 @@
                                     <thead style="background:#F8FAFC;font-size:0.72rem;text-transform:uppercase;color:#64748B;">
                                         <tr>
                                             <th class="ps-3 py-3">Client / Store</th>
-                                            <th>Reseller</th>
+                                            <th>Channel Partner</th>
                                             <th>Plan &amp; Cycle</th>
                                             <th class="text-end">Price / Split</th>
                                             <th>Status &amp; Expiry</th>
@@ -1015,8 +1015,8 @@
                 <?php elseif ($section === 'reseller-messages'): ?>
                     <div class="sa-page-head">
                         <div>
-                            <h1 class="sa-page-title">Reseller Support Messages</h1>
-                            <p class="sa-page-sub">Direct support channel between Reseller Partners and Kartiora Super Admin for billing, domains, and escalations.</p>
+                            <h1 class="sa-page-title">Channel Partner Support Messages</h1>
+                            <p class="sa-page-sub">Direct support channel between Channel Partner Partners and Kartiora Super Admin for billing, domains, and escalations.</p>
                         </div>
                     </div>
 
@@ -1025,7 +1025,7 @@
                             <!-- Left: Reseller Threads -->
                             <div class="sa-chat-list">
                                 <?php if (empty($rsChatThreads)): ?>
-                                    <div class="p-4 text-center text-muted small">No resellers registered yet.</div>
+                                    <div class="p-4 text-center text-muted small">No channel partners registered yet.</div>
                                 <?php else: ?>
                                     <?php foreach ($rsChatThreads as $th):
                                         $rItem = $th['reseller'];
@@ -1109,7 +1109,7 @@
                                         if (rsSc) rsSc.scrollTop = rsSc.scrollHeight;
                                     </script>
                                 <?php else: ?>
-                                    <div class="p-5 text-center text-muted small my-auto">Select a reseller thread on the left.</div>
+                                    <div class="p-5 text-center text-muted small my-auto">Select a channel partner thread on the left.</div>
                                 <?php endif; ?>
                             </div>
                         </div>
@@ -1130,30 +1130,30 @@
                 ?>
                     <div class="sa-page-head">
                         <div>
-                            <h1 class="sa-page-title">Reseller Network &amp; Hierarchy</h1>
-                            <p class="sa-page-sub">Approve free reseller applications, manage Master/Sub-Reseller hierarchy, inspect reseller-wise customers, and impersonate accounts for support.</p>
+                            <h1 class="sa-page-title">Channel Partner Network &amp; Hierarchy</h1>
+                            <p class="sa-page-sub">Approve free channel partner applications, manage Master/Sub-Channel Partner hierarchy, inspect channel partner-wise customers, and impersonate accounts for support.</p>
                         </div>
                         <div class="d-flex gap-2">
                             <a href="/superadmin/wallets" class="sa-btn-ghost"><i class="bi bi-cash-coin"></i> Wallets &amp; Rules</a>
-                            <a href="/reseller/login" target="_blank" class="sa-btn-primary"><i class="bi bi-box-arrow-up-right"></i> Open Reseller Portal</a>
+                            <a href="/reseller/login" target="_blank" class="sa-btn-primary"><i class="bi bi-box-arrow-up-right"></i> Open Channel Partner Portal</a>
                         </div>
                     </div>
 
                     <div class="row g-3 mb-4">
-                        <div class="col-6 col-lg-3"><div class="sa-card p-3"><div class="small text-muted">Registered Resellers</div><div class="h4 fw-bold mb-0 text-primary"><?= count($saResellers) ?></div><div class="text-muted" style="font-size:0.74rem;"><?= $rsActive ?> active · <?= $rsPending ?> pending approval</div></div></div>
+                        <div class="col-6 col-lg-3"><div class="sa-card p-3"><div class="small text-muted">Registered Channel Partners</div><div class="h4 fw-bold mb-0 text-primary"><?= count($saResellers) ?></div><div class="text-muted" style="font-size:0.74rem;"><?= $rsActive ?> active · <?= $rsPending ?> pending approval</div></div></div>
                         <div class="col-6 col-lg-3"><div class="sa-card p-3"><div class="small text-muted">Kartiora 60% Share</div><div class="h4 fw-bold mb-0 text-success"><?= formatINR($rsKartioraTotal) ?></div><div class="text-muted" style="font-size:0.74rem;">Auto-deducted from wallets</div></div></div>
-                        <div class="col-6 col-lg-3"><div class="sa-card p-3"><div class="small text-muted">Total Reseller Earnings</div><div class="h4 fw-bold mb-0" style="color:#D95800;"><?= formatINR($rsEarnTotal) ?></div><div class="text-muted" style="font-size:0.74rem;">40% base + reseller markup</div></div></div>
-                        <div class="col-6 col-lg-3"><div class="sa-card p-3"><div class="small text-muted">Total Wallet Pool</div><div class="h4 fw-bold mb-0"><?= formatINR($rsTotalWallet) ?></div><div class="text-muted" style="font-size:0.74rem;">Across all reseller wallets</div></div></div>
+                        <div class="col-6 col-lg-3"><div class="sa-card p-3"><div class="small text-muted">Total Channel Partner Earnings</div><div class="h4 fw-bold mb-0" style="color:#D95800;"><?= formatINR($rsEarnTotal) ?></div><div class="text-muted" style="font-size:0.74rem;">40% base + channel partner markup</div></div></div>
+                        <div class="col-6 col-lg-3"><div class="sa-card p-3"><div class="small text-muted">Total Wallet Pool</div><div class="h4 fw-bold mb-0"><?= formatINR($rsTotalWallet) ?></div><div class="text-muted" style="font-size:0.74rem;">Across all channel partner wallets</div></div></div>
                     </div>
 
                     <div class="row g-4 mb-4">
                         <div class="col-lg-8">
                             <div class="sa-card overflow-hidden">
-                                <div class="p-3 border-bottom fw-bold small">All Resellers (<?= count($saResellers) ?>)</div>
+                                <div class="p-3 border-bottom fw-bold small">All Channel Partners (<?= count($saResellers) ?>)</div>
                                 <div class="table-responsive">
                                     <table class="table table-hover align-middle mb-0">
                                         <thead style="background:#F8FAFC;font-size:0.72rem;text-transform:uppercase;color:#64748B;">
-                                            <tr><th class="ps-3 py-3">Reseller / ID</th><th>Level &amp; Status</th><th class="text-center">Customers</th><th class="text-end">Wallet</th><th class="pe-3 text-end">Actions</th></tr>
+                                            <tr><th class="ps-3 py-3">Channel Partner / ID</th><th>Level &amp; Status</th><th class="text-center">Customers</th><th class="text-end">Wallet</th><th class="pe-3 text-end">Actions</th></tr>
                                         </thead>
                                         <tbody>
                                             <?php foreach ($saResellers as $r): ?>
@@ -1171,8 +1171,8 @@
                                                     <td class="text-end small fw-bold <?= (float)$r['wallet_balance'] < (float)$r['min_wallet_balance'] ? 'text-danger' : 'text-success' ?>"><?= formatINR((float)$r['wallet_balance']) ?></td>
                                                     <td class="pe-3 text-end">
                                                         <div class="d-inline-flex gap-1">
-                                                            <a href="/partner/<?= h(getResellerSlug($r)) ?>" target="_blank" class="btn btn-sm btn-outline-secondary rounded-pill px-2.5" style="font-size:0.72rem;" title="Open Reseller Branded Login Page"><i class="bi bi-box-arrow-up-right"></i> Portal</a>
-                                                            <a href="/superadmin/resellers?impersonate_reseller=<?= (int)$r['id'] ?>" class="btn btn-sm btn-primary rounded-pill px-2.5" style="font-size:0.72rem;" title="Impersonate Reseller"><i class="bi bi-speedometer2"></i> Open</a>
+                                                            <a href="/partner/<?= h(getResellerSlug($r)) ?>" target="_blank" class="btn btn-sm btn-outline-secondary rounded-pill px-2.5" style="font-size:0.72rem;" title="Open Channel Partner Branded Login Page"><i class="bi bi-box-arrow-up-right"></i> Portal</a>
+                                                            <a href="/superadmin/resellers?impersonate_reseller=<?= (int)$r['id'] ?>" class="btn btn-sm btn-primary rounded-pill px-2.5" style="font-size:0.72rem;" title="Impersonate Channel Partner"><i class="bi bi-speedometer2"></i> Open</a>
                                                             <form method="POST" action="/superadmin/resellers" class="d-inline">
                                                                 <input type="hidden" name="_token" value="<?= csrf_token() ?>">
                                                                 <input type="hidden" name="action" value="sa_reseller_status">
@@ -1195,7 +1195,7 @@
 
                         <div class="col-lg-4">
                             <div class="sa-card p-4">
-                                <h2 class="h6 fw-bold mb-3"><i class="bi bi-person-plus-fill text-primary me-1"></i>Add Reseller Manually</h2>
+                                <h2 class="h6 fw-bold mb-3"><i class="bi bi-person-plus-fill text-primary me-1"></i>Add Channel Partner Manually</h2>
                                 <form method="POST" action="/superadmin/resellers">
                                     <input type="hidden" name="_token" value="<?= csrf_token() ?>">
                                     <input type="hidden" name="action" value="sa_add_reseller">
@@ -1210,8 +1210,8 @@
                                         <div class="col-6">
                                             <label class="form-label small fw-semibold mb-1">Hierarchy Level</label>
                                             <select name="level_type" class="form-select form-select-sm rounded-3">
-                                                <option value="master">Master Reseller</option>
-                                                <option value="sub">Sub-Reseller</option>
+                                                <option value="master">Master Channel Partner</option>
+                                                <option value="sub">Sub-Channel Partner</option>
                                                 <option value="sales_team">Sales Team</option>
                                                 <option value="individual" selected>Individual</option>
                                             </select>
@@ -1222,7 +1222,7 @@
                                         <div class="col-6"><label class="form-label small fw-semibold mb-1">Kartiora Share (%)</label><input type="number" step="1" name="kartiora_share_pct" value="<?= h($saPlatformSettings['kartiora_share_pct']) ?>" class="form-control form-control-sm rounded-3"></div>
                                         <div class="col-6"><label class="form-label small fw-semibold mb-1">Min Wallet (₹)</label><input type="number" step="100" name="min_wallet_balance" value="<?= h($saPlatformSettings['min_wallet_balance']) ?>" class="form-control form-control-sm rounded-3"></div>
                                     </div>
-                                    <button type="submit" class="sa-btn-primary w-100 justify-content-center py-2">Create Reseller Account</button>
+                                    <button type="submit" class="sa-btn-primary w-100 justify-content-center py-2">Create Channel Partner Account</button>
                                 </form>
                             </div>
                         </div>
@@ -1230,11 +1230,11 @@
 
                     <!-- Reseller Customers Network Directory -->
                     <div class="sa-card overflow-hidden">
-                        <div class="p-3 border-bottom fw-bold small">All Customers Across Resellers (<?= count($saResellerCusts) ?>)</div>
+                        <div class="p-3 border-bottom fw-bold small">All Customers Across Channel Partners (<?= count($saResellerCusts) ?>)</div>
                         <div class="table-responsive">
                             <table class="table table-hover align-middle mb-0">
                                 <thead style="background:#F8FAFC;font-size:0.72rem;text-transform:uppercase;color:#64748B;">
-                                    <tr><th class="ps-3 py-3">Customer / Store</th><th>Reseller</th><th>Plan</th><th class="text-end">Sold Price</th><th class="text-end">Kartiora Share</th><th class="pe-3 text-end">Reseller Earned</th></tr>
+                                    <tr><th class="ps-3 py-3">Customer / Store</th><th>Channel Partner</th><th>Plan</th><th class="text-end">Sold Price</th><th class="text-end">Kartiora Share</th><th class="pe-3 text-end">Channel Partner Earned</th></tr>
                                 </thead>
                                 <tbody>
                                     <?php foreach ($saResellerCusts as $rc): ?>
@@ -1258,21 +1258,21 @@
                 <?php elseif ($section === 'wallets'): ?>
                     <div class="sa-page-head">
                         <div>
-                            <h1 class="sa-page-title">Reseller Wallets &amp; Commercial Rules</h1>
-                            <p class="sa-page-sub">Credit or adjust reseller wallets, monitor automated Kartiora 60% deductions, and configure base plan prices and revenue splits.</p>
+                            <h1 class="sa-page-title">Channel Partner Wallets &amp; Commercial Rules</h1>
+                            <p class="sa-page-sub">Credit or adjust channel partner wallets, monitor automated Kartiora 60% deductions, and configure base plan prices and revenue splits.</p>
                         </div>
-                        <a href="/superadmin/resellers" class="sa-btn-ghost"><i class="bi bi-arrow-left"></i> Back to Resellers</a>
+                        <a href="/superadmin/resellers" class="sa-btn-ghost"><i class="bi bi-arrow-left"></i> Back to Channel Partners</a>
                     </div>
 
                     <div class="row g-4 mb-4">
                         <div class="col-lg-5">
                             <div class="sa-card p-4 h-100">
-                                <h2 class="h6 fw-bold mb-3"><i class="bi bi-plus-circle-fill text-success me-1"></i>Credit / Adjust Reseller Wallet</h2>
+                                <h2 class="h6 fw-bold mb-3"><i class="bi bi-plus-circle-fill text-success me-1"></i>Credit / Adjust Channel Partner Wallet</h2>
                                 <form method="POST" action="/superadmin/wallets">
                                     <input type="hidden" name="_token" value="<?= csrf_token() ?>">
                                     <input type="hidden" name="action" value="sa_wallet_credit">
                                     <div class="mb-2">
-                                        <label class="form-label small fw-semibold mb-1">Select Reseller *</label>
+                                        <label class="form-label small fw-semibold mb-1">Select Channel Partner *</label>
                                         <select name="reseller_id" class="form-select form-select-sm rounded-3" required>
                                             <?php foreach ($saResellers as $r): ?>
                                                 <option value="<?= (int)$r['id'] ?>"><?= h($r['business_name']) ?> (<?= h($r['reseller_code']) ?>) — Bal: <?= formatINR((float)$r['wallet_balance']) ?></option>
@@ -1314,7 +1314,7 @@
                                         <div class="col-4"><label class="form-label small fw-semibold mb-1">Ultimate Base (₹)</label><input type="number" name="ultimate_base_price" value="<?= h($saPlatformSettings['ultimate_base_price']) ?>" class="form-control form-control-sm rounded-3"></div>
                                     </div>
                                     <div class="d-flex flex-wrap gap-3 mb-3 small">
-                                        <label class="form-check-label"><input type="checkbox" name="hierarchy_enabled" value="1" <?= !empty($saPlatformSettings['hierarchy_enabled']) ? 'checked' : '' ?>> Enable Master/Sub-Reseller Hierarchy</label>
+                                        <label class="form-check-label"><input type="checkbox" name="hierarchy_enabled" value="1" <?= !empty($saPlatformSettings['hierarchy_enabled']) ? 'checked' : '' ?>> Enable Master/Sub-Channel Partner Hierarchy</label>
                                         <label class="form-check-label"><input type="checkbox" name="auto_approve_resellers" value="1" <?= !empty($saPlatformSettings['auto_approve_resellers']) ? 'checked' : '' ?>> Auto-Approve Free Registrations</label>
                                     </div>
                                     <button type="submit" class="sa-btn-primary px-4 py-2">Save Platform Rules</button>
@@ -1328,7 +1328,7 @@
                         <div class="table-responsive">
                             <table class="table table-hover align-middle mb-0">
                                 <thead style="background:#F8FAFC;font-size:0.72rem;text-transform:uppercase;color:#64748B;">
-                                    <tr><th class="ps-3 py-3">Txn ID &amp; Date</th><th>Reseller</th><th>Type</th><th>Description</th><th class="text-end">Amount</th><th class="pe-3 text-end">Balance After</th></tr>
+                                    <tr><th class="ps-3 py-3">Txn ID &amp; Date</th><th>Channel Partner</th><th>Type</th><th>Description</th><th class="text-end">Amount</th><th class="pe-3 text-end">Balance After</th></tr>
                                 </thead>
                                 <tbody>
                                     <?php foreach ($saWalletTxns as $wt): ?>
@@ -2669,7 +2669,7 @@
         </a>
         <a href="/superadmin/resellers" class="<?= $section === 'resellers' ? 'active' : '' ?>">
             <i class="bi bi-diagram-3-fill"></i>
-            <span>Resellers</span>
+            <span>Channel Partners</span>
             <?php if ($rsPendingCount > 0): ?><span class="sa-mbn-dot"></span><?php endif; ?>
         </a>
         <a href="/superadmin/subscriptions" class="<?= $section === 'subscriptions' ? 'active' : '' ?>">

@@ -10,7 +10,7 @@
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <link rel="icon" type="image/png" href="/favicon.png">
     @endif
-    <title>Reseller Payment Gateway — Kartiora</title>
+    <title>Channel Partner Payment Gateway — Kartiora</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
@@ -72,7 +72,7 @@
             <div class="d-flex align-items-center gap-2">
                 <a href="/reseller/login"><img src="/assets/images/kartiora-logo.png" alt="Kartiora" style="height:30px;width:auto;display:block;"></a>
                 <span class="badge rounded-pill bg-success-subtle text-success fw-semibold">
-                    <i class="bi bi-shield-lock-fill me-1"></i>256-bit Secure Reseller Checkout
+                    <i class="bi bi-shield-lock-fill me-1"></i>256-bit Secure Channel Partner Checkout
                 </span>
             </div>
             <a href="<?= $isRecharge ? 'wallet' : 'login?mode=register' ?>" class="btn btn-sm btn-light border rounded-pill px-3 fw-semibold">
@@ -98,7 +98,7 @@
                             <?= $isRecharge ? 'Recharge Your Reseller Wallet' : 'Activate Your Reseller Account & Wallet' ?>
                         </h1>
                         <p class="text-muted small mb-3">
-                            100% of your deposit goes directly into your Kartiora Reseller Wallet (minimum balance ₹1,000 required to enroll stores). Zero registration fee!
+                            100% of your deposit goes directly into your Kartiora Channel Partner Wallet (minimum balance ₹1,000 required to enroll stores). Zero registration fee!
                         </p>
 
                         <div class="row g-2 mb-3">
@@ -161,7 +161,7 @@
                         </div>
 
                         <div class="d-flex justify-content-between small mb-2">
-                            <span class="text-muted">Reseller Registration Fee</span>
+                            <span class="text-muted">Channel Partner Registration Fee</span>
                             <span class="fw-bold text-success">₹0 (FREE)</span>
                         </div>
                         <div class="d-flex justify-content-between small mb-2">

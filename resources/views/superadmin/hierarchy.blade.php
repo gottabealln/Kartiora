@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="/favicon.png">
-    <title>Reseller Hierarchy &amp; Commissions — Kartiora Super Admin</title>
+    <title>Channel Partner Hierarchy &amp; Commissions — Kartiora Super Admin</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <style>
@@ -80,7 +80,7 @@
     <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div class="d-flex align-items-center gap-2">
             <a href="/superadmin/overview" class="btn btn-sm btn-light border rounded-pill"><i class="bi bi-arrow-left me-1"></i>Super Admin</a>
-            <span class="fw-bold">Reseller Hierarchy &amp; Commissions</span>
+            <span class="fw-bold">Channel Partner Hierarchy &amp; Commissions</span>
         </div>
         <a href="/superadmin/hierarchy/export-csv" class="btn btn-sm btn-outline-primary rounded-pill fw-semibold">
             <i class="bi bi-download me-1"></i>Export Commissions CSV
@@ -117,7 +117,7 @@
     <div class="hc-card p-3 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
         <div class="d-flex align-items-center gap-2">
             <span class="badge rounded-pill bg-primary bg-opacity-10 text-primary px-3 py-2 fw-bold"><i class="bi bi-speedometer2 me-1"></i>Open Tier Dashboards</span>
-            <span class="small text-muted d-none d-md-inline">Preview any tier's scoped reseller dashboard with one click:</span>
+            <span class="small text-muted d-none d-md-inline">Preview any tier's scoped channel partner dashboard with one click:</span>
         </div>
         <div class="d-flex flex-wrap gap-2">
             @foreach($tierSamples as $ts)
@@ -166,7 +166,7 @@
                 <h2 class="h6 fw-bold mb-2"><i class="bi bi-person-badge me-2 text-primary"></i>Node Inspector</h2>
                 <div id="treeInspectorBody" class="text-muted small py-4 text-center">
                     <i class="bi bi-hand-index-thumb fs-2 d-block mb-2 opacity-50"></i>
-                    Click any reseller node in the tree to view their tier, downline stats, and quick actions.
+                    Click any channel partner node in the tree to view their tier, downline stats, and quick actions.
                 </div>
             </div>
         </div>
@@ -207,7 +207,7 @@
                     <input type="number" step="0.5" name="default_profit_margin_pct" class="form-control form-control-sm" value="{{ $settings['default_profit_margin_pct'] ?? 20 }}">
                 </div>
                 <div class="col-md-5 d-flex flex-column justify-content-end gap-1">
-                    <label class="form-check"><input type="checkbox" class="form-check-input" name="resellers_can_recruit" value="1" {{ !empty($settings['resellers_can_recruit']) ? 'checked' : '' }}> <span class="form-check-label">Allow resellers to recruit downline</span></label>
+                    <label class="form-check"><input type="checkbox" class="form-check-input" name="resellers_can_recruit" value="1" {{ !empty($settings['resellers_can_recruit']) ? 'checked' : '' }}> <span class="form-check-label">Allow channel partners to recruit downline</span></label>
                     <label class="form-check"><input type="checkbox" class="form-check-input" name="require_reseller_approval" value="1" {{ !empty($settings['require_reseller_approval']) ? 'checked' : '' }}> <span class="form-check-label">Require approval for new invite signups</span></label>
                 </div>
             </div>
@@ -280,7 +280,7 @@
     <!-- Paginated Reseller Directory -->
     <div class="hc-card p-4 mb-4">
         <form method="GET" action="/superadmin/hierarchy" class="row g-2 mb-3">
-            <div class="col-md-5"><input type="search" name="q" class="form-control form-control-sm" value="{{ $search }}" placeholder="Search reseller name, email, code…"></div>
+            <div class="col-md-5"><input type="search" name="q" class="form-control form-control-sm" value="{{ $search }}" placeholder="Search channel partner name, email, code…"></div>
             <div class="col-md-3">
                 <select name="tier_id" class="form-select form-select-sm">
                     <option value="">All Tiers</option>
@@ -310,7 +310,7 @@
                             <td>{{ $r->tier_name ?: 'Unassigned' }}</td>
                             <td><span class="badge bg-{{ $r->status === 'active' ? 'success' : ($r->status === 'pending' ? 'warning text-dark' : 'danger') }}">{{ $r->status }}</span></td>
                             <td class="text-end text-nowrap">
-                                <a href="/superadmin/hierarchy/reseller/{{ $r->id }}/impersonate" class="btn btn-sm btn-outline-success rounded-pill py-0 px-2 me-1" title="Open {{ $r->tier_name ?: 'Reseller' }} Dashboard"><i class="bi bi-box-arrow-up-right me-1"></i>Dashboard</a>
+                                <a href="/superadmin/hierarchy/reseller/{{ $r->id }}/impersonate" class="btn btn-sm btn-outline-success rounded-pill py-0 px-2 me-1" title="Open {{ $r->tier_name ?: 'Channel Partner' }} Dashboard"><i class="bi bi-box-arrow-up-right me-1"></i>Dashboard</a>
                                 <a href="/superadmin/hierarchy/reseller/{{ $r->id }}" class="btn btn-sm btn-outline-primary rounded-pill py-0 px-3">Details</a>
                             </td>
                         </tr>

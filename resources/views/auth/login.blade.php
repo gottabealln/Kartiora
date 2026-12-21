@@ -19,7 +19,7 @@
                     <a href="/how-it-works" class="smartb-nav-link text-nowrap">How It Works</a>
                     <a href="/features" class="smartb-nav-link text-nowrap">Features</a>
                     <a href="/faq" class="smartb-nav-link text-nowrap">FAQ</a>
-                    <a href="/reseller/login" class="smartb-nav-link text-nowrap">Resellers</a>
+                    <a href="/reseller/login" class="smartb-nav-link text-nowrap">Channel Partners</a>
                     <a href="/store/crimsonwear" class="smartb-nav-link text-nowrap">Demo Store</a>
                 </div>
 
@@ -52,7 +52,7 @@
                             <i class="bi bi-speedometer2 me-1"></i>Preview your Dashboard now!!
                         </a>
                         <a href="/reseller/login?mode=register" class="btn-hero-secondary">
-                            <i class="bi bi-diagram-3-fill me-1"></i>Become a Reseller
+                            <i class="bi bi-diagram-3-fill me-1"></i>Become a Channel Partner
                         </a>
                         <a href="/pricing" class="btn-hero-secondary">
                             View Pricing
@@ -193,11 +193,11 @@
                         <div class="mt-3 pt-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
                             <div class="small">
                                 <div class="fw-bold text-dark"><i class="bi bi-diagram-3-fill me-1" style="color:#FF7A00;"></i>Want to sell Kartiora under your brand?</div>
-                                <div class="text-muted" style="font-size:0.75rem;">Create a reseller account now</div>
+                                <div class="text-muted" style="font-size:0.75rem;">Create a channel partner account now</div>
                             </div>
                             <div class="d-flex align-items-center gap-2">
                                 <a href="/reseller/login?mode=register" class="btn btn-sm rounded-pill fw-bold px-3" style="background:#FFF0E0;color:#D95800;border:1px solid #FDBA74;">
-                                    Become a Reseller
+                                    Become a Channel Partner
                                 </a>
                                 <a href="/reseller/login" class="small fw-semibold text-decoration-none" style="color:#003B95;">
                                     Partner Login

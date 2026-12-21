@@ -53,8 +53,8 @@
             $cats = [
                 'accounting'     => ['label' => 'Accounting Staff', 'icon' => 'bi-calculator-fill'],
                 'sellers'        => ['label' => 'Sellers (Stores)', 'icon' => 'bi-shop'],
-                'resellers'      => ['label' => 'Resellers',        'icon' => 'bi-diagram-3-fill'],
-                'reseller_staff' => ['label' => 'Reseller Staff',   'icon' => 'bi-person-badge'],
+                'channel partners'      => ['label' => 'Channel Partners',        'icon' => 'bi-diagram-3-fill'],
+                'reseller_staff' => ['label' => 'Channel Partner Staff',   'icon' => 'bi-person-badge'],
                 'buyers'         => ['label' => 'Buyers',           'icon' => 'bi-bag-heart-fill'],
             ];
         @endphp
@@ -97,7 +97,7 @@
                             $uBadge = match($cat) {
                                 'accounting'     => ucwords(str_replace('_', ' ', (string) $u->role)),
                                 'sellers'        => ($u->subdomain ?? 'store') . ' · ' . ucfirst((string) ($u->plan_tier ?? 'starter')),
-                                'resellers'      => ($u->tier_name ?: 'Standalone') . ' · ' . ($u->reseller_code ?? ''),
+                                'channel partners'      => ($u->tier_name ?: 'Standalone') . ' · ' . ($u->reseller_code ?? ''),
                                 'reseller_staff' => $u->role_label ?? 'Staff',
                                 'buyers'         => 'Buyer · ' . ($u->phone ?: 'No phone'),
                             };
@@ -146,7 +146,7 @@
                     <select name="category" id="addUserCat" class="form-select form-select-sm" onchange="toggleAddFields()">
                         <option value="accounting" {{ $cat === 'accounting' ? 'selected' : '' }}>Accounting Staff (Accountant / Manager / Auditor)</option>
                         <option value="sellers" {{ $cat === 'sellers' ? 'selected' : '' }}>Seller (Store Owner)</option>
-                        <option value="resellers" {{ $cat === 'resellers' ? 'selected' : '' }}>Reseller</option>
+                        <option value="resellers" {{ $cat === 'resellers' ? 'selected' : '' }}>Channel Partner</option>
                         <option value="buyers" {{ $cat === 'buyers' ? 'selected' : '' }}>Buyer</option>
                     </select>
                 </div>
@@ -159,7 +159,7 @@
                     </select>
                 </div>
                 <div class="mb-2 d-none" id="rsTierWrap">
-                    <label class="form-label small fw-semibold">Reseller Tier (optional)</label>
+                    <label class="form-label small fw-semibold">Channel Partner Tier (optional)</label>
                     <select name="tier_id" class="form-select form-select-sm">
                         <option value="">Standalone (No Hierarchy)</option>
                         @foreach($tiers as $t)<option value="{{ $t->id }}">{{ $t->name }}</option>@endforeach

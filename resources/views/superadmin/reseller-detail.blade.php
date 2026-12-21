@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="/favicon.png">
-    <title>{{ $reseller->name }} — Reseller Analytics</title>
+    <title>{{ $reseller->name }} — Channel Partner Analytics</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
@@ -59,7 +59,7 @@
                     <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
                         <h1 class="h4 fw-bold mb-0 text-white">{{ $reseller->name }}</h1>
                         <span class="badge rounded-pill bg-white text-primary fw-bold">{{ $tier?->name ?? 'Unassigned' }} · {{ $tier?->share_percent ?? 0 }}%</span>
-                        <span class="badge rounded-pill bg-{{ $reseller->status === 'active' ? 'success' : ($reseller->status === 'pending' ? 'warning text-dark' : 'danger') }}">{{ ucfirst($reseller->status) }}</span>
+                        <span class="badge rounded-pill bg-{{ $reseller->status === 'active' ? 'success' : ($channel partner->status === 'pending' ? 'warning text-dark' : 'danger') }}">{{ ucfirst($reseller->status) }}</span>
                     </div>
                     <div class="small" style="color:rgba(255,255,255,0.82);">
                         <i class="bi bi-envelope me-1"></i>{{ $reseller->email }}
@@ -181,7 +181,7 @@
                 <h2 class="h6 fw-bold mb-3"><i class="bi bi-trophy-fill me-2 text-warning"></i>Top Downline Performers</h2>
                 <div class="table-responsive">
                     <table class="table table-sm small align-middle mb-0">
-                        <thead><tr><th>Reseller</th><th>Tier</th><th>Orders</th><th>Earned</th></tr></thead>
+                        <thead><tr><th>Channel Partner</th><th>Tier</th><th>Orders</th><th>Earned</th></tr></thead>
                         <tbody>
                             @foreach($topDownline as $td)
                                 <tr>
@@ -202,7 +202,7 @@
         <div class="col-12 {{ $topDownline->isNotEmpty() ? 'col-lg-5' : '' }}">
             <div class="rd-card h-100">
                 <h2 class="h6 fw-bold mb-2"><i class="bi bi-arrow-left-right me-2 text-primary"></i>Move to Different Parent</h2>
-                <p class="small text-muted mb-3">Reassigning a reseller updates their future upline chain while keeping all past ledger entries intact.</p>
+                <p class="small text-muted mb-3">Reassigning a channel partner updates their future upline chain while keeping all past ledger entries intact.</p>
                 <form method="POST" action="/superadmin/hierarchy/reseller/{{ $reseller->id }}/move" class="d-flex flex-column gap-2">
                     @csrf
                     <select name="new_parent_id" class="form-select form-select-sm rounded-3">
@@ -210,7 +210,7 @@
                             <option value="{{ $ep->id }}" {{ (int) $reseller->parent_reseller_id === (int) $ep->id ? 'selected' : '' }}>{{ $ep->name }} ({{ $ep->reseller_code }})</option>
                         @endforeach
                     </select>
-                    <button class="btn btn-sm btn-outline-primary rounded-pill fw-semibold">Move Reseller</button>
+                    <button class="btn btn-sm btn-outline-primary rounded-pill fw-semibold">Move Channel Partner</button>
                 </form>
             </div>
         </div>
