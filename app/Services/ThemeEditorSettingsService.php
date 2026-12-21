@@ -59,21 +59,28 @@ class ThemeEditorSettingsService
         foreach (config('editor_theme_schemas.builtin_themes', []) as $key => $meta) {
             $list[$key] = [
                 'key'      => $key,
+                'name'     => $meta['label'],
                 'label'    => $meta['label'],
                 'kind'     => 'builtin',
+                'type'     => 'builtin',
                 'sections' => $meta['sections'],
                 'schema'   => [],
+                'settings' => [],
             ];
         }
         foreach (Theme::where('status', 'active')->orderBy('name')->get() as $t) {
             $manifest = is_array($t->manifest) ? $t->manifest : (json_decode((string) $t->manifest, true) ?: []);
+            $settingsDefs = is_array($manifest['settings'] ?? null) ? $manifest['settings'] : [];
             $list[$t->slug] = [
                 'key'      => (string) $t->slug,
+                'name'     => (string) $t->name,
                 'label'    => (string) $t->name,
                 'kind'     => 'package',
+                'type'     => 'dynamic',
                 'theme_id' => (int) $t->id,
                 'sections' => ['theme_customizer', 'announcement', 'header', 'footer'],
-                'schema'   => is_array($manifest['settings'] ?? null) ? $manifest['settings'] : [],
+                'schema'   => $settingsDefs,
+                'settings' => $settingsDefs,
             ];
         }
         return $list;

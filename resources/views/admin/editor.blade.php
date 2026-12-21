@@ -224,7 +224,7 @@
                     class="sfe-pill-btn {{ ($activeThemeKey ?? $uiTheme) === $tItem['key'] ? 'active' : '' }}"
                     data-theme="{{ $tItem['key'] }}"
                     data-theme-type="{{ $tItem['type'] ?? 'builtin' }}">
-                {{ $tItem['name'] }}
+                {{ $tItem['name'] ?? $tItem['label'] ?? $tItem['key'] }}
             </button>
         @endforeach
     </div>
@@ -771,7 +771,7 @@
     const CSRF = document.querySelector('meta[name="csrf-token"]').content;
     const IS_DEMO = @json($isAdminDemo);
     const ALL_PRODUCTS = @json($products);
-    const AVAILABLE_THEMES = @json($availableThemes ?? []);
+    const AVAILABLE_THEMES = Object.values(@json($availableThemes ?? []));
     let state = @json($draft);
     let currentTheme = @json($activeThemeKey ?? $uiTheme);
     let currentEtag = @json($etag ?? null);
