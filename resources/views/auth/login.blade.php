@@ -447,7 +447,6 @@
                 <a href="/features" class="text-decoration-none text-muted">Features</a>
                 <a href="/faq" class="text-decoration-none text-muted">FAQ</a>
                 <a href="/store/aurelialiving" class="text-decoration-none text-muted">Demo Store</a>
-                <a href="/superadmin/login" class="text-decoration-none text-muted"><i class="bi bi-shield-lock me-1"></i>Super Admin</a>
             </div>
         </div>
     </footer>
