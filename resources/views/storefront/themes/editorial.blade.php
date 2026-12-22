@@ -28,7 +28,11 @@
         .ed-topbar-inner > :nth-child(2) { justify-self: center; }
         .ed-topbar-inner > :last-child { justify-self: end; }
         @media (max-width: 767.98px) {
-            .ed-topbar-inner { display: flex; justify-content: space-between; }
+            html, body { overflow-x: clip; max-width: 100%; }
+            .ed-topbar-inner { display: flex; justify-content: space-between; padding: 0 0.5rem; gap: 0.35rem; }
+            .ed-icon-btn { width: 32px; height: 32px; font-size: 1rem; }
+            .ed-brand-logo { width: 26px; height: 26px; }
+            .ed-brand-name { font-size: 0.9rem; max-width: 118px; }
         }
         .ed-icon-btn {
             width: 36px;
@@ -390,7 +394,7 @@
                     }
                 @endphp
                 @if(count($edHeaderCats) > 0)
-                <div class="dropdown">
+                <div class="dropdown d-none d-sm-block">
                     <button class="ed-icon-btn w-auto px-2 dropdown-toggle d-inline-flex align-items-center gap-1 text-nowrap" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="font-size:0.75rem;font-weight:700;">
                         <i class="bi bi-grid-fill"></i><span class="d-none d-md-inline">All Categories</span>
                     </button>

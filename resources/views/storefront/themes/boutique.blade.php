@@ -61,6 +61,12 @@
             gap: 0.35rem;
         }
         .bq-wrap { max-width: 1140px; margin: 0 auto; padding: 1rem 1rem 3rem; }
+        @media (max-width: 767.98px) {
+            html, body { overflow-x: clip; max-width: 100%; }
+            .bq-header-inner { padding: 0 0.5rem; gap: 0.35rem; }
+            .bq-cart-pill { height: 32px; padding: 0 0.55rem; font-size: 0.76rem; }
+            .bq-split-hero { grid-template-columns: 1fr; }
+        }
 
         /* 1. 50/50 Split Hero Promo Card (Figma 3211:350) */
         .bq-split-hero {

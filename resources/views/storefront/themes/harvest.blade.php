@@ -52,10 +52,14 @@
         --hv-cream-soft: #FAF7F0;
         --hv-ink: #1F2937;
     }
-    body { background: #FDFBF7; color: var(--hv-ink); font-family: 'Inter', system-ui, sans-serif; }
+    body { background: #FDFBF7; color: var(--hv-ink); font-family: 'Inter', system-ui, sans-serif; overflow-x: clip; max-width: 100%; }
     .hv-header {
         background: #FFFFFF; border-bottom: 1px solid #EAE2D3;
         position: sticky; top: 0; z-index: 1030;
+    }
+    @media (max-width: 767.98px) {
+        .hv-hero-body { padding: 28px 20px; }
+        .hv-ranked-section { padding: 24px 14px 22px; border-radius: 18px; }
     }
     .hv-hero {
         position: relative; border-radius: 24px; overflow: hidden;
