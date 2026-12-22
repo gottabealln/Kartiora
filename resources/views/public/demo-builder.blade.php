@@ -185,6 +185,7 @@
             text-transform: uppercase;
             opacity: 0.92;
             margin-bottom: 0.35rem;
+            color: var(--edp-hero-text, #FFFFFF) !important;
         }
         .edp-hero-title {
             font-family: 'Playfair Display', Georgia, serif;
@@ -194,7 +195,8 @@
             text-transform: uppercase;
             line-height: 1.12;
             margin: 0 0 0.45rem;
-            text-shadow: 0 2px 12px rgba(0,0,0,0.28);
+            color: var(--edp-hero-text, #FFFFFF) !important;
+            text-shadow: 0 2px 12px rgba(0,0,0,0.32);
         }
         .edp-hero-sub {
             font-size: 0.72rem;
@@ -203,6 +205,7 @@
             opacity: 0.92;
             margin: 0;
             line-height: 1.4;
+            color: var(--edp-hero-text, #FFFFFF) !important;
         }
         .edp-hero-dots {
             position: absolute;
@@ -527,6 +530,10 @@
                             <input type="color" id="demoAccent" value="#FF7A00" class="border-0 p-0 bg-transparent" style="width:22px;height:22px;">
                             <span>Accent</span>
                         </label>
+                        <label class="d-flex align-items-center gap-1 border rounded-3 px-2 py-1 small mb-0" style="cursor:pointer;" title="Change hero category & banner text color for contrast">
+                            <input type="color" id="demoHeroText" value="#FFFFFF" class="border-0 p-0 bg-transparent" style="width:22px;height:22px;">
+                            <span>Hero Text</span>
+                        </label>
                         <small id="demoColorHint" class="text-muted w-100" style="font-size:0.72rem;">Upload your logo to auto-match colors!</small>
                     </div>
                 </div>
@@ -710,6 +717,7 @@
         function applyPreviewTheme() {
             const p = pColor.value;
             const a = aColor.value;
+            const h = document.getElementById('demoHeroText')?.value || '#FFFFFF';
             const [pr,pg,pb] = hexToRgb(p);
             const [ar,ag,ab] = hexToRgb(a);
             shell.style.setProperty('--gv-blue', p);
@@ -724,6 +732,7 @@
             shell.style.setProperty('--gv-border-primary', blend(p, 0.72));
             shell.style.setProperty('--gv-primary-rgb', `${pr},${pg},${pb}`);
             shell.style.setProperty('--gv-accent-rgb', `${ar},${ag},${ab}`);
+            shell.style.setProperty('--edp-hero-text', h);
         }
 
         function syncDetails() {
@@ -781,7 +790,7 @@
         }
 
         [nameInput, typeInput, document.getElementById('demoCity'), tagInput, bioInput].forEach(el => el.addEventListener('input', syncDetails));
-        [pColor, aColor].forEach(el => el.addEventListener('input', applyPreviewTheme));
+        [pColor, aColor, document.getElementById('demoHeroText')].forEach(el => el?.addEventListener('input', applyPreviewTheme));
 
         let uploadedLogoData = '';
         let uploadedCoverData = 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=80';
