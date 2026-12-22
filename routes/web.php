@@ -160,6 +160,8 @@ Route::match(['get', 'post'], '/seller-onboarding', [PublicPagesController::clas
 Route::match(['get', 'post'], '/payment-gateway', [PublicPagesController::class, 'paymentGateway'])->name('payment-gateway');
 Route::get('/buyer-profile', [BuyerProfileController::class, 'show'])->middleware('theme.resolve')->name('buyer-profile');
 Route::post('/buyer-profile', [BuyerProfileController::class, 'handlePost'])->middleware('theme.resolve')->name('buyer-profile.post');
+Route::post('/buyer/addresses', [BuyerProfileController::class, 'saveAddress'])->middleware('throttle:30,1')->name('buyer.addresses.save');
+Route::put('/buyer/addresses/{id}', [BuyerProfileController::class, 'saveAddress'])->whereNumber('id')->middleware('throttle:30,1')->name('buyer.addresses.update');
 Route::get('/invoice/verify/{publicId}', [SellerInvoiceController::class, 'verifyPublic'])->middleware('throttle:30,1')->name('invoice.verify');
 Route::get('/invoice/download/{publicId}', [SellerInvoiceController::class, 'downloadGuestSigned'])->middleware(['signed', 'throttle:20,1'])->name('invoice.guest_download');
 Route::get('/buyer/invoice/{publicId}/download', [SellerInvoiceController::class, 'downloadBuyer'])->middleware('throttle:20,1')->name('buyer.invoice.download');

@@ -425,6 +425,31 @@ class StorefrontController extends Controller
         ], $products);
 
         $activeBuyer  = Auth::guard('buyer')->check() ? Auth::guard('buyer')->user()->toArray() : null;
+        $savedAddresses = [];
+        if ($activeBuyer && \Illuminate\Support\Facades\Schema::hasTable('buyer_addresses')) {
+            $addrRows = \App\Models\BuyerAddress::where('buyer_id', $activeBuyer['id'])
+                ->orderByDesc('is_default')
+                ->orderByDesc('id')
+                ->get();
+
+            if ($addrRows->isEmpty() && trim((string) ($activeBuyer['address_line'] ?? '')) !== '') {
+                $seeded = \App\Models\BuyerAddress::create([
+                    'buyer_id'     => (int) $activeBuyer['id'],
+                    'full_name'    => trim((string) ($activeBuyer['name'] ?? '')) ?: 'Customer',
+                    'phone'        => trim((string) ($activeBuyer['phone'] ?? '')),
+                    'email'        => trim((string) ($activeBuyer['email'] ?? '')),
+                    'address_line' => trim((string) ($activeBuyer['address_line'] ?? '')),
+                    'city'         => trim((string) ($activeBuyer['city'] ?? '')),
+                    'state'        => trim((string) ($activeBuyer['state'] ?? '')),
+                    'pincode'      => trim((string) ($activeBuyer['pincode'] ?? '')),
+                    'landmark'     => trim((string) ($activeBuyer['landmark'] ?? '')),
+                    'is_default'   => true,
+                ]);
+                $savedAddresses = [$seeded->toArray()];
+            } else {
+                $savedAddresses = $addrRows->toArray();
+            }
+        }
         $storeLoyalty = LoyaltyService::getSettings((int) $vendorModel->id, (string) $vendor['name']);
         $buyerLoyaltyPoints = 0;
         if ($activeBuyer) {
@@ -453,6 +478,7 @@ class StorefrontController extends Controller
             'logoUrl'            => assetUrl($vendor['logo_path']),
             'productsJson'       => $productsJson,
             'activeBuyer'        => $activeBuyer,
+            'savedAddresses'     => $savedAddresses,
             'storeLoyalty'       => $storeLoyalty,
             'buyerLoyaltyPoints' => $buyerLoyaltyPoints,
             'mode'               => $request->query('mode') === 'cart' ? 'cart' : 'single',

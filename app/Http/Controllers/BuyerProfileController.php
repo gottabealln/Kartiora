@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Buyer;
+use App\Models\BuyerAddress;
 use App\Models\BuyerLoyaltyPoint;
 use App\Models\LoyaltyTransaction;
 use App\Models\Order;
@@ -14,6 +15,7 @@ use App\Services\LoyaltyService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 
 class BuyerProfileController extends Controller
 {
@@ -255,6 +257,28 @@ class BuyerProfileController extends Controller
             $buyer->landmark     = trim((string) $request->input('landmark', ''));
             $buyer->save();
 
+            if ($buyer->address_line !== '' && Schema::hasTable('buyer_addresses')) {
+                $defaultAddr = BuyerAddress::where('buyer_id', $buyer->id)
+                    ->where('is_default', true)
+                    ->first();
+                $payload = [
+                    'full_name'    => $buyer->name,
+                    'phone'        => $buyer->phone ?: '',
+                    'email'        => $buyer->email ?: '',
+                    'address_line' => $buyer->address_line,
+                    'city'         => $buyer->city ?: '',
+                    'state'        => $buyer->state ?: '',
+                    'pincode'      => $buyer->pincode ?: '',
+                    'landmark'     => $buyer->landmark ?: '',
+                    'is_default'   => true,
+                ];
+                if ($defaultAddr) {
+                    $defaultAddr->update($payload);
+                } else {
+                    BuyerAddress::create(array_merge(['buyer_id' => $buyer->id], $payload));
+                }
+            }
+
             return redirect('/buyer-profile' . $qs)->with('buyer_flash', [
                 'type' => 'success',
                 'msg'  => 'Your buyer profile & delivery address have been saved.',
@@ -262,5 +286,77 @@ class BuyerProfileController extends Controller
         }
 
         return redirect('/buyer-profile' . $qs);
+    }
+
+    public function saveAddress(Request $request, ?int $id = null)
+    {
+        if (!Auth::guard('buyer')->check()) {
+            return response()->json(['ok' => false, 'error' => 'Please sign in to save delivery addresses.'], 401);
+        }
+
+        if (!Schema::hasTable('buyer_addresses')) {
+            return response()->json(['ok' => false, 'error' => 'Address book is not initialized yet.'], 503);
+        }
+
+        $buyer = Auth::guard('buyer')->user();
+        $data = $request->validate([
+            'full_name'             => 'required|string|max:120',
+            'phone'                 => 'required|string|max:32',
+            'email'                 => 'nullable|email|max:180',
+            'address_line'          => 'required|string|max:500',
+            'city'                  => 'required|string|max:100',
+            'state'                 => 'nullable|string|max:100',
+            'pincode'               => 'required|string|max:20',
+            'landmark'              => 'nullable|string|max:180',
+            'delivery_instructions' => 'nullable|string|max:300',
+            'is_default'            => 'nullable|boolean',
+        ]);
+
+        $targetId = $id ?: (int) $request->input('id', 0);
+        $hasExisting = BuyerAddress::where('buyer_id', $buyer->id)->exists();
+        $makeDefault = (bool) ($data['is_default'] ?? !$hasExisting);
+
+        if ($makeDefault) {
+            BuyerAddress::where('buyer_id', $buyer->id)->update(['is_default' => false]);
+        }
+
+        $attrs = [
+            'full_name'             => trim((string) $data['full_name']),
+            'phone'                 => trim((string) $data['phone']),
+            'email'                 => trim((string) ($data['email'] ?? $buyer->email ?? '')),
+            'address_line'          => trim((string) $data['address_line']),
+            'city'                  => trim((string) $data['city']),
+            'state'                 => trim((string) ($data['state'] ?? '')),
+            'pincode'               => trim((string) $data['pincode']),
+            'landmark'              => trim((string) ($data['landmark'] ?? '')),
+            'delivery_instructions' => trim((string) ($data['delivery_instructions'] ?? '')),
+            'is_default'            => $makeDefault,
+        ];
+
+        if ($targetId > 0) {
+            $address = BuyerAddress::where('buyer_id', $buyer->id)->where('id', $targetId)->first();
+            if (!$address) {
+                return response()->json(['ok' => false, 'error' => 'Address not found.'], 404);
+            }
+            $address->update($attrs);
+        } else {
+            $address = BuyerAddress::create(array_merge(['buyer_id' => $buyer->id], $attrs));
+        }
+
+        if ($makeDefault || trim((string) ($buyer->address_line ?? '')) === '') {
+            $buyer->address_line = $address->address_line;
+            $buyer->city         = $address->city;
+            $buyer->state        = $address->state;
+            $buyer->pincode      = $address->pincode;
+            if (trim((string) ($buyer->phone ?? '')) === '' && $address->phone !== '') {
+                $buyer->phone = $address->phone;
+            }
+            $buyer->save();
+        }
+
+        return response()->json([
+            'ok'      => true,
+            'address' => $address->fresh()->toArray(),
+        ]);
     }
 }
