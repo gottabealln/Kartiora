@@ -1,3 +1,10 @@
+@php
+    $trVendor  = isset($vendor) && $vendor
+        ? (is_array($vendor) ? $vendor : $vendor->toArray())
+        : (!empty($storeSlug) ? optional(\App\Models\Vendor::where('subdomain', $storeSlug)->first())->toArray() : null);
+    $trPrimary = !empty($trVendor['theme_primary']) ? $trVendor['theme_primary'] : '#003B95';
+    $trAccent  = !empty($trVendor['theme_accent']) ? $trVendor['theme_accent'] : '#FF7A00';
+@endphp
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12,7 +19,16 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <style>
+        :root {
+            --tr-primary: {{ $trPrimary }};
+            --tr-accent: {{ $trAccent }};
+            --bs-primary: {{ $trPrimary }};
+            --bs-link-color: {{ $trPrimary }};
+        }
         body { background: #F4F7FC; color: #07193A; font-family: 'Inter', sans-serif; overflow-x: clip; }
+        .text-primary { color: var(--tr-primary) !important; }
+        .btn-outline-primary { color: var(--tr-primary) !important; border-color: var(--tr-primary) !important; }
+        .btn-outline-primary:hover { background-color: var(--tr-primary) !important; color: #fff !important; }
         h1, h2, h3, h4, h5 { font-family: 'Plus Jakarta Sans', sans-serif; }
         .tr-nav { background: rgba(255,255,255,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid #E2E8F0; }
         .tr-card { background: #fff; border: 1px solid #E2E8F0; border-radius: 22px; box-shadow: 0 10px 30px rgba(7,25,58,0.05); }
@@ -28,14 +44,14 @@
             background: #E2E8F0; color: #64748B; border: 3px solid #FFFFFF; box-shadow: 0 0 0 2px #E2E8F0;
         }
         .tr-step.is-done .tr-dot { background: #047857; color: #fff; box-shadow: 0 0 0 2px #A7F3D0; }
-        .tr-step.is-current .tr-dot { background: #FF7A00; color: #fff; box-shadow: 0 0 0 4px rgba(255,122,0,0.22); }
+        .tr-step.is-current .tr-dot { background: var(--tr-accent); color: #fff; box-shadow: 0 0 0 4px color-mix(in srgb, var(--tr-accent) 22%, transparent); }
     </style>
 </head>
 <body>
 
     <nav class="tr-nav sticky-top py-3">
         <div class="container d-flex align-items-center justify-content-between gap-2" style="max-width: 960px;">
-            <a href="{{ $backUrl }}" class="text-decoration-none d-inline-flex align-items-center gap-2 fw-bold" style="color:#003B95;">
+            <a href="{{ $backUrl }}" class="text-decoration-none d-inline-flex align-items-center gap-2 fw-bold" style="color:var(--tr-primary);">
                 <i class="bi bi-arrow-left"></i> {{ $backLabel }}
             </a>
             <a href="/buyer-profile{{ $storeSlug !== '' ? '?store=' . urlencode($storeSlug) : '' }}" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold">
@@ -52,7 +68,7 @@
                     <h1 class="h4 fw-bold mb-1"><i class="bi bi-truck text-primary me-2"></i>Track Your Order</h1>
                     <p class="text-muted small mb-0">Enter your Order ID to view live courier shipment updates.</p>
                 </div>
-                <span class="badge rounded-pill px-3 py-2" style="background:#FFF2E6;color:#C2410C;">
+                <span class="badge rounded-pill px-3 py-2" style="background:color-mix(in srgb, var(--tr-accent) 15%, #fff);color:var(--tr-primary);">
                     <i class="bi bi-broadcast me-1"></i>Demo Courier API Connected
                 </span>
             </div>
@@ -63,7 +79,7 @@
                 @endif
                 <input type="text" name="order" class="form-control form-control-lg rounded-pill px-4 font-monospace"
                        required placeholder="Enter Order ID (e.g. SB-2026-1001)" value="{{ $orderCode }}">
-                <button type="submit" class="btn rounded-pill px-4 fw-bold text-white flex-shrink-0" style="background:#003B95;">
+                <button type="submit" class="btn rounded-pill px-4 fw-bold text-white flex-shrink-0" style="background:var(--tr-primary);">
                     Track Package
                 </button>
             </form>

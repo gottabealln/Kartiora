@@ -13,6 +13,11 @@
     ];
     $pageHeading = $buyer ? ($viewTitles[$view] ?? 'My Profile') : 'My Profile';
     $headerBackUrl = ($buyer && $view !== 'hub') ? $baseProfileUrl : $backUrl;
+    $bpVendor = isset($activeVendor) && $activeVendor
+        ? (is_array($activeVendor) ? $activeVendor : $activeVendor->toArray())
+        : ($storeSlug !== '' ? optional(\App\Models\Vendor::where('subdomain', $storeSlug)->first())->toArray() : null);
+    $bpPrimary = !empty($bpVendor['theme_primary']) ? $bpVendor['theme_primary'] : '#003B95';
+    $bpAccent  = !empty($bpVendor['theme_accent']) ? $bpVendor['theme_accent'] : '#FF7A00';
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -22,7 +27,7 @@
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="manifest" href="/manifest.php{{ $storeSlug !== '' ? '?store=' . urlencode($storeSlug) : '' }}">
-    <meta name="theme-color" content="#003B95">
+    <meta name="theme-color" content="{{ $bpPrimary }}">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <link rel="apple-touch-icon" href="/assets/icons/icon-192.png">
     <title>{{ $pageHeading }} — Kartiora</title>
@@ -39,10 +44,18 @@
             --mp-ink: #181C2E;
             --mp-muted: #64748B;
             --mp-border: #EAEDF3;
-            --mp-primary: #003B95;
-            --mp-accent: #FF3F6C;
+            --mp-primary: {{ $bpPrimary }};
+            --mp-accent: {{ $bpAccent }};
             --mp-green: #10B981;
+            --bs-primary: {{ $bpPrimary }};
+            --bs-link-color: {{ $bpPrimary }};
         }
+        .nav-pills .nav-link { color: var(--mp-primary); }
+        .nav-pills .nav-link.active { background-color: var(--mp-primary) !important; color: #fff !important; }
+        .text-primary { color: var(--mp-primary) !important; }
+        .btn-primary { background-color: var(--mp-primary) !important; border-color: var(--mp-primary) !important; }
+        .btn-outline-primary { color: var(--mp-primary) !important; border-color: var(--mp-primary) !important; }
+        .btn-outline-primary:hover { background-color: var(--mp-primary) !important; color: #fff !important; }
         body {
             background: var(--mp-bg);
             color: var(--mp-ink);
@@ -268,14 +281,14 @@
         }
 
         .bp-btn-primary {
-            background: #003B95;
+            background: var(--mp-primary);
             color: #fff;
             border: none;
             border-radius: 999px;
             font-weight: 600;
             padding: 0.55rem 1.25rem;
         }
-        .bp-btn-primary:hover { background: #002766; color: #fff; }
+        .bp-btn-primary:hover { filter: brightness(0.9); color: #fff; }
     </style>
 </head>
 <body>
@@ -325,7 +338,7 @@
             <div class="mp-group-card p-4 p-md-5 mt-2">
                 <div class="text-center mb-4">
                     <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-2"
-                         style="width:54px;height:54px;background:#EBF2FF;color:#003B95;font-size:1.4rem;">
+                         style="width:54px;height:54px;background:color-mix(in srgb, var(--mp-primary) 12%, #fff);color:var(--mp-primary);font-size:1.4rem;">
                         <i class="bi bi-person-badge-fill"></i>
                     </div>
                     <h1 class="h4 fw-bold mb-1">My Profile &amp; Loyalty Points</h1>
@@ -353,7 +366,7 @@
                     <div class="mb-3">
                         <div class="d-flex justify-content-between align-items-center mb-1">
                             <label class="form-label small fw-semibold mb-0">Password</label>
-                            <a href="{{ route('password.request', array_filter(['role' => 'buyer', 'store' => $storeSlug ?: null])) }}" class="small text-decoration-none fw-semibold" style="color:#003B95;">Forgot password?</a>
+                            <a href="{{ route('password.request', array_filter(['role' => 'buyer', 'store' => $storeSlug ?: null])) }}" class="small text-decoration-none fw-semibold" style="color:var(--mp-primary);">Forgot password?</a>
                         </div>
                         <input type="password" name="password" id="blPass" class="form-control rounded-3" required placeholder="Enter password">
                     </div>
