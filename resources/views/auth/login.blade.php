@@ -99,11 +99,6 @@
                                 </div>
                             </div>
 
-                            <div class="demo-chip mb-3 d-flex justify-content-between align-items-center" id="fillDemoBtn" title="Click to autofill demo seller credentials">
-                                <span><i class="bi bi-person-check-fill me-1" style="color:var(--smartb-orange);"></i><strong>Demo:</strong> seller@nordiccraft.com / password123</span>
-                                <span class="badge rounded-pill bg-white text-dark border">Fill</span>
-                            </div>
-
                             <button type="submit" class="btn btn-smartb-navy w-100 py-2">
                                 Sign In to Store Studio <i class="bi bi-arrow-right ms-1"></i>
                             </button>
@@ -490,11 +485,6 @@
             switchMode('signup');
             window.scrollTo({ top: 0, behavior: 'smooth' });
             setTimeout(() => document.getElementById('signupBusiness')?.focus(), 450);
-        });
-
-        document.getElementById('fillDemoBtn')?.addEventListener('click', () => {
-            document.getElementById('loginEmail').value = 'seller@nordiccraft.com';
-            document.getElementById('loginPassword').value = 'password123';
         });
 
         document.querySelectorAll('.toggle-pass').forEach((btn) => {

@@ -100,11 +100,6 @@
                                 </div>
                             </div>
 
-                            <div class="demo-chip mb-3 d-flex justify-content-between align-items-center" id="fillDemoReseller" title="Click to autofill demo partner credentials">
-                                <span><i class="bi bi-person-check-fill me-1" style="color:var(--smartb-orange);"></i><strong>Demo:</strong> reseller@apexdigital.in / reseller123</span>
-                                <span class="badge rounded-pill bg-white text-dark border">Fill</span>
-                            </div>
-
                             <button type="submit" class="btn btn-smartb-navy w-100 py-2">
                                 Sign In to Partner Dashboard <i class="bi bi-arrow-right ms-1"></i>
                             </button>
@@ -379,10 +374,6 @@
         document.getElementById('navSignupBtn')?.addEventListener('click', () => {
             switchResellerMode('register');
             window.scrollTo({ top: 0, behavior: 'smooth' });
-        });
-        document.getElementById('fillDemoReseller')?.addEventListener('click', () => {
-            document.getElementById('rsLoginEmail').value = 'reseller@apexdigital.in';
-            document.getElementById('rsLoginPass').value = 'reseller123';
         });
         document.querySelectorAll('.toggle-pass').forEach((btn) => {
             btn.addEventListener('click', () => {

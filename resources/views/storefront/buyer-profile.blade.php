@@ -371,12 +371,6 @@
                         <input type="password" name="password" id="blPass" class="form-control rounded-3" required placeholder="Enter password">
                     </div>
 
-                    <div class="d-flex align-items-center justify-content-between rounded-3 p-2.5 px-3 mb-4 small"
-                         style="background:#FFF7ED;border:1px dashed #FDBA74;color:#9A3412;">
-                        <span><strong>Demo Buyer:</strong> buyer@smartb.com / buyer123</span>
-                        <button type="button" class="btn btn-sm btn-light border rounded-pill px-2 py-0 fw-semibold" id="fillDemoBuyer">Fill</button>
-                    </div>
-
                     <button type="submit" class="bp-btn-primary w-100 py-2">Sign In to My Profile</button>
                     <div class="d-flex align-items-center gap-2 my-3">
                         <hr class="flex-grow-1 m-0 opacity-25">
@@ -883,10 +877,7 @@
         const fS = document.getElementById('buyerSignupForm');
         tL?.addEventListener('click', () => { tL.classList.add('active'); tS.classList.remove('active'); fL.classList.remove('d-none'); fS.classList.add('d-none'); });
         tS?.addEventListener('click', () => { tS.classList.add('active'); tL.classList.remove('active'); fS.classList.remove('d-none'); fL.classList.add('d-none'); });
-        document.getElementById('fillDemoBuyer')?.addEventListener('click', () => {
-            document.getElementById('blEmail').value = 'buyer@smartb.com';
-            document.getElementById('blPass').value  = 'buyer123';
-        });
+        // Demo buyer autofill removed
 
         // Settings tab: Allow App Notifications toggle
         const notifSwitch = document.getElementById('bpAllowNotifSwitch');

@@ -58,19 +58,6 @@
                         placeholder="Enter Super Admin password">
                 </div>
 
-                @if(app()->environment('local'))
-                <div class="sa-demo-chip mb-4">
-                    <div>
-                        <i class="bi bi-key-fill me-1"></i>
-                        <strong>Owner:</strong> connect@kartiora.com / superadmin123
-                    </div>
-                    <button type="button" class="btn btn-sm btn-light border rounded-pill px-2 py-0 fw-semibold"
-                        id="fillOwnerBtn">
-                        Fill
-                    </button>
-                </div>
-                @endif
-
                 <button type="submit" class="sa-btn-cobalt w-100 justify-content-center py-2.5">
                     <i class="bi bi-shield-check"></i> Open Super Admin Console
                 </button>
@@ -78,12 +65,6 @@
         </div>
     </main>
 
-    <script>
-        document.getElementById('fillOwnerBtn')?.addEventListener('click', function () {
-            document.getElementById('saEmail').value = 'connect@kartiora.com';
-            document.getElementById('saPassword').value = 'superadmin123';
-        });
-    </script>
 </body>
 
 </html>
