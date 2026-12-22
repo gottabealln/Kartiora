@@ -18,6 +18,185 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="/admin/assets/admin.css?v=20261207b" rel="stylesheet">
+    <style>
+        /* Responsive Left Sidebar (Desktop) + Bottom Navbar (Mobile) */
+        .studio-layout-shell {
+            display: flex;
+            align-items: flex-start;
+            gap: 1.5rem;
+            max-width: 1380px;
+            margin: 0 auto;
+            padding: 1.25rem 1rem 2.5rem;
+        }
+        .studio-sidebar {
+            width: 248px;
+            flex: 0 0 248px;
+            position: sticky;
+            top: 84px;
+            max-height: calc(100vh - 100px);
+            overflow-y: auto;
+            background: #FFFFFF;
+            border: 1px solid #DCE5F4;
+            border-radius: 20px;
+            padding: 0.9rem 0.75rem;
+            box-shadow: 0 10px 28px rgba(0, 59, 149, 0.05);
+        }
+        .studio-sidebar::-webkit-scrollbar { width: 5px; }
+        .studio-sidebar::-webkit-scrollbar-thumb { background: #DCE5F4; border-radius: 999px; }
+        .studio-side-group {
+            font-size: 0.66rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #94A3B8;
+            padding: 0.65rem 0.75rem 0.3rem;
+        }
+        .studio-side-group:first-child { padding-top: 0.15rem; }
+        .studio-side-link {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            width: 100%;
+            text-align: left;
+            padding: 0.56rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #334155;
+            text-decoration: none;
+            background: transparent;
+            border: 0;
+            transition: background 0.14s ease, color 0.14s ease;
+            margin-bottom: 2px;
+        }
+        .studio-side-link:hover {
+            background: #F1F5FF;
+            color: #003B95;
+        }
+        .studio-side-link.active {
+            background: #003B95;
+            color: #FFFFFF;
+            box-shadow: 0 6px 14px rgba(0, 59, 149, 0.22);
+        }
+        .studio-side-link-left {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            min-width: 0;
+        }
+        .studio-side-link-left i {
+            font-size: 0.98rem;
+            flex-shrink: 0;
+        }
+        .studio-side-link .badge {
+            font-size: 0.68rem;
+            font-weight: 700;
+        }
+        .studio-main-content {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        /* Mobile Fixed Bottom Navigation Bar */
+        .studio-mobile-bottom-nav {
+            display: none;
+        }
+        @media (max-width: 991.98px) {
+            .studio-layout-shell {
+                display: block;
+                padding: 1rem 0.85rem 5.5rem;
+            }
+            .studio-sidebar {
+                display: none !important;
+            }
+            .studio-mobile-bottom-nav {
+                display: grid;
+                grid-template-columns: repeat(5, 1fr);
+                align-items: center;
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                z-index: 1045;
+                background: rgba(255, 255, 255, 0.97);
+                backdrop-filter: blur(14px);
+                border-top: 1px solid #DCE5F4;
+                box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.08);
+                padding: 0.42rem 0.25rem calc(0.45rem + env(safe-area-inset-bottom, 0px));
+            }
+            .studio-mob-item {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 0.16rem;
+                text-decoration: none;
+                background: transparent;
+                border: 0;
+                color: #64748B;
+                font-size: 0.66rem;
+                font-weight: 600;
+                padding: 0.25rem 0.15rem;
+                position: relative;
+            }
+            .studio-mob-item i {
+                font-size: 1.18rem;
+                line-height: 1;
+            }
+            .studio-mob-item.active {
+                color: #003B95;
+                font-weight: 700;
+            }
+            .studio-mob-dot {
+                position: absolute;
+                top: 0;
+                right: calc(50% - 16px);
+                min-width: 16px;
+                height: 16px;
+                border-radius: 999px;
+                background: #FF7A00;
+                color: #FFFFFF;
+                font-size: 0.58rem;
+                font-weight: 800;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                padding: 0 4px;
+            }
+        }
+        .studio-more-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.65rem;
+        }
+        .studio-more-tile {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            gap: 0.35rem;
+            padding: 0.8rem 0.5rem;
+            border-radius: 14px;
+            border: 1px solid #E2E8F0;
+            background: #FAFBFD;
+            color: #1E293B;
+            text-decoration: none;
+            font-size: 0.74rem;
+            font-weight: 600;
+            position: relative;
+        }
+        .studio-more-tile.active {
+            border-color: #003B95;
+            background: #EEF4FF;
+            color: #003B95;
+        }
+        .studio-more-tile i {
+            font-size: 1.25rem;
+            color: #003B95;
+        }
+    </style>
 </head>
 <body>
     <?php
@@ -70,9 +249,9 @@
         </div>
     <?php endif; ?>
 
-    <!-- Modern Top Studio Bar (Replaces Traditional Sidebar) -->
-    <header class="studio-topbar py-3">
-        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <!-- Slim Top Studio Header -->
+    <header class="studio-topbar py-2 py-md-3">
+        <div class="container-fluid px-3 px-lg-4 d-flex flex-wrap justify-content-between align-items-center gap-2" style="max-width:1380px;">
             <!-- Brand & Store Pill -->
             <div class="studio-brand-block">
                 <div class="d-flex align-items-center gap-2">
@@ -93,120 +272,6 @@
                 <div class="small text-muted studio-subdomain-text text-truncate" title="<?= h($vendor['subdomain'] ?? '') ?>.com">
                     <?= h($vendor['subdomain'] ?? '') ?>.com
                 </div>
-            </div>
-
-            <!-- Center Pill Switcher -->
-            <div class="studio-switcher">
-                <a href="store<?= $adminDemoParam ?>"
-                   class="studio-tab-btn <?= $tab === 'store' ? 'active' : '' ?>">
-                    <i class="bi bi-shop-window"></i>Business Profile
-                </a>
-                <a href="/admin/editor<?= $adminDemoParam ?>"
-                   class="studio-tab-btn">
-                    <i class="bi bi-palette2"></i>Storefront Editor
-                </a>
-                <a href="/admin/themes"
-                   class="studio-tab-btn">
-                    <i class="bi bi-brush-fill"></i>Themes
-                </a>
-                <a href="products<?= $adminDemoParam ?>"
-                   class="studio-tab-btn <?= $tab === 'products' ? 'active' : '' ?>">
-                    <i class="bi bi-grid-fill"></i>Products
-                    <span class="badge rounded-pill <?= $tab === 'products' ? 'bg-white text-dark' : 'bg-light text-dark' ?>"><?= count($products) ?></span>
-                </a>
-                <?php
-                    $__lowStockNavCnt = 0;
-                    foreach ($products as $__ip) {
-                        $__st = (int) ($__ip['stock'] ?? 0);
-                        $__th = (int) ($__ip['low_stock_threshold'] ?? 5);
-                        if ($__st <= $__th) $__lowStockNavCnt++;
-                    }
-                ?>
-                <a href="inventory<?= $adminDemoParam ?>"
-                   class="studio-tab-btn <?= $tab === 'inventory' ? 'active' : '' ?>">
-                    <i class="bi bi-boxes"></i>Inventory
-                    <?php if ($__lowStockNavCnt > 0): ?>
-                        <span class="badge rounded-pill bg-danger text-white"><?= $__lowStockNavCnt ?></span>
-                    <?php endif; ?>
-                </a>
-                <a href="categories<?= $adminDemoParam ?>"
-                   class="studio-tab-btn <?= $tab === 'categories' ? 'active' : '' ?>">
-                    <i class="bi bi-folder-fill"></i>Categories
-                    <span class="badge rounded-pill <?= $tab === 'categories' ? 'bg-white text-dark' : 'bg-light text-dark' ?>"><?= count($managedCategories) ?></span>
-                </a>
-                <a href="orders<?= $adminDemoParam ?>"
-                   class="studio-tab-btn <?= $tab === 'orders' ? 'active' : '' ?>">
-                    <i class="bi bi-bag-check-fill"></i>Orders
-                    <?php if ($pendingOrdersCount > 0): ?>
-                        <span class="badge rounded-pill" style="background:#FF7A00;color:#fff;"><?= $pendingOrdersCount ?></span>
-                    <?php else: ?>
-                        <span class="badge rounded-pill <?= $tab === 'orders' ? 'bg-white text-dark' : 'bg-light text-dark' ?>"><?= count($vendorOrders) ?></span>
-                    <?php endif; ?>
-                </a>
-                <a href="returns<?= $adminDemoParam ?>"
-                   class="studio-tab-btn <?= $tab === 'returns' ? 'active' : '' ?>">
-                    <i class="bi bi-arrow-return-left"></i>Returns
-                    <?php if (!empty($pendingReturnsCount)): ?>
-                        <span class="badge rounded-pill" style="background:#EF4444;color:#fff;"><?= (int) $pendingReturnsCount ?></span>
-                    <?php endif; ?>
-                </a>
-                <a href="payments<?= $adminDemoParam ?>"
-                   class="studio-tab-btn <?= $tab === 'payments' ? 'active' : '' ?>">
-                    <i class="bi bi-wallet2"></i>Payments
-                </a>
-                <?php if (!empty($sellerRazorpayEnabled)): ?>
-                    <span class="studio-tab-btn" title="Auto-verified via Razorpay — manual UPI approval not required" style="opacity:0.42;pointer-events:none;cursor:not-allowed;">
-                        <i class="bi bi-patch-check"></i>Payment Approvals
-                    </span>
-                <?php else: ?>
-                    <a href="payment-approvals<?= $adminDemoParam ?>"
-                       class="studio-tab-btn <?= $tab === 'payment-approvals' ? 'active' : '' ?>">
-                        <i class="bi bi-patch-check-fill"></i>Payment Approvals
-                        <?php if (!empty($pendingUpiApprovalsCnt)): ?>
-                            <span class="badge rounded-pill" style="background:#FF7A00;color:#fff;"><?= (int) $pendingUpiApprovalsCnt ?></span>
-                        <?php endif; ?>
-                    </a>
-                <?php endif; ?>
-                <?php if (!empty($canLoyalty)): ?>
-                    <a href="loyalty<?= $adminDemoParam ?>"
-                       class="studio-tab-btn <?= $tab === 'loyalty' ? 'active' : '' ?>">
-                        <i class="bi bi-award-fill"></i>Loyalty
-                    </a>
-                <?php else: ?>
-                    <button type="button"
-                            class="studio-tab-btn js-locked-feature"
-                            data-feature="loyalty"
-                            style="opacity:0.78;">
-                        <i class="bi bi-lock-fill text-warning"></i>Loyalty
-                    </button>
-                <?php endif; ?>
-                <?php if ($showAnalyticsTab): ?>
-                    <a href="analytics<?= $adminDemoParam ?>"
-                       class="studio-tab-btn <?= $tab === 'analytics' ? 'active' : '' ?>">
-                        <i class="bi bi-graph-up-arrow"></i>Analytics
-                    </a>
-                <?php endif; ?>
-                <?php if (!empty($canMarketing)): ?>
-                    <a href="notifications<?= $adminDemoParam ?>"
-                       class="studio-tab-btn <?= $tab === 'notifications' ? 'active' : '' ?>">
-                        <i class="bi bi-bell-fill"></i>Alerts
-                        <span class="badge rounded-pill <?= $tab === 'notifications' ? 'bg-white text-dark' : 'bg-light text-dark' ?>"><?= count($storeNotifications) ?></span>
-                    </a>
-                <?php else: ?>
-                    <button type="button"
-                            class="studio-tab-btn js-locked-feature"
-                            data-feature="marketing"
-                            style="opacity:0.78;">
-                        <i class="bi bi-lock-fill text-warning"></i>Alerts
-                    </button>
-                <?php endif; ?>
-                <a href="support<?= $adminDemoParam ?>"
-                   class="studio-tab-btn <?= $tab === 'support' ? 'active' : '' ?>">
-                    <i class="bi bi-chat-dots-fill"></i>Support
-                    <?php if ($unreadSupportCount > 0): ?>
-                        <span class="badge rounded-pill" style="background:#FF7A00;color:#fff;"><?= $unreadSupportCount ?></span>
-                    <?php endif; ?>
-                </a>
             </div>
 
             <!-- Right Quick Actions (icon-only on mobile) -->
@@ -243,7 +308,111 @@
         </div>
     </header>
 
-    <main class="container py-4" style="max-width: 1120px;">
+    <?php
+        $__lowStockNavCnt = 0;
+        foreach ($products as $__ip) {
+            $__st = (int) ($__ip['stock'] ?? 0);
+            $__th = (int) ($__ip['low_stock_threshold'] ?? 5);
+            if ($__st <= $__th) $__lowStockNavCnt++;
+        }
+    ?>
+
+    <div class="studio-layout-shell">
+        <!-- Desktop Left Sidebar Navigation -->
+        <aside class="studio-sidebar" aria-label="Store Studio Navigation">
+            <div class="studio-side-group">Storefront</div>
+            <a href="store<?= $adminDemoParam ?>" class="studio-side-link <?= $tab === 'store' ? 'active' : '' ?>">
+                <span class="studio-side-link-left"><i class="bi bi-shop-window"></i>Business Profile</span>
+            </a>
+            <a href="/admin/editor<?= $adminDemoParam ?>" class="studio-side-link">
+                <span class="studio-side-link-left"><i class="bi bi-palette2"></i>Storefront Editor</span>
+            </a>
+            <a href="/admin/themes" class="studio-side-link">
+                <span class="studio-side-link-left"><i class="bi bi-brush-fill"></i>Themes</span>
+            </a>
+
+            <div class="studio-side-group">Catalog &amp; Orders</div>
+            <a href="products<?= $adminDemoParam ?>" class="studio-side-link <?= $tab === 'products' ? 'active' : '' ?>">
+                <span class="studio-side-link-left"><i class="bi bi-grid-fill"></i>Products</span>
+                <span class="badge rounded-pill <?= $tab === 'products' ? 'bg-white text-dark' : 'bg-light text-dark' ?>"><?= count($products) ?></span>
+            </a>
+            <a href="inventory<?= $adminDemoParam ?>" class="studio-side-link <?= $tab === 'inventory' ? 'active' : '' ?>">
+                <span class="studio-side-link-left"><i class="bi bi-boxes"></i>Inventory</span>
+                <?php if ($__lowStockNavCnt > 0): ?>
+                    <span class="badge rounded-pill bg-danger text-white"><?= $__lowStockNavCnt ?></span>
+                <?php endif; ?>
+            </a>
+            <a href="categories<?= $adminDemoParam ?>" class="studio-side-link <?= $tab === 'categories' ? 'active' : '' ?>">
+                <span class="studio-side-link-left"><i class="bi bi-folder-fill"></i>Categories</span>
+                <span class="badge rounded-pill <?= $tab === 'categories' ? 'bg-white text-dark' : 'bg-light text-dark' ?>"><?= count($managedCategories) ?></span>
+            </a>
+            <a href="orders<?= $adminDemoParam ?>" class="studio-side-link <?= $tab === 'orders' ? 'active' : '' ?>">
+                <span class="studio-side-link-left"><i class="bi bi-bag-check-fill"></i>Orders</span>
+                <?php if ($pendingOrdersCount > 0): ?>
+                    <span class="badge rounded-pill" style="background:#FF7A00;color:#fff;"><?= $pendingOrdersCount ?></span>
+                <?php else: ?>
+                    <span class="badge rounded-pill <?= $tab === 'orders' ? 'bg-white text-dark' : 'bg-light text-dark' ?>"><?= count($vendorOrders) ?></span>
+                <?php endif; ?>
+            </a>
+            <a href="returns<?= $adminDemoParam ?>" class="studio-side-link <?= $tab === 'returns' ? 'active' : '' ?>">
+                <span class="studio-side-link-left"><i class="bi bi-arrow-return-left"></i>Returns</span>
+                <?php if (!empty($pendingReturnsCount)): ?>
+                    <span class="badge rounded-pill" style="background:#EF4444;color:#fff;"><?= (int) $pendingReturnsCount ?></span>
+                <?php endif; ?>
+            </a>
+            <a href="/admin/invoices" class="studio-side-link">
+                <span class="studio-side-link-left"><i class="bi bi-receipt"></i>Invoices</span>
+            </a>
+
+            <div class="studio-side-group">Finance &amp; Growth</div>
+            <a href="payments<?= $adminDemoParam ?>" class="studio-side-link <?= $tab === 'payments' ? 'active' : '' ?>">
+                <span class="studio-side-link-left"><i class="bi bi-wallet2"></i>Payments</span>
+            </a>
+            <?php if (!empty($sellerRazorpayEnabled)): ?>
+                <span class="studio-side-link" title="Auto-verified via Razorpay — manual UPI approval not required" style="opacity:0.42;pointer-events:none;cursor:not-allowed;">
+                    <span class="studio-side-link-left"><i class="bi bi-patch-check"></i>Payment Approvals</span>
+                </span>
+            <?php else: ?>
+                <a href="payment-approvals<?= $adminDemoParam ?>" class="studio-side-link <?= $tab === 'payment-approvals' ? 'active' : '' ?>">
+                    <span class="studio-side-link-left"><i class="bi bi-patch-check-fill"></i>Payment Approvals</span>
+                    <?php if (!empty($pendingUpiApprovalsCnt)): ?>
+                        <span class="badge rounded-pill" style="background:#FF7A00;color:#fff;"><?= (int) $pendingUpiApprovalsCnt ?></span>
+                    <?php endif; ?>
+                </a>
+            <?php endif; ?>
+            <?php if (!empty($canLoyalty)): ?>
+                <a href="loyalty<?= $adminDemoParam ?>" class="studio-side-link <?= $tab === 'loyalty' ? 'active' : '' ?>">
+                    <span class="studio-side-link-left"><i class="bi bi-award-fill"></i>Loyalty</span>
+                </a>
+            <?php else: ?>
+                <button type="button" class="studio-side-link js-locked-feature" data-feature="loyalty" style="opacity:0.78;">
+                    <span class="studio-side-link-left"><i class="bi bi-lock-fill text-warning"></i>Loyalty</span>
+                </button>
+            <?php endif; ?>
+            <?php if ($showAnalyticsTab): ?>
+                <a href="analytics<?= $adminDemoParam ?>" class="studio-side-link <?= $tab === 'analytics' ? 'active' : '' ?>">
+                    <span class="studio-side-link-left"><i class="bi bi-graph-up-arrow"></i>Analytics</span>
+                </a>
+            <?php endif; ?>
+            <?php if (!empty($canMarketing)): ?>
+                <a href="notifications<?= $adminDemoParam ?>" class="studio-side-link <?= $tab === 'notifications' ? 'active' : '' ?>">
+                    <span class="studio-side-link-left"><i class="bi bi-bell-fill"></i>Alerts</span>
+                    <span class="badge rounded-pill <?= $tab === 'notifications' ? 'bg-white text-dark' : 'bg-light text-dark' ?>"><?= count($storeNotifications) ?></span>
+                </a>
+            <?php else: ?>
+                <button type="button" class="studio-side-link js-locked-feature" data-feature="marketing" style="opacity:0.78;">
+                    <span class="studio-side-link-left"><i class="bi bi-lock-fill text-warning"></i>Alerts</span>
+                </button>
+            <?php endif; ?>
+            <a href="support<?= $adminDemoParam ?>" class="studio-side-link <?= $tab === 'support' ? 'active' : '' ?>">
+                <span class="studio-side-link-left"><i class="bi bi-chat-dots-fill"></i>Support</span>
+                <?php if ($unreadSupportCount > 0): ?>
+                    <span class="badge rounded-pill" style="background:#FF7A00;color:#fff;"><?= $unreadSupportCount ?></span>
+                <?php endif; ?>
+            </a>
+        </aside>
+
+        <main class="studio-main-content">
         <!-- Friendly Flash Toast/Banner -->
         <?php if ($flash): ?>
             <div class="alert alert-<?= h($flash['type']) ?> alert-dismissible fade show rounded-4 border-0 shadow-sm mb-4 d-flex align-items-center" role="alert">
@@ -2900,7 +3069,105 @@
                 if (ss) ss.scrollTop = ss.scrollHeight;
             </script>
         <?php endif; ?>
-    </main>
+        </main>
+    </div>
+
+    <!-- Mobile Fixed Bottom Navigation Bar (< 992px) -->
+    <nav class="studio-mobile-bottom-nav" aria-label="Mobile Store Navigation">
+        <a href="store<?= $adminDemoParam ?>" class="studio-mob-item <?= $tab === 'store' ? 'active' : '' ?>">
+            <i class="bi bi-shop-window"></i>
+            <span>Profile</span>
+        </a>
+        <a href="products<?= $adminDemoParam ?>" class="studio-mob-item <?= $tab === 'products' ? 'active' : '' ?>">
+            <i class="bi bi-grid-fill"></i>
+            <span>Products</span>
+        </a>
+        <a href="orders<?= $adminDemoParam ?>" class="studio-mob-item <?= $tab === 'orders' ? 'active' : '' ?>">
+            <i class="bi bi-bag-check-fill"></i>
+            <?php if ($pendingOrdersCount > 0): ?>
+                <span class="studio-mob-dot"><?= $pendingOrdersCount ?></span>
+            <?php endif; ?>
+            <span>Orders</span>
+        </a>
+        <?php if ($showAnalyticsTab): ?>
+            <a href="analytics<?= $adminDemoParam ?>" class="studio-mob-item <?= $tab === 'analytics' ? 'active' : '' ?>">
+                <i class="bi bi-graph-up-arrow"></i>
+                <span>Analytics</span>
+            </a>
+        <?php else: ?>
+            <a href="payments<?= $adminDemoParam ?>" class="studio-mob-item <?= $tab === 'payments' ? 'active' : '' ?>">
+                <i class="bi bi-wallet2"></i>
+                <span>Payments</span>
+            </a>
+        <?php endif; ?>
+        <button type="button" class="studio-mob-item <?= !in_array($tab, ['store', 'products', 'orders', 'analytics'], true) ? 'active' : '' ?>"
+                data-bs-toggle="offcanvas" data-bs-target="#studioMobileMoreSheet" aria-controls="studioMobileMoreSheet">
+            <i class="bi bi-list-ul"></i>
+            <?php $mobMoreAlert = (int) ($unreadSupportCount ?? 0) + (int) ($pendingReturnsCount ?? 0) + (int) ($pendingUpiApprovalsCnt ?? 0); if ($mobMoreAlert > 0): ?>
+                <span class="studio-mob-dot"><?= $mobMoreAlert ?></span>
+            <?php endif; ?>
+            <span>More</span>
+        </button>
+    </nav>
+
+    <!-- Mobile Bottom Sheet ("More" Menu) -->
+    <div class="offcanvas offcanvas-bottom rounded-top-4" tabindex="-1" id="studioMobileMoreSheet" aria-labelledby="studioMobileMoreLabel" style="height:auto;max-height:78vh;">
+        <div class="offcanvas-header border-bottom py-3">
+            <h5 class="offcanvas-title fw-bold h6 mb-0" id="studioMobileMoreLabel">Store Studio Menu</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body pb-4">
+            <div class="studio-more-grid">
+                <a href="/admin/editor<?= $adminDemoParam ?>" class="studio-more-tile">
+                    <i class="bi bi-palette2"></i><span>Editor</span>
+                </a>
+                <a href="/admin/themes" class="studio-more-tile">
+                    <i class="bi bi-brush-fill"></i><span>Themes</span>
+                </a>
+                <a href="inventory<?= $adminDemoParam ?>" class="studio-more-tile <?= $tab === 'inventory' ? 'active' : '' ?>">
+                    <i class="bi bi-boxes"></i><span>Inventory</span>
+                </a>
+                <a href="categories<?= $adminDemoParam ?>" class="studio-more-tile <?= $tab === 'categories' ? 'active' : '' ?>">
+                    <i class="bi bi-folder-fill"></i><span>Categories</span>
+                </a>
+                <a href="returns<?= $adminDemoParam ?>" class="studio-more-tile <?= $tab === 'returns' ? 'active' : '' ?>">
+                    <i class="bi bi-arrow-return-left"></i><span>Returns</span>
+                </a>
+                <a href="/admin/invoices" class="studio-more-tile">
+                    <i class="bi bi-receipt"></i><span>Invoices</span>
+                </a>
+                <a href="payments<?= $adminDemoParam ?>" class="studio-more-tile <?= $tab === 'payments' ? 'active' : '' ?>">
+                    <i class="bi bi-wallet2"></i><span>Payments</span>
+                </a>
+                <?php if (empty($sellerRazorpayEnabled)): ?>
+                    <a href="payment-approvals<?= $adminDemoParam ?>" class="studio-more-tile <?= $tab === 'payment-approvals' ? 'active' : '' ?>">
+                        <i class="bi bi-patch-check-fill"></i><span>Approvals</span>
+                    </a>
+                <?php endif; ?>
+                <?php if (!empty($canLoyalty)): ?>
+                    <a href="loyalty<?= $adminDemoParam ?>" class="studio-more-tile <?= $tab === 'loyalty' ? 'active' : '' ?>">
+                        <i class="bi bi-award-fill"></i><span>Loyalty</span>
+                    </a>
+                <?php else: ?>
+                    <button type="button" class="studio-more-tile js-locked-feature" data-feature="loyalty" data-bs-dismiss="offcanvas">
+                        <i class="bi bi-lock-fill text-warning"></i><span>Loyalty</span>
+                    </button>
+                <?php endif; ?>
+                <?php if (!empty($canMarketing)): ?>
+                    <a href="notifications<?= $adminDemoParam ?>" class="studio-more-tile <?= $tab === 'notifications' ? 'active' : '' ?>">
+                        <i class="bi bi-bell-fill"></i><span>Alerts</span>
+                    </a>
+                <?php else: ?>
+                    <button type="button" class="studio-more-tile js-locked-feature" data-feature="marketing" data-bs-dismiss="offcanvas">
+                        <i class="bi bi-lock-fill text-warning"></i><span>Alerts</span>
+                    </button>
+                <?php endif; ?>
+                <a href="support<?= $adminDemoParam ?>" class="studio-more-tile <?= $tab === 'support' ? 'active' : '' ?>">
+                    <i class="bi bi-chat-dots-fill"></i><span>Support</span>
+                </a>
+            </div>
+        </div>
+    </div>
 
     <!-- Category Suggestions -->
     <datalist id="categoryList">
