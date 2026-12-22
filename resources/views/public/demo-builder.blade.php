@@ -660,7 +660,7 @@
                     </a>
                 </div>
                 <div class="small text-muted mt-3">
-                    <i class="bi bi-shield-check me-1 text-success"></i>Plans start at ₹499/month · Cancel anytime
+                    <i class="bi bi-shield-check me-1 text-success"></i>Plans start at ₹999/month · Cancel anytime
                 </div>
             </div>
         </section>
