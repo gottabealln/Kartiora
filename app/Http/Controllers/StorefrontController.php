@@ -143,17 +143,16 @@ class StorefrontController extends Controller
             ], null, [], $vendorModel);
         }
 
-        $allowedThemes = ['classic', 'editorial', 'boutique', 'harvest'];
+        $allowedThemes = ['editorial', 'boutique', 'harvest'];
         $requestedTheme = strtolower(trim((string) $request->query('theme', '')));
         $activeUiTheme  = in_array($requestedTheme, $allowedThemes, true)
             ? $requestedTheme
             : (in_array($vendor['ui_theme'] ?? 'editorial', $allowedThemes, true) ? ($vendor['ui_theme'] ?? 'editorial') : 'editorial');
 
         $viewName = match ($activeUiTheme) {
-            'editorial' => 'storefront.themes.editorial',
             'boutique'  => 'storefront.themes.boutique',
             'harvest'   => 'storefront.themes.harvest',
-            default     => 'storefront.home',
+            default     => 'storefront.themes.editorial',
         };
 
         $sfContent = \App\Services\ThemeEditorSettingsService::getPublishedForStorefront($vendorModel, $activeUiTheme, $products);

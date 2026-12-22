@@ -355,11 +355,10 @@
 
                                     <div class="mb-3">
                                         <label class="studio-label"><i class="bi bi-layout-text-window-reverse"></i>Storefront UI Design</label>
-                                        <?php $rawUiTheme = $vendor['ui_theme'] ?? 'editorial'; $currUiTheme = in_array($rawUiTheme, ['classic', 'editorial', 'boutique', 'harvest'], true) ? $rawUiTheme : 'editorial'; ?>
+                                        <?php $rawUiTheme = $vendor['ui_theme'] ?? 'editorial'; $currUiTheme = in_array($rawUiTheme, ['editorial', 'boutique', 'harvest'], true) ? $rawUiTheme : 'editorial'; ?>
                                         <div class="d-flex flex-column gap-3">
                                             <?php
                                                 $uiChoices = [
-                                                    'classic'   => ['name' => 'Classic Kartiora', 'desc' => 'Cover banner hero, overlapping logo, tabs & full store sections'],
                                                     'editorial' => ['name' => 'Editorial Story',  'desc' => 'Solid brand header, tall editorial hero, category stories & clean grid'],
                                                     'boutique'  => ['name' => 'Boutique Promo',   'desc' => 'Announcement bar, 50/50 split hero, circular categories & deal spotlight'],
                                                     'harvest'   => ['name' => 'Artisan Market',   'desc' => 'Warm linen ranked bestseller carousel, social proof badges, ratings & quick-add pills'],

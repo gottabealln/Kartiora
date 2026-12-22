@@ -39,23 +39,6 @@ return [
 
     // Built-in theme definitions
     'builtin_themes' => [
-        'classic' => [
-            'key'      => 'classic',
-            'label'    => 'Classic',
-            'kind'     => 'builtin',
-            'sections' => ['announcement', 'header', 'hero', 'categories', 'product_sections', 'promo', 'custom_banners', 'footer', 'widgets', 'layout'],
-            'defaults' => [
-                'announcement'       => ['enabled' => true, 'bg_color' => '#003B95', 'text_color' => '#FFFFFF'],
-                'header'             => ['show_logo' => true, 'show_store_name' => true, 'show_search' => true, 'show_loyalty' => true, 'sticky' => true],
-                'hero'               => ['autoplay' => true, 'autoplay_ms' => 4500, 'overlay_darkness' => 45, 'text_alignment' => 'center', 'text_color' => 'auto'],
-                'categories'         => ['enabled' => true, 'title' => 'Shop by Category', 'view_all_label' => 'View all'],
-                'promo'              => ['enabled' => true],
-                'footer'             => ['enabled' => true],
-                'widgets'            => ['chat_enabled' => true, 'notif_enabled' => true],
-                'section_order'      => ['hero', 'categories', 'products', 'promo', 'trust', 'reviews', 'footer'],
-                'section_visibility' => ['hero' => true, 'categories' => true, 'products' => true, 'promo' => true, 'trust' => true, 'reviews' => true, 'footer' => true],
-            ],
-        ],
         'editorial' => [
             'key'      => 'editorial',
             'label'    => 'Editorial',

@@ -426,7 +426,7 @@ class StorefrontEditorController extends Controller
             }
         }
 
-        $uiTheme = in_array($themeKey, ['classic', 'editorial', 'boutique', 'harvest'], true) ? $themeKey : 'editorial';
+        $uiTheme = in_array($themeKey, ['editorial', 'boutique', 'harvest'], true) ? $themeKey : 'editorial';
         $vendor['ui_theme'] = $uiTheme;
 
         $vendorReviews = VendorReview::where('vendor_id', $vendorModel->id)->orderByDesc('id')->get()->toArray();
