@@ -828,5 +828,21 @@
         });
 
         renderPdpCart();
+
+        @if(!empty($isDemoPreview))
+        // Free Demo Preview: clicking Buy Now, Add to Cart, or Checkout redirects to Pricing Plans
+        const demoPricingUrl = @json('/pricing?store=' . urlencode($vendor['name'] ?? 'Your Store') . '&slug=' . urlencode($vendor['subdomain'] ?? ''));
+        document.addEventListener('click', (e) => {
+            const target = e.target.closest('#pdpBuyNowBtn, #pdpAddBtn, #pdpAddCartBtn, #pdpAddToCartBtn, .btn-buy-now, .btn-add-cart, a[href*="/checkout"], a[href*="/cart"], [data-buy-now], [data-add-cart]');
+            if (!target) return;
+            e.preventDefault();
+            e.stopPropagation();
+            window.location.href = demoPricingUrl;
+        }, true);
+        // Ensure Back to Store link preserves ?preview=demo
+        document.querySelectorAll('a[href="/store/' + @json(urlencode($vendor['subdomain'] ?? '')) + '"]').forEach((a) => {
+            a.href = '/store/' + @json(urlencode($vendor['subdomain'] ?? '')) + '?preview=demo';
+        });
+        @endif
     </script>
 @endpush

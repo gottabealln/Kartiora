@@ -800,10 +800,10 @@
             }
 
             @if(!empty($isDemoPreview))
-            // Free Demo Preview: route any product/buy/cart action to Pricing to choose a plan
+            // Free Demo Preview: let visitors view product details, but route buy/cart/checkout actions to Pricing
             const demoPricingUrl = @json('/pricing?store=' . urlencode($vendor['name'] ?? 'Your Store') . '&slug=' . urlencode($vendor['subdomain'] ?? ''));
             document.addEventListener('click', (e) => {
-                const target = e.target.closest('a[href*="/product/"], a[href*="/checkout"], a[href*="/cart"], a[href*="/categories"], a[href*="/products"], .btn-card-buy, .btn-card-cart, .ed-choose-btn, [data-buy-now], [data-add-cart]');
+                const target = e.target.closest('a[href*="/checkout"], a[href*="/cart"], .btn-card-buy, .btn-card-cart, [data-buy-now], [data-add-cart]');
                 if (!target) return;
                 e.preventDefault();
                 e.stopPropagation();

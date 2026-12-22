@@ -399,9 +399,121 @@ class StorefrontController extends Controller
 
     public function product(Request $request, string $slug, int $id)
     {
-        if ($redir = $this->demoPricingRedirect($slug)) {
-            return $redir;
+        $cleanSlug = preg_replace('/[^a-z0-9\-]/i', '', strtolower(trim($slug)));
+        $demo      = session('demo_store');
+        $isDemoPdp = ($cleanSlug !== '' && !Vendor::where('subdomain', $cleanSlug)->exists()
+            && is_array($demo) && strtolower((string) ($demo['subdomain'] ?? '')) === $cleanSlug);
+
+        if ($isDemoPdp) {
+            $demoName = trim((string) ($demo['name'] ?? 'Aura Craft Bakery')) ?: 'Aura Craft Bakery';
+            $demoType = trim((string) ($demo['business_type'] ?? 'Online Store')) ?: 'Online Store';
+            $demoCity = trim((string) ($demo['location'] ?? 'Bengaluru'));
+            $demoTag  = trim((string) ($demo['tagline'] ?? ''));
+            $demoBio  = trim((string) ($demo['bio'] ?? ''));
+            $nameParts = array_values(array_filter(preg_split('/\s+/', $demoName)));
+            $demoInitials = strtoupper(
+                (isset($nameParts[0]) ? substr($nameParts[0], 0, 1) : 'K')
+                . (isset($nameParts[1]) ? substr($nameParts[1], 0, 1) : (isset($nameParts[0][1]) ? substr($nameParts[0], 1, 1) : 'T'))
+            );
+
+            $vendorModel = new Vendor([
+                'id'            => 0,
+                'subdomain'     => $cleanSlug,
+                'name'          => $demoName,
+                'logo_initials' => $demoInitials,
+                'business_type' => $demoType,
+                'location'      => $demoCity,
+                'tagline'       => $demoTag,
+                'bio'           => $demoBio,
+                'theme_primary' => (string) ($demo['theme_primary'] ?? '#003B95'),
+                'theme_accent'  => (string) ($demo['theme_accent'] ?? '#FF7A00'),
+                'logo_path'     => (string) ($demo['logo_path'] ?? ''),
+                'banner_path'   => (string) ($demo['banner_path'] ?? ''),
+                'ui_theme'      => 'editorial',
+                'rating'        => 4.9,
+                'reviews_count' => 24,
+            ]);
+            $vendor = $vendorModel->toArray();
+
+            $rawDemoProds = is_array($demo['products'] ?? null) ? $demo['products'] : [];
+            $defaultCat   = trim(explode('&', $demoType)[0]) ?: 'Featured';
+            $demoProds    = [];
+            foreach ($rawDemoProds as $idx => $dp) {
+                if (!is_array($dp)) continue;
+                $real  = (float) ($dp['real'] ?? $dp['price'] ?? 499);
+                $offer = isset($dp['offer']) && (float) $dp['offer'] > 0 && (float) $dp['offer'] < $real
+                    ? (float) $dp['offer']
+                    : null;
+                $activePrice = $offer ?? $real;
+                $rawImg = (string) ($dp['img'] ?? '');
+                $demoProds[] = [
+                    'id'             => 1000 + $idx + 1,
+                    'vendor_id'      => 0,
+                    'name'           => trim((string) ($dp['name'] ?? ('Sample Product ' . ($idx + 1)))),
+                    'category'       => trim((string) ($dp['category'] ?? $defaultCat)) ?: $defaultCat,
+                    'price'          => $activePrice,
+                    'original_price' => $offer !== null ? $real : null,
+                    'stock'          => 25,
+                    'rating'         => 4.9,
+                    'reviews'        => 18,
+                    'image_path'     => $rawImg,
+                    'description'    => $demoBio ?: ($demoTag ?: 'Crafted with care by ' . $demoName . '.'),
+                    'options_json'   => null,
+                ];
+            }
+
+            $product = null;
+            foreach ($demoProds as $dp) {
+                if ((int) $dp['id'] === $id) {
+                    $product = $dp;
+                    break;
+                }
+            }
+            if (!$product) {
+                $product = $demoProds[0] ?? null;
+            }
+            if (!$product) {
+                return redirect('/pricing?store=' . urlencode($demoName) . '&slug=' . urlencode($cleanSlug));
+            }
+
+            $rawImg = (string) ($product['image_path'] ?? '');
+            $primaryImg = (str_starts_with($rawImg, 'data:image/') || str_starts_with($rawImg, 'http://') || str_starts_with($rawImg, 'https://'))
+                ? $rawImg
+                : (assetUrl($rawImg) ?: 'https://placehold.co/800x800/F4F7FC/003B95?text=Product');
+            $gallery     = [['type' => 'image', 'src' => $primaryImg]];
+            $galleryJson = [['type' => 'image', 'src' => $primaryImg, 'youtube' => null]];
+            $hasDiscount = $product['original_price'] !== null && (float) $product['original_price'] > (float) $product['price'];
+            $saveAmt     = $hasDiscount ? ((float) $product['original_price'] - (float) $product['price']) : 0;
+            $savePct     = $hasDiscount ? (int) round(($saveAmt / (float) $product['original_price']) * 100) : 0;
+            $relatedProducts = array_values(array_filter($demoProds, fn ($dp) => (int) $dp['id'] !== (int) $product['id']));
+            $rawLogo = (string) ($vendor['logo_path'] ?? '');
+            $logoUrl = (str_starts_with($rawLogo, 'data:image/') || str_starts_with($rawLogo, 'http://') || str_starts_with($rawLogo, 'https://'))
+                ? $rawLogo
+                : assetUrl($rawLogo);
+
+            return view('storefront.product', [
+                'vendor'           => $vendor,
+                'product'          => $product,
+                'logoUrl'          => $logoUrl,
+                'storeQ'           => urlencode($cleanSlug),
+                'primaryImg'       => $primaryImg,
+                'gallery'          => $gallery,
+                'galleryJson'      => $galleryJson,
+                'hasDiscount'      => $hasDiscount,
+                'saveAmt'          => $saveAmt,
+                'savePct'          => $savePct,
+                'productOptions'   => [],
+                'colorHexMap'      => [],
+                'productReviews'   => [],
+                'starCounts'       => [5 => 0, 4 => 0, 3 => 0, 2 => 0, 1 => 0],
+                'totalProdReviews' => 0,
+                'relatedProducts'  => array_slice($relatedProducts, 0, 4),
+                'pdpBuyer'         => null,
+                'pdpFlash'         => null,
+                'isDemoPreview'    => true,
+            ]);
         }
+
         $vendorModel  = $this->resolveVendor($slug);
         $productModel = Product::where('id', $id)->where('is_active', 1)->first();
         if (!$productModel) {
