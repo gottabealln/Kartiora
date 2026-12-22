@@ -287,6 +287,6 @@ class ShowcaseDemoStoreSeeder extends Seeder
         ];
         $draft['footer']['about_text'] = 'Handcrafted lighting, ceramics & modern home essentials — designed in Bengaluru, shipped across India.';
 
-        ThemeEditorSettingsService::publish($vendor, 'editorial', $draft, $prodArr, $vendor->id, 'Flagship Demo Store Publish');
+        ThemeEditorSettingsService::publish($vendor, 'editorial', $draft, 'Flagship Demo Store Publish', $prodArr, $vendor->id);
     }
 }
