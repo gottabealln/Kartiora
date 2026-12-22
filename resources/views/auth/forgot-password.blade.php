@@ -23,8 +23,14 @@
 </head>
 <body>
 <div class="fp-card">
+    @php
+        $fpRole  = $role ?? (session('pw_reset_role') === 'buyer' ? 'buyer' : 'seller');
+        $fpStore = $store ?? (string) session('pw_reset_store', '');
+        $backUrl = $fpRole === 'buyer' ? ('/buyer-profile' . ($fpStore !== '' ? '?store=' . urlencode($fpStore) : '')) : '/login';
+        $googleResetIntent = $fpRole === 'buyer' ? 'buyer_password_reset' : 'password_reset';
+    @endphp
     <div class="d-flex align-items-center justify-content-between mb-3">
-        <a href="/login" class="text-decoration-none small fw-semibold text-muted"><i class="bi bi-arrow-left me-1"></i>Back to Login</a>
+        <a href="{{ $backUrl }}" class="text-decoration-none small fw-semibold text-muted"><i class="bi bi-arrow-left me-1"></i>Back to Login</a>
         <span class="fw-extrabold" style="color:var(--kt-navy);letter-spacing:-.02em;">Kartiora</span>
     </div>
 
@@ -66,10 +72,12 @@
     @if($step === 'email')
         <form method="POST" action="{{ route('password.send_otp') }}">
             @csrf
+            <input type="hidden" name="role" value="{{ $fpRole }}">
+            <input type="hidden" name="store" value="{{ $fpStore }}">
             <div class="mb-3">
-                <label class="form-label small fw-semibold" for="fpEmail">Registered Seller Email</label>
+                <label class="form-label small fw-semibold" for="fpEmail">Registered {{ $fpRole === 'buyer' ? 'Buyer' : 'Seller' }} Email</label>
                 <input type="email" name="email" id="fpEmail" class="form-control" required autofocus
-                       placeholder="seller@yourstore.com" value="{{ old('email', $email) }}">
+                       placeholder="{{ $fpRole === 'buyer' ? 'you@example.com' : 'seller@yourstore.com' }}" value="{{ old('email', $email) }}">
             </div>
             <button type="submit" class="btn btn-kt-navy w-100 py-2">
                 Send 6-Digit OTP <i class="bi bi-envelope-check ms-1"></i>
@@ -82,7 +90,7 @@
             <hr class="flex-grow-1 m-0 opacity-25">
         </div>
 
-        <a href="/auth/google?intent=password_reset" class="btn btn-outline-secondary w-100 py-2 d-flex align-items-center justify-content-center gap-2 fw-semibold bg-white text-dark" style="border-color:#CBD5E1;border-radius:12px;">
+        <a href="/auth/google?intent={{ $googleResetIntent }}{{ $fpStore !== '' ? '&store=' . urlencode($fpStore) : '' }}" class="btn btn-outline-secondary w-100 py-2 d-flex align-items-center justify-content-center gap-2 fw-semibold bg-white text-dark" style="border-color:#CBD5E1;border-radius:12px;">
             <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
                 <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.6 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/>
                 <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>

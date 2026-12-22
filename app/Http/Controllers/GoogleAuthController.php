@@ -118,11 +118,16 @@ class GoogleAuthController extends Controller
             return redirect($fallbackUrl)->with('auth_error', 'Google Sign-In error: ' . $e->getMessage());
         }
 
-        if ($intent === 'password_reset') {
-            $vendor = Vendor::whereRaw('LOWER(owner_email) = ?', [$email])->first();
-            if (!$vendor) {
-                return redirect()->route('password.request')
-                    ->withErrors(['email' => "No seller account is registered with Google email {$email}."]);
+        if ($intent === 'password_reset' || $intent === 'buyer_password_reset') {
+            $isBuyerReset = $intent === 'buyer_password_reset';
+            $account = $isBuyerReset
+                ? Buyer::whereRaw('LOWER(email) = ?', [$email])->first()
+                : Vendor::whereRaw('LOWER(owner_email) = ?', [$email])->first();
+
+            if (!$account) {
+                $roleParam = $isBuyerReset ? ['role' => 'buyer'] : [];
+                return redirect()->route('password.request', $roleParam)
+                    ->withErrors(['email' => "No " . ($isBuyerReset ? 'buyer' : 'seller') . " account is registered with Google email {$email}."]);
             }
 
             $resetToken = Str::random(64);
@@ -141,6 +146,8 @@ class GoogleAuthController extends Controller
             session([
                 'pw_reset_email' => $email,
                 'pw_reset_token' => $resetToken,
+                'pw_reset_role'  => $isBuyerReset ? 'buyer' : 'seller',
+                'pw_reset_store' => $store,
             ]);
 
             return redirect()->route('password.reset.form')
@@ -161,16 +168,27 @@ class GoogleAuthController extends Controller
 
         if ($intent === 'buyer') {
             $buyer = Buyer::whereRaw('LOWER(email) = ?', [$email])->first();
+            $isNewBuyer = false;
             if (!$buyer) {
                 $buyer = Buyer::create([
                     'name'          => $name,
                     'email'         => $email,
                     'password_hash' => Hash::make(Str::random(32)),
                 ]);
+                $isNewBuyer = true;
             }
             Auth::guard('buyer')->login($buyer);
             $request->session()->regenerate();
-            return redirect($store !== '' ? ('/store/' . urlencode($store)) : '/buyer-profile');
+
+            $storeQs = $store !== '' ? ('&store=' . urlencode($store)) : '';
+            if ($isNewBuyer || empty(trim((string) $buyer->address_line)) || empty(trim((string) $buyer->phone))) {
+                return redirect('/buyer-profile?view=settings' . $storeQs)
+                    ->with('buyer_flash', [
+                        'type' => 'success',
+                        'msg'  => 'Signed in with Google! Please add your phone number and delivery address below for faster checkout.',
+                    ]);
+            }
+            return redirect('/buyer-profile' . ($store !== '' ? ('?store=' . urlencode($store)) : ''));
         }
 
         // Default: Seller login

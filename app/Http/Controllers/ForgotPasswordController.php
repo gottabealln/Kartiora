@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Buyer;
 use App\Models\Vendor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -14,8 +15,14 @@ class ForgotPasswordController extends Controller
 {
     public function showRequestForm(Request $request)
     {
+        $role = $request->query('role') === 'buyer' ? 'buyer' : (session('pw_reset_role') === 'buyer' ? 'buyer' : 'seller');
+        $store = preg_replace('/[^a-z0-9\-]/', '', strtolower(trim((string) $request->query('store', session('pw_reset_store', '')))));
+        session(['pw_reset_role' => $role, 'pw_reset_store' => $store]);
+
         return view('auth.forgot-password', [
             'step'  => 'email',
+            'role'  => $role,
+            'store' => $store,
             'email' => old('email', session('pw_reset_email', '')),
         ]);
     }
@@ -26,12 +33,21 @@ class ForgotPasswordController extends Controller
             'email' => 'required|email|max:190',
         ]);
 
+        $role  = $request->input('role') === 'buyer' || session('pw_reset_role') === 'buyer' ? 'buyer' : 'seller';
+        $store = preg_replace('/[^a-z0-9\-]/', '', strtolower(trim((string) $request->input('store', session('pw_reset_store', '')))));
         $email = strtolower(trim((string) $request->input('email')));
-        $vendor = Vendor::whereRaw('LOWER(owner_email) = ?', [$email])->first();
 
-        if (!$vendor) {
+        if ($role === 'buyer') {
+            $account = Buyer::whereRaw('LOWER(email) = ?', [$email])->first();
+            $recipientName = $account ? ($account->name ?: 'Customer') : '';
+        } else {
+            $account = Vendor::whereRaw('LOWER(owner_email) = ?', [$email])->first();
+            $recipientName = $account ? ($account->owner_name ?: $account->name) : '';
+        }
+
+        if (!$account) {
             return back()->withInput()->withErrors([
-                'email' => 'No seller account found with that email address.',
+                'email' => 'No ' . $role . ' account found with that email address.',
             ]);
         }
 
@@ -55,8 +71,8 @@ class ForgotPasswordController extends Controller
         try {
             Mail::raw(
                 "Your Kartiora password reset verification code is: {$otp}\n\nThis code expires in 10 minutes. If you did not request this, you can safely ignore this email.",
-                function ($message) use ($email, $vendor) {
-                    $message->to($email, $vendor->owner_name ?: $vendor->name)
+                function ($message) use ($email, $recipientName) {
+                    $message->to($email, $recipientName)
                         ->subject('Kartiora Password Reset OTP: ' . config('app.name', 'Kartiora'));
                 }
             );
@@ -68,7 +84,7 @@ class ForgotPasswordController extends Controller
             ]);
         }
 
-        session(['pw_reset_email' => $email]);
+        session(['pw_reset_email' => $email, 'pw_reset_role' => $role, 'pw_reset_store' => $store]);
 
         $flashMsg = 'A 6-digit verification code has been sent to ' . $email . '.';
         if (in_array(config('mail.default'), ['log', 'array'], true) || !$mailSent) {
@@ -178,16 +194,35 @@ class ForgotPasswordController extends Controller
             return redirect()->route('password.request')->withErrors(['email' => 'Invalid or expired reset session. Please verify again.']);
         }
 
-        $vendor = Vendor::whereRaw('LOWER(owner_email) = ?', [$email])->first();
-        if (!$vendor) {
-            return redirect()->route('password.request')->withErrors(['email' => 'Account not found.']);
+        $role  = session('pw_reset_role') === 'buyer' ? 'buyer' : 'seller';
+        $store = (string) session('pw_reset_store', '');
+
+        if ($role === 'buyer') {
+            $buyer = Buyer::whereRaw('LOWER(email) = ?', [$email])->first();
+            if (!$buyer) {
+                return redirect()->route('password.request', ['role' => 'buyer'])->withErrors(['email' => 'Buyer account not found.']);
+            }
+            $buyer->password_hash = Hash::make((string) $request->input('password'));
+            $buyer->save();
+        } else {
+            $vendor = Vendor::whereRaw('LOWER(owner_email) = ?', [$email])->first();
+            if (!$vendor) {
+                return redirect()->route('password.request')->withErrors(['email' => 'Account not found.']);
+            }
+            $vendor->password_hash = Hash::make((string) $request->input('password'));
+            $vendor->save();
         }
 
-        $vendor->password_hash = Hash::make((string) $request->input('password'));
-        $vendor->save();
-
         DB::table('password_reset_otps')->where('email', $email)->delete();
-        session()->forget(['pw_reset_email', 'pw_reset_token']);
+        session()->forget(['pw_reset_email', 'pw_reset_token', 'pw_reset_role', 'pw_reset_store']);
+
+        if ($role === 'buyer') {
+            $qs = $store !== '' ? ('?store=' . urlencode($store)) : '';
+            return redirect('/buyer-profile' . $qs)->with('buyer_flash', [
+                'type' => 'success',
+                'msg'  => 'Your password has been reset successfully. Please sign in with your new password.',
+            ]);
+        }
 
         return redirect('/login')->with('status', 'Your password has been reset successfully. Please sign in with your new password.');
     }
