@@ -1021,6 +1021,7 @@
                             </div>
                         </div>
                     <?php endif; ?>
+                    <!-- /support -->
 
                 <?php elseif ($tab === 'brand'): ?>
                     <div class="sa-page-head">

@@ -113,15 +113,6 @@
                 Zero sales commission on every plan. Keep 100% of your sales with your own branded store and custom domain.
             </p>
 
-            <!-- Just ₹14 · 14-Days Trial Offer Banner -->
-            <div class="d-inline-flex flex-wrap align-items-center justify-content-center gap-3 px-4 py-2 rounded-pill mb-3 shadow-sm"
-                 style="background: linear-gradient(90deg, #FEF08A 0%, #FDE047 100%); border: 1.5px solid #EAB308; color: #07193A;">
-                <span class="fw-extrabold fs-5" style="color:#003B95;">Just ₹14</span>
-                <span class="vr opacity-25"></span>
-                <span class="fw-bold small"><i class="bi bi-calendar2-check-fill me-1 text-primary"></i>14-Days Trial Offer</span>
-                <span class="badge rounded-pill px-3 py-1" style="background:#003B95;color:#fff;font-size:0.72rem;">0% Sales Commission</span>
-            </div>
-
             <div class="mt-2">
                 <!-- Monthly / Yearly Switch -->
                 <div class="billing-toggle">
@@ -138,7 +129,7 @@
 
             <!-- Explorer Plan (₹999/mo | ₹9,990/yr) -->
             <div class="col-lg-4">
-                <div class="pricing-card <?= !empty($st['is_popular']) ? 'featured' : '' ?>">
+                <div class="pricing-card <?= !empty($st['is_popular']) ? 'featured' : '' ?>" style="border: 2px solid #003B95;">
                     <div class="d-flex justify-content-between align-items-center mb-1">
                         <span class="fw-bold text-uppercase small" style="color:#003B95;"><?= h($st['label']) ?></span>
                         <span class="badge rounded-pill px-2.5 py-1" style="background:#E8F0FE;color:#003B95;font-size:0.7rem;">2 Months Free Yearly</span>
@@ -239,7 +230,7 @@
             </div>
         </div>
 
-        <!-- Three Benefits That Come With Every Plan + ₹14 Trial CTA -->
+        <!-- Three Benefits That Come With Every Plan + CTA -->
         <div class="row g-3 align-items-center bg-white rounded-4 border p-4 shadow-sm">
             <div class="col-lg-8">
                 <div class="fw-bold small text-uppercase text-primary mb-3">Three Benefits That Come With Every Plan</div>
@@ -259,10 +250,10 @@
                 </div>
             </div>
             <div class="col-lg-4 text-lg-end">
-                <a href="<?= h($signupBase . '&plan=starter&trial=14') ?>" class="btn btn-lg rounded-pill fw-bold px-4 text-white shadow" style="background:linear-gradient(135deg,#16A34A,#15803D);">
-                    Start for Just ₹14 <i class="bi bi-arrow-right ms-1"></i>
+                <a href="<?= h($signupBase . '&plan=starter') ?>" class="btn btn-lg rounded-pill fw-bold px-4 text-white shadow" style="background:linear-gradient(135deg,#003B95,#0A53BE);">
+                    Get Started Now <i class="bi bi-arrow-right ms-1"></i>
                 </a>
-                <div class="text-muted mt-1" style="font-size:0.74rem;">14-Day Trial · Your Store. Your Brand. Your Business.</div>
+                <div class="text-muted mt-1" style="font-size:0.74rem;">0% Sales Commission · Your Store. Your Brand. Your Business.</div>
             </div>
         </div>
     </main>
