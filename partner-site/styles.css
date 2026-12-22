@@ -35,87 +35,99 @@ body {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 
+/* Exact kartiora.com typography & heading treatment */
 h1, h2, h3, h4 {
   font-family: var(--kt-font-head);
-  color: var(--kt-ink);
-  margin: 0 0 0.45em;
-  line-height: 1.14;
+  color: var(--kt-navy);
+  margin: 0 0 0.5em;
+  line-height: 1.15;
   letter-spacing: -0.02em;
 }
-h1 { font-size: clamp(2.25rem, 4.8vw, 3.6rem); font-weight: 800; }
-h2 { font-size: clamp(1.65rem, 3.2vw, 2.4rem); font-weight: 800; }
+h1 { font-size: clamp(2.1rem, 4.6vw, 3.3rem); font-weight: 800; text-transform: uppercase; }
+h2 { font-size: clamp(1.6rem, 3.4vw, 2.4rem); font-weight: 800; text-transform: uppercase; letter-spacing: -0.01em; }
 h3 { font-size: 1.15rem; font-weight: 700; }
 p { margin: 0 0 1em; max-width: 66ch; }
 a { color: inherit; }
 :focus-visible { outline: 3px solid var(--kt-orange); outline-offset: 2px; }
 
-.wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
-section { padding: 84px 0; border-top: 1px solid var(--kt-line); }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
+section { padding: 80px 0; border-top: 1px solid var(--kt-line); }
 section.surface { background: var(--kt-surface); }
-section.navy-band { background: var(--kt-navy-deep); color: #D8E2F4; border-top: 0; }
+section.navy-band { background: linear-gradient(180deg, #071330 0%, #0A1636 100%); color: #D8E2F4; border-top: 0; }
 section.navy-band h2, section.navy-band h3 { color: #FFFFFF; }
 section.navy-band p { color: #C5D3EC; }
 
-/* Editorial labels & section numbers */
+/* Exact kartiora.com eyebrow pill */
 .kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font: 700 0.78rem/1 var(--kt-font-body);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: var(--kt-orange-text);
+  display: inline-block;
+  color: #C4560C;
+  background: rgba(249, 123, 39, 0.12);
+  padding: 5px 14px;
+  border-radius: 20px;
   margin-bottom: 14px;
+  font: 700 0.78rem/1.2 var(--kt-font-body);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
-.kicker::before {
-  content: "";
-  width: 22px;
-  height: 2px;
-  background: var(--kt-orange);
-}
-.navy-band .kicker { color: #FFB17A; }
+.navy-band .kicker, .hero .kicker { color: #FFAB6E; background: rgba(249, 123, 39, 0.18); }
 
-.lead { font-size: 1.08rem; color: var(--kt-muted); max-width: 62ch; margin-bottom: 36px; }
-.navy-band .lead { color: #C5D3EC; }
+.lead { font-size: 1.04rem; color: var(--kt-muted); max-width: 62ch; margin-bottom: 36px; }
+.navy-band .lead { color: #D8E2F4; }
 
-/* Buttons — crisp Kartiora action style */
+/* Exact kartiora.com shimmer pill buttons */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font: 700 0.94rem/1 var(--kt-font-body);
-  padding: 14px 24px;
-  border-radius: var(--kt-radius-sm);
+  position: relative;
+  overflow: hidden;
+  font: 700 0.9rem/1 var(--kt-font-body);
+  letter-spacing: 0.02em;
+  padding: 14px 26px;
+  border-radius: 40px;
   text-decoration: none;
-  border: 1.5px solid transparent;
+  border: 2px solid transparent;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition: transform 0.2s, box-shadow 0.2s, background-color 0.15s;
 }
-.btn-primary { background: var(--kt-orange); color: #FFFFFF; border-color: var(--kt-orange); }
-.btn-primary:hover { background: var(--kt-orange-hover); border-color: var(--kt-orange-hover); }
-.btn-navy { background: var(--kt-navy); color: #FFFFFF; border-color: var(--kt-navy); }
-.btn-navy:hover { background: var(--kt-navy-deep); border-color: var(--kt-navy-deep); }
+.btn-primary {
+  background: linear-gradient(135deg, #ff9142, #e0600c);
+  color: #FFFFFF;
+  border-color: #F97B27;
+  box-shadow: 0 6px 16px rgba(249, 123, 39, 0.3);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(249, 123, 39, 0.42); }
+.btn-navy { background: #FFFFFF; color: var(--kt-navy); border-color: #FFFFFF; }
+.btn-navy:hover { background: #EEF2FB; transform: translateY(-2px); }
 .btn-outline { background: transparent; color: var(--kt-navy); border-color: var(--kt-navy); }
-.btn-outline:hover { background: var(--kt-surface); }
-.btn-ghost-dark { background: transparent; color: #FFFFFF; border-color: rgba(255,255,255,0.35); }
-.btn-ghost-dark:hover { border-color: #FFFFFF; background: rgba(255,255,255,0.08); }
+.btn-outline:hover { background: rgba(19, 57, 132, 0.07); }
+.btn-ghost-dark { background: transparent; color: #FFFFFF; border-color: rgba(255,255,255,0.42); }
+.btn-ghost-dark:hover { border-color: #FFFFFF; background: rgba(255,255,255,0.1); }
 
-/* Sticky Corporate Header (matches kartiora.com) */
+/* Exact kartiora.com Floating Pill Navbar */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--kt-line);
+  background: transparent;
+  border: 0;
+  margin-bottom: -84px;
+  padding-top: calc(12px + env(safe-area-inset-top, 0px));
 }
 .nav-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
-  height: 70px;
+  gap: 16px;
+  height: 64px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: 50px;
+  padding: 0 10px 0 18px;
+  box-shadow: 0 10px 28px rgba(10, 32, 86, 0.22);
+  color: var(--kt-navy);
 }
 .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
 .brand img { height: 34px; width: auto; display: block; }
@@ -128,17 +140,16 @@ section.navy-band p { color: #C5D3EC; }
   border-left: 1px solid var(--kt-line);
 }
 .nav-links { display: flex; align-items: center; gap: 24px; }
-.nav-links a { font-size: 0.92rem; font-weight: 600; color: var(--kt-text); text-decoration: none; }
-.nav-links a:hover { color: var(--kt-navy); }
+.nav-links a { font-size: 0.92rem; font-weight: 500; color: var(--kt-navy); text-decoration: none; }
+.nav-links a:hover { color: var(--kt-orange); }
 .nav-actions { display: flex; align-items: center; gap: 10px; }
-.nav-actions .btn { padding: 10px 18px; font-size: 0.88rem; }
+.nav-actions .btn { padding: 10px 20px; font-size: 0.88rem; }
 .burger {
   display: none;
   background: none;
-  border: 1px solid var(--kt-line);
-  border-radius: var(--kt-radius-sm);
-  width: 42px;
-  height: 42px;
+  border: 0;
+  width: 40px;
+  height: 40px;
   cursor: pointer;
   align-items: center;
   justify-content: center;
@@ -146,42 +157,75 @@ section.navy-band p { color: #C5D3EC; }
 }
 .mobile-drawer {
   display: none;
-  border-top: 1px solid var(--kt-line);
   background: #FFFFFF;
-  padding: 16px 24px 20px;
+  border-radius: 20px;
+  margin: 8px 20px 0;
+  padding: 14px 20px;
+  box-shadow: 0 10px 28px rgba(10, 32, 86, 0.2);
 }
-.mobile-drawer.open { display: grid; gap: 6px; }
-.mobile-drawer a { padding: 10px 4px; font-weight: 600; text-decoration: none; border-bottom: 1px solid var(--kt-surface); }
+.mobile-drawer.open { display: grid; gap: 4px; }
+.mobile-drawer a { padding: 10px 4px; font-weight: 600; color: var(--kt-navy); text-decoration: none; border-bottom: 1px solid var(--kt-surface); }
 
-/* 1. Hero — Asymmetric 60/40 Editorial Split */
-.hero { padding: 72px 0 84px; border-top: 0; background: var(--kt-bg); }
-.hero-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 56px; align-items: start; }
-.hero h1 span { color: var(--kt-orange); }
-.hero-sub { font: 700 1.25rem/1.35 var(--kt-font-head); color: var(--kt-navy); margin: 14px 0 12px; }
-.hero-copy { font-size: 1.06rem; color: var(--kt-muted); margin-bottom: 28px; }
-.cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 28px; }
+/* 1. Exact kartiora.com Dark Hero with Live Isometric Cubes Canvas */
+.hero {
+  position: relative;
+  overflow: hidden;
+  border-top: 0;
+  background:
+    radial-gradient(circle at 18% 35%, rgba(0, 59, 149, 0.42) 0%, transparent 52%),
+    radial-gradient(circle at 86% 28%, rgba(249, 123, 39, 0.26) 0%, transparent 48%),
+    linear-gradient(180deg, #050B1C 0%, #0A1636 100%);
+  padding: 148px 0 96px;
+  color: #CDD8E6;
+}
+#isoCubesCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+  opacity: 0.92;
+}
+.hero .wrap { position: relative; z-index: 2; }
+.hero-grid { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 44px; align-items: center; }
+.hero-copy-panel {
+  background: rgba(7, 20, 48, 0.46);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 24px;
+  padding: 30px 32px;
+}
+.hero h1 { color: #FFFFFF; }
+.hero h1 span { color: #F97B27; }
+.hero-sub { font: 600 1.15rem/1.35 var(--kt-font-head); color: #FFAB6E; margin: 10px 0 12px; }
+.hero-copy { font-size: 1.04rem; color: #E8EEF9; margin-bottom: 24px; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
 .hero-facts {
   list-style: none;
-  padding: 20px 0 0;
+  padding: 18px 0 0;
   margin: 0;
-  border-top: 1px solid var(--kt-line);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px 24px;
+  gap: 10px 20px;
   font-weight: 600;
-  font-size: 0.94rem;
-  color: var(--kt-ink);
+  font-size: 0.88rem;
+  color: #FFFFFF;
 }
 .hero-facts li { display: flex; align-items: center; gap: 8px; }
-.hero-facts li::before { content: "—"; color: var(--kt-orange); font-weight: 800; }
+.hero-facts li::before { content: "✓"; color: #F97B27; font-weight: 800; }
 
-/* Architectural Network Ledger (replaces AI glassmorphic box) */
+/* Architectural Network Ledger on Dark Hero */
 .ledger-panel {
-  background: var(--kt-surface);
-  border: 1px solid var(--kt-line);
-  border-top: 4px solid var(--kt-navy);
-  border-radius: var(--kt-radius);
-  padding: 28px;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-top: 4px solid var(--kt-orange);
+  border-radius: 18px;
+  padding: 26px;
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.4);
+  color: var(--kt-text);
 }
 .ledger-head {
   display: flex;

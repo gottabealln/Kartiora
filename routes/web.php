@@ -48,6 +48,12 @@ Route::domain(env('PARTNER_HOST', 'partner.kartiora.com'))->group(function () {
 
     Route::get('/styles.css', fn () => response()->file(base_path('partner-site/styles.css'), ['Content-Type' => 'text/css; charset=UTF-8']));
     Route::get('/app.js', fn () => response()->file(base_path('partner-site/app.js'), ['Content-Type' => 'application/javascript; charset=UTF-8']));
+    Route::get('/assets/{file}', function (string $file) {
+        $safe = basename($file);
+        $path = base_path('partner-site/assets/' . $safe);
+        abort_unless(is_file($path), 404);
+        return response()->file($path);
+    })->where('file', '[A-Za-z0-9._\-]+');
 
     Route::get('/login', function (Request $request) {
         $resp = app(ResellerAuthController::class)->showLogin($request);
