@@ -888,7 +888,9 @@
         });
 
         // Launch full-screen subdomain demo storefront
-        document.querySelectorAll('.launch-preview-btn').forEach((btn) => {
+        const launchBtns = Array.from(document.querySelectorAll('.launch-preview-btn'));
+        launchBtns.forEach((btn) => {
+            btn.dataset.origHtml = btn.innerHTML;
             btn.addEventListener('click', async () => {
                 const name = nameInput.value.trim() || 'Aura Craft Bakery';
                 const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 22) || 'mystore';
@@ -907,7 +909,7 @@
                     target: btn.dataset.target || 'store',
                 };
 
-                const origHtml = btn.innerHTML;
+                const origHtml = btn.dataset.origHtml || btn.innerHTML;
                 btn.disabled = true;
                 btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Opening...';
                 try {
@@ -934,6 +936,16 @@
                 btn.disabled = false;
                 btn.innerHTML = origHtml;
                 alert('Could not open live preview. Try using smaller image files.');
+            });
+        });
+
+        // Reset button state when returning via browser Back button (bfcache)
+        window.addEventListener('pageshow', () => {
+            launchBtns.forEach((btn) => {
+                btn.disabled = false;
+                if (btn.dataset.origHtml) {
+                    btn.innerHTML = btn.dataset.origHtml;
+                }
             });
         });
 
