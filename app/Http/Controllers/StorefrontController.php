@@ -19,6 +19,20 @@ use Illuminate\Support\Facades\Auth;
 
 class StorefrontController extends Controller
 {
+    private function demoPricingRedirect(string $slug)
+    {
+        $cleanSlug = preg_replace('/[^a-z0-9\-]/i', '', strtolower(trim($slug)));
+        if ($cleanSlug !== '' && Vendor::where('subdomain', $cleanSlug)->exists()) {
+            return null;
+        }
+        $demo = session('demo_store');
+        if (is_array($demo) && strtolower((string) ($demo['subdomain'] ?? '')) === $cleanSlug) {
+            $name = trim((string) ($demo['name'] ?? '')) ?: 'Your Store';
+            return redirect('/pricing?store=' . urlencode($name) . '&slug=' . urlencode($cleanSlug));
+        }
+        return null;
+    }
+
     private function resolveVendor(string $slug): Vendor
     {
         $cleanSlug = preg_replace('/[^a-z0-9\-]/i', '', strtolower(trim($slug)));
@@ -266,6 +280,9 @@ class StorefrontController extends Controller
 
     public function categories(string $slug)
     {
+        if ($redir = $this->demoPricingRedirect($slug)) {
+            return $redir;
+        }
         $vendorModel = $this->resolveVendor($slug);
         $vendor      = $vendorModel->toArray();
         $products    = Product::where('vendor_id', $vendorModel->id)->where('is_active', 1)->orderByDesc('id')->get()->toArray();
@@ -330,6 +347,9 @@ class StorefrontController extends Controller
 
     public function products(Request $request, string $slug)
     {
+        if ($redir = $this->demoPricingRedirect($slug)) {
+            return $redir;
+        }
         $vendorModel = $this->resolveVendor($slug);
         $vendor      = $vendorModel->toArray();
         $products    = Product::where('vendor_id', $vendorModel->id)->where('is_active', 1)->orderByDesc('id')->get()->toArray();
@@ -379,6 +399,9 @@ class StorefrontController extends Controller
 
     public function product(Request $request, string $slug, int $id)
     {
+        if ($redir = $this->demoPricingRedirect($slug)) {
+            return $redir;
+        }
         $vendorModel  = $this->resolveVendor($slug);
         $productModel = Product::where('id', $id)->where('is_active', 1)->first();
         if (!$productModel) {
@@ -509,6 +532,9 @@ class StorefrontController extends Controller
 
     public function checkout(Request $request, string $slug)
     {
+        if ($redir = $this->demoPricingRedirect($slug)) {
+            return $redir;
+        }
         $vendorModel = $this->resolveVendor($slug);
         $vendor      = $vendorModel->toArray();
         $products    = Product::where('vendor_id', $vendorModel->id)->where('is_active', true)->orderByDesc('id')->get()->toArray();
@@ -672,6 +698,9 @@ class StorefrontController extends Controller
 
     public function search(Request $request, string $slug)
     {
+        if ($redir = $this->demoPricingRedirect($slug)) {
+            return $redir;
+        }
         $vendorModel = $this->resolveVendor($slug);
         $query       = trim((string) $request->query('q', ''));
         $productsQ   = Product::where('vendor_id', $vendorModel->id)->where('is_active', 1);
@@ -710,6 +739,9 @@ class StorefrontController extends Controller
 
     public function cart(Request $request, string $slug)
     {
+        if ($redir = $this->demoPricingRedirect($slug)) {
+            return $redir;
+        }
         $vendorModel = $this->resolveVendor($slug);
         return theme_view('cart', [
             'title' => 'Your Cart — ' . $vendorModel->name,

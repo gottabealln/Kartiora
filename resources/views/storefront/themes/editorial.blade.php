@@ -798,6 +798,18 @@
                 heroEl?.addEventListener('mouseenter', () => { if (timer) clearInterval(timer); });
                 heroEl?.addEventListener('mouseleave', () => resetTimer());
             }
+
+            @if(!empty($isDemoPreview))
+            // Free Demo Preview: route any product/buy/cart action to Pricing to choose a plan
+            const demoPricingUrl = @json('/pricing?store=' . urlencode($vendor['name'] ?? 'Your Store') . '&slug=' . urlencode($vendor['subdomain'] ?? ''));
+            document.addEventListener('click', (e) => {
+                const target = e.target.closest('a[href*="/product/"], a[href*="/checkout"], a[href*="/cart"], a[href*="/categories"], a[href*="/products"], .btn-card-buy, .btn-card-cart, .ed-choose-btn, [data-buy-now], [data-add-cart]');
+                if (!target) return;
+                e.preventDefault();
+                e.stopPropagation();
+                window.location.href = demoPricingUrl;
+            }, true);
+            @endif
         })();
     </script>
 @endpush
