@@ -11,7 +11,7 @@
         <!-- Floating White Pill Navbar -->
         <div class="container pt-3 pt-md-4 fractal-hero-layer">
             <nav class="smartb-pill-nav mx-auto d-flex justify-content-between align-items-center gap-2">
-                <a href="/store/nordiccraft" class="smartb-logo flex-shrink-0">
+                <a href="/login" class="smartb-logo flex-shrink-0">
                     <img src="/assets/images/kartiora-logo.png" alt="Kartiora" style="height:32px;width:auto;display:block;">
                 </a>
 
@@ -19,7 +19,7 @@
                     <a href="/how-it-works" class="smartb-nav-link text-nowrap">How It Works</a>
                     <a href="/features" class="smartb-nav-link text-nowrap">Features</a>
                     <a href="/faq" class="smartb-nav-link text-nowrap">FAQ</a>
-                    <a href="/store/crimsonwear" class="smartb-nav-link text-nowrap">Demo Store</a>
+                    <a href="/store/aurelialiving" class="smartb-nav-link text-nowrap">Demo Store</a>
                 </div>
 
                 <div class="d-flex align-items-center gap-1 gap-sm-2 flex-shrink-0">
@@ -253,7 +253,7 @@
                     <h2 class="section-heading mb-0">Everything you need to run your digital storefront</h2>
                 </div>
                 <div class="col-lg-5 text-lg-end">
-                    <a href="/store/nordiccraft" class="btn btn-outline-primary rounded-pill px-4 fw-semibold" style="border-color:#003B95;color:#003B95;">
+                    <a href="/store/aurelialiving" class="btn btn-outline-primary rounded-pill px-4 fw-semibold" style="border-color:#003B95;color:#003B95;">
                         View Live Sample Store <i class="bi bi-box-arrow-up-right ms-1"></i>
                     </a>
                 </div>
@@ -451,7 +451,7 @@
                 <a href="/how-it-works" class="text-decoration-none text-muted">How It Works</a>
                 <a href="/features" class="text-decoration-none text-muted">Features</a>
                 <a href="/faq" class="text-decoration-none text-muted">FAQ</a>
-                <a href="/store/crimsonwear" class="text-decoration-none text-muted">Demo Store</a>
+                <a href="/store/aurelialiving" class="text-decoration-none text-muted">Demo Store</a>
                 <a href="/superadmin/login" class="text-decoration-none text-muted"><i class="bi bi-shield-lock me-1"></i>Super Admin</a>
             </div>
         </div>
