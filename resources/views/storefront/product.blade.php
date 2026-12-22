@@ -79,7 +79,7 @@
             box-shadow: 0 6px 16px rgba(0, 59, 149, 0.12);
             z-index: 3;
         }
-        .pdp-nav-arrow:hover { background: #fff; color: #FF7A00; }
+        .pdp-nav-arrow:hover { background: #fff; color: var(--gv-accent, #FF7A00); }
         .pdp-thumb {
             position: relative;
             width: 78px;
@@ -94,10 +94,10 @@
             transition: border-color 0.16s ease, transform 0.16s ease;
         }
         .pdp-thumb img { width: 100%; height: 100%; object-fit: cover; }
-        .pdp-thumb.active { border-color: #FF7A00; transform: translateY(-2px); }
+        .pdp-thumb.active { border-color: var(--gv-accent, #FF7A00); transform: translateY(-2px); }
         .pdp-thumb-video {
             width: 100%; height: 100%;
-            background: linear-gradient(135deg, #003B95, #07193A);
+            background: linear-gradient(135deg, var(--gv-blue, #003B95), var(--gv-blue-dark, #07193A));
             color: #fff; display: flex; flex-direction: column;
             align-items: center; justify-content: center; font-size: 0.65rem; font-weight: 700;
         }
@@ -195,7 +195,7 @@
                                     aria-label="View item {{ $idx + 1 }}">
                                 @if($item['type'] === 'video')
                                     <div class="pdp-thumb-video">
-                                        <i class="bi bi-play-circle-fill fs-4 mb-1" style="color:#FF7A00;"></i>
+                                        <i class="bi bi-play-circle-fill fs-4 mb-1" style="color:var(--gv-accent, #FF7A00);"></i>
                                         <span>VIDEO</span>
                                     </div>
                                 @else
@@ -211,7 +211,7 @@
             <div class="col-lg-6">
                 <div class="pdp-info-card">
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                        <span class="badge rounded-pill px-3 py-1" style="background:#E8F0FE;color:#003B95;font-weight:600;">
+                        <span class="badge rounded-pill px-3 py-1" style="background:var(--gv-lavender-soft, #E8F0FE);color:var(--gv-blue, #003B95);font-weight:600;">
                             {{ $product['category'] }}
                         </span>
                         <span class="small fw-semibold text-gv-muted">
@@ -223,7 +223,7 @@
                     <h1 class="h2 fw-bold mb-3">{{ $product['name'] }}</h1>
 
                     <div class="d-flex flex-wrap align-items-baseline gap-2 mb-3">
-                        <span class="h2 fw-bold mb-0" style="color:#003B95;">{{ formatINR((float)$product['price']) }}</span>
+                        <span class="h2 fw-bold mb-0" style="color:var(--gv-blue, #003B95);">{{ formatINR((float)$product['price']) }}</span>
                         @if($hasDiscount)
                             <span class="fs-5 text-muted text-decoration-line-through">{{ formatINR((float)$product['original_price']) }}</span>
                             <span class="badge rounded-pill px-3 py-1 fw-bold" style="background:#FFF0E0;color:#D95800;">
@@ -276,7 +276,7 @@
                             <button type="button" id="qtyPlus">+</button>
                         </div>
 
-                        <button type="button" id="pdpAddBtn" class="btn btn-gv-soft flex-grow-1 py-2" style="border-color:#003B95;color:#003B95;" {{ (int)$product['stock'] <= 0 ? 'disabled' : '' }}>
+                        <button type="button" id="pdpAddBtn" class="btn btn-gv-soft flex-grow-1 py-2" style="border-color:var(--gv-blue, #003B95);color:var(--gv-blue, #003B95);" {{ (int)$product['stock'] <= 0 ? 'disabled' : '' }}>
                             <i class="bi bi-bag-plus-fill me-1"></i>Add to Cart
                         </button>
 
@@ -393,7 +393,7 @@
 
                         <div class="d-flex align-items-center gap-3 mb-3">
                             <div class="text-center px-3 py-2 rounded-4" style="background:#F4F7FC;border:1px solid var(--gv-border);">
-                                <div class="h2 fw-bold mb-0" style="color:#003B95;">{{ number_format((float)$product['rating'], 1) }}</div>
+                                <div class="h2 fw-bold mb-0" style="color:var(--gv-blue, #003B95);">{{ number_format((float)$product['rating'], 1) }}</div>
                                 <div class="small text-warning">
                                     @for($s = 1; $s <= 5; $s++)
                                         <i class="bi {{ $s <= round((float)$product['rating']) ? 'bi-star-fill' : 'bi-star' }}"></i>
@@ -476,7 +476,7 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            <span class="small" style="color:#FF7A00;">
+                                            <span class="small" style="color:var(--gv-accent, #FF7A00);">
                                                 @for($s = 1; $s <= 5; $s++)
                                                     <i class="bi {{ $s <= (int)$rev['rating'] ? 'bi-star-fill' : 'bi-star' }}"></i>
                                                 @endfor
@@ -563,7 +563,7 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0" style="border-radius: 22px;">
                 <div class="modal-header border-0 pb-0">
-                    <h5 class="modal-title fw-bold"><i class="bi bi-lightning-charge-fill me-1" style="color:#FF7A00;"></i>Express Checkout</h5>
+                    <h5 class="modal-title fw-bold"><i class="bi bi-lightning-charge-fill me-1" style="color:var(--gv-accent, #FF7A00);"></i>Express Checkout</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
