@@ -13,6 +13,7 @@ use App\Models\ReturnRequest;
 use App\Models\SellerActivityLog;
 use App\Models\StoreNotification;
 use App\Models\SupportMessage;
+use App\Models\Vendor;
 use App\Models\VendorCategory;
 use App\Services\LoyaltyService;
 use App\Services\OrderService;
