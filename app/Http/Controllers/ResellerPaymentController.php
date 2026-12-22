@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Reseller;
 use App\Services\InviteCodeService;
 use App\Services\ResellerHelperService;
-use App\Services\ResellerWalletService;
+use App\Services\SubscriptionGraceService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -14,45 +14,60 @@ class ResellerPaymentController extends Controller
     public function handle(Request $request)
     {
         $loggedIn = Auth::guard('reseller')->check() ? Auth::guard('reseller')->user() : null;
-        $isRecharge = ($request->query('recharge') === '1' || $request->input('mode') === 'recharge') && $loggedIn !== null;
-        $pending    = session('pending_reseller');
+        if (!$loggedIn && session('suspended_reseller_id')) {
+            $loggedIn = Reseller::find((int) session('suspended_reseller_id'));
+        }
 
-        if (!$isRecharge && empty($pending)) {
+        $isRenewal = ($request->query('recharge') === '1' || $request->query('renew') === '1' || $request->input('mode') === 'renewal' || $request->input('mode') === 'recharge' || session('suspended_reseller_id')) && $loggedIn !== null;
+        $pending   = session('pending_reseller');
+
+        if (!$isRenewal && empty($pending)) {
             return redirect('/reseller/login?mode=register');
         }
 
-        $walletPacks = [
-            1000 => ['label' => 'Starter Wallet',     'desc' => 'Meets ₹1,000 minimum balance to start enrolling stores'],
-            2500 => ['label' => 'Growth Agency Pack', 'desc' => 'Ideal for enrolling 4–6 Explorer & Essential stores'],
-            5000 => ['label' => 'Master Reseller',    'desc' => 'High-volume wallet balance for agencies & teams'],
+        $subscriptionPlans = [
+            'monthly' => [
+                'cycle' => 'monthly',
+                'label' => 'Monthly Partner Plan',
+                'price' => 999.0,
+                'badge' => 'Billed Monthly',
+                'desc'  => 'Full channel partner console, customer onboarding & analytics for 30 days',
+            ],
+            'yearly' => [
+                'cycle' => 'yearly',
+                'label' => 'Annual Partner Plan',
+                'price' => 9990.0,
+                'badge' => '2 Months Free',
+                'desc'  => '12 months of uninterrupted channel partner access — save ₹1,998/year',
+            ],
         ];
 
-        $selectedAmt = (float) ($request->input('wallet_amount') ?? $request->query('amount') ?? ($pending['wallet_amount'] ?? 2500));
-        if ($selectedAmt < 1000) $selectedAmt = 1000.0;
+        $selectedCycle = ($request->input('billing_cycle') ?? $request->query('cycle') ?? 'monthly') === 'yearly' ? 'yearly' : 'monthly';
+        $graceInfo = $loggedIn ? SubscriptionGraceService::evaluate(
+            $loggedIn->subscription_expires_at ? (string) $loggedIn->subscription_expires_at : null,
+            (string) ($loggedIn->status ?? 'active')
+        ) : null;
 
         $payError = null;
 
         if ($request->isMethod('post') && $request->input('action') === 'complete_reseller_payment') {
             $payMethod = trim((string) $request->input('payment_method', 'upi')) ?: 'upi';
-            $amount    = max(1000.0, round((float) $request->input('wallet_amount', 2500), 2));
-            $payRef    = 'PAY-RS-' . strtoupper(substr(bin2hex(random_bytes(4)), 0, 8));
+            $cycle     = $request->input('billing_cycle') === 'yearly' ? 'yearly' : 'monthly';
+            $plan      = $subscriptionPlans[$cycle];
+            $payRef    = 'PAY-CP-' . strtoupper(substr(bin2hex(random_bytes(4)), 0, 8));
 
-            if ($isRecharge && $loggedIn) {
-                $wRes = ResellerWalletService::recordTransaction(
-                    (int) $loggedIn->id,
-                    'credit',
-                    $amount,
-                    'Online Wallet Recharge via ' . strtoupper($payMethod) . ' (' . $payRef . ')',
-                    null,
-                    'gateway'
-                );
-                if ($wRes['ok']) {
-                    return redirect('/reseller/wallet')->with('rs_flash', [
-                        'type' => 'success',
-                        'msg'  => 'Wallet recharged with ' . formatINR($amount) . ' via ' . strtoupper($payMethod) . ' (' . $payRef . ')!',
-                    ]);
+            if ($isRenewal && $loggedIn) {
+                $newExpiry = SubscriptionGraceService::renewReseller($loggedIn, $cycle);
+                $request->session()->forget('suspended_reseller_id');
+                if (!Auth::guard('reseller')->check()) {
+                    $request->session()->regenerate();
+                    Auth::guard('reseller')->login($loggedIn);
                 }
-                $payError = $wRes['error'];
+
+                return redirect('/reseller/overview')->with('rs_flash', [
+                    'type' => 'success',
+                    'msg'  => $plan['label'] . ' (' . formatINR($plan['price']) . ') renewed via ' . strtoupper($payMethod) . ' (' . $payRef . '). Active until ' . $newExpiry->format('M j, Y') . '!',
+                ]);
             } elseif (!empty($pending)) {
                 $settings = ResellerHelperService::getPlatformSettings();
                 $created  = null;
@@ -71,10 +86,6 @@ class ResellerPaymentController extends Controller
                         $payError = $redeem['error'];
                     } else {
                         $created = $redeem['reseller'];
-                        if ($created->status !== 'active') {
-                            $created->status = 'active';
-                            $created->save();
-                        }
                         $resCode = $created->reseller_code;
                     }
                 } else {
@@ -94,42 +105,35 @@ class ResellerPaymentController extends Controller
                         'password_hash'      => $pending['password_hash'],
                         'phone'              => $pending['phone'] ?? '',
                         'wallet_balance'     => 0,
-                        'min_wallet_balance' => (float) ($settings['min_wallet_balance'] ?? 1000),
+                        'min_wallet_balance' => 0,
                         'kartiora_share_pct' => (float) ($settings['kartiora_share_pct'] ?? 60),
                         'status'             => 'active',
                     ]);
                 }
 
                 if ($created) {
-                    ResellerWalletService::recordTransaction(
-                        (int) $created->id,
-                        'credit',
-                        $amount,
-                        'Opening Wallet Deposit via ' . strtoupper($payMethod) . ' (' . $payRef . ')',
-                        null,
-                        'gateway'
-                    );
-
+                    $newExpiry = SubscriptionGraceService::renewReseller($created, $cycle);
                     $request->session()->forget('pending_reseller');
                     $request->session()->regenerate();
                     Auth::guard('reseller')->login($created);
 
                     return redirect('/reseller/overview')->with('rs_flash', [
                         'type' => 'success',
-                        'msg'  => 'Welcome to Kartiora Reseller Network (' . $resCode . ')! Your wallet has been credited with ' . formatINR($amount) . '.',
+                        'msg'  => 'Welcome to Kartiora Channel Partner Network (' . $resCode . ')! Your ' . $plan['label'] . ' is active until ' . $newExpiry->format('M j, Y') . '.',
                     ]);
                 }
             }
         }
 
         return view('reseller.payment-gateway', [
-            'isRecharge'     => $isRecharge,
-            'pending'        => $pending,
-            'activeReseller' => $loggedIn ? $loggedIn->toArray() : null,
-            'walletPacks'    => $walletPacks,
-            'selectedAmt'    => $selectedAmt,
-            'payError'       => $payError,
-            'token'          => csrf_token(),
+            'isRenewal'         => $isRenewal,
+            'pending'           => $pending,
+            'activeReseller'    => $loggedIn ? $loggedIn->toArray() : null,
+            'subscriptionPlans' => $subscriptionPlans,
+            'selectedCycle'     => $selectedCycle,
+            'graceInfo'         => $graceInfo,
+            'payError'          => $payError,
+            'token'             => csrf_token(),
         ]);
     }
 }

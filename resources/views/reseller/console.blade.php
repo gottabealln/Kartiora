@@ -105,10 +105,9 @@
                 <?php endif; ?>
             </a>
 
-            <div class="sa-nav-section-label mt-2">Finance</div>
-            <a href="/reseller/wallet" class="sa-nav-link <?= $tab === 'wallet' ? 'active' : '' ?>">
-                <span class="sa-nav-left"><i class="bi bi-wallet2"></i> Wallet &amp; Ledger</span>
-                <span class="sa-nav-badge <?= $isLowBalance ? 'is-alert' : '' ?>"><?= formatINR($walletBalance) ?></span>
+            <div class="sa-nav-section-label mt-2">Subscription</div>
+            <a href="/reseller/payment-gateway?recharge=1" class="sa-nav-link">
+                <span class="sa-nav-left"><i class="bi bi-arrow-repeat"></i> Plan &amp; Renewal</span>
             </a>
 
             <?php if (!$isStaff): ?>
@@ -234,14 +233,25 @@
                                 </div>
                             </div>
                         </div>
+                        <?php
+                            $rsGraceEval = \App\Services\SubscriptionGraceService::evaluate(
+                                !empty($reseller['subscription_expires_at']) ? (string) $reseller['subscription_expires_at'] : null,
+                                (string) ($reseller['status'] ?? 'active')
+                            );
+                        ?>
                         <div class="col-6 col-lg-3">
                             <div class="sa-card p-3 h-100">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <span class="small text-muted fw-semibold">Wallet Balance</span>
-                                    <span class="d-inline-flex align-items-center justify-content-center rounded-3" style="width:32px;height:32px;background:#ECFDF5;color:#059669;"><i class="bi bi-graph-up-arrow"></i></span>
+                                    <span class="small text-muted fw-semibold">Subscription Plan</span>
+                                    <span class="d-inline-flex align-items-center justify-content-center rounded-3" style="width:32px;height:32px;background:#ECFDF5;color:#059669;"><i class="bi bi-calendar2-check-fill"></i></span>
                                 </div>
-                                <div class="h3 fw-bold mb-1 <?= $isLowBalance ? 'text-danger' : '' ?>" style="<?= $isLowBalance ? '' : 'color:var(--sa-ink);' ?>"><?= formatINR($walletBalance) ?></div>
-                                <div class="text-muted" style="font-size:0.74rem;">Min balance: <?= formatINR($minWallet) ?></div>
+                                <div class="h5 fw-bold mb-1 <?= $rsGraceEval['is_in_grace'] || $rsGraceEval['is_suspended'] ? 'text-danger' : 'text-success' ?>">
+                                    <?= $rsGraceEval['is_suspended'] ? 'Suspended' : ($rsGraceEval['is_in_grace'] ? 'Grace Period' : 'Active') ?>
+                                </div>
+                                <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap" style="font-size:0.74rem;">
+                                    <span class="text-muted"><?= !empty($rsGraceEval['expires_label']) ? ('Exp: ' . h($rsGraceEval['expires_label'])) : 'Monthly / Annual' ?></span>
+                                    <a href="/reseller/payment-gateway?recharge=1" class="fw-semibold text-decoration-none" style="color:#1D4ED8;">Renew &rarr;</a>
+                                </div>
                             </div>
                         </div>
                         <div class="col-6 col-lg-3">

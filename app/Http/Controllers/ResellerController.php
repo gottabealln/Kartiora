@@ -41,6 +41,10 @@ class ResellerController extends Controller
         $gstPct     = (float) ($settings['gst_pct'] ?? 18);
         $minWallet  = (float) ($resellerModel->min_wallet_balance ?: ($settings['min_wallet_balance'] ?? 1000));
 
+        if ($tab === 'wallet') {
+            return redirect('/reseller/payment-gateway?recharge=1');
+        }
+
         if ($request->isMethod('post')) {
             return $this->handlePost($request, $tab, $resellerModel, $isStaff, $basePlans, $pricingMap, $sharePct, $gstPct, $minWallet);
         }
@@ -234,11 +238,6 @@ class ResellerController extends Controller
             }
             $math = ResellerHelperService::calculateCommercials($basePrice, $sellingPrice, $sharePct, $gstPct);
 
-            $walletBal = (float) $resellerModel->wallet_balance;
-            if (!$isTrial && ($walletBal < $minWallet || $walletBal < $math['kartiora_share'])) {
-                return redirect('/reseller/customers')->with('rs_flash', ['type' => 'danger', 'msg' => 'Wallet balance (' . formatINR($walletBal) . ') is below minimum required (' . formatINR($minWallet) . ') or Kartiora share (' . formatINR($math['kartiora_share']) . '). Please recharge wallet.']);
-            }
-
             $expiresAt = $isTrial
                 ? date('Y-m-d', strtotime('+14 days'))
                 : ($cycle === 'yearly' ? date('Y-m-d', strtotime('+1 year')) : date('Y-m-d', strtotime('+1 month')));
@@ -265,18 +264,6 @@ class ResellerController extends Controller
                     'starts_at'              => date('Y-m-d'),
                     'expires_at'             => $expiresAt,
                 ]);
-
-                if (!$isTrial) {
-                    ResellerWalletService::recordTransaction(
-                        $resellerId,
-                        'debit',
-                        $math['kartiora_share'],
-                        'Kartiora ' . $sharePct . '% share — ' . $bizName . ' (' . ucfirst($planKey) . ' ' . $cycle . ')',
-                        $c->id,
-                        'reseller',
-                        true
-                    );
-                }
 
                 return $c;
             });

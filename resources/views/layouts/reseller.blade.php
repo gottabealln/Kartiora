@@ -108,10 +108,9 @@
                 @endif
             </a>
 
-            <div class="sa-nav-section-label mt-2">Finance</div>
-            <a href="/reseller/wallet" class="sa-nav-link {{ $tab === 'wallet' ? 'active' : '' }}">
-                <span class="sa-nav-left"><i class="bi bi-wallet2"></i> Wallet &amp; Ledger</span>
-                <span class="sa-nav-badge {{ $isLowBalance ? 'is-alert' : '' }}">{{ formatINR($walletBalance) }}</span>
+            <div class="sa-nav-section-label mt-2">Subscription</div>
+            <a href="/reseller/payment-gateway?recharge=1" class="sa-nav-link">
+                <span class="sa-nav-left"><i class="bi bi-arrow-repeat"></i> Plan &amp; Renewal</span>
             </a>
 
             <div class="sa-nav-section-label mt-2">Brand &amp; Growth</div>
@@ -181,16 +180,6 @@
                         <i class="bi bi-{{ $flash['type'] === 'danger' ? 'exclamation-triangle-fill' : 'check-circle-fill' }}"></i>
                         <span>{{ $flash['msg'] }}</span>
                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                    </div>
-                @endif
-
-                @if($isLowBalance)
-                    <div class="alert alert-warning rounded-4 border-0 shadow-sm mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
-                        <div>
-                            <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                            <strong>Low Wallet Balance ({{ formatINR($walletBalance) }}):</strong> Minimum required balance is <strong>{{ formatINR($minWallet) }}</strong>. New paid customer enrolments are paused until recharged by Super Admin.
-                        </div>
-                        <a href="/reseller/payment-gateway?recharge=1" class="btn btn-sm btn-dark rounded-pill px-3">Recharge Wallet Now</a>
                     </div>
                 @endif
 

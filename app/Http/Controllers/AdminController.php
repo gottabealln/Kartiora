@@ -1208,16 +1208,27 @@ class AdminController extends Controller
         $defs        = $targetPlan['defaults'];
         $newPrice    = (float) $pending['amount_inr'];
 
+        $baseExpiry = now();
+        if (!empty($vendorModel->subscription_expires_at)) {
+            $existingExp = \Carbon\Carbon::parse($vendorModel->subscription_expires_at);
+            if ($existingExp->isFuture()) {
+                $baseExpiry = $existingExp;
+            }
+        }
+        $newExpiry = $cycle === 'yearly' ? $baseExpiry->copy()->addYear() : $baseExpiry->copy()->addMonth();
+
         $vendorModel->update([
-            'plan_tier'              => $targetTier,
-            'billing_cycle'          => $cycle,
-            'plan_price'             => $newPrice,
-            'can_analytics'          => (int) ($defs['can_analytics'] ?? 1),
-            'can_video'              => (int) ($defs['can_video'] ?? 1),
-            'can_custom_domain'      => (int) ($defs['can_custom_domain'] ?? 1),
-            'can_unlimited_products' => (int) ($defs['can_unlimited_products'] ?? 0),
-            'can_multi_staff'        => (int) ($defs['can_multi_staff'] ?? 0),
-            'can_zero_fees'          => (int) ($defs['can_zero_fees'] ?? 1),
+            'plan_tier'               => $targetTier,
+            'billing_cycle'           => $cycle,
+            'plan_price'              => $newPrice,
+            'status'                  => 'active',
+            'subscription_expires_at' => $newExpiry,
+            'can_analytics'           => (int) ($defs['can_analytics'] ?? 1),
+            'can_video'               => (int) ($defs['can_video'] ?? 1),
+            'can_custom_domain'       => (int) ($defs['can_custom_domain'] ?? 1),
+            'can_unlimited_products'  => (int) ($defs['can_unlimited_products'] ?? 0),
+            'can_multi_staff'         => (int) ($defs['can_multi_staff'] ?? 0),
+            'can_zero_fees'           => (int) ($defs['can_zero_fees'] ?? 1),
         ]);
 
         SellerActivityLog::create([

@@ -10,7 +10,7 @@
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <link rel="icon" type="image/png" href="/favicon.png">
     @endif
-    <title>Channel Partner Payment Gateway — Kartiora</title>
+    <title>Channel Partner Subscription Renewal — Kartiora</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
@@ -32,9 +32,9 @@
             box-shadow: 0 16px 40px rgba(0, 59, 149, 0.07);
         }
         .pack-pill {
-            border: 1.5px solid #DCE5F4;
+            border: 2px solid #DCE5F4;
             border-radius: 16px;
-            padding: 0.9rem;
+            padding: 1rem 1.1rem;
             cursor: pointer;
             transition: all 0.16s;
             background: #FAFBFD;
@@ -42,7 +42,7 @@
         .pack-pill.active {
             border-color: #003B95;
             background: #EEF4FF;
-            box-shadow: 0 0 0 2px rgba(0, 59, 149, 0.12);
+            box-shadow: 0 0 0 3px rgba(0, 59, 149, 0.12);
         }
         .pay-method-opt {
             border: 1.5px solid #DCE5F4;
@@ -67,55 +67,90 @@
     </style>
 </head>
 <body class="py-4 py-md-5">
+    @php
+        $isSusp  = !empty($graceInfo['is_suspended']);
+        $isGrace = !empty($graceInfo['is_in_grace']);
+        $selPlan = $subscriptionPlans[$selectedCycle] ?? $subscriptionPlans['monthly'];
+    @endphp
     <div class="container" style="max-width: 960px;">
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div class="d-flex align-items-center gap-2">
                 <a href="/reseller/login"><img src="/assets/images/kartiora-logo.png" alt="Kartiora" style="height:30px;width:auto;display:block;"></a>
                 <span class="badge rounded-pill bg-success-subtle text-success fw-semibold">
-                    <i class="bi bi-shield-lock-fill me-1"></i>256-bit Secure Channel Partner Checkout
+                    <i class="bi bi-shield-lock-fill me-1"></i>Secure Channel Partner Billing
                 </span>
             </div>
-            <a href="<?= $isRecharge ? 'wallet' : 'login?mode=register' ?>" class="btn btn-sm btn-light border rounded-pill px-3 fw-semibold">
-                <i class="bi bi-arrow-left me-1"></i>Back
-            </a>
+            @if(!$isSusp)
+                <a href="{{ $isRenewal ? '/reseller/overview' : '/reseller/login?mode=register' }}" class="btn btn-sm btn-light border rounded-pill px-3 fw-semibold">
+                    <i class="bi bi-arrow-left me-1"></i>Back
+                </a>
+            @else
+                <a href="/reseller/logout" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-semibold">
+                    <i class="bi bi-box-arrow-right me-1"></i>Sign Out
+                </a>
+            @endif
         </div>
 
-        <?php if ($payError): ?>
-            <div class="alert alert-danger rounded-4 border-0 shadow-sm mb-4">
-                <i class="bi bi-exclamation-triangle-fill me-1"></i><?= h($payError) ?>
+        @if($isSusp)
+            <div class="alert alert-danger rounded-4 border-0 shadow-sm mb-4 d-flex align-items-start gap-3 p-3">
+                <i class="bi bi-exclamation-octagon-fill fs-4 mt-1 flex-shrink-0"></i>
+                <div>
+                    <div class="fw-bold">Account Suspended — Renewal Required</div>
+                    <div class="small">
+                        Your channel partner subscription expired{{ !empty($graceInfo['expires_label']) ? (' on ' . $graceInfo['expires_label']) : '' }} and the 3-day grace period has ended. Renew your monthly or annual plan below to reactivate your account immediately.
+                    </div>
+                </div>
             </div>
-        <?php endif; ?>
+        @elseif($isGrace)
+            <div class="alert alert-warning rounded-4 border-0 shadow-sm mb-4 d-flex align-items-start gap-3 p-3">
+                <i class="bi bi-clock-history fs-4 mt-1 flex-shrink-0"></i>
+                <div>
+                    <div class="fw-bold">3-Day Grace Period Active</div>
+                    <div class="small">
+                        Your subscription expired{{ !empty($graceInfo['expires_label']) ? (' on ' . $graceInfo['expires_label']) : '' }}. Renew before {{ $graceInfo['grace_ends_at'] ?? 'the grace period ends' }} to avoid automatic suspension.
+                    </div>
+                </div>
+            </div>
+        @endif
+
+        @if($payError)
+            <div class="alert alert-danger rounded-4 border-0 shadow-sm mb-4">
+                <i class="bi bi-exclamation-triangle-fill me-1"></i>{{ $payError }}
+            </div>
+        @endif
 
         <form method="POST" id="resellerPayForm">
-            <input type="hidden" name="_token" value="<?= csrf_token() ?>">
+            @csrf
             <input type="hidden" name="action" value="complete_reseller_payment">
-            <input type="hidden" name="mode" value="<?= $isRecharge ? 'recharge' : 'onboard' ?>">
+            <input type="hidden" name="mode" value="{{ $isRenewal ? 'renewal' : 'onboard' }}">
+            <input type="hidden" name="billing_cycle" id="billingCycleInput" value="{{ $selectedCycle }}">
 
             <div class="row g-4">
                 <div class="col-lg-7">
                     <div class="pg-card p-4 mb-4">
                         <h1 class="h5 fw-bold mb-1">
-                            <?= $isRecharge ? 'Recharge Your Reseller Wallet' : 'Activate Your Reseller Account & Wallet' ?>
+                            {{ $isRenewal ? 'Renew Your Channel Partner Subscription' : 'Activate Your Channel Partner Plan' }}
                         </h1>
                         <p class="text-muted small mb-3">
-                            100% of your deposit goes directly into your Kartiora Channel Partner Wallet (minimum balance ₹1,000 required to enroll stores). Zero registration fee!
+                            Choose a Monthly or Annual billing cycle. No wallet top-ups required — if a renewal is missed, you receive a 3-day grace period before account suspension.
                         </p>
 
-                        <div class="row g-2 mb-3">
-                            <?php foreach ($walletPacks as $amt => $meta): ?>
-                                <div class="col-md-4">
-                                    <div class="pack-pill h-100 <?= (int)$selectedAmt === $amt ? 'active' : '' ?>" data-amt="<?= $amt ?>">
-                                        <div class="fw-bold text-primary fs-5"><?= formatINR((float)$amt) ?></div>
-                                        <div class="fw-semibold small text-dark"><?= h($meta['label']) ?></div>
-                                        <div class="text-muted" style="font-size:0.71rem;"><?= h($meta['desc']) ?></div>
+                        <div class="row g-3 mb-4">
+                            @foreach($subscriptionPlans as $key => $meta)
+                                <div class="col-md-6">
+                                    <div class="pack-pill h-100 {{ $selectedCycle === $key ? 'active' : '' }}"
+                                         data-cycle="{{ $key }}"
+                                         data-price="{{ $meta['price'] }}"
+                                         data-label="{{ $meta['label'] }}">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <span class="fw-bold small text-uppercase" style="color:#003B95;">{{ $meta['label'] }}</span>
+                                            <span class="badge rounded-pill" style="background:{{ $key === 'yearly' ? '#FF7A00' : '#E8F0FE' }};color:{{ $key === 'yearly' ? '#fff' : '#003B95' }};font-size:0.68rem;">{{ $meta['badge'] }}</span>
+                                        </div>
+                                        <div class="fw-bold fs-4 text-dark mb-1">{{ formatINR($meta['price']) }} <span class="fs-6 fw-normal text-muted">/ {{ $key === 'yearly' ? 'year' : 'month' }}</span></div>
+                                        <div class="text-muted" style="font-size:0.74rem;">{{ $meta['desc'] }}</div>
                                     </div>
                                 </div>
-                            <?php endforeach; ?>
-                        </div>
-
-                        <div class="mb-4">
-                            <label class="form-label small fw-semibold">Or Enter Custom Wallet Deposit (Min ₹1,000)</label>
-                            <input type="number" step="100" min="1000" name="wallet_amount" id="walletAmtInput" class="form-control rounded-3 fw-bold" value="<?= (int)$selectedAmt ?>" required>
+                            @endforeach
                         </div>
 
                         <h2 class="h6 fw-bold mb-3">Select Payment Method</h2>
@@ -125,7 +160,7 @@
                                     <input type="radio" name="payment_method" value="upi" checked class="form-check-input mt-0">
                                     <div>
                                         <div class="fw-bold small"><i class="bi bi-phone-fill text-primary me-1"></i>UPI / Google Pay / PhonePe / Paytm</div>
-                                        <div class="text-muted" style="font-size:0.73rem;">Instant verification · Zero gateway fee</div>
+                                        <div class="text-muted" style="font-size:0.73rem;">Instant activation · Zero gateway fee</div>
                                     </div>
                                 </div>
                                 <span class="badge rounded-pill bg-success-subtle text-success">Instant</span>
@@ -154,31 +189,31 @@
 
                 <div class="col-lg-5">
                     <div class="pg-card p-4 sticky-top" style="top: 1.5rem;">
-                        <h2 class="h6 fw-bold mb-3">Order &amp; Wallet Summary</h2>
+                        <h2 class="h6 fw-bold mb-3">Subscription Summary</h2>
                         <div class="p-3 rounded-3 bg-light border small mb-3">
-                            <div class="fw-bold text-dark"><?= h($isRecharge ? $activeReseller['business_name'] : $pending['business_name']) ?></div>
-                            <div class="text-muted"><?= h($isRecharge ? $activeReseller['name'] : $pending['name']) ?> · <?= h($isRecharge ? $activeReseller['email'] : $pending['email']) ?></div>
+                            <div class="fw-bold text-dark">{{ $isRenewal ? ($activeReseller['business_name'] ?? '') : ($pending['business_name'] ?? '') }}</div>
+                            <div class="text-muted">{{ $isRenewal ? ($activeReseller['name'] ?? '') : ($pending['name'] ?? '') }} · {{ $isRenewal ? ($activeReseller['email'] ?? '') : ($pending['email'] ?? '') }}</div>
+                            @if(!empty($graceInfo['expires_label']))
+                                <div class="text-muted mt-1" style="font-size:0.74rem;">Current expiry: <strong>{{ $graceInfo['expires_label'] }}</strong></div>
+                            @endif
                         </div>
 
                         <div class="d-flex justify-content-between small mb-2">
-                            <span class="text-muted">Channel Partner Registration Fee</span>
-                            <span class="fw-bold text-success">₹0 (FREE)</span>
+                            <span class="text-muted" id="summaryPlanLabel">{{ $selPlan['label'] }}</span>
+                            <span class="fw-bold text-dark" id="summaryPlanAmt">{{ formatINR($selPlan['price']) }}</span>
                         </div>
-                        <div class="d-flex justify-content-between small mb-2">
-                            <span class="text-muted">Wallet Credit Added (100%)</span>
-                            <strong id="sumCredit"><?= formatINR($selectedAmt) ?></strong>
+                        <div class="d-flex justify-content-between small mb-3 pb-3 border-bottom">
+                            <span class="text-muted">Grace Period Policy</span>
+                            <span class="fw-semibold text-dark">3 Days after expiry</span>
                         </div>
-                        <div class="border-top pt-3 mt-2 d-flex justify-content-between align-items-baseline mb-4">
-                            <span class="fw-bold">Total Payable Now</span>
-                            <span class="h4 fw-bold mb-0 text-primary" id="sumTotal"><?= formatINR($selectedAmt) ?></span>
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <span class="fw-bold">Total Payable</span>
+                            <span class="fw-bold fs-4 text-primary" id="summaryTotalAmt">{{ formatINR($selPlan['price']) }}</span>
                         </div>
 
-                        <button type="submit" class="btn btn-pay-now w-100 mb-2">
-                            <i class="bi bi-lock-fill me-1"></i>Pay <span id="btnPayAmt"><?= formatINR($selectedAmt) ?></span> &amp; <?= $isRecharge ? 'Credit Wallet' : 'Activate Dashboard' ?>
+                        <button type="submit" class="btn-pay-now w-100">
+                            <i class="bi bi-lock-fill me-1"></i>Pay &amp; {{ $isSusp ? 'Reactivate Account' : 'Renew Subscription' }}
                         </button>
-                        <div class="text-center text-muted" style="font-size:0.72rem;">
-                            <i class="bi bi-check-circle-fill text-success me-1"></i>Instant activation · Recorded in wallet ledger &amp; Super Admin audit.
-                        </div>
                     </div>
                 </div>
             </div>
@@ -186,29 +221,21 @@
     </div>
 
     <script>
-        const amtInput = document.getElementById('walletAmtInput');
-        const fmt = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
-        function syncTotals() {
-            const v = Math.max(1000, Number(amtInput.value || 1000));
-            document.getElementById('sumCredit').textContent = fmt(v);
-            document.getElementById('sumTotal').textContent  = fmt(v);
-            document.getElementById('btnPayAmt').textContent = fmt(v);
-        }
-        document.querySelectorAll('.pack-pill').forEach((p) => {
-            p.addEventListener('click', () => {
-                document.querySelectorAll('.pack-pill').forEach((x) => x.classList.remove('active'));
-                p.classList.add('active');
-                amtInput.value = p.dataset.amt;
-                syncTotals();
+        const fmt = (n) => '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        document.querySelectorAll('.pack-pill').forEach((card) => {
+            card.addEventListener('click', () => {
+                document.querySelectorAll('.pack-pill').forEach(c => c.classList.remove('active'));
+                card.classList.add('active');
+                document.getElementById('billingCycleInput').value = card.dataset.cycle;
+                document.getElementById('summaryPlanLabel').textContent = card.dataset.label;
+                document.getElementById('summaryPlanAmt').textContent = fmt(card.dataset.price);
+                document.getElementById('summaryTotalAmt').textContent = fmt(card.dataset.price);
             });
         });
-        amtInput?.addEventListener('input', syncTotals);
-
         document.querySelectorAll('.pay-method-opt').forEach((opt) => {
             opt.addEventListener('click', () => {
-                document.querySelectorAll('.pay-method-opt').forEach((x) => x.classList.remove('active'));
+                document.querySelectorAll('.pay-method-opt').forEach(o => o.classList.remove('active'));
                 opt.classList.add('active');
-                opt.querySelector('input[type="radio"]').checked = true;
             });
         });
     </script>

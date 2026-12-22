@@ -51,10 +51,20 @@ class ResellerAuthController extends Controller
             $reseller = Reseller::whereRaw('LOWER(email) = ?', [$email])->first();
             if ($reseller && Hash::check($pass, $reseller->password_hash)) {
                 if (($reseller->status ?? '') === 'pending') {
-                    return back()->with('error', 'Your reseller application is pending Super Admin approval. Please check back shortly.');
+                    return back()->with('error', 'Your channel partner application is pending Super Admin approval. Please check back shortly.');
                 }
-                if (in_array($reseller->status ?? '', ['suspended', 'inactive'], true)) {
-                    return back()->with('error', 'Your reseller account is currently ' . $reseller->status . '. Please contact Kartiora Support.');
+                if (($reseller->status ?? '') === 'inactive') {
+                    return back()->with('error', 'Your channel partner account is currently inactive. Please contact Kartiora Support.');
+                }
+
+                $grace = \App\Services\SubscriptionGraceService::enforceForReseller($reseller);
+                if (!empty($grace['is_suspended']) || ($reseller->status ?? '') === 'suspended') {
+                    $request->session()->regenerate();
+                    session(['suspended_reseller_id' => (int) $reseller->id]);
+                    return redirect('/reseller/payment-gateway?recharge=1')->with('rs_flash', [
+                        'type' => 'danger',
+                        'msg'  => 'Your subscription expired and the 3-day grace period has ended. Renew your monthly or annual plan to reactivate your account.',
+                    ]);
                 }
 
                 $reseller->last_login_at = now();
