@@ -10,7 +10,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="/assets/css/storefront.css" rel="stylesheet">
@@ -55,8 +55,303 @@
             border: 2px solid #DCE5F4;
             border-radius: 26px;
             overflow: hidden;
-            background: var(--gv-bg);
+            background: #FFFFFF;
             box-shadow: 0 20px 50px rgba(0, 59, 149, 0.1);
+            position: relative;
+        }
+        /* Editorial Live Preview Styles */
+        .edp-announce {
+            background: #07193A;
+            color: #FFFFFF;
+            font-size: 0.68rem;
+            font-weight: 600;
+            text-align: center;
+            padding: 0.38rem 0.75rem;
+            letter-spacing: 0.01em;
+        }
+        .edp-header {
+            background: var(--gv-blue, #003B95);
+            color: #FFFFFF;
+            padding: 0.65rem 1rem;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .edp-brand {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            min-width: 0;
+        }
+        .edp-logo-box {
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            border: 1px solid rgba(255,255,255,0.38);
+            background: rgba(255,255,255,0.12);
+            color: #FFFFFF;
+            font-size: 0.72rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .edp-logo-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .edp-brand-name {
+            font-weight: 800;
+            font-size: 0.92rem;
+            color: #FFFFFF;
+            letter-spacing: -0.01em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 170px;
+        }
+        .edp-loyalty-pill {
+            background: #10B981;
+            color: #FFFFFF;
+            font-size: 0.64rem;
+            font-weight: 700;
+            padding: 0.22rem 0.55rem;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            white-space: nowrap;
+        }
+        .edp-icon-btn {
+            color: #FFFFFF;
+            font-size: 0.88rem;
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .edp-cart-count {
+            position: absolute;
+            top: -5px;
+            right: -7px;
+            min-width: 15px;
+            height: 15px;
+            border-radius: 999px;
+            background: var(--gv-accent, #FF7A00);
+            color: #FFFFFF;
+            font-size: 0.6rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 3px;
+        }
+        .edp-hero {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            height: 235px;
+            background: #1E293B;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+        }
+        .edp-hero img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .edp-hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.34) 0%, rgba(15, 23, 42, 0.56) 65%, rgba(15, 23, 42, 0.68) 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 1.25rem 1.5rem 2.4rem;
+            color: #FFFFFF;
+        }
+        .edp-hero-kicker {
+            font-size: 0.64rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            opacity: 0.92;
+            margin-bottom: 0.35rem;
+        }
+        .edp-hero-title {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: clamp(1.35rem, 2.5vw, 1.95rem);
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+            line-height: 1.12;
+            margin: 0 0 0.45rem;
+            text-shadow: 0 2px 12px rgba(0,0,0,0.28);
+        }
+        .edp-hero-sub {
+            font-size: 0.72rem;
+            font-weight: 500;
+            max-width: 430px;
+            opacity: 0.92;
+            margin: 0;
+            line-height: 1.4;
+        }
+        .edp-hero-dots {
+            position: absolute;
+            left: 1rem;
+            bottom: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        .edp-hero-dots span {
+            width: 6px;
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.45);
+        }
+        .edp-hero-dots span.active {
+            width: 18px;
+            background: #FFFFFF;
+        }
+        .edp-hero-cta {
+            position: absolute;
+            right: 1rem;
+            bottom: 0.75rem;
+            background: #FFFFFF;
+            color: #0F172A;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 0.38rem 0.95rem;
+            border-radius: 999px;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.18);
+            text-decoration: none;
+        }
+        .edp-tabs-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #E2E8F0;
+            margin-top: 1.15rem;
+            margin-bottom: 1rem;
+            gap: 0.5rem;
+        }
+        .edp-tabs-left {
+            display: flex;
+            align-items: center;
+            gap: 1.1rem;
+        }
+        .edp-tab {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #64748B;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid transparent;
+        }
+        .edp-tab.active {
+            color: var(--gv-blue, #003B95);
+            border-bottom-color: var(--gv-blue, #003B95);
+        }
+        .edp-prod-card {
+            background: #FFFFFF;
+            border: 1px solid #E5EAF2;
+            border-radius: 14px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            transition: transform 0.16s ease, box-shadow 0.16s ease;
+        }
+        .edp-prod-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px rgba(15, 23, 42, 0.08);
+        }
+        .edp-prod-thumb {
+            position: relative;
+            aspect-ratio: 1 / 0.88;
+            background: #F1F5F9;
+            overflow: hidden;
+        }
+        .edp-prod-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .edp-save-badge {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background: var(--gv-accent, #FF7A00);
+            color: #FFFFFF;
+            font-size: 0.64rem;
+            font-weight: 800;
+            padding: 0.18rem 0.5rem;
+            border-radius: 999px;
+        }
+        .edp-wish-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            color: #334155;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.72rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+        }
+        .edp-rating-pill {
+            position: absolute;
+            bottom: 8px;
+            left: 8px;
+            background: rgba(255,255,255,0.95);
+            color: #0F172A;
+            font-size: 0.64rem;
+            font-weight: 700;
+            padding: 0.15rem 0.45rem;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.2rem;
+        }
+        .edp-choose-btn {
+            border: 1.5px solid var(--gv-blue, #003B95);
+            color: var(--gv-blue, #003B95);
+            background: #FFFFFF;
+            border-radius: 10px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            padding: 0.38rem 0.6rem;
+            width: 100%;
+            transition: all 0.15s ease;
+        }
+        .edp-choose-btn:hover {
+            background: var(--gv-blue, #003B95);
+            color: #FFFFFF;
+        }
+        .edp-chat-pill {
+            background: var(--gv-blue, #003B95);
+            color: #FFFFFF;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 0.4rem 0.85rem;
+            border-radius: 999px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
         }
         .preview-browser-bar {
             background: #EEF3FA;
@@ -285,49 +580,63 @@
                         </button>
                     </div>
 
-                    <!-- Simulated Storefront Header -->
-                    <div class="store-top-header px-3 py-2 d-flex align-items-center justify-content-between">
-                        <div class="d-flex align-items-center gap-2 min-w-0">
-                            <span class="store-brand-mark" id="prevNavLogo">AC</span>
-                            <span class="store-brand-name text-truncate" id="prevNavName">Aura Craft Bakery</span>
+                    <!-- Editorial Announcement Bar -->
+                    <div class="edp-announce">Fast nationwide shipping · 14-day hassle-free returns</div>
+
+                    <!-- Editorial Brand-Colored Header -->
+                    <div class="edp-header">
+                        <div class="d-flex align-items-center">
+                            <span class="edp-icon-btn"><i class="bi bi-list fs-5"></i></span>
                         </div>
-                        <span class="store-cart-btn py-1 px-2">
-                            <i class="bi bi-bag-fill"></i>
-                            <span class="store-cart-badge">0</span>
-                        </span>
+                        <div class="edp-brand">
+                            <span class="edp-logo-box" id="prevNavLogo">AC</span>
+                            <span class="edp-brand-name" id="prevNavName">Aura Craft Bakery</span>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-end gap-2">
+                            <span class="edp-loyalty-pill d-none d-sm-inline-flex"><i class="bi bi-coin"></i>Loyalty Points</span>
+                            <span class="edp-icon-btn"><i class="bi bi-search"></i></span>
+                            <span class="edp-icon-btn d-none d-sm-inline-flex"><i class="bi bi-heart"></i></span>
+                            <span class="edp-icon-btn me-1">
+                                <i class="bi bi-bag"></i>
+                                <span class="edp-cart-count">0</span>
+                            </span>
+                        </div>
                     </div>
 
-                    <!-- Simulated Storefront Body -->
-                    <div class="p-3 p-md-4">
-                        <!-- Unified Hero Card -->
-                        <div class="business-hero-card mb-4">
-                            <div class="business-cover-banner" style="height: 170px;">
-                                <img id="prevCoverImg" src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=80" alt="Cover">
-                                <div class="position-absolute top-0 start-0 p-2">
-                                    <span class="cover-glass-pill" id="prevType">Artisan Bakery &amp; Gifts</span>
-                                </div>
+                    <!-- Editorial Storefront Body -->
+                    <div class="p-3 p-md-4 bg-white">
+                        <!-- Editorial Full-Bleed Hero Banner -->
+                        <div class="edp-hero">
+                            <img id="prevCoverImg" src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=80" alt="Cover">
+                            <div class="edp-hero-overlay">
+                                <div class="edp-hero-kicker" id="prevHeroKicker">AURA CRAFT BAKERY · BENGALURU</div>
+                                <h2 class="edp-hero-title" id="prevType">Artisan Bakery &amp; Gifts</h2>
+                                <p class="edp-hero-sub" id="prevTagline">Freshly baked sourdough, pastries &amp; curated gift hampers.</p>
                             </div>
-                            <div class="business-profile-body">
-                                <div class="d-flex flex-column flex-sm-row align-items-start gap-3">
-                                    <div class="seller-hero-avatar" id="prevHeroLogo" style="width:78px;height:78px;margin-top:-3rem;font-size:1.4rem;">AC</div>
-                                    <div>
-                                        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
-                                            <h2 class="h4 fw-bold mb-0" id="prevHeroName">Aura Craft Bakery</h2>
-                                        </div>
-                                        <p class="fw-semibold text-gv-blue small mb-1" id="prevTagline">Freshly baked sourdough, pastries &amp; curated gift hampers.</p>
-                                        <p class="text-gv-muted small mb-0" id="prevBio">Small-batch artisanal bakes handcrafted every morning using organic ingredients and delivered warm to your door.</p>
-                                    </div>
-                                </div>
+                            <div class="edp-hero-dots" aria-hidden="true">
+                                <span class="active"></span>
+                                <span></span>
                             </div>
+                            <a href="javascript:void(0)" class="edp-hero-cta">Shop Collection &rarr;</a>
                         </div>
 
-                        <!-- Simulated Products Grid -->
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <h3 class="h6 fw-bold mb-0">Featured <span class="text-gv-blue">Products</span></h3>
-                            <small class="text-gv-muted" id="prevProdCount">2 products</small>
+                        <!-- Editorial Tabs Bar -->
+                        <div class="edp-tabs-bar">
+                            <div class="edp-tabs-left">
+                                <span class="edp-tab active">Best Sellers</span>
+                                <span class="edp-tab">New Arrivals</span>
+                            </div>
+                            <small class="fw-semibold" style="color:var(--gv-blue, #003B95);font-size:0.74rem;" id="prevProdCount">All Products (2) &rarr;</small>
                         </div>
 
-                        <div class="row row-cols-2 g-3" id="prevProductsGrid"></div>
+                        <!-- Editorial Product Grid -->
+                        <div class="row row-cols-2 g-3 mb-3" id="prevProductsGrid"></div>
+
+                        <!-- Compact Brand Story & Floating Chat Bar -->
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-3 border-top">
+                            <p class="small text-muted mb-0 flex-grow-1" style="font-size:0.74rem;max-width:400px;" id="prevBio">Small-batch artisanal bakes handcrafted every morning using organic ingredients and delivered warm to your door.</p>
+                            <span class="edp-chat-pill flex-shrink-0"><i class="bi bi-chat-dots-fill"></i>Chat with us</span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -419,11 +728,12 @@
 
         function syncDetails() {
             const name = nameInput.value.trim() || 'Your Business';
+            const city = document.getElementById('demoCity').value.trim();
             const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 22) || 'yourstore';
             const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'SB';
 
             document.getElementById('prevNavName').textContent = name;
-            document.getElementById('prevHeroName').textContent = name;
+            document.getElementById('prevHeroKicker').textContent = (name + (city ? (' · ' + city) : '')).toUpperCase();
             document.getElementById('prevUrl').textContent = slug + '.com';
             document.getElementById('prevType').textContent = typeInput.value.trim() || 'Online Store';
             document.getElementById('prevTagline').textContent = tagInput.value.trim();
@@ -431,48 +741,46 @@
             document.getElementById('publishStoreTitle').textContent = name;
             document.getElementById('publishSubdomain').textContent = slug + '.com';
 
-            if (!document.getElementById('prevHeroLogo').querySelector('img')) {
-                document.getElementById('prevHeroLogo').textContent = initials;
+            if (!document.getElementById('prevNavLogo').querySelector('img')) {
                 document.getElementById('prevNavLogo').textContent = initials;
             }
 
-            const pricingUrl = `pricing.php?store=${encodeURIComponent(name)}&slug=${encodeURIComponent(slug)}`;
+            const pricingUrl = `/pricing?store=${encodeURIComponent(name)}&slug=${encodeURIComponent(slug)}`;
             document.getElementById('goToPricingBtn').href = pricingUrl;
         }
 
         function renderProducts() {
             const grid = document.getElementById('prevProductsGrid');
-            document.getElementById('prevProdCount').textContent = `${demoProducts.length} ${demoProducts.length === 1 ? 'product' : 'products'}`;
+            const catLabel = (typeInput.value.trim() || 'FEATURED').split('&')[0].trim().toUpperCase();
+            document.getElementById('prevProdCount').innerHTML = `All Products (${demoProducts.length}) &rarr;`;
             grid.innerHTML = demoProducts.map((p) => {
                 const hasOffer = p.offer && p.offer > 0 && p.offer < p.real;
                 const activePrice = hasOffer ? p.offer : p.real;
                 const pct = hasOffer ? Math.round(((p.real - p.offer) / p.real) * 100) : 0;
                 return `
                     <div class="col">
-                        <article class="gv-product-card">
-                            <div class="gv-product-thumb">
+                        <article class="edp-prod-card">
+                            <div class="edp-prod-thumb">
                                 <img src="${p.img}" alt="${p.name}" onerror="this.onerror=null;this.src='https://placehold.co/600x600/EEF4FF/003B95?text=Product';">
-                                ${hasOffer ? `<span class="gv-badge badge-sale">-${pct}%</span>` : ''}
+                                ${hasOffer ? `<span class="edp-save-badge">Save ${pct}%</span>` : ''}
+                                <span class="edp-wish-btn"><i class="bi bi-heart"></i></span>
+                                <span class="edp-rating-pill"><i class="bi bi-star-fill text-warning"></i> 4.9</span>
                             </div>
-                            <div class="px-1 d-flex flex-column flex-grow-1">
-                                <h4 class="gv-product-title">${p.name}</h4>
-                                <div class="mt-auto pt-1">
-                                    <div class="d-flex flex-wrap align-items-baseline gap-1">
-                                        <span class="gv-price">₹${Number(activePrice).toLocaleString('en-IN')}</span>
-                                        ${hasOffer ? `<span class="gv-price-old">₹${Number(p.real).toLocaleString('en-IN')}</span>` : ''}
-                                    </div>
-                                    <div class="card-actions-row">
-                                        <button type="button" class="btn-card-cart"><i class="bi bi-bag-plus"></i><span>Add</span></button>
-                                        <button type="button" class="btn-card-buy"><i class="bi bi-lightning-charge-fill"></i><span>Buy Now</span></button>
-                                    </div>
+                            <div class="p-2 p-sm-3 d-flex flex-column flex-grow-1">
+                                <div class="text-muted text-uppercase fw-semibold text-truncate" style="font-size:0.62rem;letter-spacing:0.05em;">${catLabel}</div>
+                                <h4 class="fw-bold text-dark text-truncate mt-1 mb-1" style="font-size:0.82rem;">${p.name}</h4>
+                                <div class="d-flex flex-wrap align-items-baseline gap-1 mb-2">
+                                    <span class="fw-bold" style="color:var(--gv-blue, #003B95);font-size:0.88rem;">₹${Number(activePrice).toLocaleString('en-IN')}</span>
+                                    ${hasOffer ? `<span class="text-muted text-decoration-line-through" style="font-size:0.72rem;">₹${Number(p.real).toLocaleString('en-IN')}</span>` : ''}
                                 </div>
+                                <button type="button" class="edp-choose-btn mt-auto">Choose options</button>
                             </div>
                         </article>
                     </div>`;
             }).join('');
         }
 
-        [nameInput, typeInput, tagInput, bioInput].forEach(el => el.addEventListener('input', syncDetails));
+        [nameInput, typeInput, document.getElementById('demoCity'), tagInput, bioInput].forEach(el => el.addEventListener('input', syncDetails));
         [pColor, aColor].forEach(el => el.addEventListener('input', applyPreviewTheme));
 
         let uploadedLogoData = '';
@@ -498,7 +806,6 @@
             r.onload = (ev) => {
                 const src = ev.target.result;
                 uploadedLogoData = src;
-                document.getElementById('prevHeroLogo').innerHTML = `<img src="${src}" alt="Logo">`;
                 document.getElementById('prevNavLogo').innerHTML = `<img src="${src}" alt="Logo">`;
 
                 const img = new Image();
