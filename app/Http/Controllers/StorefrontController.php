@@ -31,39 +31,109 @@ class StorefrontController extends Controller
 
     public function show(Request $request, string $slug)
     {
-        $vendorModel = $this->resolveVendor($slug);
+        $isDemoPreview = ($request->query('preview') === 'demo' && is_array(session('demo_store')));
 
-        // Handle POST Seller / Store Review Submission
-        if ($request->isMethod('post') && $request->input('action') === 'add_vendor_review') {
-            $reviewerName = trim((string) $request->input('reviewer_name', ''));
-            $rating       = max(1, min(5, (int) $request->input('rating', 5)));
-            $comment      = trim((string) $request->input('comment', ''));
+        if ($isDemoPreview) {
+            $demo = session('demo_store');
+            $demoSlug = preg_replace('/[^a-z0-9\-]/i', '', strtolower((string) ($demo['subdomain'] ?? $slug))) ?: 'mystore';
+            $demoName = trim((string) ($demo['name'] ?? 'Aura Craft Bakery')) ?: 'Aura Craft Bakery';
+            $demoType = trim((string) ($demo['business_type'] ?? 'Online Store')) ?: 'Online Store';
+            $demoCity = trim((string) ($demo['location'] ?? 'Bengaluru'));
+            $demoTag  = trim((string) ($demo['tagline'] ?? ''));
+            $demoBio  = trim((string) ($demo['bio'] ?? ''));
+            $nameParts = array_values(array_filter(preg_split('/\s+/', $demoName)));
+            $demoInitials = strtoupper(
+                (isset($nameParts[0]) ? substr($nameParts[0], 0, 1) : 'K')
+                . (isset($nameParts[1]) ? substr($nameParts[1], 0, 1) : (isset($nameParts[0][1]) ? substr($nameParts[0], 1, 1) : 'T'))
+            );
 
-            if ($reviewerName !== '' && $comment !== '') {
-                VendorReview::create([
-                    'vendor_id'     => $vendorModel->id,
-                    'reviewer_name' => $reviewerName,
-                    'rating'        => $rating,
-                    'comment'       => $comment,
-                ]);
-                $avg = VendorReview::where('vendor_id', $vendorModel->id)->avg('rating');
-                $cnt = VendorReview::where('vendor_id', $vendorModel->id)->count();
-                if ($cnt > 0) {
-                    $vendorModel->rating        = round((float) $avg, 1);
-                    $vendorModel->reviews_count = $cnt;
-                    $vendorModel->save();
+            $vendorModel = new Vendor([
+                'id'            => 0,
+                'subdomain'     => $demoSlug,
+                'name'          => $demoName,
+                'logo_initials' => $demoInitials,
+                'business_type' => $demoType,
+                'location'      => $demoCity,
+                'tagline'       => $demoTag,
+                'bio'           => $demoBio,
+                'theme_primary' => (string) ($demo['theme_primary'] ?? '#003B95'),
+                'theme_accent'  => (string) ($demo['theme_accent'] ?? '#FF7A00'),
+                'logo_path'     => (string) ($demo['logo_path'] ?? ''),
+                'banner_path'   => (string) ($demo['banner_path'] ?? ''),
+                'ui_theme'      => 'editorial',
+                'rating'        => 4.9,
+                'reviews_count' => 24,
+                'created_at'    => now()->toDateTimeString(),
+            ]);
+            $vendor = $vendorModel->toArray();
+
+            $rawDemoProds = is_array($demo['products'] ?? null) ? $demo['products'] : [];
+            $defaultCat   = trim(explode('&', $demoType)[0]) ?: 'Featured';
+            $products     = [];
+            foreach ($rawDemoProds as $idx => $dp) {
+                if (!is_array($dp)) continue;
+                $real  = (float) ($dp['real'] ?? $dp['price'] ?? 499);
+                $offer = isset($dp['offer']) && (float) $dp['offer'] > 0 && (float) $dp['offer'] < $real
+                    ? (float) $dp['offer']
+                    : null;
+                $activePrice = $offer ?? $real;
+                $pct = ($offer !== null && $real > 0) ? (int) round((($real - $offer) / $real) * 100) : 0;
+                $products[] = [
+                    'id'             => 1000 + $idx + 1,
+                    'vendor_id'      => 0,
+                    'name'           => trim((string) ($dp['name'] ?? ('Sample Product ' . ($idx + 1)))),
+                    'category'       => trim((string) ($dp['category'] ?? $defaultCat)) ?: $defaultCat,
+                    'price'          => $activePrice,
+                    'original_price' => $offer !== null ? $real : null,
+                    'stock'          => 25,
+                    'rating'         => 4.9,
+                    'reviews'        => 18,
+                    'badge'          => $pct > 0 ? ('Save ' . $pct . '%') : 'Featured',
+                    'badge_type'     => $pct > 0 ? 'sale' : 'accent',
+                    'image_path'     => (string) ($dp['img'] ?? ''),
+                    'description'    => $demoTag ?: 'Crafted with care by ' . $demoName . '.',
+                    'is_active'      => 1,
+                    'is_featured'    => 1,
+                    'is_new_arrival' => 1,
+                ];
+            }
+            $vendorReviews = [];
+            $storeLoyalty  = ['is_enabled' => true, 'program_name' => $demoName . ' Rewards', 'point_value_inr' => 1.0, 'points_per_100' => 5, 'min_redeem_points' => 50, 'max_redeem_percent' => 20];
+        } else {
+            $vendorModel = $this->resolveVendor($slug);
+
+            // Handle POST Seller / Store Review Submission
+            if ($request->isMethod('post') && $request->input('action') === 'add_vendor_review') {
+                $reviewerName = trim((string) $request->input('reviewer_name', ''));
+                $rating       = max(1, min(5, (int) $request->input('rating', 5)));
+                $comment      = trim((string) $request->input('comment', ''));
+
+                if ($reviewerName !== '' && $comment !== '') {
+                    VendorReview::create([
+                        'vendor_id'     => $vendorModel->id,
+                        'reviewer_name' => $reviewerName,
+                        'rating'        => $rating,
+                        'comment'       => $comment,
+                    ]);
+                    $avg = VendorReview::where('vendor_id', $vendorModel->id)->avg('rating');
+                    $cnt = VendorReview::where('vendor_id', $vendorModel->id)->count();
+                    if ($cnt > 0) {
+                        $vendorModel->rating        = round((float) $avg, 1);
+                        $vendorModel->reviews_count = $cnt;
+                        $vendorModel->save();
+                    }
+                    return redirect('/store/' . urlencode($vendorModel->subdomain) . '#seller-reviews')
+                        ->with('store_flash', ['type' => 'success', 'msg' => 'Thank you for reviewing ' . $vendorModel->name . '!']);
                 }
                 return redirect('/store/' . urlencode($vendorModel->subdomain) . '#seller-reviews')
-                    ->with('store_flash', ['type' => 'success', 'msg' => 'Thank you for reviewing ' . $vendorModel->name . '!']);
+                    ->with('store_flash', ['type' => 'danger', 'msg' => 'Please enter your name and review comment.']);
             }
-            return redirect('/store/' . urlencode($vendorModel->subdomain) . '#seller-reviews')
-                ->with('store_flash', ['type' => 'danger', 'msg' => 'Please enter your name and review comment.']);
-        }
 
-        $vendor = $vendorModel->toArray();
-        $products = Product::where('vendor_id', $vendorModel->id)->where('is_active', 1)->orderByDesc('id')->get()->toArray();
-        $vendorReviews = VendorReview::where('vendor_id', $vendorModel->id)->orderByDesc('id')->get()->toArray();
-        $storeLoyalty  = LoyaltyService::getSettings((int) $vendorModel->id, (string) $vendor['name']);
+            $vendor = $vendorModel->toArray();
+            $products = Product::where('vendor_id', $vendorModel->id)->where('is_active', 1)->orderByDesc('id')->get()->toArray();
+            $vendorReviews = VendorReview::where('vendor_id', $vendorModel->id)->orderByDesc('id')->get()->toArray();
+            $storeLoyalty  = LoyaltyService::getSettings((int) $vendorModel->id, (string) $vendor['name']);
+        }
 
         $categories = ['All'];
         foreach ($products as $p) {
@@ -101,14 +171,20 @@ class StorefrontController extends Controller
         $newArrivalProducts = array_values(array_filter($products, fn ($p) => !empty($p['is_new_arrival'])));
         $defaultTab         = !empty($featuredProducts) ? 'featured' : 'new';
 
-        $productsJson = array_map(static fn (array $p): array => [
-            'id' => (int) $p['id'], 'name' => $p['name'], 'category' => $p['category'],
-            'price' => (float) $p['price'], 'original_price' => $p['original_price'] !== null ? (float) $p['original_price'] : null,
-            'stock' => (int) $p['stock'], 'rating' => (float) $p['rating'], 'reviews' => (int) $p['reviews'],
-            'badge' => $p['badge'], 'badge_type' => $p['badge_type'],
-            'image' => assetUrl($p['image_path']) ?: 'https://placehold.co/600x600/F5F4FF/5B63FF?text=No+Image',
-            'description' => $p['description'] ?? '',
-        ], $products);
+        $productsJson = array_map(static function (array $p): array {
+            $rawImg = (string) ($p['image_path'] ?? '');
+            $imgUrl = (str_starts_with($rawImg, 'data:image/') || str_starts_with($rawImg, 'http://') || str_starts_with($rawImg, 'https://'))
+                ? $rawImg
+                : (assetUrl($rawImg) ?: 'https://placehold.co/600x600/F5F4FF/5B63FF?text=No+Image');
+            return [
+                'id' => (int) $p['id'], 'name' => $p['name'], 'category' => $p['category'],
+                'price' => (float) $p['price'], 'original_price' => $p['original_price'] !== null ? (float) $p['original_price'] : null,
+                'stock' => (int) $p['stock'], 'rating' => (float) $p['rating'], 'reviews' => (int) $p['reviews'],
+                'badge' => $p['badge'], 'badge_type' => $p['badge_type'],
+                'image' => $imgUrl,
+                'description' => $p['description'] ?? '',
+            ];
+        }, $products);
 
         $storeEmail   = trim((string) (($vendor['contact_email'] ?? '') ?: ($vendor['owner_email'] ?? '')));
         $storeWaRaw   = trim((string) (($vendor['whatsapp'] ?? '') ?: ($vendor['phone'] ?? '')));
@@ -134,7 +210,7 @@ class StorefrontController extends Controller
         }
 
         // Dynamic Zip Theme Package Engine (via theme_view helper)
-        if (\App\Services\ThemeRuntimeService::resolvedTheme()) {
+        if (!$isDemoPreview && \App\Services\ThemeRuntimeService::resolvedTheme()) {
             return theme_view('home', [
                 'title'        => $vendor['name'],
                 'categories'   => $categories,
@@ -155,11 +231,28 @@ class StorefrontController extends Controller
             default     => 'storefront.themes.editorial',
         };
 
-        $sfContent = \App\Services\ThemeEditorSettingsService::getPublishedForStorefront($vendorModel, $activeUiTheme, $products);
+        $rawLogo   = (string) ($vendor['logo_path'] ?? '');
+        $rawBanner = (string) ($vendor['banner_path'] ?? '');
+        $resolvedLogoUrl   = (str_starts_with($rawLogo, 'data:image/') || str_starts_with($rawLogo, 'http://') || str_starts_with($rawLogo, 'https://')) ? $rawLogo : assetUrl($rawLogo);
+        $resolvedBannerUrl = (str_starts_with($rawBanner, 'data:image/') || str_starts_with($rawBanner, 'http://') || str_starts_with($rawBanner, 'https://')) ? $rawBanner : assetUrl($rawBanner);
+
+        if ($isDemoPreview) {
+            $sfContent = StorefrontContentService::defaultsForVendor($vendor, $products);
+            $kicker = strtoupper($vendor['name'] . (!empty($vendor['location']) ? (' · ' . $vendor['location']) : ''));
+            $sfContent['header']['logo'] = $resolvedLogoUrl ?: '';
+            if (!empty($sfContent['hero']['slides'][0])) {
+                $sfContent['hero']['slides'][0]['eyebrow']     = $kicker;
+                $sfContent['hero']['slides'][0]['headline']    = strtoupper($vendor['business_type'] ?: $vendor['name']);
+                $sfContent['hero']['slides'][0]['subheadline'] = $vendor['tagline'] ?: $vendor['bio'] ?: 'Curated essentials crafted with care.';
+                $sfContent['hero']['slides'][0]['image']       = $resolvedBannerUrl ?: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1400&q=80';
+            }
+        } else {
+            $sfContent = \App\Services\ThemeEditorSettingsService::getPublishedForStorefront($vendorModel, $activeUiTheme, $products);
+        }
 
         return view($viewName, [
-            'vendor' => $vendor, 'sfContent' => $sfContent, 'isDemoPreview' => false, 'subdomainDisplay' => $vendor['subdomain'] . '.com',
-            'logoUrl' => assetUrl($vendor['logo_path']), 'bannerUrl' => assetUrl($vendor['banner_path']),
+            'vendor' => $vendor, 'sfContent' => $sfContent, 'isDemoPreview' => $isDemoPreview, 'subdomainDisplay' => $vendor['subdomain'] . '.com',
+            'logoUrl' => $resolvedLogoUrl, 'bannerUrl' => $resolvedBannerUrl,
             'buyerLoyaltyPoints' => $buyerLoyaltyPoints, 'buyerLoyaltyInr' => $buyerLoyaltyInr, 'activeUiTheme' => $activeUiTheme,
             'joinedYear' => !empty($vendor['created_at']) ? date('Y', strtotime($vendor['created_at'])) : date('Y'),
             'activeBuyer' => $activeBuyer, 'storeLoyalty' => $storeLoyalty, 'storeEmail' => $storeEmail,
@@ -250,14 +343,20 @@ class StorefrontController extends Controller
         $initialCategory = trim((string) $request->query('category', 'All'));
         if (!in_array($initialCategory, $categories, true)) $initialCategory = 'All';
 
-        $productsJson = array_map(static fn (array $p): array => [
-            'id' => (int) $p['id'], 'name' => $p['name'], 'category' => $p['category'],
-            'price' => (float) $p['price'], 'original_price' => $p['original_price'] !== null ? (float) $p['original_price'] : null,
-            'stock' => (int) $p['stock'], 'rating' => (float) $p['rating'], 'reviews' => (int) $p['reviews'],
-            'badge' => $p['badge'], 'badge_type' => $p['badge_type'],
-            'image' => assetUrl($p['image_path']) ?: 'https://placehold.co/600x600/F5F4FF/5B63FF?text=No+Image',
-            'description' => $p['description'] ?? '',
-        ], $products);
+        $productsJson = array_map(static function (array $p): array {
+            $rawImg = (string) ($p['image_path'] ?? '');
+            $imgUrl = (str_starts_with($rawImg, 'data:image/') || str_starts_with($rawImg, 'http://') || str_starts_with($rawImg, 'https://'))
+                ? $rawImg
+                : (assetUrl($rawImg) ?: 'https://placehold.co/600x600/F5F4FF/5B63FF?text=No+Image');
+            return [
+                'id' => (int) $p['id'], 'name' => $p['name'], 'category' => $p['category'],
+                'price' => (float) $p['price'], 'original_price' => $p['original_price'] !== null ? (float) $p['original_price'] : null,
+                'stock' => (int) $p['stock'], 'rating' => (float) $p['rating'], 'reviews' => (int) $p['reviews'],
+                'badge' => $p['badge'], 'badge_type' => $p['badge_type'],
+                'image' => $imgUrl,
+                'description' => $p['description'] ?? '',
+            ];
+        }, $products);
 
         $activeBuyer = Auth::guard('buyer')->check() ? Auth::guard('buyer')->user()->toArray() : null;
 
