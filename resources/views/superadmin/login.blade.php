@@ -58,6 +58,7 @@
                         placeholder="Enter Super Admin password">
                 </div>
 
+                @if(app()->environment('local'))
                 <div class="sa-demo-chip mb-4">
                     <div>
                         <i class="bi bi-key-fill me-1"></i>
@@ -68,6 +69,7 @@
                         Fill
                     </button>
                 </div>
+                @endif
 
                 <button type="submit" class="sa-btn-cobalt w-100 justify-content-center py-2.5">
                     <i class="bi bi-shield-check"></i> Open Super Admin Console
