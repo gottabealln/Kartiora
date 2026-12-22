@@ -49,7 +49,7 @@
                 <div class="mb-3">
                     <label class="form-label small fw-semibold text-dark" for="saEmail">Owner Email</label>
                     <input type="email" class="form-control rounded-3 py-2" id="saEmail" name="email" required
-                        placeholder="admin@smartb.com" value="{{ old('email', '') }}">
+                        placeholder="connect@kartiora.com" value="{{ old('email', '') }}">
                 </div>
 
                 <div class="mb-3">
@@ -61,7 +61,7 @@
                 <div class="sa-demo-chip mb-4">
                     <div>
                         <i class="bi bi-key-fill me-1"></i>
-                        <strong>Owner:</strong> admin@smartb.com / superadmin123
+                        <strong>Owner:</strong> connect@kartiora.com / superadmin123
                     </div>
                     <button type="button" class="btn btn-sm btn-light border rounded-pill px-2 py-0 fw-semibold"
                         id="fillOwnerBtn">
@@ -78,7 +78,7 @@
 
     <script>
         document.getElementById('fillOwnerBtn')?.addEventListener('click', function () {
-            document.getElementById('saEmail').value = 'admin@smartb.com';
+            document.getElementById('saEmail').value = 'connect@kartiora.com';
             document.getElementById('saPassword').value = 'superadmin123';
         });
     </script>

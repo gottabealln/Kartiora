@@ -153,7 +153,7 @@
             <div class="d-flex align-items-center justify-content-between gap-2">
                 <div class="min-w-0">
                     <div class="fw-bold small text-dark text-truncate">Super Admin</div>
-                    <div class="text-muted text-truncate" style="font-size:0.74rem;"><?= h(session('superadmin_email') ?? 'admin@smartb.com') ?></div>
+                    <div class="text-muted text-truncate" style="font-size:0.74rem;"><?= h(session('superadmin_email') ?? 'connect@kartiora.com') ?></div>
                 </div>
                 <a href="/superadmin/logout" class="btn btn-sm btn-outline-danger rounded-pill px-2.5" title="Sign Out">
                     <i class="bi bi-box-arrow-right"></i>

@@ -20,7 +20,7 @@ class SuperAdminAuthController extends Controller
     public function login(Request $request)
     {
         $isLocal       = app()->environment('local');
-        $expectedEmail = strtolower(trim((string) config('app.superadmin_email', $isLocal ? 'admin@smartb.com' : '')));
+        $expectedEmail = strtolower(trim((string) config('app.superadmin_email', $isLocal ? 'connect@kartiora.com' : '')));
         $expectedPass  = (string) config('app.superadmin_pass', $isLocal ? 'superadmin123' : '');
 
         if ($expectedEmail === '' || $expectedPass === '') {
