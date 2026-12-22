@@ -19,10 +19,16 @@
             margin: 0 auto;
             height: 58px;
             padding: 0 1rem;
-            display: flex;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
             align-items: center;
-            justify-content: space-between;
             gap: 0.75rem;
+        }
+        .ed-topbar-inner > :first-child { justify-self: start; }
+        .ed-topbar-inner > :nth-child(2) { justify-self: center; }
+        .ed-topbar-inner > :last-child { justify-self: end; }
+        @media (max-width: 767.98px) {
+            .ed-topbar-inner { display: flex; justify-content: space-between; }
         }
         .ed-icon-btn {
             width: 36px;
@@ -167,7 +173,8 @@
         /* Horizontal Lifestyle Category Story Cards (Figma 3211:46) */
         .ed-story-strip {
             display: flex;
-            gap: 12px;
+            justify-content: safe center;
+            gap: 14px;
             overflow-x: auto;
             padding-bottom: 6px;
             scrollbar-width: none;
