@@ -60,7 +60,7 @@ class ResellerController extends Controller
         $activeClientId    = (int) $request->query('client_id', 0);
         $activeClientRow   = null;
         $activeClientMsgs  = [];
-        $supportChannel    = $request->query('channel') === 'platform' ? 'platform' : 'client';
+        $supportChannel    = 'platform';
         $unreadPlatformMsgs = ResellerSupportMessage::where('reseller_id', $resellerId)
             ->where('sender_role', 'superadmin')
             ->where('is_read', 0)

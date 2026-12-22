@@ -99,8 +99,8 @@
                 <span class="sa-nav-badge"><?= $totalCustomers ?></span>
             </a>
             <a href="/reseller/support" class="sa-nav-link <?= $tab === 'support' ? 'active' : '' ?>">
-                <span class="sa-nav-left"><i class="bi bi-chat-left-text-fill"></i> Support Messages</span>
-                <?php $totalRsUnread = $unreadClientTotal + ($unreadPlatformMsgs ?? 0); if ($totalRsUnread > 0): ?>
+                <span class="sa-nav-left"><i class="bi bi-headset"></i> Kartiora Helpdesk</span>
+                <?php $totalRsUnread = (int) ($unreadPlatformMsgs ?? 0); if ($totalRsUnread > 0): ?>
                     <span class="sa-nav-badge is-alert"><?= $totalRsUnread ?></span>
                 <?php endif; ?>
             </a>
@@ -168,16 +168,6 @@
                     </div>
                 <?php endif; ?>
 
-                <?php if ($isLowBalance): ?>
-                    <div class="alert alert-warning rounded-4 border-0 shadow-sm mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
-                        <div>
-                            <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                            <strong>Low Wallet Balance (<?= formatINR($walletBalance) ?>):</strong> Minimum required balance is <strong><?= formatINR($minWallet) ?></strong>. New paid customer enrolments are paused until recharged by Super Admin.
-                        </div>
-                        <a href="/reseller/payment-gateway?recharge=1" class="btn btn-sm btn-dark rounded-pill px-3">Recharge Wallet Now</a>
-                    </div>
-                <?php endif; ?>
-
                 <?php if ($tab === 'overview'): ?>
                     <?php
                         $planBuckets = [
@@ -192,7 +182,7 @@
                             $planBuckets[$pk]['rev'] += (float) ($c['selling_price'] ?? 0);
                         }
                         $totalBucketRev = max(1.0, array_sum(array_column($planBuckets, 'rev')));
-                        $totalRsUnreadOverview = ($unreadClientTotal ?? 0) + ($unreadPlatformMsgs ?? 0);
+                        $totalRsUnreadOverview = (int) ($unreadPlatformMsgs ?? 0);
                         $rsModelForInvite = \App\Models\Reseller::find((int) ($reseller['id'] ?? 0));
                         $permInviteOverview = $rsModelForInvite ? \App\Services\InviteCodeService::getOrCreatePermanentInvite($rsModelForInvite, false) : null;
                     ?>
@@ -855,191 +845,57 @@
                 <?php elseif ($tab === 'support'): ?>
                     <div class="sa-page-head">
                         <div>
-                            <h1 class="sa-page-title">Support Messages</h1>
-                            <p class="sa-page-sub">Chat directly with your enrolled clients or reach Kartiora Super Admin for partner billing &amp; technical support.</p>
-                        </div>
-                        <div class="d-inline-flex gap-1 p-1 bg-white border rounded-pill">
-                            <a href="/reseller/support?channel=client"
-                               class="btn btn-sm rounded-pill px-3 fw-semibold <?= ($supportChannel ?? 'client') === 'client' ? 'btn-primary' : 'btn-light border-0 text-dark' ?>" style="font-size:0.78rem;">
-                                <i class="bi bi-people me-1"></i>My Clients
-                                <?php if ($unreadClientTotal > 0): ?><span class="badge rounded-pill bg-danger ms-1"><?= $unreadClientTotal ?></span><?php endif; ?>
-                            </a>
-                            <a href="/reseller/support?channel=platform"
-                               class="btn btn-sm rounded-pill px-3 fw-semibold <?= ($supportChannel ?? 'client') === 'platform' ? 'btn-primary' : 'btn-light border-0 text-dark' ?>" style="font-size:0.78rem;">
-                                <i class="bi bi-headset me-1"></i>Kartiora Helpdesk
-                                <?php if (($unreadPlatformMsgs ?? 0) > 0): ?><span class="badge rounded-pill bg-danger ms-1"><?= $unreadPlatformMsgs ?></span><?php endif; ?>
-                            </a>
+                            <h1 class="sa-page-title">Kartiora Helpdesk</h1>
+                            <p class="sa-page-sub">Direct support channel with Kartiora Super Admin for partner billing, subscriptions &amp; technical help.</p>
                         </div>
                     </div>
 
-                    <?php if (($supportChannel ?? 'client') === 'platform'): ?>
-                        <div class="sa-card overflow-hidden d-flex flex-column" style="height: 580px;">
-                            <div class="p-3 border-bottom d-flex justify-content-between align-items-center bg-white">
-                                <div>
-                                    <div class="fw-bold"><i class="bi bi-shield-check text-primary me-1"></i>Kartiora Partner Support</div>
-                                    <div class="text-muted" style="font-size:0.75rem;">Direct line to Kartiora Super Admin · Partner ID <span class="font-monospace"><?= h($reseller['reseller_code']) ?></span></div>
-                                </div>
-                                <span class="badge rounded-pill bg-success-subtle text-success">Priority Partner Channel</span>
+                    <div class="sa-card overflow-hidden d-flex flex-column" style="height: 580px;">
+                        <div class="p-3 border-bottom d-flex justify-content-between align-items-center bg-white">
+                            <div>
+                                <div class="fw-bold"><i class="bi bi-shield-check text-primary me-1"></i>Kartiora Helpdesk</div>
+                                <div class="text-muted" style="font-size:0.75rem;">Direct line to Kartiora Super Admin · Partner ID <span class="font-monospace"><?= h($reseller['reseller_code']) ?></span></div>
                             </div>
-
-                            <div class="p-3 flex-grow-1 overflow-auto d-flex flex-column gap-3" id="rsPlatformChatScroll" style="background:var(--sa-bg);">
-                                <?php if (empty($platformMsgs)): ?>
-                                    <div class="text-center text-muted small my-auto">
-                                        <i class="bi bi-headset fs-2 d-block mb-2 opacity-50"></i>
-                                        Need help with wallet top-ups, custom domains, or client escalations? Send a message to Kartiora Super Admin below.
-                                    </div>
-                                <?php else: ?>
-                                    <?php foreach ($platformMsgs as $pm):
-                                        $isMine = ($pm['sender_role'] === 'reseller');
-                                    ?>
-                                        <div class="d-flex flex-column <?= $isMine ? 'align-items-end' : 'align-items-start' ?>">
-                                            <div class="px-3 py-2 rounded-4 small shadow-sm"
-                                                 style="max-width:78%;<?= $isMine ? 'background:var(--sa-primary);color:#fff;border-bottom-right-radius:6px;' : 'background:#fff;color:var(--sa-ink);border:1px solid var(--sa-border);border-bottom-left-radius:6px;' ?>">
-                                                <?= nl2br(h($pm['message'])) ?>
-                                            </div>
-                                            <div class="text-muted mt-1 px-1" style="font-size:0.69rem;">
-                                                <?= $isMine ? 'You' : 'Kartiora Super Admin' ?> · <?= !empty($pm['created_at']) ? date('d M, h:i A', strtotime($pm['created_at'])) : '' ?>
-                                            </div>
-                                        </div>
-                                    <?php endforeach; ?>
-                                <?php endif; ?>
-                            </div>
-
-                            <form method="POST" action="/reseller/support?channel=platform" class="p-3 border-top bg-white d-flex gap-2 align-items-center">
-                                <input type="hidden" name="_token" value="<?= csrf_token() ?>">
-                                <input type="hidden" name="action" value="send_platform_message">
-                                <input type="text" name="message" class="form-control rounded-pill px-3" required
-                                       placeholder="Message Kartiora Super Admin...">
-                                <button type="submit" class="sa-btn-cobalt px-4 flex-shrink-0">
-                                    <i class="bi bi-send-fill"></i> Send
-                                </button>
-                            </form>
+                            <span class="badge rounded-pill bg-success-subtle text-success">Priority Partner Channel</span>
                         </div>
-                        <script>
-                            const pSc = document.getElementById('rsPlatformChatScroll');
-                            if (pSc) pSc.scrollTop = pSc.scrollHeight;
-                        </script>
-                    <?php elseif (empty($customers)): ?>
-                        <div class="sa-card p-5 text-center">
-                            <i class="bi bi-chat-dots display-5 text-muted"></i>
-                            <h2 class="h5 fw-bold mt-3">No client conversations yet</h2>
-                            <p class="text-muted small mb-3">Enroll your first customer in My Customers to start sending and receiving support messages.</p>
-                            <a href="/reseller/customers" class="sa-btn-primary">Enroll First Customer</a>
-                        </div>
-                    <?php else: ?>
-                        <div class="row g-3">
-                            <!-- Left: Client Inbox Threads -->
-                            <div class="col-lg-4">
-                                <div class="sa-card overflow-hidden h-100 d-flex flex-column" style="min-height: 520px;">
-                                    <div class="p-3 border-bottom">
-                                        <input type="search" id="rsMsgThreadSearch" class="form-control form-control-sm rounded-pill px-3" placeholder="Search clients...">
-                                    </div>
-                                    <div class="list-group list-group-flush flex-grow-1 overflow-auto" style="max-height: 540px;">
-                                        <?php foreach ($customers as $cItem):
-                                            $cidItem  = (int)$cItem['id'];
-                                            $isActive = ($cidItem === $activeClientId);
-                                            $uCnt     = $unreadByClient[$cidItem] ?? 0;
-                                            $lastM    = $lastMsgByClient[$cidItem] ?? null;
-                                        ?>
-                                            <a href="/reseller/support?client_id=<?= $cidItem ?>"
-                                               class="list-group-item list-group-item-action px-3 py-3 border-bottom rs-thread-item <?= $isActive ? 'active' : '' ?>"
-                                               data-search="<?= h(strtolower($cItem['business_name'] . ' ' . $cItem['customer_name'] . ' ' . $cItem['email'])) ?>"
-                                               style="<?= $isActive ? 'background:var(--sa-primary-soft);color:var(--sa-ink);border-color:var(--sa-border);border-left:3px solid var(--sa-primary);' : '' ?>">
-                                                <div class="d-flex justify-content-between align-items-start gap-2">
-                                                    <div class="min-w-0">
-                                                        <div class="fw-bold small text-truncate"><?= h($cItem['business_name']) ?></div>
-                                                        <div class="text-muted text-truncate" style="font-size:0.73rem;"><?= h($cItem['customer_name']) ?></div>
-                                                    </div>
-                                                    <?php if ($uCnt > 0): ?>
-                                                        <span class="badge rounded-pill flex-shrink-0" style="background:var(--sa-accent);color:#fff;font-size:0.68rem;"><?= $uCnt ?></span>
-                                                    <?php endif; ?>
-                                                </div>
-                                                <?php if ($lastM): ?>
-                                                    <div class="text-muted text-truncate mt-1" style="font-size:0.74rem;">
-                                                        <?= $lastM['sender_role'] === 'reseller' ? 'You: ' : '' ?><?= h($lastM['message']) ?>
-                                                    </div>
-                                                <?php else: ?>
-                                                    <div class="text-muted fst-italic mt-1" style="font-size:0.72rem;">No messages yet</div>
-                                                <?php endif; ?>
-                                            </a>
-                                        <?php endforeach; ?>
-                                    </div>
-                                </div>
-                            </div>
 
-                            <!-- Right: Active Client Chat Thread -->
-                            <div class="col-lg-8">
-                                <?php if ($activeClientRow):
-                                    $clientPortalLink = 'client-support?code=' . urlencode($reseller['reseller_code']) . '&email=' . urlencode($activeClientRow['email']);
+                        <div class="p-3 flex-grow-1 overflow-auto d-flex flex-column gap-3" id="rsPlatformChatScroll" style="background:var(--sa-bg);">
+                            <?php if (empty($platformMsgs)): ?>
+                                <div class="text-center text-muted small my-auto">
+                                    <i class="bi bi-headset fs-2 d-block mb-2 opacity-50"></i>
+                                    Need help with subscriptions, custom domains, or seller onboarding? Send a message to Kartiora Super Admin below.
+                                </div>
+                            <?php else: ?>
+                                <?php foreach ($platformMsgs as $pm):
+                                    $isMine = ($pm['sender_role'] === 'reseller');
                                 ?>
-                                    <div class="sa-card overflow-hidden d-flex flex-column" style="height: 600px;">
-                                        <!-- Chat Header -->
-                                        <div class="p-3 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2 bg-white">
-                                            <div>
-                                                <div class="fw-bold"><?= h($activeClientRow['business_name']) ?></div>
-                                                <div class="text-muted" style="font-size:0.75rem;">
-                                                    <?= h($activeClientRow['customer_name']) ?> · <?= h($activeClientRow['email']) ?>
-                                                    <?php if (!empty($activeClientRow['phone'])): ?> · <?= h($activeClientRow['phone']) ?><?php endif; ?>
-                                                </div>
-                                            </div>
-                                            <div class="d-flex align-items-center gap-2">
-                                                <span class="badge rounded-pill bg-light text-dark border"><?= h(ucfirst($activeClientRow['plan_key'])) ?></span>
-                                                <a href="<?= h($clientPortalLink) ?>" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill px-3" style="font-size:0.74rem;" title="Open client-side chat portal">
-                                                    <i class="bi bi-box-arrow-up-right me-1"></i>Client Chat Link
-                                                </a>
-                                            </div>
+                                    <div class="d-flex flex-column <?= $isMine ? 'align-items-end' : 'align-items-start' ?>">
+                                        <div class="px-3 py-2 rounded-4 small shadow-sm"
+                                             style="max-width:78%;<?= $isMine ? 'background:var(--sa-primary);color:#fff;border-bottom-right-radius:6px;' : 'background:#fff;color:var(--sa-ink);border:1px solid var(--sa-border);border-bottom-left-radius:6px;' ?>">
+                                            <?= nl2br(h($pm['message'])) ?>
                                         </div>
-
-                                        <!-- Chat Messages Scroll Area -->
-                                        <div class="p-3 flex-grow-1 overflow-auto d-flex flex-column gap-3" id="rsChatScroll" style="background:var(--sa-bg);">
-                                            <?php if (empty($activeClientMsgs)): ?>
-                                                <div class="text-center text-muted small my-auto">
-                                                    <i class="bi bi-chat-square-text fs-2 d-block mb-2 opacity-50"></i>
-                                                    Start a conversation with <strong><?= h($activeClientRow['business_name']) ?></strong> below, or share the Client Chat Link so they can message you directly.
-                                                </div>
-                                            <?php else: ?>
-                                                <?php foreach ($activeClientMsgs as $cm):
-                                                    $isMine = ($cm['sender_role'] === 'reseller');
-                                                ?>
-                                                    <div class="d-flex flex-column <?= $isMine ? 'align-items-end' : 'align-items-start' ?>">
-                                                        <div class="px-3 py-2 rounded-4 small shadow-sm"
-                                                             style="max-width:78%;<?= $isMine ? 'background:var(--sa-primary);color:#fff;border-bottom-right-radius:6px;' : 'background:#fff;color:var(--sa-ink);border:1px solid var(--sa-border);border-bottom-left-radius:6px;' ?>">
-                                                            <?= nl2br(h($cm['message'])) ?>
-                                                        </div>
-                                                        <div class="text-muted mt-1 px-1" style="font-size:0.69rem;">
-                                                            <?= $isMine ? 'You' : h($activeClientRow['customer_name']) ?> · <?= !empty($cm['created_at']) ? date('d M, h:i A', strtotime($cm['created_at'])) : '' ?>
-                                                        </div>
-                                                    </div>
-                                                <?php endforeach; ?>
-                                            <?php endif; ?>
+                                        <div class="text-muted mt-1 px-1" style="font-size:0.69rem;">
+                                            <?= $isMine ? 'You' : 'Kartiora Super Admin' ?> · <?= !empty($pm['created_at']) ? date('d M, h:i A', strtotime($pm['created_at'])) : '' ?>
                                         </div>
-
-                                        <!-- Reply Composer -->
-                                        <form method="POST" action="support?client_id=<?= (int)$activeClientRow['id'] ?>" class="p-3 border-top bg-white d-flex gap-2 align-items-center">
-                                            <input type="hidden" name="_token" value="<?= csrf_token() ?>">
-                                            <input type="hidden" name="action" value="send_client_message">
-                                            <input type="hidden" name="customer_id" value="<?= (int)$activeClientRow['id'] ?>">
-                                            <input type="text" name="message" class="form-control rounded-pill px-3" required
-                                                   placeholder="Type a reply to <?= h($activeClientRow['customer_name']) ?>...">
-                                            <button type="submit" class="sa-btn-cobalt px-4 flex-shrink-0">
-                                                <i class="bi bi-send-fill"></i> Send
-                                            </button>
-                                        </form>
                                     </div>
-                                    <script>
-                                        const sc = document.getElementById('rsChatScroll');
-                                        if (sc) sc.scrollTop = sc.scrollHeight;
-                                        document.getElementById('rsMsgThreadSearch')?.addEventListener('input', (e) => {
-                                            const q = e.target.value.trim().toLowerCase();
-                                            document.querySelectorAll('.rs-thread-item').forEach((el) => {
-                                                el.classList.toggle('d-none', q && !(el.dataset.search || '').includes(q));
-                                            });
-                                        });
-                                    </script>
-                                <?php endif; ?>
-                            </div>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
                         </div>
-                    <?php endif; ?>
+
+                        <form method="POST" action="/reseller/support" class="p-3 border-top bg-white d-flex gap-2 align-items-center">
+                            <input type="hidden" name="_token" value="<?= csrf_token() ?>">
+                            <input type="hidden" name="action" value="send_platform_message">
+                            <input type="text" name="message" class="form-control rounded-pill px-3" required
+                                   placeholder="Message Kartiora Helpdesk...">
+                            <button type="submit" class="sa-btn-cobalt px-4 flex-shrink-0">
+                                <i class="bi bi-send-fill"></i> Send
+                            </button>
+                        </form>
+                    </div>
+                    <script>
+                        const pSc = document.getElementById('rsPlatformChatScroll');
+                        if (pSc) pSc.scrollTop = pSc.scrollHeight;
+                    </script>
                     <!-- /support -->
 
                 <?php elseif ($tab === 'brand'): ?>
