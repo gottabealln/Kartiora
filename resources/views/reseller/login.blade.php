@@ -87,7 +87,7 @@
 
                             <div class="mb-3">
                                 <label class="form-label small fw-semibold">Channel Partner or Staff Email</label>
-                                <input type="email" name="email" id="rsLoginEmail" class="form-control" required placeholder="channel partner@youragency.in">
+                                <input type="email" name="email" id="rsLoginEmail" class="form-control" required placeholder="partner@youragency.in">
                             </div>
 
                             <div class="mb-3">
@@ -101,7 +101,7 @@
                             </div>
 
                             <div class="demo-chip mb-3 d-flex justify-content-between align-items-center" id="fillDemoReseller" title="Click to autofill demo partner credentials">
-                                <span><i class="bi bi-person-check-fill me-1" style="color:var(--smartb-orange);"></i><strong>Demo:</strong> channel partner@apexdigital.in / reseller123</span>
+                                <span><i class="bi bi-person-check-fill me-1" style="color:var(--smartb-orange);"></i><strong>Demo:</strong> reseller@apexdigital.in / reseller123</span>
                                 <span class="badge rounded-pill bg-white text-dark border">Fill</span>
                             </div>
 
