@@ -157,6 +157,16 @@
         </div>
     </div>
 
+    <!-- Daily / Weekly / Monthly / Yearly Commission Analytics -->
+    @include('partials.analytics-period-panel', [
+        'panelId'       => 'resellerDetailAnalytics',
+        'panelTitle'    => 'Channel Partner Commission Analytics',
+        'revenueLabel'  => 'Commission Earned',
+        'countLabel'    => 'Ledger Entries',
+        'accentColor'   => '#003B95',
+        'periodData'    => \App\Services\AnalyticsPeriodService::forResellerCommissions((int) ($reseller->id ?? 0)),
+    ])
+
     <!-- Charts Row -->
     <div class="row g-3 mb-4">
         <div class="col-12 col-lg-8">

@@ -256,6 +256,15 @@
                         </div>
                     </div>
 
+                    @include('partials.analytics-period-panel', [
+                        'panelId'       => 'resellerOverviewAnalytics',
+                        'panelTitle'    => 'Channel Partner Performance Analytics',
+                        'revenueLabel'  => 'Partner Volume',
+                        'countLabel'    => 'Transactions',
+                        'accentColor'   => $rsPrimary ?? '#003B95',
+                        'periodData'    => \App\Services\AnalyticsPeriodService::forResellerOverview((int) ($reseller['id'] ?? 0)),
+                    ])
+
                     <?php if (!empty($permInviteOverview)): ?>
                     <div class="sa-card p-3 mb-4" style="border-left:4px solid var(--sa-primary);">
                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">

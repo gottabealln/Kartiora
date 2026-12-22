@@ -2624,6 +2624,15 @@
                     </div>
                 </div>
 
+                @include('partials.analytics-period-panel', [
+                    'panelId'       => 'sellerStoreAnalytics',
+                    'panelTitle'    => 'Store Sales & Order Analytics',
+                    'revenueLabel'  => 'Store Revenue',
+                    'countLabel'    => 'Orders',
+                    'accentColor'   => $vendor['theme_primary'] ?? '#003B95',
+                    'periodData'    => \App\Services\AnalyticsPeriodService::forOrders((int) ($vendor['id'] ?? 0)),
+                ])
+
                 <div class="row g-3">
                     <div class="col-12 col-lg-6">
                         <div class="studio-card p-4 h-100">

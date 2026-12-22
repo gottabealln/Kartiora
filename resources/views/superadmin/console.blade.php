@@ -265,6 +265,16 @@
                         </div>
                     </div>
 
+                    <!-- Daily / Weekly / Monthly / Yearly Platform Analytics -->
+                    @include('partials.analytics-period-panel', [
+                        'panelId'       => 'superAdminPlatformAnalytics',
+                        'panelTitle'    => 'Platform Sales & Order Analytics',
+                        'revenueLabel'  => 'Platform GMV',
+                        'countLabel'    => 'Orders',
+                        'accentColor'   => '#003B95',
+                        'periodData'    => \App\Services\AnalyticsPeriodService::forOrders(null),
+                    ])
+
                     <!-- Chart + Newest Subdomain Buyers -->
                     <div class="row g-3 mb-4">
                         <div class="col-12 col-lg-7">

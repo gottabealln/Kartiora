@@ -151,6 +151,16 @@
         </div>
     </div>
 
+    <!-- Daily / Weekly / Monthly / Yearly Store Analytics -->
+    @include('partials.analytics-period-panel', [
+        'panelId'       => 'customerStoreAnalytics',
+        'panelTitle'    => 'Store Sales & Order Analytics',
+        'revenueLabel'  => 'Store GMV',
+        'countLabel'    => 'Orders',
+        'accentColor'   => '#003B95',
+        'periodData'    => \App\Services\AnalyticsPeriodService::forOrders((int) ($customer->vendor_id ?? 0)),
+    ])
+
     <!-- Charts Row -->
     <div class="row g-3 mb-4">
         <div class="col-12 col-lg-8">
