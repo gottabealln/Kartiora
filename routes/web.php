@@ -37,6 +37,47 @@ use Illuminate\Support\Facades\Route;
 | Controllers will be progressively wired in Phases 2–4.
 */
 
+// Dedicated Channel Partner Host (partner.kartiora.com) — isolated from seller auth on kartiora.com
+Route::domain(env('PARTNER_HOST', 'partner.kartiora.com'))->group(function () {
+    Route::get('/', function () {
+        $htmlPath = base_path('partner-site/index.html');
+        return is_file($htmlPath)
+            ? response(file_get_contents($htmlPath), 200, ['Content-Type' => 'text/html; charset=UTF-8'])
+            : redirect('/login');
+    })->name('partner.landing');
+
+    Route::get('/styles.css', fn () => response()->file(base_path('partner-site/styles.css'), ['Content-Type' => 'text/css; charset=UTF-8']));
+    Route::get('/app.js', fn () => response()->file(base_path('partner-site/app.js'), ['Content-Type' => 'application/javascript; charset=UTF-8']));
+
+    Route::get('/login', function (Request $request) {
+        $resp = app(ResellerAuthController::class)->showLogin($request);
+        $httpResp = $resp instanceof \Symfony\Component\HttpFoundation\Response ? $resp : response($resp);
+        return $httpResp->withHeaders(['X-Robots-Tag' => 'noindex, nofollow', 'Cache-Control' => 'no-store, private']);
+    })->name('partner.login');
+
+    Route::post('/login', [ResellerAuthController::class, 'handleAuth'])
+        ->middleware('throttle:10,1')
+        ->name('partner.login.post');
+
+    Route::get('/register', function (Request $request) {
+        $request->merge(['mode' => 'register']);
+        $resp = app(ResellerAuthController::class)->showLogin($request);
+        $httpResp = $resp instanceof \Symfony\Component\HttpFoundation\Response ? $resp : response($resp);
+        return $httpResp->withHeaders(['X-Robots-Tag' => 'noindex, nofollow', 'Cache-Control' => 'no-store, private']);
+    })->name('partner.register');
+
+    Route::post('/register', [ResellerAuthController::class, 'handleAuth'])
+        ->middleware('throttle:10,1')
+        ->name('partner.register.post');
+
+    Route::get('/join', function (Request $request) {
+        $qs = $request->filled('code') ? ('?code=' . urlencode((string) $request->query('code'))) : '';
+        return redirect('/register' . $qs, 301);
+    })->name('partner.join');
+
+    Route::get('/logout', [ResellerAuthController::class, 'logout'])->name('partner.logout');
+});
+
 // Root -> Kartiora Premium SaaS Landing Page (or ?store=<slug> redirect for legacy links)
 Route::get('/', function (Request $request) {
     if ($request->filled('store')) {

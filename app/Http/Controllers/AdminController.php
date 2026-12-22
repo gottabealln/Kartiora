@@ -482,6 +482,13 @@ class AdminController extends Controller
             if ($name === '' || $subdomain === '') {
                 return redirect('/admin/store')->with('admin_flash', ['type' => 'danger', 'msg' => 'Business name and subdomain are required.']);
             }
+            $reservedSubdomains = ['partner', 'partners', 'reseller', 'resellers', 'admin', 'superadmin', 'app', 'api', 'www', 'mail', 'smtp', 'billing', 'support', 'store', 'static', 'cdn', 'kartiora'];
+            if (in_array($subdomain, $reservedSubdomains, true)) {
+                return redirect('/admin/store')->with('admin_flash', [
+                    'type' => 'danger',
+                    'msg'  => "The subdomain \"{$subdomain}\" is reserved by the platform. Please choose a different subdomain.",
+                ]);
+            }
             if (Vendor::whereRaw('LOWER(subdomain) = ?', [$subdomain])->where('id', '!=', $activeVendorId)->exists()) {
                 return redirect('/admin/store')->with('admin_flash', [
                     'type' => 'danger',

@@ -68,10 +68,11 @@ class LandingController extends Controller
                 return redirect('/admin/store');
             }
 
-            return back()->withInput(['email' => $email])->with('error', 'Invalid email or password. Try the demo account below or create a new store.');
+            return back()->withInput(['email' => $email])->with('error', 'These credentials do not match our records.');
         }
 
         if ($action === 'signup') {
+            $reservedSubdomains = ['partner', 'partners', 'reseller', 'resellers', 'admin', 'superadmin', 'app', 'api', 'www', 'mail', 'smtp', 'billing', 'support', 'store', 'static', 'cdn', 'kartiora'];
             $businessName = trim((string) $request->input('business_name', ''));
             $subdomain    = preg_replace('/[^a-z0-9\-]/', '', strtolower(trim((string) $request->input('subdomain', ''))));
             $email        = strtolower(trim((string) $request->input('email', '')));
@@ -79,6 +80,9 @@ class LandingController extends Controller
 
             if ($businessName === '' || $subdomain === '' || $email === '' || strlen($password) < 6) {
                 return redirect('/login?mode=signup')->withInput()->with('error', 'Please fill all fields (password must be at least 6 characters).');
+            }
+            if (in_array($subdomain, $reservedSubdomains, true)) {
+                return redirect('/login?mode=signup')->withInput()->with('error', "The domain \"{$subdomain}\" is reserved by the platform. Please choose a different store name.");
             }
             if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
                 return redirect('/login?mode=signup')->withInput()->with('error', 'Please enter a valid email address.');
