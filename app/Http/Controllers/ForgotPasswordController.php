@@ -73,7 +73,7 @@ class ForgotPasswordController extends Controller
                 "Your Kartiora password reset verification code is: {$otp}\n\nThis code expires in 10 minutes. If you did not request this, you can safely ignore this email.",
                 function ($message) use ($email, $recipientName) {
                     $message->to($email, $recipientName)
-                        ->subject('Kartiora Password Reset OTP: ' . config('app.name', 'Kartiora'));
+                        ->subject('Your Kartiora Password Reset OTP');
                 }
             );
         } catch (\Throwable $e) {
