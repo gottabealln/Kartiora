@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    @php $resellerFavicon = !empty($channel partner['favicon_path']) ? assetUrl($channel partner['favicon_path'], '/') : null; @endphp
+    @php $resellerFavicon = !empty($reseller['favicon_path']) ? assetUrl($reseller['favicon_path'], '/') : null; @endphp
     @if ($resellerFavicon)
     <link rel="icon" href="{{ $resellerFavicon }}">
     @else

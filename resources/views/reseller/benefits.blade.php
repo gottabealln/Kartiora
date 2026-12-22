@@ -42,7 +42,7 @@
                         ['icon' => 'bi-lightning-charge-fill', 'orange' => false, 'title' => 'Live in Minutes', 'desc' => 'No coding or agency delays. Add products, organize categories, and start taking orders from mobile and desktop immediately.'],
                         ['icon' => 'bi-wallet2', 'orange' => true, 'title' => 'UPI, Cards & WhatsApp Checkout', 'desc' => 'Give shoppers fast Indian checkout flows with order tracking, automated notifications, and instant WhatsApp updates.'],
                         ['icon' => 'bi-gift-fill', 'orange' => false, 'title' => 'Built-In Loyalty & Coupons', 'desc' => 'Reward repeat buyers with loyalty points, promo codes, and customer profiles to boost repeat order value.'],
-                        ['icon' => 'bi-headset', 'orange' => true, 'title' => 'Dedicated Local Support', 'desc' => 'Get direct onboarding, storefront setup guidance, and ongoing support straight from ' . $channel partner['business_name'] . '.'],
+                        ['icon' => 'bi-headset', 'orange' => true, 'title' => 'Dedicated Local Support', 'desc' => 'Get direct onboarding, storefront setup guidance, and ongoing support straight from ' . $reseller['business_name'] . '.'],
                     ];
                 @endphp
                 @foreach($benefits as $b)

@@ -88,8 +88,8 @@
 @include('partials.subscription-renewal-alert', [
     'subDaysLeft'   => $__rnDaysLeft,
     'subExpiresAt'  => $__rnExpRaw ? \Carbon\Carbon::parse($__rnExpRaw)->format('M j, Y') : null,
-    'subPlanLabel'  => 'Channel Partner Partner Subscription',
-    'subRenewUrl'   => '/channel partner/payment-gateway?recharge=1',
+    'subPlanLabel'  => 'Channel Partner Subscription',
+    'subRenewUrl'   => '/reseller/payment-gateway?recharge=1',
     'subStorageKey' => 'krt_renewal_reseller_' . ($me->id ?? 0),
 ])
 @if(session('superadmin_auth') && session('superadmin_impersonating_reseller_id'))

@@ -59,7 +59,7 @@
                     <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
                         <h1 class="h4 fw-bold mb-0 text-white">{{ $reseller->name }}</h1>
                         <span class="badge rounded-pill bg-white text-primary fw-bold">{{ $tier?->name ?? 'Unassigned' }} · {{ $tier?->share_percent ?? 0 }}%</span>
-                        <span class="badge rounded-pill bg-{{ $reseller->status === 'active' ? 'success' : ($channel partner->status === 'pending' ? 'warning text-dark' : 'danger') }}">{{ ucfirst($reseller->status) }}</span>
+                        <span class="badge rounded-pill bg-{{ $reseller->status === 'active' ? 'success' : ($reseller->status === 'pending' ? 'warning text-dark' : 'danger') }}">{{ ucfirst($reseller->status) }}</span>
                     </div>
                     <div class="small" style="color:rgba(255,255,255,0.82);">
                         <i class="bi bi-envelope me-1"></i>{{ $reseller->email }}

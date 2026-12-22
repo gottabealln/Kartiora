@@ -51,9 +51,9 @@
     @include('partials.subscription-renewal-alert', [
         'subDaysLeft'   => $__rDaysLeft,
         'subExpiresAt'  => $__rExpRaw ? \Carbon\Carbon::parse($__rExpRaw)->format('M j, Y') : null,
-        'subPlanLabel'  => 'Channel Partner Partner Subscription',
-        'subRenewUrl'   => '/channel partner/payment-gateway?recharge=1',
-        'subStorageKey' => 'krt_renewal_reseller_' . ($channel partner['id'] ?? 0),
+        'subPlanLabel'  => 'Channel Partner Subscription',
+        'subRenewUrl'   => '/reseller/payment-gateway?recharge=1',
+        'subStorageKey' => 'krt_renewal_reseller_' . ($reseller['id'] ?? 0),
     ])
     <?php if (!empty($isImpersonatingReseller)): ?>
         <div class="py-2 px-3" style="background:var(--sa-ink);color:#fff;position:relative;z-index:1060;">
