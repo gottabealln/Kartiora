@@ -645,6 +645,19 @@
     <i class="bi bi-cart3"></i>
 </button>
 
+@php
+    $hvWdg = ($sfContent ?? [])['widgets'] ?? [];
+    $hvWa  = $storeWaClean ?? preg_replace('/[^0-9]/', '', (string) (($vendor['whatsapp'] ?? '') ?: ($vendor['phone'] ?? '')));
+    $hvStoreName = $vendor['name'] ?? 'Store';
+@endphp
+@if(($hvWdg['chat_enabled'] ?? true) !== false && !empty($hvWa))
+    <a href="https://wa.me/{{ $hvWa }}?text={{ urlencode('Hi ' . $hvStoreName . ', I have a question about your store.') }}"
+       target="_blank" rel="noopener" aria-label="Chat on WhatsApp"
+       style="position:fixed;right:20px;bottom:86px;z-index:1030;background:var(--gv-blue,#003B95);color:#FFFFFF;border-radius:999px;padding:0.6rem 1rem;font-weight:700;font-size:0.8rem;text-decoration:none;display:inline-flex;align-items:center;gap:0.45rem;box-shadow:0 10px 26px rgba(15,23,42,0.22);">
+        <i class="bi bi-chat-dots-fill"></i><span>{{ !empty($hvWdg['chat_label']) ? $hvWdg['chat_label'] : 'Chat with us' }}</span>
+    </a>
+@endif
+
 <script>
 document.querySelectorAll('[data-hv-cat]').forEach(btn => {
     btn.addEventListener('click', () => {

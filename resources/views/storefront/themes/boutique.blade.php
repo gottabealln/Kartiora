@@ -576,6 +576,15 @@
         @endif
     </main>
 
+    @php $sfWdg = ($sfContent ?? [])['widgets'] ?? []; @endphp
+    @if(($sfWdg['chat_enabled'] ?? true) !== false && !empty($storeWaClean))
+        <a href="https://wa.me/{{ $storeWaClean }}?text={{ urlencode('Hi ' . $displayStoreName . ', I have a question about your store.') }}"
+           target="_blank" rel="noopener" aria-label="Chat on WhatsApp"
+           style="position:fixed;right:16px;bottom:20px;z-index:1030;background:var(--gv-blue,#003B95);color:#FFFFFF;border-radius:999px;padding:0.65rem 1rem;font-weight:700;font-size:0.8rem;text-decoration:none;display:inline-flex;align-items:center;gap:0.45rem;box-shadow:0 10px 26px rgba(15,23,42,0.22);">
+            <i class="bi bi-chat-dots-fill"></i><span>{{ !empty($sfWdg['chat_label']) ? $sfWdg['chat_label'] : 'Chat with us' }}</span>
+        </a>
+    @endif
+
     @include('storefront.partials.modals')
 @endsection
 
