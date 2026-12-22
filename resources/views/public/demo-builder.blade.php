@@ -595,16 +595,23 @@
                 btn.disabled = true;
                 btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Opening...';
                 try {
+                    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
                     const res = await fetch('/demo-builder?action=launch_preview', {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+                        credentials: 'same-origin',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken,
+                        },
                         body: JSON.stringify(payload),
                     });
                     const json = await res.json();
-                    if (json.ok && json.url) {
+                    if (res.ok && json.ok && json.url) {
                         window.location.href = json.url;
                         return;
                     }
+                    throw new Error(json.message || json.error || ('Request failed (' + res.status + ')'));
                 } catch (err) {
                     console.error(err);
                 }
