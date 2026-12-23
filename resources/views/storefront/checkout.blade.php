@@ -486,9 +486,11 @@
                     <div id="directUpiBox" class="p-3 rounded-4 border" style="background:#F8FAFC;border-color:#CBD5E1!important;">
                         @if($directUpiOn)
                             <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
-                                <img id="directUpiQr"
-                                     src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data={{ urlencode('upi://pay?pa=' . $directUpiId . '&pn=' . $directUpiName . '&cu=INR') }}"
-                                     alt="Scan UPI QR" class="rounded-3 border bg-white p-1" width="104" height="104">
+                                <div id="directUpiQrWrap" class="rounded-3 border bg-white p-2 d-flex align-items-center justify-content-center" style="width:128px;height:128px;flex-shrink:0;">
+                                    <img id="directUpiQr"
+                                         src="https://quickchart.io/qr?size=160&margin=1&text={{ urlencode('upi://pay?pa=' . $directUpiId . '&pn=' . $directUpiName . '&cu=INR') }}"
+                                         alt="Scan UPI QR" width="112" height="112" style="display:block;">
+                                </div>
                                 <div class="flex-grow-1" style="min-width:180px;">
                                     <div class="small fw-bold text-dark">Direct Seller UPI</div>
                                     <div class="small fw-semibold" style="color:var(--gv-blue);">{{ $directUpiId }}</div>
@@ -581,6 +583,7 @@
 @endpush
 
 @push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script>
 (() => {
     const mode      = @json($mode);
@@ -739,7 +742,7 @@
         document.getElementById('chkGrandTotal').textContent = fmt(activePayable);
         document.getElementById('chkStep3Total').textContent = fmt(activePayable);
         const upiLinkEl = document.getElementById('directUpiLink');
-        const upiQrEl   = document.getElementById('directUpiQr');
+        const upiQrWrap = document.getElementById('directUpiQrWrap');
         const upiAmtEl  = document.getElementById('directUpiAmtLabel');
         if (upiAmtEl) upiAmtEl.textContent = fmt(activePayable);
         if (upiLinkEl) {
@@ -754,8 +757,20 @@
                     + '&cu=INR'
                     + '&tn=' + encodeURIComponent(tn);
                 upiLinkEl.href = upiUri;
-                if (upiQrEl) {
-                    upiQrEl.src = 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=' + encodeURIComponent(upiUri);
+                if (upiQrWrap) {
+                    if (typeof window.QRCode === 'function') {
+                        upiQrWrap.innerHTML = '';
+                        new window.QRCode(upiQrWrap, {
+                            text: upiUri,
+                            width: 112,
+                            height: 112,
+                            colorDark: '#0F172A',
+                            colorLight: '#FFFFFF',
+                            correctLevel: window.QRCode.CorrectLevel.M
+                        });
+                    } else {
+                        upiQrWrap.innerHTML = '<img alt="Scan UPI QR" width="112" height="112" style="display:block;" src="https://quickchart.io/qr?size=160&margin=1&text=' + encodeURIComponent(upiUri) + '">';
+                    }
                 }
             }
         }
