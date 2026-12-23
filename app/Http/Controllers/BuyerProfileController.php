@@ -60,6 +60,26 @@ class BuyerProfileController extends Controller
 
             foreach ($orders as &$ord) {
                 $ord['items'] = OrderItem::where('order_id', $ord['id'])->get()->toArray();
+                $inv = \App\Models\SellerInvoice::where('order_id', $ord['id'])
+                    ->where('document_type', 'invoice')
+                    ->first();
+                $isConfirmedOrder = ($ord['status'] ?? '') !== 'cancelled' && (
+                    in_array(strtolower((string) ($ord['payment_status'] ?? '')), ['paid', 'cod', 'confirmed'], true)
+                    || strtolower((string) ($ord['upi_approval_status'] ?? '')) === 'approved'
+                    || strtolower((string) ($ord['payment_method'] ?? '')) === 'cod'
+                );
+                if (!$inv && $isConfirmedOrder) {
+                    try {
+                        $oModel = Order::find((int) $ord['id']);
+                        if ($oModel) {
+                            $inv = \App\Services\SellerInvoiceService::issueForOrder($oModel);
+                        }
+                    } catch (\Throwable $e) {
+                        \Illuminate\Support\Facades\Log::warning('Buyer profile invoice issue failed for order ' . $ord['id'] . ': ' . $e->getMessage());
+                    }
+                }
+                $ord['invoice_url'] = $inv ? ('/buyer/invoice/' . urlencode($inv->public_id) . '/download') : null;
+                $ord['invoice_number'] = $inv ? $inv->invoice_number : null;
             }
             unset($ord);
             $buyerOrders = $orders;

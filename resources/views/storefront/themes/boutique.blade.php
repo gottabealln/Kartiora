@@ -273,7 +273,7 @@
         if (!$showLogo && !$showStoreName) { $showStoreName = true; }
         $isSoloBrand      = ($showLogo xor $showStoreName);
         $showSearch       = ($sfHdr['show_search'] ?? true) !== false;
-        $showLoyalty      = ($sfHdr['show_loyalty'] ?? true) !== false;
+        $showLoyalty      = !empty($storeLoyalty['is_enabled']) && (($sfHdr['show_loyalty'] ?? true) !== false);
         $isSticky         = ($sfHdr['sticky'] ?? true) !== false;
         $firstSlide       = $sfHero['slides'][0] ?? [];
     @endphp

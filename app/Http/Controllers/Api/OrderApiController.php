@@ -320,7 +320,7 @@ class OrderApiController extends Controller
                 } elseif (!$isManualUpiFlow && $orderModel) {
                     // Auto-generate storefront-branded invoice immediately for confirmed non-UPI orders
                     try {
-                        $inv = \App\Services\SellerInvoiceService::generateForOrder($orderModel);
+                        $inv = \App\Services\SellerInvoiceService::issueForOrder($orderModel);
                         if ($inv) {
                             $res['body']['invoice_url'] = '/buyer/invoice/' . urlencode($inv->public_id) . '/download';
                         }

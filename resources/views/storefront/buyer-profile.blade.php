@@ -567,10 +567,15 @@
                                 <span class="fw-semibold">{{ formatINR((float)$it['unit_price'] * (int)$it['quantity']) }}</span>
                             </div>
                         @endforeach
-                        <div class="d-flex justify-content-between align-items-center pt-2 mt-2 border-top small">
+                        <div class="d-flex justify-content-between align-items-center pt-2 mt-2 border-top small flex-wrap gap-2">
                             <span class="text-muted">{{ !empty($ord['created_at']) ? date('d M Y', strtotime($ord['created_at'])) : '' }} · {{ $ord['payment_method'] }}</span>
                             <div class="d-flex align-items-center gap-2">
                                 <strong>{{ formatINR((float)$ord['total_amount']) }}</strong>
+                                @if(!empty($ord['invoice_url']))
+                                    <a href="{{ $ord['invoice_url'] }}" target="_blank" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-0" style="font-size:0.75rem;">
+                                        <i class="bi bi-file-earmark-pdf me-1"></i>Invoice
+                                    </a>
+                                @endif
                                 <a href="/track?order={{ urlencode($ord['order_code']) }}&store={{ urlencode($ord['store_slug']) }}" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-0" style="font-size:0.75rem;">Track</a>
                             </div>
                         </div>

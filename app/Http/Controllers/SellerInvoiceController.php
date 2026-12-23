@@ -16,7 +16,7 @@ class SellerInvoiceController extends Controller
 {
     private function currentSeller(): Vendor
     {
-        $vendor = Auth::guard('seller')->user();
+        $vendor = request()->attributes->get('active_vendor') ?: Auth::guard('seller')->user();
         if (!$vendor) {
             abort(403, 'Seller authentication required.');
         }
@@ -29,6 +29,31 @@ class SellerInvoiceController extends Controller
     public function index(Request $request)
     {
         $vendor = $this->currentSeller();
+
+        // Backfill invoices for any confirmed/paid/approved/COD orders missing an invoice
+        $existingOrderIds = SellerInvoice::where('vendor_id', $vendor->id)
+            ->where('document_type', 'invoice')
+            ->pluck('order_id')
+            ->all();
+        $missingOrders = Order::where('vendor_id', $vendor->id)
+            ->when(!empty($existingOrderIds), fn ($qq) => $qq->whereNotIn('id', $existingOrderIds))
+            ->where(function ($qq) {
+                $qq->whereIn('payment_status', ['paid', 'cod', 'confirmed'])
+                   ->orWhere('upi_approval_status', 'approved')
+                   ->orWhere('payment_method', 'cod');
+            })
+            ->where('status', '!=', 'cancelled')
+            ->orderBy('id')
+            ->limit(25)
+            ->get();
+        foreach ($missingOrders as $mo) {
+            try {
+                SellerInvoiceService::issueForOrder($mo);
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('Invoice backfill failed for order ' . $mo->id . ': ' . $e->getMessage());
+            }
+        }
+
         $q = SellerInvoice::where('vendor_id', $vendor->id)->orderByDesc('issued_at')->orderByDesc('id');
 
         if ($search = trim((string) $request->query('q', ''))) {

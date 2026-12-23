@@ -117,6 +117,14 @@ class SellerInvoiceService
     }
 
     /**
+     * Alias for issueForOrder().
+     */
+    public static function generateForOrder(Order $order, ?Carbon $issuedAt = null): SellerInvoice
+    {
+        return self::issueForOrder($order, $issuedAt);
+    }
+
+    /**
      * Idempotently issue an immutable invoice for an Order (and seller).
      * Retrying or replaying a webhook always returns the existing invoice.
      */

@@ -26,6 +26,13 @@ class LoyaltyService
             return $defaults;
         }
 
+        // Strictly gate loyalty to sellers whose active plan includes Loyalty (e.g. Ultimate / Pro)
+        $vendor = \App\Models\Vendor::find($vendorId);
+        if ($vendor && !PlanCatalogService::canUseFeature((string) ($vendor->plan_tier ?? 'starter'), 'loyalty')) {
+            $defaults['is_enabled'] = 0;
+            return $defaults;
+        }
+
         $row = VendorLoyaltySetting::where('vendor_id', $vendorId)->first();
         if ($row) {
             return array_merge($defaults, [
