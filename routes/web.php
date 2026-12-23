@@ -250,7 +250,7 @@ Route::post('/admin/upgrade', [AdminController::class, 'handleUpgrade'])->middle
 Route::post('/admin/upgrade/verify', [AdminController::class, 'verifyUpgradePayment'])->middleware('auth.seller')->name('admin.upgrade.verify');
 Route::match(['get', 'post'], '/admin/{tab}', [AdminController::class, 'showTab'])
     ->middleware('auth.seller')
-    ->whereIn('tab', ['store', 'products', 'inventory', 'categories', 'orders', 'returns', 'payments', 'payment-approvals', 'loyalty', 'analytics', 'notifications', 'support'])
+    ->whereIn('tab', ['store', 'products', 'inventory', 'categories', 'orders', 'returns', 'payments', 'payment-approvals', 'loyalty', 'analytics', 'notifications', 'support', 'staff'])
     ->name('admin.tab');
 
 // White-label partner portals disabled — redirect all /partner/{slug}* to Kartiora main login

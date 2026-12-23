@@ -259,7 +259,11 @@
                     <span class="badge rounded-pill flex-shrink-0" style="background:<?= h($vendorPlan['badge_bg']) ?>;color:<?= h($vendorPlan['badge_color']) ?>;font-size:0.68rem;">
                         <?= h($vendorPlan['label']) ?>
                     </span>
-                    <?php if (($vendorTier ?? 'starter') !== 'pro'): ?>
+                    <?php if (!empty($isSellerStaff) && !empty($sellerStaff)): ?>
+                        <span class="badge rounded-pill flex-shrink-0" style="background:#EEF4FF;color:#003B95;border:1px solid #BFD4FF;font-size:0.66rem;">
+                            <i class="bi bi-person-badge me-1"></i><?= h($sellerStaff->role_label ?: 'Staff') ?>
+                        </span>
+                    <?php elseif (($vendorTier ?? 'starter') !== 'pro'): ?>
                         <a href="/admin/upgrade<?= $adminDemoParam ?>" class="badge rounded-pill text-decoration-none flex-shrink-0" style="background:#FF7A00;color:#fff;font-size:0.66rem;">
                             <i class="bi bi-arrow-up-circle-fill me-1"></i>Upgrade
                         </a>
@@ -315,11 +319,16 @@
             $__th = (int) ($__ip['low_stock_threshold'] ?? 5);
             if ($__st <= $__th) $__lowStockNavCnt++;
         }
+        $__canTab = static function (string $t) use ($isSellerStaff, $staffAllowedTabs): bool {
+            if (empty($isSellerStaff)) return true;
+            return is_array($staffAllowedTabs) && in_array($t, $staffAllowedTabs, true);
+        };
     ?>
 
     <div class="studio-layout-shell">
         <!-- Desktop Left Sidebar Navigation -->
         <aside class="studio-sidebar" aria-label="Store Studio Navigation">
+            <?php if ($__canTab('store')): ?>
             <div class="studio-side-group">Storefront</div>
             <a href="store<?= $adminDemoParam ?>" class="studio-side-link <?= $tab === 'store' ? 'active' : '' ?>">
                 <span class="studio-side-link-left"><i class="bi bi-shop-window"></i>Business Profile</span>
@@ -330,22 +339,31 @@
             <a href="/admin/themes" class="studio-side-link">
                 <span class="studio-side-link-left"><i class="bi bi-brush-fill"></i>Themes</span>
             </a>
+            <?php endif; ?>
 
+            <?php if ($__canTab('products') || $__canTab('inventory') || $__canTab('categories') || $__canTab('orders') || $__canTab('returns')): ?>
             <div class="studio-side-group">Catalog &amp; Orders</div>
+            <?php if ($__canTab('products')): ?>
             <a href="products<?= $adminDemoParam ?>" class="studio-side-link <?= $tab === 'products' ? 'active' : '' ?>">
                 <span class="studio-side-link-left"><i class="bi bi-grid-fill"></i>Products</span>
                 <span class="badge rounded-pill <?= $tab === 'products' ? 'bg-white text-dark' : 'bg-light text-dark' ?>"><?= count($products) ?></span>
             </a>
+            <?php endif; ?>
+            <?php if ($__canTab('inventory')): ?>
             <a href="inventory<?= $adminDemoParam ?>" class="studio-side-link <?= $tab === 'inventory' ? 'active' : '' ?>">
                 <span class="studio-side-link-left"><i class="bi bi-boxes"></i>Inventory</span>
                 <?php if ($__lowStockNavCnt > 0): ?>
                     <span class="badge rounded-pill bg-danger text-white"><?= $__lowStockNavCnt ?></span>
                 <?php endif; ?>
             </a>
+            <?php endif; ?>
+            <?php if ($__canTab('categories')): ?>
             <a href="categories<?= $adminDemoParam ?>" class="studio-side-link <?= $tab === 'categories' ? 'active' : '' ?>">
                 <span class="studio-side-link-left"><i class="bi bi-folder-fill"></i>Categories</span>
                 <span class="badge rounded-pill <?= $tab === 'categories' ? 'bg-white text-dark' : 'bg-light text-dark' ?>"><?= count($managedCategories) ?></span>
             </a>
+            <?php endif; ?>
+            <?php if ($__canTab('orders')): ?>
             <a href="orders<?= $adminDemoParam ?>" class="studio-side-link <?= $tab === 'orders' ? 'active' : '' ?>">
                 <span class="studio-side-link-left"><i class="bi bi-bag-check-fill"></i>Orders</span>
                 <?php if ($pendingOrdersCount > 0): ?>
@@ -354,20 +372,29 @@
                     <span class="badge rounded-pill <?= $tab === 'orders' ? 'bg-white text-dark' : 'bg-light text-dark' ?>"><?= count($vendorOrders) ?></span>
                 <?php endif; ?>
             </a>
+            <?php endif; ?>
+            <?php if ($__canTab('returns')): ?>
             <a href="returns<?= $adminDemoParam ?>" class="studio-side-link <?= $tab === 'returns' ? 'active' : '' ?>">
                 <span class="studio-side-link-left"><i class="bi bi-arrow-return-left"></i>Returns</span>
                 <?php if (!empty($pendingReturnsCount)): ?>
                     <span class="badge rounded-pill" style="background:#EF4444;color:#fff;"><?= (int) $pendingReturnsCount ?></span>
                 <?php endif; ?>
             </a>
+            <?php endif; ?>
+            <?php if ($__canTab('orders')): ?>
             <a href="/admin/invoices" class="studio-side-link">
                 <span class="studio-side-link-left"><i class="bi bi-receipt"></i>Invoices</span>
             </a>
+            <?php endif; ?>
+            <?php endif; ?>
 
             <div class="studio-side-group">Finance &amp; Growth</div>
+            <?php if ($__canTab('payments')): ?>
             <a href="payments<?= $adminDemoParam ?>" class="studio-side-link <?= $tab === 'payments' ? 'active' : '' ?>">
                 <span class="studio-side-link-left"><i class="bi bi-wallet2"></i>Payments</span>
             </a>
+            <?php endif; ?>
+            <?php if ($__canTab('payment-approvals')): ?>
             <?php if (!empty($sellerRazorpayEnabled)): ?>
                 <span class="studio-side-link" title="Auto-verified via Razorpay — manual UPI approval not required" style="opacity:0.42;pointer-events:none;cursor:not-allowed;">
                     <span class="studio-side-link-left"><i class="bi bi-patch-check"></i>Payment Approvals</span>
@@ -380,6 +407,8 @@
                     <?php endif; ?>
                 </a>
             <?php endif; ?>
+            <?php endif; ?>
+            <?php if ($__canTab('loyalty')): ?>
             <?php if (!empty($canLoyalty)): ?>
                 <a href="loyalty<?= $adminDemoParam ?>" class="studio-side-link <?= $tab === 'loyalty' ? 'active' : '' ?>">
                     <span class="studio-side-link-left"><i class="bi bi-award-fill"></i>Loyalty</span>
@@ -389,11 +418,13 @@
                     <span class="studio-side-link-left"><i class="bi bi-lock-fill text-warning"></i>Loyalty</span>
                 </button>
             <?php endif; ?>
-            <?php if ($showAnalyticsTab): ?>
+            <?php endif; ?>
+            <?php if ($showAnalyticsTab && $__canTab('analytics')): ?>
                 <a href="analytics<?= $adminDemoParam ?>" class="studio-side-link <?= $tab === 'analytics' ? 'active' : '' ?>">
                     <span class="studio-side-link-left"><i class="bi bi-graph-up-arrow"></i>Analytics</span>
                 </a>
             <?php endif; ?>
+            <?php if ($__canTab('notifications')): ?>
             <?php if (!empty($canMarketing)): ?>
                 <a href="notifications<?= $adminDemoParam ?>" class="studio-side-link <?= $tab === 'notifications' ? 'active' : '' ?>">
                     <span class="studio-side-link-left"><i class="bi bi-bell-fill"></i>Alerts</span>
@@ -404,12 +435,23 @@
                     <span class="studio-side-link-left"><i class="bi bi-lock-fill text-warning"></i>Alerts</span>
                 </button>
             <?php endif; ?>
+            <?php endif; ?>
+            <?php if ($__canTab('support')): ?>
             <a href="support<?= $adminDemoParam ?>" class="studio-side-link <?= $tab === 'support' ? 'active' : '' ?>">
                 <span class="studio-side-link-left"><i class="bi bi-chat-dots-fill"></i>Support</span>
                 <?php if ($unreadSupportCount > 0): ?>
                     <span class="badge rounded-pill" style="background:#FF7A00;color:#fff;"><?= $unreadSupportCount ?></span>
                 <?php endif; ?>
             </a>
+            <?php endif; ?>
+
+            <?php if (empty($isSellerStaff)): ?>
+            <div class="studio-side-group">Team &amp; Access</div>
+            <a href="staff<?= $adminDemoParam ?>" class="studio-side-link <?= $tab === 'staff' ? 'active' : '' ?>">
+                <span class="studio-side-link-left"><i class="bi bi-people-fill"></i>Staff Accounts</span>
+                <span class="badge rounded-pill <?= $tab === 'staff' ? 'bg-white text-dark' : 'bg-light text-dark' ?>"><?= count($staffMembers ?? []) ?>/<?= (int) ($staffLimit ?? 1) ?></span>
+            </a>
+            <?php endif; ?>
         </aside>
 
         <main class="studio-main-content">
@@ -3091,6 +3133,236 @@
                 const ss = document.getElementById('sellerSupportScroll');
                 if (ss) ss.scrollTop = ss.scrollHeight;
             </script>
+        <?php elseif ($tab === 'staff'): ?>
+            <?php
+                $curStaffCnt = count($staffMembers ?? []);
+                $maxStaff    = max(1, (int) ($staffLimit ?? 1));
+                $atLimit     = $curStaffCnt >= $maxStaff;
+                $staffPct    = min(100, (int) round(($curStaffCnt / $maxStaff) * 100));
+            ?>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+                <div>
+                    <h1 class="h4 fw-bold mb-1"><i class="bi bi-people-fill text-primary me-2"></i>Staff &amp; Team Accounts</h1>
+                    <p class="text-muted small mb-0">Create separate logins for Inventory, Sales, Marketing, and Support with role-based permissions.</p>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge rounded-pill px-3 py-2" style="background:#EEF4FF;color:#003B95;font-size:0.78rem;">
+                        <?= $curStaffCnt ?> / <?= $maxStaff ?> Staff Used (<?= h($vendorPlan['label']) ?>)
+                    </span>
+                    <?php if ($atLimit && ($vendorTier ?? 'starter') !== 'pro'): ?>
+                        <a href="/admin/upgrade" class="btn btn-sm rounded-pill fw-bold px-3 text-white" style="background:#FF7A00;">
+                            <i class="bi bi-arrow-up-circle me-1"></i>Upgrade Plan
+                        </a>
+                    <?php endif; ?>
+                </div>
+            </div>
+
+            <!-- Plan Staff Limit Bar -->
+            <div class="studio-card p-3 mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 small mb-2">
+                    <span class="fw-semibold text-dark">Plan Staff Allowance</span>
+                    <span class="text-muted">Explorer: <strong>1</strong> · Essential: <strong>3</strong> · Ultimate: <strong>10</strong></span>
+                </div>
+                <div class="progress rounded-pill" style="height:8px;background:#EEF2F6;">
+                    <div class="progress-bar rounded-pill" style="width:<?= $staffPct ?>%;background:<?= $atLimit ? '#FF7A00' : '#003B95' ?>;"></div>
+                </div>
+            </div>
+
+            <div class="row g-4 align-items-start">
+                <!-- Left: Create Staff Account -->
+                <div class="col-12 col-lg-5">
+                    <div class="studio-card p-4">
+                        <h2 class="h6 fw-bold mb-3"><i class="bi bi-person-plus-fill text-primary me-2"></i>Add Team Member</h2>
+                        <?php if ($atLimit): ?>
+                            <div class="alert alert-warning rounded-3 small mb-3">
+                                <i class="bi bi-lock-fill me-1"></i>
+                                You have reached the <strong><?= $maxStaff ?> staff account</strong> limit on your <strong><?= h($vendorPlan['label']) ?></strong> plan.
+                                <?php if (($vendorTier ?? 'starter') !== 'pro'): ?>
+                                    <a href="/admin/upgrade" class="fw-bold text-dark">Upgrade your plan &rarr;</a> to unlock up to 10 staff accounts.
+                                <?php endif; ?>
+                            </div>
+                        <?php endif; ?>
+                        <form method="POST" action="/admin/staff" id="createStaffForm">
+                            <input type="hidden" name="_token" value="<?= csrf_token() ?>">
+                            <input type="hidden" name="action" value="create_staff">
+
+                            <div class="mb-2">
+                                <label class="form-label small fw-semibold mb-1">Full Name *</label>
+                                <input type="text" name="staff_name" class="form-control form-control-sm rounded-3" placeholder="e.g. Priya Sharma" required <?= $atLimit ? 'disabled' : '' ?>>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small fw-semibold mb-1">Email (Login ID) *</label>
+                                <input type="email" name="staff_email" class="form-control form-control-sm rounded-3" placeholder="priya@yourstore.com" required <?= $atLimit ? 'disabled' : '' ?>>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small fw-semibold mb-1">Password (min 6 chars) *</label>
+                                <input type="password" name="staff_password" class="form-control form-control-sm rounded-3" minlength="6" placeholder="Create login password" required <?= $atLimit ? 'disabled' : '' ?>>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold mb-1">Role Label *</label>
+                                <input type="text" name="role_label" id="staffRoleInput" class="form-control form-control-sm rounded-3" value="Inventory Manager" required <?= $atLimit ? 'disabled' : '' ?>>
+                                <div class="d-flex flex-wrap gap-1 mt-2">
+                                    <?php foreach (($staffRolePresets ?? []) as $presetName => $presetPerms): ?>
+                                        <button type="button"
+                                                class="btn btn-sm btn-light border rounded-pill px-2 py-0 js-staff-preset"
+                                                style="font-size:0.7rem;"
+                                                data-role="<?= h($presetName) ?>"
+                                                data-perms='<?= h(json_encode($presetPerms)) ?>'
+                                                <?= $atLimit ? 'disabled' : '' ?>>
+                                            <?= h($presetName) ?>
+                                        </button>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold mb-2">Allowed Sections *</label>
+                                <div class="row g-2">
+                                    <?php foreach (($staffAllTabs ?? []) as $tKey => $tLabel): ?>
+                                        <div class="col-6">
+                                            <label class="d-flex align-items-center gap-2 small p-2 rounded-3 border bg-light" style="cursor:pointer;font-size:0.74rem;">
+                                                <input type="checkbox" class="form-check-input m-0 js-staff-perm-cb" name="permissions[]" value="<?= h($tKey) ?>"
+                                                       <?= in_array($tKey, ['products', 'inventory', 'categories'], true) ? 'checked' : '' ?>
+                                                       <?= $atLimit ? 'disabled' : '' ?>>
+                                                <span class="text-truncate"><?= h($tLabel) ?></span>
+                                            </label>
+                                        </div>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-gv-primary w-100 rounded-pill fw-bold py-2" <?= $atLimit ? 'disabled' : '' ?>>
+                                <i class="bi bi-person-plus me-1"></i>Create Staff Account
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Right: Existing Staff Accounts -->
+                <div class="col-12 col-lg-7">
+                    <div class="studio-card p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h2 class="h6 fw-bold mb-0">Team Members (<?= $curStaffCnt ?>)</h2>
+                            <span class="text-muted" style="font-size:0.74rem;">Staff sign in at <code>/login</code></span>
+                        </div>
+                        <?php if (empty($staffMembers)): ?>
+                            <div class="text-center py-4 text-muted small">
+                                <i class="bi bi-people fs-2 d-block mb-2 opacity-50"></i>
+                                No staff accounts created yet. Create your first Inventory, Sales, or Marketing staff login on the left.
+                            </div>
+                        <?php else: ?>
+                            <div class="d-flex flex-column gap-3">
+                                <?php foreach ($staffMembers as $sm):
+                                    $smPerms = is_array($sm['permissions'] ?? null) ? $sm['permissions'] : [];
+                                    $isActiveStaff = ($sm['status'] ?? 'active') === 'active';
+                                ?>
+                                    <div class="p-3 rounded-4 border bg-white">
+                                        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                                            <div>
+                                                <div class="d-flex align-items-center flex-wrap gap-2">
+                                                    <span class="fw-bold text-dark"><?= h($sm['name']) ?></span>
+                                                    <span class="badge rounded-pill" style="background:#EEF4FF;color:#003B95;font-size:0.68rem;"><?= h($sm['role_label']) ?></span>
+                                                    <span class="badge rounded-pill <?= $isActiveStaff ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary' ?>" style="font-size:0.66rem;">
+                                                        <?= $isActiveStaff ? 'Active' : 'Inactive' ?>
+                                                    </span>
+                                                </div>
+                                                <div class="small text-muted mt-1">
+                                                    <?= h($sm['email']) ?>
+                                                    <?php if (!empty($sm['last_login_at'])): ?>
+                                                        · Last login: <?= date('d M, h:i A', strtotime($sm['last_login_at'])) ?>
+                                                    <?php endif; ?>
+                                                </div>
+                                            </div>
+                                            <div class="d-flex align-items-center gap-1">
+                                                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-2.5" style="font-size:0.72rem;"
+                                                        data-bs-toggle="modal" data-bs-target="#editStaffModal<?= (int) $sm['id'] ?>">
+                                                    Edit
+                                                </button>
+                                                <form method="POST" action="/admin/staff" class="m-0">
+                                                    <input type="hidden" name="_token" value="<?= csrf_token() ?>">
+                                                    <input type="hidden" name="action" value="toggle_staff">
+                                                    <input type="hidden" name="staff_id" value="<?= (int) $sm['id'] ?>">
+                                                    <button type="submit" class="btn btn-sm rounded-pill px-2.5 <?= $isActiveStaff ? 'btn-outline-warning' : 'btn-outline-success' ?>" style="font-size:0.72rem;">
+                                                        <?= $isActiveStaff ? 'Pause' : 'Activate' ?>
+                                                    </button>
+                                                </form>
+                                                <form method="POST" action="/admin/staff" class="m-0" onsubmit="return confirm('Delete staff account for <?= h($sm['name']) ?>?');">
+                                                    <input type="hidden" name="_token" value="<?= csrf_token() ?>">
+                                                    <input type="hidden" name="action" value="delete_staff">
+                                                    <input type="hidden" name="staff_id" value="<?= (int) $sm['id'] ?>">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-2" style="font-size:0.72rem;" title="Delete Staff">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex flex-wrap gap-1 mt-2">
+                                            <?php foreach ($smPerms as $pk): ?>
+                                                <span class="badge rounded-pill bg-light text-dark border fw-normal" style="font-size:0.68rem;">
+                                                    <?= h($staffAllTabs[$pk] ?? ucfirst($pk)) ?>
+                                                </span>
+                                            <?php endforeach; ?>
+                                        </div>
+                                    </div>
+
+                                    <!-- Edit Permissions Modal -->
+                                    <div class="modal fade" id="editStaffModal<?= (int) $sm['id'] ?>" tabindex="-1" aria-hidden="true">
+                                        <div class="modal-dialog modal-dialog-centered">
+                                            <form method="POST" action="/admin/staff" class="modal-content rounded-4 border-0 shadow">
+                                                <input type="hidden" name="_token" value="<?= csrf_token() ?>">
+                                                <input type="hidden" name="action" value="update_staff_perms">
+                                                <input type="hidden" name="staff_id" value="<?= (int) $sm['id'] ?>">
+                                                <div class="modal-header border-bottom">
+                                                    <h5 class="modal-title h6 fw-bold">Edit Access — <?= h($sm['name']) ?></h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <div class="mb-3">
+                                                        <label class="form-label small fw-semibold mb-1">Role Label</label>
+                                                        <input type="text" name="role_label" class="form-control form-control-sm rounded-3" value="<?= h($sm['role_label']) ?>" required>
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <label class="form-label small fw-semibold mb-1">Reset Password <span class="text-muted fw-normal">(leave blank to keep current)</span></label>
+                                                        <input type="password" name="new_password" class="form-control form-control-sm rounded-3" minlength="6" placeholder="Optional new password">
+                                                    </div>
+                                                    <label class="form-label small fw-semibold mb-2">Allowed Sections</label>
+                                                    <div class="row g-2">
+                                                        <?php foreach (($staffAllTabs ?? []) as $tKey => $tLabel): ?>
+                                                            <div class="col-6">
+                                                                <label class="d-flex align-items-center gap-2 small p-2 rounded-3 border bg-light" style="cursor:pointer;font-size:0.74rem;">
+                                                                    <input type="checkbox" class="form-check-input m-0" name="permissions[]" value="<?= h($tKey) ?>" <?= in_array($tKey, $smPerms, true) ? 'checked' : '' ?>>
+                                                                    <span class="text-truncate"><?= h($tLabel) ?></span>
+                                                                </label>
+                                                            </div>
+                                                        <?php endforeach; ?>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer border-top">
+                                                    <button type="button" class="btn btn-sm btn-light border rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+                                                    <button type="submit" class="btn btn-sm btn-gv-primary rounded-pill px-4">Save Changes</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </div>
+            <script>
+                document.querySelectorAll('.js-staff-preset').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const roleInp = document.getElementById('staffRoleInput');
+                        if (roleInp) roleInp.value = btn.dataset.role || 'Staff';
+                        let perms = [];
+                        try { perms = JSON.parse(btn.dataset.perms || '[]'); } catch (_) {}
+                        document.querySelectorAll('.js-staff-perm-cb').forEach((cb) => {
+                            cb.checked = perms.includes(cb.value);
+                        });
+                    });
+                });
+            </script>
         <?php endif; ?>
         </main>
     </div>
@@ -3188,6 +3460,11 @@
                 <a href="support<?= $adminDemoParam ?>" class="studio-more-tile <?= $tab === 'support' ? 'active' : '' ?>">
                     <i class="bi bi-chat-dots-fill"></i><span>Support</span>
                 </a>
+                <?php if (empty($isSellerStaff)): ?>
+                <a href="staff<?= $adminDemoParam ?>" class="studio-more-tile <?= $tab === 'staff' ? 'active' : '' ?>">
+                    <i class="bi bi-people-fill"></i><span>Staff (<?= count($staffMembers ?? []) ?>/<?= (int) ($staffLimit ?? 1) ?>)</span>
+                </a>
+                <?php endif; ?>
             </div>
         </div>
     </div>

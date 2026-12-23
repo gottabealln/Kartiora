@@ -27,7 +27,7 @@ use Illuminate\Http\Request;
 
 class AdminController extends Controller
 {
-    private const ALLOWED_TABS = ['store', 'products', 'inventory', 'categories', 'orders', 'returns', 'payments', 'payment-approvals', 'loyalty', 'analytics', 'notifications', 'support'];
+    private const ALLOWED_TABS = ['store', 'products', 'inventory', 'categories', 'orders', 'returns', 'payments', 'payment-approvals', 'loyalty', 'analytics', 'notifications', 'support', 'staff'];
 
     public function showTab(Request $request, string $tab = 'store')
     {
@@ -347,6 +347,15 @@ class AdminController extends Controller
             'currLogo'                  => $currLogo,
             'currCover'                 => $currCover,
             'shareStoreUrl'             => $shareStoreUrl,
+            'isSellerStaff'             => (bool) $request->attributes->get('is_seller_staff', false),
+            'sellerStaff'               => $request->attributes->get('seller_staff'),
+            'staffAllowedTabs'          => $request->attributes->get('seller_staff') ? $request->attributes->get('seller_staff')->allowedTabs() : null,
+            'staffMembers'              => ($activeVendorId > 0 && \Illuminate\Support\Facades\Schema::hasTable('vendor_staff'))
+                ? \App\Models\VendorStaff::where('vendor_id', $activeVendorId)->orderByDesc('id')->get()->toArray()
+                : [],
+            'staffLimit'                => (int) ($entitlements['staff_limit'] ?? 1),
+            'staffAllTabs'              => \App\Models\VendorStaff::ALL_TABS,
+            'staffRolePresets'          => \App\Models\VendorStaff::ROLE_PRESETS,
             'flash'                     => session('admin_flash'),
             'token'                     => csrf_token(),
         ]);
@@ -713,6 +722,118 @@ class AdminController extends Controller
                 ]);
             }
             return redirect('/admin/payment-approvals')->with('admin_flash', ['type' => 'danger', 'msg' => 'Order not found.']);
+        }
+
+        if ($action === 'create_staff') {
+            if ($request->attributes->get('is_seller_staff')) {
+                return redirect('/admin/store')->with('admin_flash', ['type' => 'danger', 'msg' => 'Only the store owner can create staff accounts.']);
+            }
+            $staffLimit = (int) ($entitlements['staff_limit'] ?? 1);
+            $currentStaffCount = \App\Models\VendorStaff::where('vendor_id', $activeVendorId)->count();
+            if (!$isSuperAdmin && $currentStaffCount >= $staffLimit) {
+                return redirect('/admin/staff')->with('admin_flash', [
+                    'type' => 'warning',
+                    'msg'  => 'You have reached the ' . $staffLimit . ' staff account limit on your ' . $entitlements['label'] . ' plan. Upgrade to add more team members.',
+                ]);
+            }
+
+            $sName  = trim((string) $request->input('staff_name', ''));
+            $sEmail = strtolower(trim((string) $request->input('staff_email', '')));
+            $sPass  = (string) $request->input('staff_password', '');
+            $sRole  = trim((string) $request->input('role_label', 'Staff')) ?: 'Staff';
+            $sPerms = array_values(array_intersect(
+                (array) $request->input('permissions', []),
+                array_keys(\App\Models\VendorStaff::ALL_TABS)
+            ));
+
+            if ($sName === '' || !filter_var($sEmail, FILTER_VALIDATE_EMAIL) || strlen($sPass) < 6) {
+                return redirect('/admin/staff')->with('admin_flash', ['type' => 'danger', 'msg' => 'Please enter a valid name, email, and password (minimum 6 characters).']);
+            }
+            if (empty($sPerms)) {
+                return redirect('/admin/staff')->with('admin_flash', ['type' => 'danger', 'msg' => 'Please select at least one section permission for this staff account.']);
+            }
+            if (\App\Models\VendorStaff::whereRaw('LOWER(email) = ?', [$sEmail])->exists() || Vendor::whereRaw('LOWER(owner_email) = ?', [$sEmail])->exists()) {
+                return redirect('/admin/staff')->with('admin_flash', ['type' => 'danger', 'msg' => 'An account with this email already exists. Please use a different email.']);
+            }
+
+            \App\Models\VendorStaff::create([
+                'vendor_id'     => $activeVendorId,
+                'name'          => $sName,
+                'email'         => $sEmail,
+                'password_hash' => \Illuminate\Support\Facades\Hash::make($sPass),
+                'role_label'    => substr($sRole, 0, 80),
+                'permissions'   => $sPerms,
+                'status'        => 'active',
+            ]);
+
+            SellerActivityLog::create([
+                'vendor_id'   => $activeVendorId,
+                'action_type' => 'staff_create',
+                'summary'     => 'Created staff account: ' . $sName . ' (' . $sRole . ')',
+            ]);
+
+            return redirect('/admin/staff')->with('admin_flash', [
+                'type' => 'success',
+                'msg'  => 'Staff account created for ' . $sName . ' (' . $sEmail . ')! They can now sign in at /login.',
+            ]);
+        }
+
+        if ($action === 'update_staff_perms') {
+            if ($request->attributes->get('is_seller_staff')) {
+                return redirect('/admin/store')->with('admin_flash', ['type' => 'danger', 'msg' => 'Only the store owner can update staff accounts.']);
+            }
+            $sid = (int) $request->input('staff_id', 0);
+            $st  = \App\Models\VendorStaff::where('id', $sid)->where('vendor_id', $activeVendorId)->first();
+            if ($st) {
+                $sRole  = trim((string) $request->input('role_label', $st->role_label)) ?: $st->role_label;
+                $sPerms = array_values(array_intersect(
+                    (array) $request->input('permissions', []),
+                    array_keys(\App\Models\VendorStaff::ALL_TABS)
+                ));
+                if (empty($sPerms)) {
+                    return redirect('/admin/staff')->with('admin_flash', ['type' => 'danger', 'msg' => 'Select at least one permission for ' . $st->name . '.']);
+                }
+                $st->role_label  = substr($sRole, 0, 80);
+                $st->permissions = $sPerms;
+                $newPass = (string) $request->input('new_password', '');
+                if ($newPass !== '' && strlen($newPass) >= 6) {
+                    $st->password_hash = \Illuminate\Support\Facades\Hash::make($newPass);
+                }
+                $st->save();
+                return redirect('/admin/staff')->with('admin_flash', ['type' => 'success', 'msg' => 'Updated permissions for ' . $st->name . '.']);
+            }
+            return redirect('/admin/staff')->with('admin_flash', ['type' => 'danger', 'msg' => 'Staff account not found.']);
+        }
+
+        if ($action === 'toggle_staff') {
+            if ($request->attributes->get('is_seller_staff')) {
+                return redirect('/admin/store')->with('admin_flash', ['type' => 'danger', 'msg' => 'Only the store owner can manage staff accounts.']);
+            }
+            $sid = (int) $request->input('staff_id', 0);
+            $st  = \App\Models\VendorStaff::where('id', $sid)->where('vendor_id', $activeVendorId)->first();
+            if ($st) {
+                $st->status = $st->status === 'active' ? 'inactive' : 'active';
+                $st->save();
+                return redirect('/admin/staff')->with('admin_flash', [
+                    'type' => 'success',
+                    'msg'  => $st->name . ' is now ' . $st->status . '.',
+                ]);
+            }
+            return redirect('/admin/staff')->with('admin_flash', ['type' => 'danger', 'msg' => 'Staff account not found.']);
+        }
+
+        if ($action === 'delete_staff') {
+            if ($request->attributes->get('is_seller_staff')) {
+                return redirect('/admin/store')->with('admin_flash', ['type' => 'danger', 'msg' => 'Only the store owner can delete staff accounts.']);
+            }
+            $sid = (int) $request->input('staff_id', 0);
+            $st  = \App\Models\VendorStaff::where('id', $sid)->where('vendor_id', $activeVendorId)->first();
+            if ($st) {
+                $sName = $st->name;
+                $st->delete();
+                return redirect('/admin/staff')->with('admin_flash', ['type' => 'success', 'msg' => 'Removed staff account: ' . $sName . '.']);
+            }
+            return redirect('/admin/staff')->with('admin_flash', ['type' => 'danger', 'msg' => 'Staff account not found.']);
         }
 
         if ($action === 'save_product') {

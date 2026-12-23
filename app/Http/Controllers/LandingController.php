@@ -51,6 +51,7 @@ class LandingController extends Controller
             $vendor = Vendor::whereRaw('LOWER(owner_email) = ?', [$email])->first();
             if ($vendor && !empty($vendor->password_hash) && Hash::check($password, $vendor->password_hash)) {
                 $request->session()->regenerate();
+                Auth::guard('seller_staff')->logout();
                 Auth::guard('seller')->login($vendor);
                 $request->session()->forget('superadmin_impersonating_vendor_id');
 
@@ -66,6 +67,37 @@ class LandingController extends Controller
                 }
 
                 return redirect('/admin/store');
+            }
+
+            // Check Seller Staff Account login
+            if (\Illuminate\Support\Facades\Schema::hasTable('vendor_staff')) {
+                $staff = \App\Models\VendorStaff::whereRaw('LOWER(email) = ?', [$email])->first();
+                if ($staff && !empty($staff->password_hash) && Hash::check($password, $staff->password_hash)) {
+                    $parentVendor = Vendor::find((int) $staff->vendor_id);
+                    if (!$parentVendor || $staff->status !== 'active') {
+                        return back()->withInput(['email' => $email])->with('error', 'This staff account is currently inactive. Please contact your store owner.');
+                    }
+
+                    $staff->last_login_at = now();
+                    $staff->save();
+
+                    $request->session()->regenerate();
+                    Auth::guard('seller')->logout();
+                    Auth::guard('seller_staff')->login($staff);
+                    $request->session()->forget('superadmin_impersonating_vendor_id');
+
+                    try {
+                        SellerActivityLog::create([
+                            'vendor_id'   => $parentVendor->id,
+                            'action_type' => 'staff_login',
+                            'summary'     => 'Staff signed in: ' . $staff->name . ' (' . $staff->role_label . ')',
+                            'details'     => 'IP: ' . ($request->ip() ?? 'unknown'),
+                        ]);
+                    } catch (\Throwable $e) {
+                    }
+
+                    return redirect('/admin/' . $staff->firstAllowedTab());
+                }
             }
 
             return back()->withInput(['email' => $email])->with('error', 'These credentials do not match our records.');
@@ -115,6 +147,7 @@ class LandingController extends Controller
     public function logout(Request $request)
     {
         Auth::guard('seller')->logout();
+        Auth::guard('seller_staff')->logout();
         $request->session()->forget(['superadmin_impersonating_vendor_id', 'pending_seller']);
         $request->session()->regenerateToken();
 

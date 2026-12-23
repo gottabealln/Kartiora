@@ -44,6 +44,10 @@ return [
             'driver' => 'session',
             'provider' => 'vendors',
         ],
+        'seller_staff' => [
+            'driver' => 'session',
+            'provider' => 'vendor_staff',
+        ],
         'reseller' => [
             'driver' => 'session',
             'provider' => 'resellers',
@@ -87,6 +91,10 @@ return [
         'vendors' => [
             'driver' => 'eloquent',
             'model' => App\Models\Vendor::class,
+        ],
+        'vendor_staff' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\VendorStaff::class,
         ],
         'resellers' => [
             'driver' => 'eloquent',
