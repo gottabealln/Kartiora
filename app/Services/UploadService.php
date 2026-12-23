@@ -38,13 +38,22 @@ class UploadService
         $ext       = $allowedMime[$mime];
         $safeDir   = trim($subDir, '/\\');
         $targetDir = public_path('uploads' . DIRECTORY_SEPARATOR . $safeDir);
-        if (!is_dir($targetDir) && !mkdir($targetDir, 0775, true)) {
-            $error = 'Could not create upload directory.';
+        if (!is_dir($targetDir) && !@mkdir($targetDir, 0775, true)) {
+            $error = 'Could not create upload directory (check server permissions on public/uploads).';
+            return null;
+        }
+        if (!is_writable($targetDir)) {
+            $error = 'Upload directory is not writable by the web server (public/uploads/' . $safeDir . ').';
             return null;
         }
 
         $filename = date('Ymd_His') . '_' . bin2hex(random_bytes(5)) . '.' . $ext;
-        $file->move($targetDir, $filename);
+        try {
+            $file->move($targetDir, $filename);
+        } catch (\Throwable $e) {
+            $error = 'Could not save uploaded image: ' . $e->getMessage();
+            return null;
+        }
 
         return 'uploads/' . $safeDir . '/' . $filename;
     }

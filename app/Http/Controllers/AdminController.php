@@ -756,6 +756,9 @@ class AdminController extends Controller
                 if ($uploaded) $imagePath = $uploaded;
             }
 
+            $rawBadgeType = trim((string) $request->input('badge_type', 'accent'));
+            $safeBadgeType = in_array($rawBadgeType, ['dark', 'accent', 'sale'], true) ? $rawBadgeType : 'accent';
+
             $payload = [
                 'vendor_id'      => $activeVendorId,
                 'name'           => $name,
@@ -764,7 +767,7 @@ class AdminController extends Controller
                 'original_price' => $origPrice,
                 'stock'          => max(0, (int) $request->input('stock', 10)),
                 'badge'          => trim((string) $request->input('badge', '')),
-                'badge_type'     => trim((string) $request->input('badge_type', 'accent')) ?: 'accent',
+                'badge_type'     => $safeBadgeType,
                 'image_path'     => $imagePath,
                 'description'    => trim((string) $request->input('description', '')),
                 'options_json'   => !empty($options) ? json_encode($options) : null,
