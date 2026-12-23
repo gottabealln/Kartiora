@@ -65,6 +65,23 @@ class AuthenticateReseller
             return redirect('/reseller/login');
         }
 
+        // Require Channel Partner Owner to complete KYC & Bank Details right after initial login
+        if (
+            !$isImpersonating
+            && !$isStaff
+            && !$request->is('reseller/kyc')
+            && !$request->is('reseller/logout')
+            && \Illuminate\Support\Facades\Schema::hasColumn('resellers', 'pan_number')
+        ) {
+            $kycMissing = empty($reseller->pan_number)
+                || empty($reseller->id_proof_number)
+                || empty($reseller->passport_photo_path)
+                || empty($reseller->bank_account_number);
+            if ($kycMissing) {
+                return redirect('/reseller/kyc');
+            }
+        }
+
         // Enforce staff tab permissions
         if ($isStaff) {
             $tab = (string) $request->route('tab', 'overview');

@@ -95,29 +95,8 @@ class ResellerAuthController extends Controller
             $pass         = (string) $request->input('password', '');
             $inviteCode   = strtoupper(trim((string) $request->input('invite_code', $request->input('referral_code', ''))));
 
-            $panNumber     = strtoupper(preg_replace('/\s+/', '', trim((string) $request->input('pan_number', ''))));
-            $idProofType   = strtolower(trim((string) $request->input('id_proof_type', '')));
-            $idProofNumber = trim((string) $request->input('id_proof_number', ''));
-            $bankHolder    = trim((string) $request->input('bank_account_holder', ''));
-            $bankName      = trim((string) $request->input('bank_name', ''));
-            $bankAccNo     = preg_replace('/\s+/', '', trim((string) $request->input('bank_account_number', '')));
-            $bankIfsc      = strtoupper(preg_replace('/\s+/', '', trim((string) $request->input('bank_ifsc', ''))));
-
             if ($name === '' || $businessName === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($pass) < 6) {
                 return redirect('/reseller/login?mode=register')->withInput()->with('error', 'Please fill your name, business name, valid email, and a password (6+ chars).');
-            }
-
-            if (!preg_match('/^[A-Z]{5}[0-9]{4}[A-Z]$/', $panNumber)) {
-                return redirect('/reseller/login?mode=register')->withInput()->with('error', 'Please enter a valid 10-character PAN Card Number (e.g. ABCDE1234F).');
-            }
-            if (!in_array($idProofType, ['aadhaar', 'driving_license', 'passport', 'voter_id'], true) || $idProofNumber === '') {
-                return redirect('/reseller/login?mode=register')->withInput()->with('error', 'Please select your Personal ID type and enter the ID number.');
-            }
-            if ($bankHolder === '' || $bankName === '' || strlen($bankAccNo) < 6 || strlen($bankIfsc) < 8) {
-                return redirect('/reseller/login?mode=register')->withInput()->with('error', 'Please enter complete Bank Details (Account Holder Name, Bank Name, Account Number, and IFSC Code).');
-            }
-            if (!$request->hasFile('passport_photo')) {
-                return redirect('/reseller/login?mode=register')->withInput()->with('error', 'Please upload your passport-size photo.');
             }
 
             if (Reseller::whereRaw('LOWER(email) = ?', [$email])->exists()) {
@@ -133,24 +112,7 @@ class ResellerAuthController extends Controller
                 return redirect('/reseller/login?mode=register')->withInput()->with('error', $preview['error'] ?? 'Invalid or expired invite code.');
             }
 
-            $photoErr = null;
-            $passportPhotoPath = \App\Services\UploadService::handleImageUpload($request->file('passport_photo'), 'partner_kyc', $photoErr);
-            if ($photoErr || !$passportPhotoPath) {
-                return redirect('/reseller/login?mode=register')->withInput()->with('error', $photoErr ?: 'Could not upload passport photo. Please use a valid JPG/PNG/WebP image.');
-            }
-
-            $kycAttrs = [
-                'pan_number'          => $panNumber,
-                'id_proof_type'       => $idProofType,
-                'id_proof_number'     => substr($idProofNumber, 0, 60),
-                'passport_photo_path' => $passportPhotoPath,
-                'bank_account_holder' => substr($bankHolder, 0, 120),
-                'bank_name'           => substr($bankName, 0, 120),
-                'bank_account_number' => substr($bankAccNo, 0, 40),
-                'bank_ifsc'           => substr($bankIfsc, 0, 20),
-            ];
-
-            // Invite-code registration (no payment / no wallet / no Razorpay)
+            // Invite-code registration (KYC & Bank Details are collected right after initial login)
             $redeem = InviteCodeService::redeemAndRegister($inviteCode, [
                 'name'          => $name,
                 'business_name' => $businessName,
@@ -164,22 +126,80 @@ class ResellerAuthController extends Controller
             }
 
             $created = $redeem['reseller'];
-            if (\Illuminate\Support\Facades\Schema::hasColumn('resellers', 'pan_number')) {
-                $created->update($kycAttrs);
-            }
             if ($created->status === 'active') {
                 $request->session()->regenerate();
                 Auth::guard('reseller')->login($created);
-                return redirect('/reseller/overview')->with('rs_flash', [
-                    'type' => 'success',
-                    'msg'  => 'Welcome to Kartiora Channel Partner Network (' . $created->reseller_code . ')!',
-                ]);
+                return redirect('/reseller/kyc');
             }
 
             return redirect('/reseller/login')->with('info', 'Application submitted under your invite hierarchy (' . $created->reseller_code . ')! Pending approval.');
         }
 
         return redirect('/reseller/login');
+    }
+
+    public function showKyc(Request $request)
+    {
+        $reseller = $request->attributes->get('active_reseller') ?: Auth::guard('reseller')->user();
+        if (!$reseller) {
+            return redirect('/reseller/login');
+        }
+        return view('reseller.kyc', ['reseller' => $reseller]);
+    }
+
+    public function saveKyc(Request $request)
+    {
+        $reseller = $request->attributes->get('active_reseller') ?: Auth::guard('reseller')->user();
+        if (!$reseller) {
+            return redirect('/reseller/login');
+        }
+
+        $panNumber     = strtoupper(preg_replace('/\s+/', '', trim((string) $request->input('pan_number', ''))));
+        $idProofType   = strtolower(trim((string) $request->input('id_proof_type', '')));
+        $idProofNumber = trim((string) $request->input('id_proof_number', ''));
+        $bankHolder    = trim((string) $request->input('bank_account_holder', ''));
+        $bankName      = trim((string) $request->input('bank_name', ''));
+        $bankAccNo     = preg_replace('/\s+/', '', trim((string) $request->input('bank_account_number', '')));
+        $bankIfsc      = strtoupper(preg_replace('/\s+/', '', trim((string) $request->input('bank_ifsc', ''))));
+
+        if (!preg_match('/^[A-Z]{5}[0-9]{4}[A-Z]$/', $panNumber)) {
+            return back()->withInput()->with('error', 'Please enter a valid 10-character PAN Card Number (e.g. ABCDE1234F).');
+        }
+        if (!in_array($idProofType, ['aadhaar', 'driving_license', 'passport', 'voter_id'], true) || $idProofNumber === '') {
+            return back()->withInput()->with('error', 'Please select your Personal ID type and enter the ID number.');
+        }
+        if ($bankHolder === '' || $bankName === '' || strlen($bankAccNo) < 6 || strlen($bankIfsc) < 8) {
+            return back()->withInput()->with('error', 'Please enter complete Bank Details (Account Holder Name, Bank Name, Account Number, and IFSC Code).');
+        }
+
+        $passportPhotoPath = $reseller->passport_photo_path;
+        if ($request->hasFile('passport_photo')) {
+            $photoErr = null;
+            $uploaded = \App\Services\UploadService::handleImageUpload($request->file('passport_photo'), 'partner_kyc', $photoErr);
+            if ($photoErr || !$uploaded) {
+                return back()->withInput()->with('error', $photoErr ?: 'Could not upload passport photo. Please use a valid JPG/PNG/WebP image.');
+            }
+            $passportPhotoPath = $uploaded;
+        }
+        if (empty($passportPhotoPath)) {
+            return back()->withInput()->with('error', 'Please upload your passport-size photo.');
+        }
+
+        $reseller->update([
+            'pan_number'          => $panNumber,
+            'id_proof_type'       => $idProofType,
+            'id_proof_number'     => substr($idProofNumber, 0, 60),
+            'passport_photo_path' => $passportPhotoPath,
+            'bank_account_holder' => substr($bankHolder, 0, 120),
+            'bank_name'           => substr($bankName, 0, 120),
+            'bank_account_number' => substr($bankAccNo, 0, 40),
+            'bank_ifsc'           => substr($bankIfsc, 0, 20),
+        ]);
+
+        return redirect('/reseller/overview')->with('rs_flash', [
+            'type' => 'success',
+            'msg'  => 'KYC & Bank Details saved! Welcome to your Kartiora Channel Partner Dashboard.',
+        ]);
     }
 
     public function logout(Request $request)

@@ -264,6 +264,8 @@ Route::prefix('reseller')->group(function () {
     Route::get('/login', [ResellerAuthController::class, 'showLogin'])->name('reseller.login');
     Route::post('/login', [ResellerAuthController::class, 'handleAuth'])->middleware('throttle:10,1')->name('reseller.login.post');
     Route::get('/logout', [ResellerAuthController::class, 'logout'])->name('reseller.logout');
+    Route::get('/kyc', [ResellerAuthController::class, 'showKyc'])->middleware('auth.reseller')->name('reseller.kyc');
+    Route::post('/kyc', [ResellerAuthController::class, 'saveKyc'])->middleware('auth.reseller')->name('reseller.kyc.save');
     Route::get('/invite/{code}', fn (string $code) => redirect('/reseller/login?mode=register&code=' . urlencode(strtoupper(trim($code))) . '&locked=1'))->where(['code' => '[A-Za-z0-9\-]+'])->name('reseller.invite.redirect');
     Route::match(['get', 'post'], '/payment-gateway', [ResellerPaymentController::class, 'handle'])->name('reseller.payment-gateway');
     Route::match(['get', 'post'], '/client-support', [ResellerClientSupportController::class, 'handle'])->name('reseller.client-support');
