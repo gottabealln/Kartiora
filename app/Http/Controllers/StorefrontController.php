@@ -648,6 +648,16 @@ class StorefrontController extends Controller
             return $redir;
         }
         $vendorModel = $this->resolveVendor($slug);
+
+        // Mandatory buyer account to place an order
+        if (!Auth::guard('buyer')->check()) {
+            $checkoutPath = $request->getRequestUri();
+            if (is_string($checkoutPath) && str_starts_with($checkoutPath, '/store/')) {
+                session(['buyer_checkout_redirect' => $checkoutPath]);
+            }
+            return redirect('/buyer-profile?store=' . urlencode($vendorModel->subdomain))
+                ->with('error', 'Please sign in or create a buyer account to place your order.');
+        }
         $vendor      = $vendorModel->toArray();
         $products    = Product::where('vendor_id', $vendorModel->id)->where('is_active', true)->orderByDesc('id')->get()->toArray();
 

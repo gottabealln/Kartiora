@@ -2302,6 +2302,13 @@
                                                     </button>
                                                 <?php endif; ?>
                                             </div>
+                                            <?php if (!empty($uo['upi_screenshot_path'])): ?>
+                                                <div class="mt-1">
+                                                    <a href="<?= h(assetUrl($uo['upi_screenshot_path'])) ?>" target="_blank" class="badge rounded-pill text-decoration-none bg-primary-subtle text-primary fw-semibold">
+                                                        <i class="bi bi-image me-1"></i>View Payment Screenshot
+                                                    </a>
+                                                </div>
+                                            <?php endif; ?>
                                             <?php if (!empty($uo['upi_flag_note'])): ?>
                                                 <div class="text-danger mt-1" style="font-size:0.7rem;">Note: <?= h($uo['upi_flag_note']) ?></div>
                                             <?php endif; ?>

@@ -209,6 +209,14 @@ class OrderApiController extends Controller
      */
     public function placeOrder(Request $request)
     {
+        // Mandatory buyer account to place an order
+        if (!Auth::guard('buyer')->check()) {
+            return response()->json([
+                'ok'    => false,
+                'error' => 'Please sign in or create a buyer account to place an order.',
+            ], 401);
+        }
+
         $data = $request->all();
         if (empty($data)) {
             $decoded = json_decode($request->getContent() ?: '', true);
@@ -217,23 +225,35 @@ class OrderApiController extends Controller
             }
         }
 
+        if (isset($data['items']) && is_string($data['items'])) {
+            $decodedItems = json_decode($data['items'], true);
+            if (is_array($decodedItems)) {
+                $data['items'] = $decodedItems;
+            }
+        }
+
         $method   = strtolower(trim((string) ($data['payment_method'] ?? 'cod')));
         $vendorId = (int) ($data['vendor_id'] ?? 0);
         $items    = is_array($data['items'] ?? null) ? $data['items'] : [];
-        $upiUtr   = trim((string) ($data['upi_utr'] ?? ''));
+        $upiUtr   = preg_replace('/\s+/', '', trim((string) ($data['upi_utr'] ?? '')));
 
-        $vendorRow = $vendorId > 0 ? \App\Models\Vendor::find($vendorId) : null;
-        $isDirectUpiSeller = $vendorRow
-            && trim((string) ($vendorRow->upi_id ?? '')) !== ''
-            && (!isset($vendorRow->upi_enabled) || (bool) $vendorRow->upi_enabled);
-        $isManualUpiFlow = ($method === 'upi' && $isDirectUpiSeller);
+        $isManualUpiFlow = ($method === 'upi');
+        $upiScreenshotPath = null;
 
         if ($isManualUpiFlow) {
-            if ($upiUtr === '' || strlen($upiUtr) < 6) {
+            if (!preg_match('/^\d{12}$/', $upiUtr)) {
                 return response()->json([
                     'ok'    => false,
-                    'error' => 'Please enter a valid UPI Transaction ID / UTR number (minimum 6 characters) to place your order.',
+                    'error' => 'Please enter a valid 12-digit UPI Transaction Number / UTR to place your order.',
                 ], 422);
+            }
+            if ($request->hasFile('upi_screenshot')) {
+                $upErr = null;
+                $savedPath = \App\Services\UploadService::handleImageUpload($request->file('upi_screenshot'), 'upi_proofs', $upErr);
+                if ($upErr) {
+                    return response()->json(['ok' => false, 'error' => $upErr], 422);
+                }
+                $upiScreenshotPath = $savedPath;
             }
             $data['payment_ref'] = $upiUtr;
         } elseif ($method !== 'cod' && $method !== 'cash on delivery') {
@@ -279,17 +299,35 @@ class OrderApiController extends Controller
         // Loyalty point deduction is handled atomically inside OrderService::placeOrder()
         $res = OrderService::placeOrder($data, $buyerId);
 
-        if ($isManualUpiFlow && ($res['status'] ?? 500) < 300) {
+        if (($res['status'] ?? 500) < 300) {
             $orderCode = (string) ($res['body']['order_code'] ?? $res['body']['order']['order_code'] ?? '');
             if ($orderCode !== '') {
-                \App\Models\Order::where('order_code', $orderCode)->update([
-                    'upi_utr'             => $upiUtr,
-                    'upi_approval_status' => 'pending',
-                    'payment_status'      => 'pending_approval',
-                    'payment_ref'         => $upiUtr,
-                ]);
-                $res['body']['upi_approval_status'] = 'pending';
-                $res['body']['upi_utr'] = $upiUtr;
+                $orderModel = \App\Models\Order::where('order_code', $orderCode)->first();
+                if ($isManualUpiFlow && $orderModel) {
+                    $updateCols = [
+                        'upi_utr'             => $upiUtr,
+                        'upi_approval_status' => 'pending',
+                        'payment_status'      => 'pending_approval',
+                        'payment_ref'         => $upiUtr,
+                    ];
+                    if ($upiScreenshotPath && \Illuminate\Support\Facades\Schema::hasColumn('orders', 'upi_screenshot_path')) {
+                        $updateCols['upi_screenshot_path'] = $upiScreenshotPath;
+                    }
+                    $orderModel->update($updateCols);
+                    $res['body']['upi_approval_status'] = 'pending';
+                    $res['body']['upi_utr'] = $upiUtr;
+                    $res['body']['upi_screenshot_url'] = $upiScreenshotPath ? assetUrl($upiScreenshotPath) : null;
+                } elseif (!$isManualUpiFlow && $orderModel) {
+                    // Auto-generate storefront-branded invoice immediately for confirmed non-UPI orders
+                    try {
+                        $inv = \App\Services\SellerInvoiceService::generateForOrder($orderModel);
+                        if ($inv) {
+                            $res['body']['invoice_url'] = '/buyer/invoice/' . urlencode($inv->public_id) . '/download';
+                        }
+                    } catch (\Throwable $e) {
+                        \Illuminate\Support\Facades\Log::warning('Auto-invoice generation failed on order ' . $orderCode . ': ' . $e->getMessage());
+                    }
+                }
             }
         }
 
@@ -324,7 +362,12 @@ class OrderApiController extends Controller
         $orders = $q->orderByDesc('updated_at')->limit(5)->get([
             'id', 'order_code', 'vendor_id', 'total_amount', 'upi_utr',
             'upi_approval_status', 'upi_flag_note', 'upi_approved_at',
-        ]);
+        ])->map(function ($o) {
+            $arr = $o->toArray();
+            $inv = \App\Models\SellerInvoice::where('order_id', $o->id)->where('document_type', 'invoice')->first();
+            $arr['invoice_url'] = $inv ? ('/buyer/invoice/' . urlencode($inv->public_id) . '/download') : null;
+            return $arr;
+        });
 
         return response()->json(['ok' => true, 'alerts' => $orders]);
     }
@@ -348,10 +391,10 @@ class OrderApiController extends Controller
     public function buyerUpiResubmit(Request $request)
     {
         $code = trim((string) $request->input('order_code', ''));
-        $utr  = trim((string) $request->input('upi_utr', ''));
+        $utr  = preg_replace('/\s+/', '', trim((string) $request->input('upi_utr', '')));
 
-        if ($code === '' || strlen($utr) < 6) {
-            return response()->json(['ok' => false, 'error' => 'Please enter a valid UTR / Transaction ID (minimum 6 characters).'], 422);
+        if ($code === '' || !preg_match('/^\d{12}$/', $utr)) {
+            return response()->json(['ok' => false, 'error' => 'Please enter a valid 12-digit UPI Transaction Number / UTR.'], 422);
         }
 
         $order = \App\Models\Order::where('order_code', $code)

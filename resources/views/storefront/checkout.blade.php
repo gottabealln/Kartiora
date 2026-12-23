@@ -231,6 +231,9 @@
             <a id="chkTrackLink" href="#" class="btn btn-gv-primary rounded-pill px-4">
                 <i class="bi bi-truck me-1"></i>Track My Order
             </a>
+            <a id="chkInvoiceLink" href="#" target="_blank" class="btn btn-outline-primary rounded-pill px-4 d-none">
+                <i class="bi bi-file-earmark-pdf me-1"></i>Download Invoice
+            </a>
             <a href="/store/{{ urlencode($vendor['subdomain']) }}" class="btn btn-outline-secondary rounded-pill px-4">
                 Continue Shopping
             </a>
@@ -475,14 +478,14 @@
                         <div class="flex-grow-1">
                             <div class="fw-bold small">UPI / GPay / PhonePe</div>
                             <div class="text-muted" style="font-size:0.74rem;">
-                                {{ $directUpiOn ? ('Pay directly to ' . $directUpiName . ' (' . $directUpiId . ')') : 'Instant secure verification via Razorpay' }}
+                                {{ $directUpiOn ? ('Pay directly to ' . $directUpiName . ' (' . $directUpiId . ') & enter 12-digit UTR') : 'Pay via UPI and submit your 12-digit Transaction Number (UTR) for approval' }}
                             </div>
                         </div>
                         <i class="bi bi-qr-code-scan fs-5" style="color:var(--gv-blue);"></i>
                     </label>
-                    @if($directUpiOn)
-                        <div id="directUpiBox" class="p-3 rounded-4 border" style="background:#F8FAFC;border-color:#CBD5E1!important;">
-                            <div class="d-flex flex-wrap align-items-center gap-3 mb-2">
+                    <div id="directUpiBox" class="p-3 rounded-4 border" style="background:#F8FAFC;border-color:#CBD5E1!important;">
+                        @if($directUpiOn)
+                            <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
                                 <img id="directUpiQr"
                                      src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data={{ urlencode('upi://pay?pa=' . $directUpiId . '&pn=' . $directUpiName . '&cu=INR') }}"
                                      alt="Scan UPI QR" class="rounded-3 border bg-white p-1" width="104" height="104">
@@ -498,16 +501,25 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="mt-2">
-                                <label class="form-label mb-1" style="font-size:0.74rem;font-weight:700;">UPI Transaction ID / UTR <span class="text-danger">*</span></label>
-                                <input type="text" id="directUpiUtrInput" name="upi_utr" class="form-control form-control-sm" minlength="6" placeholder="Enter exact 12-digit UTR after paying" required>
-                                <div class="alert alert-warning py-1 px-2 mt-2 mb-0 d-flex align-items-start gap-2 rounded-3" style="font-size:0.72rem;background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;">
-                                    <i class="bi bi-exclamation-triangle-fill mt-1 flex-shrink-0"></i>
-                                    <span><strong>Important:</strong> Please type the exact, correct UTR / Transaction ID from your UPI app so the seller can verify your payment faster and approve your order without delay.</span>
-                                </div>
-                            </div>
+                        @endif
+                        <div class="mb-2">
+                            <label class="form-label mb-1" style="font-size:0.76rem;font-weight:700;">12-Digit UPI Transaction Number / UTR <span class="text-danger">*</span></label>
+                            <input type="text" id="directUpiUtrInput" name="upi_utr" class="form-control form-control-sm font-monospace"
+                                   inputmode="numeric" pattern="\d{12}" minlength="12" maxlength="12"
+                                   placeholder="Enter exact 12-digit UPI UTR (e.g. 412345678901)" required>
+                            <div class="text-muted mt-1" style="font-size:0.71rem;">Mandatory · Must be exactly 12 digits from your UPI payment receipt.</div>
                         </div>
-                    @endif
+                        <div class="mb-2">
+                            <label class="form-label mb-1" style="font-size:0.76rem;font-weight:700;">
+                                Payment Screenshot <span class="badge rounded-pill bg-success-subtle text-success fw-semibold ms-1" style="font-size:0.65rem;">Optional · Preferred for Fast Approval</span>
+                            </label>
+                            <input type="file" id="directUpiScreenshotInput" name="upi_screenshot" class="form-control form-control-sm" accept="image/png,image/jpeg,image/webp">
+                        </div>
+                        <div class="alert alert-warning py-1 px-2 mt-2 mb-0 d-flex align-items-start gap-2 rounded-3" style="font-size:0.72rem;background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;">
+                            <i class="bi bi-exclamation-triangle-fill mt-1 flex-shrink-0"></i>
+                            <span><strong>Fast Approval Tip:</strong> Enter the exact 12-digit UTR and attach a screenshot of your UPI payment so the seller can verify and confirm your order immediately.</span>
+                        </div>
+                    </div>
                     @php
                         $sellerRzpCfg = \App\Services\RazorpayService::getVendorPublicConfig($vendor);
                         $sellerRzpOn  = !empty($sellerRzpCfg['is_configured']);
@@ -988,14 +1000,17 @@
         try {
             const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
             const payMethod = String(fd.get('payment_method') || 'upi').toLowerCase();
-            const hasDirectUpi = Boolean(document.getElementById('directUpiBox'));
-            const isManualUpi = (payMethod === 'upi' && hasDirectUpi);
-            const upiUtr = String(fd.get('upi_utr') || '').trim();
+            const isManualUpi = (payMethod === 'upi');
+            const upiUtr = String(fd.get('upi_utr') || '').replace(/\s+/g, '').trim();
             let paymentIntentId = '';
             let paymentSignature = '';
 
-            if (isManualUpi && upiUtr.length < 6) {
-                throw new Error('Please enter a valid UPI Transaction ID / UTR number (minimum 6 characters) so we can verify your payment.');
+            if (isManualUpi && !/^\d{12}$/.test(upiUtr)) {
+                throw new Error('Please enter a valid 12-digit UPI Transaction Number / UTR (numbers only) to place your order.');
+            }
+
+            if (isManualUpi && typeof Notification !== 'undefined' && Notification.permission === 'default') {
+                try { Notification.requestPermission(); } catch (_) {}
             }
 
             if (payMethod !== 'cod' && !isManualUpi && typeof window.kartioraRunOrderPayment === 'function') {
@@ -1013,25 +1028,31 @@
                 paymentSignature = verified.payment_signature || '';
             }
 
+            const submitBody = new FormData();
+            submitBody.append('vendor_id', String(vendorId));
+            submitBody.append('buyer_name', String(fd.get('buyer_name') || ''));
+            submitBody.append('buyer_email', String(fd.get('buyer_email') || ''));
+            submitBody.append('buyer_phone', String(fd.get('buyer_phone') || ''));
+            submitBody.append('shipping_address', String(fd.get('shipping_address') || ''));
+            submitBody.append('city', String(fd.get('city') || ''));
+            submitBody.append('pincode', String(fd.get('pincode') || ''));
+            submitBody.append('payment_method', payMethod);
+            submitBody.append('upi_utr', upiUtr);
+            submitBody.append('payment_intent_id', paymentIntentId);
+            submitBody.append('payment_signature', paymentSignature);
+            submitBody.append('redeem_points', String(activeRedeemPts));
+            submitBody.append('items', JSON.stringify(items));
+
+            const ssInput = document.getElementById('directUpiScreenshotInput');
+            if (isManualUpi && ssInput && ssInput.files && ssInput.files[0]) {
+                submitBody.append('upi_screenshot', ssInput.files[0]);
+            }
+
             const resp = await fetch('/api/place_order', {
                 method: 'POST',
                 credentials: 'same-origin',
-                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken },
-                body: JSON.stringify({
-                    vendor_id: vendorId,
-                    buyer_name: fd.get('buyer_name') || '',
-                    buyer_email: fd.get('buyer_email') || '',
-                    buyer_phone: fd.get('buyer_phone') || '',
-                    shipping_address: fd.get('shipping_address') || '',
-                    city: fd.get('city') || '',
-                    pincode: fd.get('pincode') || '',
-                    payment_method: payMethod,
-                    upi_utr: upiUtr,
-                    payment_intent_id: paymentIntentId,
-                    payment_signature: paymentSignature,
-                    redeem_points: activeRedeemPts,
-                    items
-                })
+                headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+                body: submitBody
             });
             const data = await resp.json();
             if (!resp.ok || !data.ok) throw new Error(data.error || 'Could not place order.');
@@ -1051,14 +1072,20 @@
             const iconWrap  = document.getElementById('chkSuccessIcon');
             const titleEl   = document.getElementById('chkSuccessTitle');
             const subEl     = document.getElementById('chkSuccessSub');
+            const invLink   = document.getElementById('chkInvoiceLink');
             const storeName = window.KARTIORA_STORE_NAME || 'our store';
             if (isManualUpi || data.upi_approval_status === 'pending') {
                 if (iconWrap) iconWrap.innerHTML = '<div class="rounded-circle d-inline-flex align-items-center justify-content-center" style="width:76px;height:76px;background:#FEF3C7;color:#B45309;font-size:2rem;border:3px solid #F59E0B;"><i class="bi bi-hourglass-split"></i></div>';
-                if (titleEl) titleEl.textContent = 'Order Is Under Verification';
-                if (subEl) subEl.textContent = 'We received your Transaction ID / UTR (' + (data.upi_utr || upiUtr) + '). Your order will be confirmed once ' + storeName + ' verifies your payment against their bank statement.';
+                if (titleEl) titleEl.textContent = 'Your Order Is Up for Approval';
+                if (subEl) subEl.textContent = 'We received your 12-digit UPI Transaction Number (' + (data.upi_utr || upiUtr) + '). You will get a confirmation dialog and notification as soon as ' + storeName + ' approves your payment.';
+                if (invLink) invLink.classList.add('d-none');
             } else {
                 if (titleEl) titleEl.textContent = 'Order Confirmed!';
                 if (subEl) subEl.textContent = 'Thank you for shopping with ' + storeName + '. Your order has been confirmed.';
+                if (invLink && data.invoice_url) {
+                    invLink.href = data.invoice_url;
+                    invLink.classList.remove('d-none');
+                }
             }
             document.getElementById('chkOrderCode').textContent = data.order_code;
             document.getElementById('chkTrackLink').href = data.track_url;
@@ -1071,12 +1098,16 @@
                 if (al.order_code !== data.order_code) return;
                 if (al.upi_approval_status === 'approved') {
                     if (iconWrap) iconWrap.innerHTML = '<svg width="76" height="76" viewBox="0 0 56 56" fill="none" aria-hidden="true"><circle cx="28" cy="28" r="25" fill="#ECFDF5"/><circle cx="28" cy="28" r="25" stroke="#10B981" stroke-width="3"/><path d="M17.5 28.5L24.5 35.5L39 21" stroke="#059669" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-                    if (titleEl) titleEl.textContent = 'Order Confirmed!';
-                    if (subEl) subEl.textContent = 'Your payment has been verified and approved by ' + storeName + '. Thank you for shopping with us!';
+                    if (titleEl) titleEl.textContent = 'Your Order Is Confirmed!';
+                    if (subEl) subEl.textContent = 'Your payment has been verified and approved by ' + storeName + '. Your invoice is ready below!';
+                    if (invLink && al.invoice_url) {
+                        invLink.href = al.invoice_url;
+                        invLink.classList.remove('d-none');
+                    }
                 } else if (al.upi_approval_status === 'flagged') {
                     if (iconWrap) iconWrap.innerHTML = '<div class="rounded-circle d-inline-flex align-items-center justify-content-center" style="width:76px;height:76px;background:#FEE2E2;color:#B91C1C;font-size:2rem;border:3px solid #EF4444;"><i class="bi bi-exclamation-triangle-fill"></i></div>';
                     if (titleEl) titleEl.textContent = 'Re-submit Your Transaction ID';
-                    if (subEl) subEl.textContent = (al.upi_flag_note || 'The seller could not verify your UPI payment. Please re-submit your correct Transaction ID / UTR.');
+                    if (subEl) subEl.textContent = (al.upi_flag_note || 'The seller could not verify your UPI payment. Please re-submit your 12-digit Transaction Number / UTR.');
                 }
             });
         } catch (err) {

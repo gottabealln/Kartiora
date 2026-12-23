@@ -195,15 +195,19 @@ class BuyerProfileController extends Controller
             $buyer = Buyer::whereRaw('LOWER(email) = ?', [$email])->first();
 
             if ($buyer && Hash::check($pass, $buyer->password_hash)) {
+                $pendingCheckout = session()->pull('buyer_checkout_redirect');
                 $request->session()->regenerate();
                 Auth::guard('buyer')->login($buyer);
+                if (is_string($pendingCheckout) && str_starts_with($pendingCheckout, '/store/')) {
+                    return redirect($pendingCheckout);
+                }
                 return redirect('/buyer-profile' . $qs)->with('buyer_flash', [
                     'type' => 'success',
                     'msg'  => 'Welcome back, ' . $buyer->name . '!',
                 ]);
             }
 
-            return redirect('/buyer-profile' . $qs)->with('error', 'Invalid email or password. Try the demo buyer account below or create a profile.');
+            return redirect('/buyer-profile' . $qs)->with('error', 'Invalid email or password.');
         }
 
         if ($action === 'buyer_signup') {
@@ -232,8 +236,13 @@ class BuyerProfileController extends Controller
                 'landmark'      => trim((string) $request->input('landmark', '')),
             ]);
 
+            $pendingCheckout = session()->pull('buyer_checkout_redirect');
             $request->session()->regenerate();
             Auth::guard('buyer')->login($created);
+
+            if (is_string($pendingCheckout) && str_starts_with($pendingCheckout, '/store/')) {
+                return redirect($pendingCheckout);
+            }
 
             return redirect('/buyer-profile' . $qs)->with('buyer_flash', [
                 'type' => 'success',

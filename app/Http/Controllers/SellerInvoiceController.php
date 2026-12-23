@@ -286,6 +286,8 @@ class SellerInvoiceController extends Controller
             'default_notes'        => 'nullable|string|max:1000',
             'terms_and_conditions' => 'nullable|string|max:2000',
             'footer_note'          => 'nullable|string|max:500',
+            'logo_image'           => 'nullable|image|mimes:png,jpg,jpeg,webp|max:2048',
+            'use_storefront_logo'  => 'nullable|boolean',
             'signature_image'      => 'nullable|image|mimes:png,jpg,jpeg|max:1024',
         ]);
 
@@ -295,9 +297,29 @@ class SellerInvoiceController extends Controller
         $data['auto_issue_cod']    = $request->boolean('auto_issue_cod');
         $data['e_invoice_enabled'] = $request->boolean('e_invoice_enabled');
 
+        if ($request->boolean('use_storefront_logo')) {
+            $data['logo_path'] = $vendor->logo_path ?: null;
+        } elseif ($request->hasFile('logo_image')) {
+            $upErr = null;
+            $logoPath = \App\Services\UploadService::handleImageUpload($request->file('logo_image'), 'invoice_logos', $upErr);
+            if ($upErr) {
+                return back()->withErrors(['logo_image' => $upErr])->withInput();
+            }
+            if ($logoPath) {
+                $data['logo_path'] = $logoPath;
+            }
+        }
+        unset($data['logo_image'], $data['use_storefront_logo']);
+
         if ($request->hasFile('signature_image')) {
-            $path = $request->file('signature_image')->store('invoice_signatures/' . $vendor->id, 'public');
-            $data['signature_path'] = $path;
+            $upErr = null;
+            $sigPath = \App\Services\UploadService::handleImageUpload($request->file('signature_image'), 'invoice_signatures', $upErr);
+            if ($upErr) {
+                return back()->withErrors(['signature_image' => $upErr])->withInput();
+            }
+            if ($sigPath) {
+                $data['signature_path'] = $sigPath;
+            }
         }
         unset($data['signature_image']);
 

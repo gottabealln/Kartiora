@@ -277,6 +277,9 @@
                         <div id="buErr" class="text-danger small d-none mb-2"></div>
                         <button type="button" id="buResubmitBtn" class="btn btn-warning w-100 rounded-pill fw-bold py-2">Submit Updated UTR</button>
                     </div>
+                    <a id="buInvoiceBtn" href="#" target="_blank" class="btn btn-outline-primary w-100 rounded-pill fw-semibold py-2 mb-2 d-none">
+                        <i class="bi bi-file-earmark-pdf me-1"></i>Download Invoice
+                    </a>
                     <button type="button" id="buCloseBtn" class="btn btn-primary w-100 rounded-pill fw-semibold py-2" data-bs-dismiss="modal">Got it</button>
                 </div>
             </div>
@@ -307,6 +310,7 @@
                 const title = document.getElementById('buTitle');
                 const body = document.getElementById('buBody');
                 const resub = document.getElementById('buResubmitWrap');
+                const invBtn = document.getElementById('buInvoiceBtn');
                 const closeBtn = document.getElementById('buCloseBtn');
 
                 if (alert.upi_approval_status === 'approved') {
@@ -315,6 +319,14 @@
                     title.textContent = 'Your Order Is Confirmed!';
                     body.textContent = 'Order ' + alert.order_code + ' (₹' + Number(alert.total_amount).toLocaleString('en-IN') + ') payment has been verified and approved. Your order is now confirmed!';
                     resub.classList.add('d-none');
+                    if (invBtn) {
+                        if (alert.invoice_url) {
+                            invBtn.href = alert.invoice_url;
+                            invBtn.classList.remove('d-none');
+                        } else {
+                            invBtn.classList.add('d-none');
+                        }
+                    }
                     closeBtn.textContent = 'Awesome, Got it!';
                     closeBtn.className = 'btn btn-success w-100 rounded-pill fw-semibold py-2';
                     if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
@@ -324,8 +336,9 @@
                     icon.style.background = '#FEF2F2'; icon.style.color = '#B91C1C';
                     icon.innerHTML = '<i class="bi bi-exclamation-triangle-fill"></i>';
                     title.textContent = 'Re-submit Your Transaction ID';
-                    body.textContent = 'Order ' + alert.order_code + ' was flagged by the seller. ' + (alert.upi_flag_note || 'Please double-check and re-submit your correct UTR / Transaction ID.');
+                    body.textContent = 'Order ' + alert.order_code + ' was flagged by the seller. ' + (alert.upi_flag_note || 'Please double-check and re-submit your 12-digit UPI Transaction Number / UTR.');
                     resub.classList.remove('d-none');
+                    if (invBtn) invBtn.classList.add('d-none');
                     document.getElementById('buNewUtr').value = '';
                     document.getElementById('buErr').classList.add('d-none');
                     closeBtn.textContent = 'I\'ll do it later';

@@ -177,8 +177,13 @@ class GoogleAuthController extends Controller
                 ]);
                 $isNewBuyer = true;
             }
+            $pendingCheckout = session()->pull('buyer_checkout_redirect');
             Auth::guard('buyer')->login($buyer);
             $request->session()->regenerate();
+
+            if (is_string($pendingCheckout) && str_starts_with($pendingCheckout, '/store/')) {
+                return redirect($pendingCheckout);
+            }
 
             $storeQs = $store !== '' ? ('&store=' . urlencode($store)) : '';
             if ($isNewBuyer || empty(trim((string) $buyer->address_line)) || empty(trim((string) $buyer->phone))) {

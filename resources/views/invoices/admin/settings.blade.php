@@ -17,6 +17,27 @@
 
     <form method="POST" action="{{ route('admin.invoices.settings.save') }}" enctype="multipart/form-data" class="card border-0 shadow-sm p-4">
         @csrf
+        @php
+            $effectiveLogoPath = $settings->logo_path ?: $vendor->logo_path;
+            $effectiveLogoUrl  = $effectiveLogoPath ? assetUrl($effectiveLogoPath) : null;
+        @endphp
+        <div class="p-3 rounded-3 border bg-light mb-3 d-flex flex-wrap align-items-center gap-3">
+            <div class="d-flex align-items-center justify-content-center rounded-3 border bg-white p-1" style="width:72px;height:72px;overflow:hidden;flex-shrink:0;">
+                @if($effectiveLogoUrl)
+                    <img src="{{ $effectiveLogoUrl }}" alt="{{ $vendor->name }} Logo" style="max-width:100%;max-height:100%;object-fit:contain;">
+                @else
+                    <span class="fw-bold text-muted small">No Logo</span>
+                @endif
+            </div>
+            <div class="flex-grow-1" style="min-width:220px;">
+                <label class="form-label small fw-bold mb-1">Invoice Logo <span class="text-muted fw-normal">(Defaults to your Storefront Logo)</span></label>
+                <input type="file" name="logo_image" class="form-control form-control-sm mb-1" accept="image/png,image/jpeg,image/webp">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="use_storefront_logo" id="useStorefrontLogo" value="1">
+                    <label class="form-check-label small text-muted" for="useStorefrontLogo">Reset to my Storefront default logo</label>
+                </div>
+            </div>
+        </div>
         <div class="row g-3">
             <div class="col-md-4"><label class="form-label small fw-semibold">Invoice Prefix</label><input type="text" name="prefix" class="form-control form-control-sm" value="{{ old('prefix', $settings->prefix) }}" maxlength="10" required></div>
             <div class="col-md-4"><label class="form-label small fw-semibold">Template Style</label><select name="template" class="form-select form-select-sm">@foreach(['modern','classic','minimal'] as $tpl)<option value="{{ $tpl }}" @selected(old('template', $settings->template)===$tpl)>{{ ucfirst($tpl) }}</option>@endforeach</select></div>

@@ -658,6 +658,12 @@ class AdminController extends Controller
                     'upi_flag_note'       => null,
                     'buyer_notified_at'   => null,
                 ]);
+                // Auto-generate storefront-branded invoice upon seller approval (shared by buyer & seller)
+                try {
+                    \App\Services\SellerInvoiceService::generateForOrder($order->fresh());
+                } catch (\Throwable $e) {
+                    \Illuminate\Support\Facades\Log::warning('Invoice generation on UPI approval failed for ' . $order->order_code . ': ' . $e->getMessage());
+                }
                 StoreNotification::create([
                     'vendor_id'  => $activeVendorId,
                     'title'      => 'Order Approved: ' . $order->order_code,
