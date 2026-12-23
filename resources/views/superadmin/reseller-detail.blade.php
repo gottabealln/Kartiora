@@ -93,6 +93,39 @@
         </div>
     </div>
 
+    <!-- KYC & Payout Bank Details -->
+    @if(!empty($reseller->pan_number) || !empty($reseller->id_proof_number) || !empty($reseller->bank_account_number) || !empty($reseller->passport_photo_path))
+    <div class="rd-card p-4 mb-4">
+        <h2 class="h6 fw-bold mb-3"><i class="bi bi-person-vcard-fill text-primary me-2"></i>KYC &amp; Payout Bank Details</h2>
+        <div class="row g-3 align-items-center small">
+            @if(!empty($reseller->passport_photo_path))
+                <div class="col-auto">
+                    <a href="{{ assetUrl($reseller->passport_photo_path) }}" target="_blank" title="View full passport photo">
+                        <img src="{{ assetUrl($reseller->passport_photo_path) }}" alt="Passport Photo"
+                             class="rounded-3 border shadow-sm" style="width:76px;height:92px;object-fit:cover;">
+                    </a>
+                </div>
+            @endif
+            <div class="col-md-4">
+                <div class="text-muted">PAN Card Number</div>
+                <div class="fw-bold font-monospace">{{ $reseller->pan_number ?: '—' }}</div>
+                <div class="text-muted mt-2">Personal ID ({{ strtoupper(str_replace('_', ' ', (string) ($reseller->id_proof_type ?: 'ID'))) }})</div>
+                <div class="fw-bold font-monospace">{{ $reseller->id_proof_number ?: '—' }}</div>
+            </div>
+            <div class="col-md-6">
+                <div class="text-muted">Bank Account Holder</div>
+                <div class="fw-bold">{{ $reseller->bank_account_holder ?: '—' }}</div>
+                <div class="text-muted mt-2">Bank &amp; Account</div>
+                <div class="fw-bold">
+                    {{ $reseller->bank_name ?: '—' }}
+                    @if(!empty($reseller->bank_account_number)) · <span class="font-monospace">{{ $reseller->bank_account_number }}</span>@endif
+                    @if(!empty($reseller->bank_ifsc)) · IFSC: <span class="font-monospace">{{ $reseller->bank_ifsc }}</span>@endif
+                </div>
+            </div>
+        </div>
+    </div>
+    @endif
+
     <!-- 6 KPI Analytics Cards -->
     <div class="row g-3 mb-4">
         <div class="col-6 col-md-4 col-lg-2">

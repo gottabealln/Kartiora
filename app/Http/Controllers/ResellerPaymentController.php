@@ -112,6 +112,18 @@ class ResellerPaymentController extends Controller
                 }
 
                 if ($created) {
+                    if (\Illuminate\Support\Facades\Schema::hasColumn('resellers', 'pan_number')) {
+                        $created->update([
+                            'pan_number'          => $pending['pan_number'] ?? null,
+                            'id_proof_type'       => $pending['id_proof_type'] ?? null,
+                            'id_proof_number'     => $pending['id_proof_number'] ?? null,
+                            'passport_photo_path' => $pending['passport_photo_path'] ?? null,
+                            'bank_account_holder' => $pending['bank_account_holder'] ?? null,
+                            'bank_name'           => $pending['bank_name'] ?? null,
+                            'bank_account_number' => $pending['bank_account_number'] ?? null,
+                            'bank_ifsc'           => $pending['bank_ifsc'] ?? null,
+                        ]);
+                    }
                     $newExpiry = SubscriptionGraceService::renewReseller($created, $cycle);
                     $request->session()->forget('pending_reseller');
                     $request->session()->regenerate();

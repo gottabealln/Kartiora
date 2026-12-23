@@ -105,26 +105,64 @@ class ResellerAuthController extends Controller
             $pass         = (string) $request->input('password', '');
             $inviteCode   = strtoupper(trim((string) $request->input('invite_code', $request->input('referral_code', ''))));
 
+            $panNumber     = strtoupper(preg_replace('/\s+/', '', trim((string) $request->input('pan_number', ''))));
+            $idProofType   = strtolower(trim((string) $request->input('id_proof_type', '')));
+            $idProofNumber = trim((string) $request->input('id_proof_number', ''));
+            $bankHolder    = trim((string) $request->input('bank_account_holder', ''));
+            $bankName      = trim((string) $request->input('bank_name', ''));
+            $bankAccNo     = preg_replace('/\s+/', '', trim((string) $request->input('bank_account_number', '')));
+            $bankIfsc      = strtoupper(preg_replace('/\s+/', '', trim((string) $request->input('bank_ifsc', ''))));
+
             if ($name === '' || $businessName === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($pass) < 6) {
-                return redirect('/reseller/login?mode=register')->with('error', 'Please fill your name, business name, valid email, and a password (6+ chars).');
+                return redirect('/reseller/login?mode=register')->withInput()->with('error', 'Please fill your name, business name, valid email, and a password (6+ chars).');
+            }
+
+            if (!preg_match('/^[A-Z]{5}[0-9]{4}[A-Z]$/', $panNumber)) {
+                return redirect('/reseller/login?mode=register')->withInput()->with('error', 'Please enter a valid 10-character PAN Card Number (e.g. ABCDE1234F).');
+            }
+            if (!in_array($idProofType, ['aadhaar', 'driving_license', 'passport', 'voter_id'], true) || $idProofNumber === '') {
+                return redirect('/reseller/login?mode=register')->withInput()->with('error', 'Please select your Personal ID type and enter the ID number.');
+            }
+            if ($bankHolder === '' || $bankName === '' || strlen($bankAccNo) < 6 || strlen($bankIfsc) < 8) {
+                return redirect('/reseller/login?mode=register')->withInput()->with('error', 'Please enter complete Bank Details (Account Holder Name, Bank Name, Account Number, and IFSC Code).');
+            }
+            if (!$request->hasFile('passport_photo')) {
+                return redirect('/reseller/login?mode=register')->withInput()->with('error', 'Please upload your passport-size photo.');
             }
 
             if (Reseller::whereRaw('LOWER(email) = ?', [$email])->exists()) {
-                return redirect('/reseller/login?mode=register')->with('error', 'A reseller account with this email already exists.');
+                return redirect('/reseller/login?mode=register')->withInput()->with('error', 'A channel partner account with this email already exists.');
             }
 
             // If an invite code was provided (optional), validate it strictly before proceeding
             if ($inviteCode !== '') {
                 $preview = InviteCodeService::preview($inviteCode);
                 if (!$preview['ok']) {
-                    return redirect('/reseller/login?mode=register')->with('error', $preview['error'] ?? 'Invalid or expired invite code.');
+                    return redirect('/reseller/login?mode=register')->withInput()->with('error', $preview['error'] ?? 'Invalid or expired invite code.');
                 }
             }
 
-            $walletPack = (int) $request->input('wallet_pack', 0);
-            if ($walletPack >= 1000) {
+            $photoErr = null;
+            $passportPhotoPath = \App\Services\UploadService::handleImageUpload($request->file('passport_photo'), 'partner_kyc', $photoErr);
+            if ($photoErr || !$passportPhotoPath) {
+                return redirect('/reseller/login?mode=register')->withInput()->with('error', $photoErr ?: 'Could not upload passport photo. Please use a valid JPG/PNG/WebP image.');
+            }
+
+            $kycAttrs = [
+                'pan_number'          => $panNumber,
+                'id_proof_type'       => $idProofType,
+                'id_proof_number'     => substr($idProofNumber, 0, 60),
+                'passport_photo_path' => $passportPhotoPath,
+                'bank_account_holder' => substr($bankHolder, 0, 120),
+                'bank_name'           => substr($bankName, 0, 120),
+                'bank_account_number' => substr($bankAccNo, 0, 40),
+                'bank_ifsc'           => substr($bankIfsc, 0, 20),
+            ];
+
+            $billingCycle = strtolower(trim((string) $request->input('billing_cycle', 'monthly')));
+            if (in_array($billingCycle, ['monthly', 'yearly'], true)) {
                 session([
-                    'pending_reseller' => [
+                    'pending_reseller' => array_merge([
                         'name'          => $name,
                         'business_name' => $businessName,
                         'email'         => $email,
@@ -132,11 +170,11 @@ class ResellerAuthController extends Controller
                         'password_hash' => Hash::make($pass),
                         'invite_code'   => $inviteCode,
                         'referral_code' => $inviteCode,
-                        'level_type'    => $inviteCode !== '' ? 'sub' : ($walletPack >= 5000 ? 'master' : 'individual'),
-                        'wallet_amount' => $walletPack,
-                    ],
+                        'level_type'    => $inviteCode !== '' ? 'sub' : 'individual',
+                        'billing_cycle' => $billingCycle,
+                    ], $kycAttrs),
                 ]);
-                return redirect('/reseller/payment-gateway?amount=' . $walletPack);
+                return redirect('/reseller/payment-gateway?cycle=' . $billingCycle);
             }
 
             // Free registration WITH invite code -> redeem strictly into that invite's tier & parent hierarchy
@@ -150,10 +188,13 @@ class ResellerAuthController extends Controller
                 ], $request->ip());
 
                 if (!$redeem['ok']) {
-                    return redirect('/reseller/login?mode=register')->with('error', $redeem['error']);
+                    return redirect('/reseller/login?mode=register')->withInput()->with('error', $redeem['error']);
                 }
 
                 $created = $redeem['reseller'];
+                if (\Illuminate\Support\Facades\Schema::hasColumn('resellers', 'pan_number')) {
+                    $created->update($kycAttrs);
+                }
                 if ($created->status === 'active') {
                     $request->session()->regenerate();
                     Auth::guard('reseller')->login($created);
@@ -172,7 +213,7 @@ class ResellerAuthController extends Controller
             $levelType   = 'individual';
 
             $resCode = ResellerHelperService::generateUniqueResellerCode();
-            $created = Reseller::create([
+            $createPayload = [
                 'reseller_code'      => $resCode,
                 'parent_reseller_id' => $parentId,
                 'level_type'         => $levelType,
@@ -181,10 +222,14 @@ class ResellerAuthController extends Controller
                 'email'              => $email,
                 'password_hash'      => Hash::make($pass),
                 'phone'              => $phone,
-                'min_wallet_balance' => (float) ($settings['min_wallet_balance'] ?? 1000),
+                'min_wallet_balance' => 0,
                 'kartiora_share_pct' => (float) ($settings['kartiora_share_pct'] ?? 60),
                 'status'             => $autoApprove ? 'active' : 'pending',
-            ]);
+            ];
+            if (\Illuminate\Support\Facades\Schema::hasColumn('resellers', 'pan_number')) {
+                $createPayload = array_merge($createPayload, $kycAttrs);
+            }
+            $created = Reseller::create($createPayload);
 
             if ($autoApprove) {
                 $request->session()->regenerate();

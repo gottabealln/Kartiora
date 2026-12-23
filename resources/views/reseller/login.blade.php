@@ -126,7 +126,7 @@
                         </form>
 
                         <!-- FREE REGISTRATION FORM -->
-                        <form method="POST" action="/reseller/login" id="rsRegForm" class="{{ $mode === 'register' ? '' : 'd-none' }}">
+                        <form method="POST" action="/reseller/login" id="rsRegForm" enctype="multipart/form-data" class="{{ $mode === 'register' ? '' : 'd-none' }}">
                             @csrf
                             <input type="hidden" name="action" value="register">
 
@@ -186,13 +186,76 @@
                                 </div>
                             </div>
 
+                            <!-- KYC & Identity Verification -->
+                            <div class="p-3 rounded-3 border bg-light mb-2">
+                                <div class="fw-bold small text-dark mb-2"><i class="bi bi-person-vcard-fill text-primary me-1"></i>KYC &amp; Identity Verification</div>
+                                <div class="row g-2 mb-2">
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold mb-1">PAN Card Number *</label>
+                                        <input type="text" name="pan_number" class="form-control form-control-sm font-monospace text-uppercase"
+                                               maxlength="10" pattern="[A-Za-z]{5}[0-9]{4}[A-Za-z]"
+                                               value="{{ old('pan_number') }}" required placeholder="e.g. ABCDE1234F">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold mb-1">Personal ID Type *</label>
+                                        <select name="id_proof_type" class="form-control form-control-sm form-select form-select-sm" required>
+                                            <option value="">Select ID Type</option>
+                                            <option value="aadhaar" {{ old('id_proof_type') === 'aadhaar' ? 'selected' : '' }}>Aadhaar Card</option>
+                                            <option value="driving_license" {{ old('id_proof_type') === 'driving_license' ? 'selected' : '' }}>Driving License</option>
+                                            <option value="passport" {{ old('id_proof_type') === 'passport' ? 'selected' : '' }}>Passport</option>
+                                            <option value="voter_id" {{ old('id_proof_type') === 'voter_id' ? 'selected' : '' }}>Voter ID</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="row g-2">
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold mb-1">Personal ID Number *</label>
+                                        <input type="text" name="id_proof_number" class="form-control form-control-sm font-monospace"
+                                               maxlength="40" value="{{ old('id_proof_number') }}" required placeholder="Enter Aadhaar / DL / Passport No">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold mb-1">Passport-Size Photo *</label>
+                                        <input type="file" name="passport_photo" class="form-control form-control-sm"
+                                               accept="image/png,image/jpeg,image/webp" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Bank Details for Commission Payouts -->
+                            <div class="p-3 rounded-3 border bg-light mb-2">
+                                <div class="fw-bold small text-dark mb-2"><i class="bi bi-bank2 text-primary me-1"></i>Bank Details (For Payouts)</div>
+                                <div class="row g-2 mb-2">
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold mb-1">Account Holder Name *</label>
+                                        <input type="text" name="bank_account_holder" class="form-control form-control-sm"
+                                               value="{{ old('bank_account_holder') }}" required placeholder="Name as per bank passbook">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold mb-1">Bank Name *</label>
+                                        <input type="text" name="bank_name" class="form-control form-control-sm"
+                                               value="{{ old('bank_name') }}" required placeholder="e.g. HDFC Bank, SBI">
+                                    </div>
+                                </div>
+                                <div class="row g-2">
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold mb-1">Account Number *</label>
+                                        <input type="text" name="bank_account_number" class="form-control form-control-sm font-monospace"
+                                               maxlength="34" value="{{ old('bank_account_number') }}" required placeholder="Bank account number">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold mb-1">IFSC Code *</label>
+                                        <input type="text" name="bank_ifsc" class="form-control form-control-sm font-monospace text-uppercase"
+                                               maxlength="15" value="{{ old('bank_ifsc') }}" required placeholder="e.g. HDFC0001234">
+                                    </div>
+                                </div>
+                            </div>
+
                             <div class="mb-3">
-                                <label class="form-label small fw-semibold mb-1">Opening Wallet Deposit</label>
-                                <select name="wallet_pack" id="rsWalletPackSelect" class="form-control form-select">
-                                    <option value="1000" {{ $selPack === 1000 ? 'selected' : '' }}>₹1,000 Starter Wallet — Instant Activation via UPI / Card</option>
-                                    <option value="2500" {{ $selPack === 2500 ? 'selected' : '' }}>₹2,500 Growth Agency Pack — Instant Activation (Recommended)</option>
-                                    <option value="5000" {{ $selPack === 5000 ? 'selected' : '' }}>₹5,000 Master Channel Partner Pack — Instant Activation</option>
-                                    <option value="0" {{ $selPack === 0 ? 'selected' : '' }}>₹0 Free Application Only (Requires Super Admin Approval)</option>
+                                <label class="form-label small fw-semibold mb-1">Partner Subscription Plan</label>
+                                <select name="billing_cycle" class="form-control form-select">
+                                    <option value="monthly">Monthly Partner Plan — ₹999 / month (Instant Activation)</option>
+                                    <option value="yearly">Annual Partner Plan — ₹9,990 / year · 2 Months Free (Recommended)</option>
+                                    <option value="free">Apply for Approval Only (Requires Super Admin Approval)</option>
                                 </select>
                             </div>
 
