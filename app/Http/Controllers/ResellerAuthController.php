@@ -53,18 +53,8 @@ class ResellerAuthController extends Controller
                 if (($reseller->status ?? '') === 'pending') {
                     return back()->with('error', 'Your channel partner application is pending Super Admin approval. Please check back shortly.');
                 }
-                if (($reseller->status ?? '') === 'inactive') {
-                    return back()->with('error', 'Your channel partner account is currently inactive. Please contact Kartiora Support.');
-                }
-
-                $grace = \App\Services\SubscriptionGraceService::enforceForReseller($reseller);
-                if (!empty($grace['is_suspended']) || ($reseller->status ?? '') === 'suspended') {
-                    $request->session()->regenerate();
-                    session(['suspended_reseller_id' => (int) $reseller->id]);
-                    return redirect('/reseller/payment-gateway?recharge=1')->with('rs_flash', [
-                        'type' => 'danger',
-                        'msg'  => 'Your subscription expired and the 3-day grace period has ended. Renew your monthly or annual plan to reactivate your account.',
-                    ]);
+                if (in_array($reseller->status ?? '', ['suspended', 'inactive'], true)) {
+                    return back()->with('error', 'Your channel partner account is currently ' . $reseller->status . '. Please contact Kartiora Support.');
                 }
 
                 $reseller->last_login_at = now();
@@ -134,12 +124,13 @@ class ResellerAuthController extends Controller
                 return redirect('/reseller/login?mode=register')->withInput()->with('error', 'A channel partner account with this email already exists.');
             }
 
-            // If an invite code was provided (optional), validate it strictly before proceeding
-            if ($inviteCode !== '') {
-                $preview = InviteCodeService::preview($inviteCode);
-                if (!$preview['ok']) {
-                    return redirect('/reseller/login?mode=register')->withInput()->with('error', $preview['error'] ?? 'Invalid or expired invite code.');
-                }
+            if ($inviteCode === '') {
+                return redirect('/reseller/login?mode=register')->withInput()->with('error', 'A valid Invite Code is required to register as a Channel Partner.');
+            }
+
+            $preview = InviteCodeService::preview($inviteCode);
+            if (!$preview['ok']) {
+                return redirect('/reseller/login?mode=register')->withInput()->with('error', $preview['error'] ?? 'Invalid or expired invite code.');
             }
 
             $photoErr = null;
@@ -159,85 +150,33 @@ class ResellerAuthController extends Controller
                 'bank_ifsc'           => substr($bankIfsc, 0, 20),
             ];
 
-            $billingCycle = strtolower(trim((string) $request->input('billing_cycle', 'monthly')));
-            if (in_array($billingCycle, ['monthly', 'yearly'], true)) {
-                session([
-                    'pending_reseller' => array_merge([
-                        'name'          => $name,
-                        'business_name' => $businessName,
-                        'email'         => $email,
-                        'phone'         => $phone,
-                        'password_hash' => Hash::make($pass),
-                        'invite_code'   => $inviteCode,
-                        'referral_code' => $inviteCode,
-                        'level_type'    => $inviteCode !== '' ? 'sub' : 'individual',
-                        'billing_cycle' => $billingCycle,
-                    ], $kycAttrs),
-                ]);
-                return redirect('/reseller/payment-gateway?cycle=' . $billingCycle);
+            // Invite-code registration (no payment / no wallet / no Razorpay)
+            $redeem = InviteCodeService::redeemAndRegister($inviteCode, [
+                'name'          => $name,
+                'business_name' => $businessName,
+                'email'         => $email,
+                'phone'         => $phone,
+                'password'      => $pass,
+            ], $request->ip());
+
+            if (!$redeem['ok']) {
+                return redirect('/reseller/login?mode=register')->withInput()->with('error', $redeem['error']);
             }
 
-            // Free registration WITH invite code -> redeem strictly into that invite's tier & parent hierarchy
-            if ($inviteCode !== '') {
-                $redeem = InviteCodeService::redeemAndRegister($inviteCode, [
-                    'name'          => $name,
-                    'business_name' => $businessName,
-                    'email'         => $email,
-                    'phone'         => $phone,
-                    'password'      => $pass,
-                ], $request->ip());
-
-                if (!$redeem['ok']) {
-                    return redirect('/reseller/login?mode=register')->withInput()->with('error', $redeem['error']);
-                }
-
-                $created = $redeem['reseller'];
-                if (\Illuminate\Support\Facades\Schema::hasColumn('resellers', 'pan_number')) {
-                    $created->update($kycAttrs);
-                }
-                if ($created->status === 'active') {
-                    $request->session()->regenerate();
-                    Auth::guard('reseller')->login($created);
-                    return redirect('/reseller/overview')->with('rs_flash', [
-                        'type' => 'success',
-                        'msg'  => 'Welcome! You joined under your invite hierarchy (' . $created->reseller_code . ').',
-                    ]);
-                }
-
-                return redirect('/reseller/login')->with('info', 'Application submitted under your invite hierarchy (' . $created->reseller_code . ')! Pending approval.');
-            }
-
-            $settings    = ResellerHelperService::getPlatformSettings();
-            $autoApprove = !empty($settings['auto_approve_resellers']);
-            $parentId    = null;
-            $levelType   = 'individual';
-
-            $resCode = ResellerHelperService::generateUniqueResellerCode();
-            $createPayload = [
-                'reseller_code'      => $resCode,
-                'parent_reseller_id' => $parentId,
-                'level_type'         => $levelType,
-                'name'               => $name,
-                'business_name'      => $businessName,
-                'email'              => $email,
-                'password_hash'      => Hash::make($pass),
-                'phone'              => $phone,
-                'min_wallet_balance' => 0,
-                'kartiora_share_pct' => (float) ($settings['kartiora_share_pct'] ?? 60),
-                'status'             => $autoApprove ? 'active' : 'pending',
-            ];
+            $created = $redeem['reseller'];
             if (\Illuminate\Support\Facades\Schema::hasColumn('resellers', 'pan_number')) {
-                $createPayload = array_merge($createPayload, $kycAttrs);
+                $created->update($kycAttrs);
             }
-            $created = Reseller::create($createPayload);
-
-            if ($autoApprove) {
+            if ($created->status === 'active') {
                 $request->session()->regenerate();
                 Auth::guard('reseller')->login($created);
-                return redirect('/reseller/overview');
+                return redirect('/reseller/overview')->with('rs_flash', [
+                    'type' => 'success',
+                    'msg'  => 'Welcome to Kartiora Channel Partner Network (' . $created->reseller_code . ')!',
+                ]);
             }
 
-            return redirect('/reseller/login')->with('info', 'Free reseller application submitted (' . $resCode . ')! Super Admin will review and approve your account shortly.');
+            return redirect('/reseller/login')->with('info', 'Application submitted under your invite hierarchy (' . $created->reseller_code . ')! Pending approval.');
         }
 
         return redirect('/reseller/login');

@@ -42,7 +42,7 @@ class ResellerController extends Controller
         $minWallet  = (float) ($resellerModel->min_wallet_balance ?: ($settings['min_wallet_balance'] ?? 1000));
 
         if ($tab === 'wallet') {
-            return redirect('/reseller/payment-gateway?recharge=1');
+            return redirect('/reseller/overview');
         }
 
         if ($request->isMethod('post')) {

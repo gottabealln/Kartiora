@@ -108,11 +108,6 @@
                 @endif
             </a>
 
-            <div class="sa-nav-section-label mt-2">Subscription</div>
-            <a href="/reseller/payment-gateway?recharge=1" class="sa-nav-link">
-                <span class="sa-nav-left"><i class="bi bi-arrow-repeat"></i> Plan &amp; Renewal</span>
-            </a>
-
             <div class="sa-nav-section-label mt-2">Brand &amp; Growth</div>
             <a href="/reseller/brand" class="sa-nav-link {{ $tab === 'brand' ? 'active' : '' }}">
                 <span class="sa-nav-left"><i class="bi bi-palette-fill"></i> Brand, Logo &amp; Domain</span>

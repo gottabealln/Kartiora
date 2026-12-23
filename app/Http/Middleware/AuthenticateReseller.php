@@ -27,19 +27,9 @@ class AuthenticateReseller
             }
         }
 
-        // 2. Reseller Owner Guard
+        // 2. Reseller Owner Guard (no payment/wallet required — invite-code based access)
         if (!$reseller && Auth::guard('reseller')->check()) {
             $candidate = Auth::guard('reseller')->user();
-            $grace = \App\Services\SubscriptionGraceService::enforceForReseller($candidate);
-
-            if (!empty($grace['is_suspended']) || ($candidate->status ?? '') === 'suspended') {
-                session(['suspended_reseller_id' => (int) $candidate->id]);
-                return redirect('/reseller/payment-gateway?recharge=1')->with('rs_flash', [
-                    'type' => 'danger',
-                    'msg'  => 'Your subscription expired and the 3-day grace period has ended. Your account is suspended — please renew monthly or annually to reactivate.',
-                ]);
-            }
-
             if (($candidate->status ?? '') === 'active') {
                 $reseller = $candidate;
             } else {

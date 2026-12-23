@@ -163,24 +163,23 @@
                                 @endphp
                                 <div class="col-md-6">
                                     <label class="form-label small fw-semibold mb-1">
-                                        Invite Code
+                                        Invite Code *
                                         @if($isCodeLocked)
                                             <span class="badge bg-success-subtle text-success border border-success-subtle ms-1" style="font-size:0.65rem;"><i class="bi bi-lock-fill me-1"></i>Locked</span>
-                                        @else
-                                            <span class="text-muted fw-normal">(Optional)</span>
                                         @endif
                                     </label>
                                     <input type="text"
                                            name="invite_code"
                                            class="form-control font-monospace {{ $isCodeLocked ? 'bg-light text-muted' : '' }}"
                                            placeholder="e.g. KRT-XXXX-XXXX"
-                                           value="{{ $prefillCode }}"
+                                           value="{{ old('invite_code', $prefillCode) }}"
+                                           required
                                            @if($isCodeLocked) readonly tabindex="-1" @endif>
                                     <div class="text-muted mt-1" style="font-size:0.7rem;">
                                         @if($isCodeLocked)
                                             <i class="bi bi-shield-check text-success me-1"></i>Auto-applied from your partner invite link (cannot be changed).
                                         @else
-                                            Enter an invite code to join directly under that partner's hierarchy.
+                                            Enter the invite code shared with you by Kartiora or your upline partner.
                                         @endif
                                     </div>
                                 </div>
@@ -250,17 +249,8 @@
                                 </div>
                             </div>
 
-                            <div class="mb-3">
-                                <label class="form-label small fw-semibold mb-1">Partner Subscription Plan</label>
-                                <select name="billing_cycle" class="form-control form-select">
-                                    <option value="monthly">Monthly Partner Plan — ₹999 / month (Instant Activation)</option>
-                                    <option value="yearly">Annual Partner Plan — ₹9,990 / year · 2 Months Free (Recommended)</option>
-                                    <option value="free">Apply for Approval Only (Requires Super Admin Approval)</option>
-                                </select>
-                            </div>
-
-                            <button type="submit" class="btn btn-smartb-navy w-100 py-2">
-                                Continue to Activation <i class="bi bi-rocket-takeoff ms-1"></i>
+                            <button type="submit" class="btn btn-smartb-navy w-100 py-2 mt-2">
+                                Join with Invite Code <i class="bi bi-arrow-right ms-1"></i>
                             </button>
                             <div class="d-flex align-items-center gap-2 my-3">
                                 <hr class="flex-grow-1 m-0 opacity-25">

@@ -13,6 +13,15 @@ class ResellerPaymentController extends Controller
 {
     public function handle(Request $request)
     {
+        // Channel partners join strictly via invite code — no payment gateway or wallet
+        if (Auth::guard('reseller')->check()) {
+            return redirect('/reseller/overview');
+        }
+        return redirect('/reseller/login?mode=register');
+    }
+
+    private function legacyHandleUnused(Request $request)
+    {
         $loggedIn = Auth::guard('reseller')->check() ? Auth::guard('reseller')->user() : null;
         if (!$loggedIn && session('suspended_reseller_id')) {
             $loggedIn = Reseller::find((int) session('suspended_reseller_id'));
