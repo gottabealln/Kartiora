@@ -49,7 +49,7 @@ class SellerInvoiceService
         return SellerInvoiceSetting::create([
             'vendor_id'            => $vendor->id,
             'prefix'               => $prefix,
-            'gst_registered'       => !empty($vendor->gst_number),
+            'gst_registered'       => true,
             'gstin'                => $vendor->gst_number ?: null,
             'state_code'           => '32',
             'state_name'           => 'Kerala',
@@ -154,7 +154,8 @@ class SellerInvoiceService
         $buyerAddr   = (string) ($order->shipping_address ?? $order->buyer_address ?? '');
         $placeOfSupply = self::detectStateFromAddress($buyerAddr, $settings->state_name ?: 'Kerala');
         $isIntraState = strtolower($placeOfSupply) === $sellerState;
-        $isGst = (bool) $settings->gst_registered;
+        // 18% GST applies to every goods sold on Kartiora invoices
+        $isGst = true;
 
         // Compute exact integer paise totals matching $order->total_amount
         $orderTotalPaise    = (int) round(((float) ($order->total_amount ?? 0)) * 100);
@@ -173,7 +174,7 @@ class SellerInvoiceService
             $qty = max(1, (int) ($oi->quantity ?? 1));
             $unitPaise = (int) round(((float) ($oi->unit_price ?? $oi->price ?? 0)) * 100);
             $lineGross = $unitPaise * $qty;
-            $taxRateBps = $isGst ? 1800 : 0; // 18% GST default when registered (inclusive extraction)
+            $taxRateBps = 1800; // 18% GST on every goods sold (tax-inclusive extraction)
 
             if ($taxRateBps > 0) {
                 $taxablePaise = (int) round($lineGross * 10000 / (10000 + $taxRateBps));
@@ -217,23 +218,35 @@ class SellerInvoiceService
             ];
         }
 
-        // If order had no order_items rows (e.g. quick test order), create a single summary line
+        // If order had no order_items rows (e.g. quick test order), create a single summary line with 18% GST
         if (empty($itemsData) && $orderTotalPaise > 0) {
-            $subtotalPaise = $orderTotalPaise;
+            $taxRateBps   = 1800;
+            $taxablePaise = (int) round($orderTotalPaise * 10000 / (10000 + $taxRateBps));
+            $lineTaxPaise = $orderTotalPaise - $taxablePaise;
+            $cgst = $isIntraState ? (int) floor($lineTaxPaise / 2) : 0;
+            $sgst = $isIntraState ? ($lineTaxPaise - $cgst) : 0;
+            $igst = $isIntraState ? 0 : $lineTaxPaise;
+
+            $subtotalPaise  = $taxablePaise;
+            $totalTaxPaise  = $lineTaxPaise;
+            $totalCgstPaise = $cgst;
+            $totalSgstPaise = $sgst;
+            $totalIgstPaise = $igst;
+
             $itemsData[] = [
                 'product_id'          => null,
                 'serial_no'           => 1,
                 'name'                => 'Order ' . ($order->order_code ?? ('#' . $order->id)),
                 'variant_sku'         => '',
-                'hsn_code'            => '',
+                'hsn_code'            => '9999',
                 'quantity'            => 1,
                 'unit_price_paise'    => $orderTotalPaise,
                 'discount_paise'      => 0,
-                'taxable_value_paise' => $orderTotalPaise,
-                'tax_rate_bps'        => 0,
-                'cgst_paise'          => 0,
-                'sgst_paise'          => 0,
-                'igst_paise'          => 0,
+                'taxable_value_paise' => $taxablePaise,
+                'tax_rate_bps'        => $taxRateBps,
+                'cgst_paise'          => $cgst,
+                'sgst_paise'          => $sgst,
+                'igst_paise'          => $igst,
                 'line_total_paise'    => $orderTotalPaise,
             ];
         }

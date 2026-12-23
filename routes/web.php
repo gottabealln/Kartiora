@@ -228,6 +228,11 @@ Route::prefix('admin/themes')->middleware('auth.seller')->group(function () {
     Route::match(['get', 'post'], '/{id}/customize', [ThemeController::class, 'sellerCustomize'])->whereNumber('id')->name('admin.themes.customize');
 });
 Route::get('/admin/billing', [AccountingController::class, 'clientSelfBilling'])->middleware('auth.seller')->name('admin.billing');
+Route::get('/admin/orders/{orderId}/invoice', [SellerInvoiceController::class, 'downloadOrderInvoice'])
+    ->middleware('auth.seller')->whereNumber('orderId')->name('admin.orders.invoice');
+Route::get('/admin/orders/{orderId}/shipping-label', [SellerInvoiceController::class, 'downloadShippingLabel'])
+    ->middleware('auth.seller')->whereNumber('orderId')->name('admin.orders.shipping_label');
+
 Route::prefix('admin/invoices')->middleware('auth.seller')->group(function () {
     Route::get('/', [SellerInvoiceController::class, 'index'])->name('admin.invoices.index');
     Route::get('/settings', [SellerInvoiceController::class, 'settings'])->name('admin.invoices.settings');

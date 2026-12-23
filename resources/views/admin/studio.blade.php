@@ -1424,11 +1424,27 @@
                                         </div>
                                     </div>
 
-                                    <div class="d-flex align-items-center gap-3 flex-shrink-0 ms-auto">
-                                        <div class="text-end">
+                                    <div class="d-flex align-items-center gap-2 flex-shrink-0 ms-auto flex-wrap justify-content-end">
+                                        <div class="text-end me-1">
                                             <div class="fw-bold small text-dark"><?= formatINR((float)$ord['total_amount']) ?></div>
                                             <div class="text-muted text-uppercase" style="font-size:0.68rem;"><?= h($ord['payment_method']) ?></div>
                                         </div>
+                                        <a href="/admin/orders/<?= (int)$ord['id'] ?>/invoice"
+                                           target="_blank"
+                                           onclick="event.stopPropagation();"
+                                           class="btn btn-sm btn-outline-primary rounded-pill px-2.5 fw-semibold"
+                                           title="Download 18% GST Tax Invoice PDF"
+                                           style="font-size:0.74rem;">
+                                            <i class="bi bi-file-earmark-pdf me-1"></i>Invoice
+                                        </a>
+                                        <a href="/admin/orders/<?= (int)$ord['id'] ?>/shipping-label"
+                                           target="_blank"
+                                           onclick="event.stopPropagation();"
+                                           class="btn btn-sm btn-outline-dark rounded-pill px-2.5 fw-semibold"
+                                           title="Download 4x6 Shipping Label Sticker PDF"
+                                           style="font-size:0.74rem;">
+                                            <i class="bi bi-upc-scan me-1"></i>Shipping Label
+                                        </a>
                                         <button type="button" class="btn btn-gv-soft btn-sm px-3 open-order-btn">
                                             Manage <i class="bi bi-chevron-right ms-1"></i>
                                         </button>

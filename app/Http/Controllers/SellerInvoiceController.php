@@ -354,6 +354,52 @@ class SellerInvoiceController extends Controller
     }
 
     /**
+     * Seller Admin: Download (or auto-issue & download) the 18% GST invoice directly from Orders tab.
+     */
+    public function downloadOrderInvoice(Request $request, int $orderId)
+    {
+        $vendor = $this->currentSeller();
+        $order  = Order::where('id', $orderId)->where('vendor_id', $vendor->id)->firstOrFail();
+        $invoice = SellerInvoiceService::issueForOrder($order);
+        return $this->serveInvoicePdf($invoice, $request, 'seller', $vendor->id);
+    }
+
+    /**
+     * Seller Admin: Download printable 4x6 inch Shipping Label Sticker PDF for an order.
+     */
+    public function downloadShippingLabel(Request $request, int $orderId)
+    {
+        $vendor   = $this->currentSeller();
+        $order    = Order::where('id', $orderId)->where('vendor_id', $vendor->id)->firstOrFail();
+        $items    = \App\Models\OrderItem::where('order_id', $order->id)->get();
+        $settings = SellerInvoiceService::getSettings($vendor);
+        $invoice  = SellerInvoice::where('order_id', $order->id)->where('document_type', 'invoice')->first();
+
+        $logoPath    = $settings->logo_path ?: $vendor->logo_path;
+        $logoDataUri = $logoPath ? SellerInvoiceService::imageToDataUri($logoPath) : null;
+
+        $viewData = [
+            'order'         => $order,
+            'items'         => $items,
+            'sellerName'    => $settings->business_name ?: $vendor->name,
+            'sellerAddress' => $settings->business_address ?: ($vendor->address ?: $vendor->location ?: ''),
+            'sellerPhone'   => $settings->business_phone ?: ($vendor->phone ?: $vendor->whatsapp ?: ''),
+            'sellerGstin'   => $settings->gstin ?: ($vendor->gst_number ?: ''),
+            'invoiceNumber' => $invoice ? $invoice->invoice_number : '',
+            'logoDataUri'   => $logoDataUri,
+        ];
+
+        $safeCode = preg_replace('/[^A-Za-z0-9\-_]/', '', (string) $order->order_code) ?: ('ORDER-' . $order->id);
+        if (class_exists(\Barryvdh\DomPDF\Facade\Pdf::class)) {
+            $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('invoices.shipping-label', $viewData)
+                ->setPaper([0, 0, 288, 432], 'portrait'); // 4x6 inch thermal shipping sticker
+            return $pdf->download('Shipping-Label-' . $safeCode . '.pdf');
+        }
+
+        return response()->view('invoices.shipping-label', $viewData);
+    }
+
+    /**
      * Buyer Download (Authenticated buyer — strictly owns the order/invoice).
      */
     public function downloadBuyer(Request $request, string $publicId)
