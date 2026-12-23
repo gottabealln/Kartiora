@@ -492,9 +492,12 @@
                                 <div class="flex-grow-1" style="min-width:180px;">
                                     <div class="small fw-bold text-dark">Direct Seller UPI</div>
                                     <div class="small fw-semibold" style="color:var(--gv-blue);">{{ $directUpiId }}</div>
-                                    <div class="text-muted" style="font-size:0.74rem;">Payee: {{ $directUpiName }}</div>
+                                    <div class="text-muted" style="font-size:0.74rem;">Payee: {{ $directUpiName }} · <strong class="text-dark">Amount: <span id="directUpiAmtLabel">₹0</span></strong></div>
                                     <div class="d-flex flex-wrap gap-1 mt-2">
-                                        <a id="directUpiLink" href="upi://pay?pa={{ rawurlencode($directUpiId) }}&pn={{ rawurlencode($directUpiName) }}&cu=INR"
+                                        <a id="directUpiLink"
+                                           data-upi-id="{{ $directUpiId }}"
+                                           data-upi-name="{{ $directUpiName }}"
+                                           href="upi://pay?pa={{ rawurlencode($directUpiId) }}&pn={{ rawurlencode($directUpiName) }}&cu=INR"
                                            class="btn btn-sm btn-gv-primary rounded-pill px-3 fw-semibold" style="font-size:0.74rem;">
                                             <i class="bi bi-phone me-1"></i>Open GPay / PhonePe / Paytm
                                         </a>
@@ -735,6 +738,27 @@
         activePayable = Math.max(1, Math.round((subtotal - disc) * 100) / 100);
         document.getElementById('chkGrandTotal').textContent = fmt(activePayable);
         document.getElementById('chkStep3Total').textContent = fmt(activePayable);
+        const upiLinkEl = document.getElementById('directUpiLink');
+        const upiQrEl   = document.getElementById('directUpiQr');
+        const upiAmtEl  = document.getElementById('directUpiAmtLabel');
+        if (upiAmtEl) upiAmtEl.textContent = fmt(activePayable);
+        if (upiLinkEl) {
+            const pa = upiLinkEl.dataset.upiId || '';
+            const pn = upiLinkEl.dataset.upiName || window.KARTIORA_STORE_NAME || 'Store';
+            if (pa) {
+                const am = Number(activePayable).toFixed(2);
+                const tn = (window.KARTIORA_STORE_NAME || 'Store') + ' Order';
+                const upiUri = 'upi://pay?pa=' + encodeURIComponent(pa)
+                    + '&pn=' + encodeURIComponent(pn)
+                    + '&am=' + encodeURIComponent(am)
+                    + '&cu=INR'
+                    + '&tn=' + encodeURIComponent(tn);
+                upiLinkEl.href = upiUri;
+                if (upiQrEl) {
+                    upiQrEl.src = 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=' + encodeURIComponent(upiUri);
+                }
+            }
+        }
         const selMethod = document.querySelector('input[name="payment_method"]:checked')?.value || 'upi';
         const upiBox = document.getElementById('directUpiBox');
         const upiInp = document.getElementById('directUpiUtrInput');
