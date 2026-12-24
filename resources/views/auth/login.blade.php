@@ -78,6 +78,9 @@
                         <form method="POST" action="/login" id="loginForm" class="{{ $mode === 'login' ? '' : 'd-none' }}">
                             @csrf
                             <input type="hidden" name="action" value="login">
+                            @if(request()->filled('activation'))
+                                <input type="hidden" name="activation_code" value="{{ strtoupper(trim((string) request('activation'))) }}">
+                            @endif
 
                             <div class="mb-3">
                                 <label class="form-label small fw-semibold">Seller Email</label>
@@ -159,6 +162,13 @@
                                     <label class="form-label small fw-semibold">Password</label>
                                     <input type="password" name="password" class="form-control" required minlength="6" placeholder="Min 6 characters">
                                 </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Activation Code <span class="text-muted fw-normal">(Optional)</span></label>
+                                <input type="text" name="activation_code" class="form-control font-monospace"
+                                       placeholder="e.g. KCP01-4829"
+                                       value="{{ old('activation_code', strtoupper(trim((string) request('activation', '')))) }}">
                             </div>
 
                             <button type="submit" class="btn btn-smartb-navy w-100 py-2">

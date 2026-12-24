@@ -134,6 +134,25 @@ class HierarchyController extends Controller
         $auditLogs = HierarchyAuditLog::orderByDesc('id')->limit(30)->get();
         $allActiveResellers = Reseller::where('status', 'active')->orderBy('id')->get();
 
+        $activeTargets = [];
+        if (\Illuminate\Support\Facades\Schema::hasTable('partner_targets')) {
+            $tRows = DB::table('partner_targets')
+                ->join('resellers as r', 'r.id', '=', 'partner_targets.reseller_id')
+                ->leftJoin('tiers as t', 't.id', '=', 'r.tier_id')
+                ->where('partner_targets.status', 'active')
+                ->select('partner_targets.*', 'r.name as reseller_name', 'r.reseller_code', 't.name as tier_name')
+                ->orderByDesc('partner_targets.id')
+                ->limit(30)
+                ->get();
+            foreach ($tRows as $tr) {
+                $prog = \App\Services\PartnerTargetService::getTargetProgress((int) $tr->reseller_id);
+                $activeTargets[] = [
+                    'row'      => $tr,
+                    'progress' => $prog,
+                ];
+            }
+        }
+
         return view('superadmin.hierarchy', [
             'tiers'              => $tiers,
             'settings'           => $settings,
@@ -142,6 +161,7 @@ class HierarchyController extends Controller
             'invites'            => $invites,
             'auditLogs'          => $auditLogs,
             'allActiveResellers' => $allActiveResellers,
+            'activeTargets'      => $activeTargets,
             'tierSamples'        => $tiers->where('level', '>', 0)->map(function ($t) {
                 $sample = Reseller::where('tier_id', $t->id)->where('status', 'active')->orderBy('id')->first();
                 return ['tier' => $t, 'reseller' => $sample];
@@ -149,7 +169,7 @@ class HierarchyController extends Controller
             'search'             => $search,
             'tierFilt'           => $tierFilt,
             'statFilt'           => $statFilt,
-            'flash'              => session('sa_flash'),
+            'flash'              => session('hc_flash') ?: session('sa_flash'),
             'newPlainCode'       => session('new_plain_code'),
         ]);
     }

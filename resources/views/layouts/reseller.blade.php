@@ -94,6 +94,12 @@
             <a href="/reseller/overview" class="sa-nav-link {{ $tab === 'overview' ? 'active' : '' }}">
                 <span class="sa-nav-left"><i class="bi bi-grid-1x2-fill"></i> Overview &amp; Earnings</span>
             </a>
+            <a href="/reseller/targets" class="sa-nav-link">
+                <span class="sa-nav-left"><i class="bi bi-bullseye"></i> Targets &amp; Seller Invites</span>
+            </a>
+            <a href="/reseller/network" class="sa-nav-link">
+                <span class="sa-nav-left"><i class="bi bi-diagram-3-fill"></i> My Hierarchy &amp; Team</span>
+            </a>
             <a href="/reseller/customers" class="sa-nav-link {{ $tab === 'customers' ? 'active' : '' }}">
                 <span class="sa-nav-left"><i class="bi bi-people-fill"></i> My Customers</span>
                 <span class="sa-nav-badge">{{ $totalCustomers }}</span>

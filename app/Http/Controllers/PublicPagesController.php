@@ -238,6 +238,17 @@ class PublicPagesController extends Controller
                     'ui_theme'           => 'editorial',
                 ]));
 
+                if (!empty($pending['activation_code'])) {
+                    try {
+                        \App\Services\PartnerTargetService::recordSellerSale(
+                            $vendor,
+                            (string) $pending['activation_code'],
+                            (float) ($quote['total'] ?? 0)
+                        );
+                    } catch (\Throwable $e) {
+                    }
+                }
+
                 session()->forget(['pending_seller', 'pending_offer_code']);
                 $request->session()->regenerate();
                 Auth::guard('seller')->login($vendor);

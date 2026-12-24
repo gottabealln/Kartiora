@@ -55,6 +55,19 @@ class LandingController extends Controller
                 Auth::guard('seller')->login($vendor);
                 $request->session()->forget('superadmin_impersonating_vendor_id');
 
+                // If storekeeper signed in with an activation code and wasn't credited yet, credit the sale
+                $loginActCode = strtoupper(trim((string) $request->input('activation_code', '')));
+                if ($loginActCode !== '' && empty($vendor->referred_by_reseller_id)) {
+                    try {
+                        \App\Services\PartnerTargetService::recordSellerSale(
+                            $vendor,
+                            $loginActCode,
+                            (float) ($vendor->plan_price ?: 999)
+                        );
+                    } catch (\Throwable $e) {
+                    }
+                }
+
                 try {
                     SellerActivityLog::create([
                         'vendor_id'   => $vendor->id,
@@ -127,14 +140,17 @@ class LandingController extends Controller
                 return redirect('/login?mode=signup')->withInput()->with('error', 'An account with this email address already exists. Please sign in instead.');
             }
 
+            $activationCode = strtoupper(trim((string) $request->input('activation_code', '')));
+
             session([
                 'pending_seller' => [
-                    'business_name' => $businessName,
-                    'subdomain'     => $subdomain,
-                    'email'         => $email,
-                    'password_hash' => Hash::make($password),
-                    'plan_tier'     => $selectedPlan,
-                    'billing_cycle' => $selectedCycle,
+                    'business_name'   => $businessName,
+                    'subdomain'       => $subdomain,
+                    'email'           => $email,
+                    'password_hash'   => Hash::make($password),
+                    'plan_tier'       => $selectedPlan,
+                    'billing_cycle'   => $selectedCycle,
+                    'activation_code' => $activationCode,
                 ],
             ]);
 

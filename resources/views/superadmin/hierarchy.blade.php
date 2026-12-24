@@ -218,6 +218,63 @@
         </form>
     </div>
 
+    <!-- Hierarchy Sales & Revenue Targets -->
+    <div class="hc-card p-4 mb-4">
+        <h2 class="h6 fw-bold mb-1"><i class="bi bi-bullseye me-2 text-primary"></i>Set Sales &amp; Revenue Targets (Super Admin → A-Tier / Partners)</h2>
+        <div class="small text-muted mb-3">Assign storekeeper sales or revenue targets to A-Tier (or any partner). Each tier can then set targets for their own downline from their Targets dashboard.</div>
+        <form method="POST" action="/superadmin/hierarchy/targets/assign" class="row g-2 align-items-end mb-3">
+            @csrf
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold mb-1">Partner / Group</label>
+                <select name="target_reseller_id" class="form-select form-select-sm" required>
+                    <option value="ALL_A">ALL A-Tier Partners</option>
+                    @foreach($allActiveResellers as $ar)
+                        <option value="{{ $ar->id }}">{{ $ar->reseller_code }} — {{ $ar->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small fw-semibold mb-1">Sales Target (#)</label>
+                <input type="number" name="target_sales" class="form-control form-control-sm" min="0" value="100" placeholder="e.g. 100">
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small fw-semibold mb-1">Revenue Target (₹)</label>
+                <input type="number" step="100" name="target_revenue" class="form-control form-control-sm" min="0" value="200000" placeholder="e.g. 200000">
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small fw-semibold mb-1">Period</label>
+                <select name="period_type" class="form-select form-select-sm">
+                    <option value="monthly">This Month</option>
+                    <option value="quarterly">This Quarter</option>
+                    <option value="yearly">This Year</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-3">
+                <button type="submit" class="btn btn-sm btn-success w-100 rounded-pill fw-semibold"><i class="bi bi-check2-circle me-1"></i>Assign Target</button>
+            </div>
+        </form>
+
+        @if(!empty($activeTargets))
+        <div class="table-responsive">
+            <table class="table table-sm small align-middle mb-0">
+                <thead><tr><th>Code</th><th>Partner</th><th>Sales Progress</th><th>Revenue Progress</th><th>Period</th></tr></thead>
+                <tbody>
+                    @foreach($activeTargets as $at)
+                        @php $r = $at['row']; $p = $at['progress']; @endphp
+                        <tr>
+                            <td class="font-monospace fw-bold">{{ $r->reseller_code }}</td>
+                            <td><strong>{{ $r->reseller_name }}</strong> <span class="text-muted">({{ $r->tier_name ?: 'Partner' }})</span></td>
+                            <td><strong>{{ $p['team_sales'] }}</strong> / {{ $p['target_sales'] }} <span class="badge bg-primary-subtle text-primary ms-1">{{ $p['sales_pct'] }}%</span></td>
+                            <td><strong>₹{{ number_format($p['team_revenue'], 0) }}</strong> / ₹{{ number_format($p['target_revenue'], 0) }} <span class="badge bg-success-subtle text-success ms-1">{{ $p['revenue_pct'] }}%</span></td>
+                            <td class="text-muted">{{ $p['period_start'] }} → {{ $p['period_end'] }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+        @endif
+    </div>
+
     <!-- Invite Code Generator & List -->
     <div class="hc-card p-4 mb-4">
         <h2 class="h6 fw-bold mb-3"><i class="bi bi-ticket-perforated me-2 text-primary"></i>Generate Invite Code</h2>

@@ -111,6 +111,7 @@
     <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div class="d-flex align-items-center gap-2">
             <a href="/reseller/overview" class="btn btn-sm btn-light border rounded-pill">← Console</a>
+            <a href="/reseller/targets" class="btn btn-sm btn-primary rounded-pill fw-semibold"><i class="bi bi-bullseye me-1"></i>Targets &amp; Seller Invites</a>
             <span class="fw-bold">{{ $me->name }} · {{ $myTier?->name ?? 'Reseller' }}</span>
         </div>
         <span class="badge rounded-pill bg-light text-dark border font-monospace">{{ $me->reseller_code }}</span>

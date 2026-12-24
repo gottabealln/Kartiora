@@ -271,6 +271,10 @@ Route::prefix('reseller')->group(function () {
     Route::match(['get', 'post'], '/client-support', [ResellerClientSupportController::class, 'handle'])->name('reseller.client-support');
     Route::middleware('auth.reseller')->group(function () {
         Route::get('/network', [HierarchyController::class, 'resellerNetwork'])->name('reseller.network');
+        Route::get('/targets', [\App\Http\Controllers\PartnerTargetController::class, 'index'])->name('reseller.targets');
+        Route::post('/targets/seller-invites/generate', [\App\Http\Controllers\PartnerTargetController::class, 'generateSellerInvite'])->name('reseller.targets.seller_invites.generate');
+        Route::post('/targets/seller-invites/{id}/revoke', [\App\Http\Controllers\PartnerTargetController::class, 'revokeSellerInvite'])->whereNumber('id')->name('reseller.targets.seller_invites.revoke');
+        Route::post('/targets/assign', [\App\Http\Controllers\PartnerTargetController::class, 'assignDownlineTarget'])->name('reseller.targets.assign');
         Route::get('/network/children/{parentId?}', [HierarchyController::class, 'resellerTreeChildren'])->name('reseller.network.children');
         Route::get('/network/reseller/{id}', [HierarchyController::class, 'resellerSubtreeDetail'])->whereNumber('id')->name('reseller.network.detail');
         Route::post('/network/invites/generate', [HierarchyController::class, 'resellerGenerateInvite'])->name('reseller.network.invites.generate');
@@ -306,6 +310,7 @@ Route::prefix('superadmin')->group(function () {
         Route::post('/reseller/{id}/status', [HierarchyController::class, 'adminUpdateStatus'])->whereNumber('id')->name('superadmin.hierarchy.status');
         Route::post('/invites/generate', [HierarchyController::class, 'adminGenerateInvite'])->name('superadmin.hierarchy.invites.generate');
         Route::post('/invites/{id}/revoke', [HierarchyController::class, 'adminRevokeInvite'])->whereNumber('id')->name('superadmin.hierarchy.invites.revoke');
+        Route::post('/targets/assign', [\App\Http\Controllers\PartnerTargetController::class, 'adminAssignTarget'])->name('superadmin.hierarchy.targets.assign');
         Route::get('/export-csv', [HierarchyController::class, 'adminExportCsv'])->name('superadmin.hierarchy.export');
     });
     Route::prefix('themes')->middleware('auth.superadmin')->group(function () {
