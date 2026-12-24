@@ -295,6 +295,7 @@ Route::prefix('superadmin')->group(function () {
     Route::get('/logout', [SuperAdminAuthController::class, 'logout'])->name('superadmin.logout');
     Route::prefix('hierarchy')->middleware('auth.superadmin')->group(function () {
         Route::get('/', [HierarchyController::class, 'adminIndex'])->name('superadmin.hierarchy');
+        Route::get('/tree', [HierarchyController::class, 'adminFullscreenTree'])->name('superadmin.hierarchy.tree');
         Route::get('/children/{parentId?}', [HierarchyController::class, 'adminTreeChildren'])->name('superadmin.hierarchy.children');
         Route::get('/reseller/{id}', [HierarchyController::class, 'adminResellerDetail'])->whereNumber('id')->name('superadmin.hierarchy.detail');
         Route::get('/reseller/{id}/impersonate', [HierarchyController::class, 'adminImpersonateReseller'])->whereNumber('id')->name('superadmin.hierarchy.impersonate');

@@ -147,6 +147,9 @@
                         <input type="search" id="treeQuickSearch" class="form-control form-control-sm rounded-pill" style="width:160px;" placeholder="Filter nodes…">
                         <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" id="btnCollapseTree">Collapse</button>
                         <button type="button" class="btn btn-sm btn-outline-primary rounded-pill" id="btnLoadRootTree">Refresh</button>
+                        <a href="/superadmin/hierarchy/tree" class="btn btn-sm btn-dark rounded-pill fw-semibold" title="Open Full-Screen Hierarchy Tree">
+                            <i class="bi bi-arrows-fullscreen me-1"></i>Full Screen
+                        </a>
                     </div>
                 </div>
                 <div id="orgChartWrap" class="org-canvas">

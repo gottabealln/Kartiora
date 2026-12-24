@@ -82,6 +82,11 @@ class HierarchyController extends Controller
     // 2. KARTIORA SUPER ADMIN HIERARCHY, TIERS, REPORTS & INVITES
     // =========================================================================
 
+    public function adminFullscreenTree()
+    {
+        return view('superadmin.hierarchy-fullscreen');
+    }
+
     public function adminIndex(Request $request)
     {
         $tiers    = Tier::orderBy('level')->get();
