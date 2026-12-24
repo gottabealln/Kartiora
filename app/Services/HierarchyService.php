@@ -90,7 +90,7 @@ class HierarchyService
         }
 
         $reseller = DB::transaction(function () use ($attrs, $tier, $parentId, $actorType, $actorId, $ip) {
-            $code = $attrs['reseller_code'] ?? ('RS-' . strtoupper(substr(bin2hex(random_bytes(4)), 0, 6)));
+            $code = $attrs['reseller_code'] ?? ResellerHelperService::generateUniqueResellerCode((int) $tier->level);
             $created = Reseller::create([
                 'reseller_code'      => $code,
                 'parent_reseller_id' => $parentId,

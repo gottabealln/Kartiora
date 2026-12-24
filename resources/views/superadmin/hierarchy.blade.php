@@ -495,7 +495,7 @@ async function buildOrgChart() {
         <div class="d-flex flex-column align-items-center">
             <div class="org-box-root">Kartiora</div>
             <div class="org-vline"></div>
-            <div class="org-box-a" id="orgNodeA" data-search="${(aNode.name + ' ' + aNode.code).toLowerCase()}">${aNode.tier_name}</div>
+            <div class="org-box-a" id="orgNodeA" data-search="${(aNode.name + ' ' + aNode.code).toLowerCase()}">${aNode.code || aNode.tier_name}</div>
             <div class="org-vline"></div>
             <div class="org-b-row" id="orgBRow"></div>
             <div class="org-c-panel d-none" id="orgActiveCPanel"></div>
@@ -544,22 +544,23 @@ async function buildOrgChart() {
             const cBtn = document.createElement('div');
             cBtn.className = 'org-box-c';
             cBtn.dataset.search = (cNode.name + ' ' + cNode.code).toLowerCase();
-            cBtn.title = cNode.name;
-            cBtn.textContent = 'C' + (cIdx + 1);
+            cBtn.title = cNode.name + ' (' + cNode.code + ')';
+            cBtn.textContent = cNode.code || ('KBA-' + String(cIdx + 1).padStart(2, '0'));
             cBtn.addEventListener('click', () => inspectNode(cNode, cBtn));
             grid.appendChild(cBtn);
         });
     }
 
     bNodes.forEach((bNode, bIdx) => {
-        const bLabel = 'B' + (bIdx + 1);
+        const bLabel = bNode.code || ('KCP-' + String(bIdx + 1).padStart(2, '0'));
         const col = document.createElement('div');
         col.className = 'org-b-col';
+        col.style.width = '76px';
         col.innerHTML = `
             <div class="org-b-stem"></div>
-            <div class="org-box-b" data-search="${(bNode.name + ' ' + bNode.code).toLowerCase()}" title="${bNode.name} (${bNode.direct_count} C-tier)">
+            <div class="org-box-b" data-search="${(bNode.name + ' ' + bNode.code).toLowerCase()}" title="${bNode.name} (${bNode.direct_count} KBA)">
                 ${bLabel}
-                <div style="font-size:0.58rem;opacity:0.85;font-weight:500;">${bNode.direct_count} C</div>
+                <div style="font-size:0.58rem;opacity:0.85;font-weight:500;">${bNode.direct_count} KBA</div>
             </div>
         `;
         bRow.appendChild(col);

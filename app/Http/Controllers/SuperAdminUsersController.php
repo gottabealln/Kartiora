@@ -115,7 +115,9 @@ class SuperAdminUsersController extends Controller
             if (Reseller::whereRaw('LOWER(email) = ?', [$email])->exists()) {
                 return back()->with('sa_flash', ['type' => 'danger', 'msg' => 'A reseller with this email already exists.']);
             }
-            $code = ResellerHelperService::generateUniqueResellerCode();
+            $tierId    = $request->filled('tier_id') ? (int) $request->input('tier_id') : null;
+            $tierLevel = $tierId ? (int) (\App\Models\Tier::where('id', $tierId)->value('level') ?? 2) : 2;
+            $code      = ResellerHelperService::generateUniqueResellerCode($tierLevel);
             Reseller::create([
                 'reseller_code' => $code,
                 'name'          => $name,
@@ -123,7 +125,7 @@ class SuperAdminUsersController extends Controller
                 'email'         => $email,
                 'phone'         => $phone,
                 'password_hash' => Hash::make($pass),
-                'tier_id'       => $request->filled('tier_id') ? (int) $request->input('tier_id') : null,
+                'tier_id'       => $tierId,
                 'status'        => 'active',
             ]);
             return redirect('/superadmin/users?cat=resellers')->with('sa_flash', ['type' => 'success', 'msg' => "Reseller {$name} ({$code}) added."]);

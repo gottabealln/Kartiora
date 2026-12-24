@@ -166,10 +166,35 @@ class ResellerHelperService
         return null;
     }
 
-    public static function generateUniqueResellerCode(): string
+    public static function prefixForTierLevel(?int $tierLevel): string
     {
+        return match ((int) $tierLevel) {
+            1       => 'A',
+            2       => 'KCP',
+            3       => 'KBA',
+            default => 'KCP',
+        };
+    }
+
+    public static function generateUniqueResellerCode(?int $tierLevel = null): string
+    {
+        $prefix   = self::prefixForTierLevel($tierLevel);
+        $existing = Reseller::where('reseller_code', 'like', $prefix . '-%')->pluck('reseller_code');
+        $maxNum   = 0;
+
+        foreach ($existing as $ec) {
+            if (preg_match('/^' . preg_quote($prefix, '/') . '-(\d+)$/i', (string) $ec, $m)) {
+                $num = (int) $m[1];
+                if ($num > $maxNum) {
+                    $maxNum = $num;
+                }
+            }
+        }
+
+        $next = $maxNum + 1;
         do {
-            $code = 'KRT-RS-' . random_int(1000, 9999);
+            $code = $prefix . '-' . str_pad((string) $next, 2, '0', STR_PAD_LEFT);
+            $next++;
         } while (Reseller::where('reseller_code', $code)->exists());
 
         return $code;

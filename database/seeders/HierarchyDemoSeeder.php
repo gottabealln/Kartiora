@@ -30,7 +30,7 @@ class HierarchyDemoSeeder extends Seeder
         $a = Reseller::where('email', 'demo-a1@kartiora-test.local')->first();
         if (!$a) {
             $res = HierarchyService::createReseller([
-                'reseller_code' => 'DEMO-A1',
+                'reseller_code' => 'A-01',
                 'tier_id'       => $tierA->id,
                 'name'          => 'Demo A-Tier Master',
                 'business_name' => 'Apex Distribution (A-Tier)',
@@ -42,13 +42,14 @@ class HierarchyDemoSeeder extends Seeder
             $a = $res['reseller'];
         }
 
-        // 14 B-Tier Resellers under A1, each with 25 C-Tier Resellers
+        // 14 B-Tier Channel Partners (KCP) under A-01, each with 25 C-Tier Business Associates (KBA)
+        $kbaSeq = 1;
         for ($bIdx = 1; $bIdx <= 14; $bIdx++) {
             $bEmail = "demo-b{$bIdx}@kartiora-test.local";
             $b = Reseller::where('email', $bEmail)->first();
             if (!$b) {
                 $bRes = HierarchyService::createReseller([
-                    'reseller_code'      => "DEMO-B{$bIdx}",
+                    'reseller_code'      => 'KCP-' . str_pad((string) $bIdx, 2, '0', STR_PAD_LEFT),
                     'tier_id'            => $tierB->id,
                     'parent_reseller_id' => $a->id,
                     'name'               => "Demo B-Tier Partner {$bIdx}",
@@ -65,17 +66,18 @@ class HierarchyDemoSeeder extends Seeder
                 $cEmail = "demo-b{$bIdx}-c{$cIdx}@kartiora-test.local";
                 if (!Reseller::where('email', $cEmail)->exists()) {
                     HierarchyService::createReseller([
-                        'reseller_code'      => "DEMO-B{$bIdx}C{$cIdx}",
+                        'reseller_code'      => 'KBA-' . str_pad((string) $kbaSeq, 2, '0', STR_PAD_LEFT),
                         'tier_id'            => $tierC->id,
                         'parent_reseller_id' => $b->id,
-                        'name'               => "Demo C-Tier Seller B{$bIdx}-C{$cIdx}",
-                        'business_name'      => "Storefront B{$bIdx}-C{$cIdx}",
+                        'name'               => "Demo C-Tier Associate {$bIdx}-{$cIdx}",
+                        'business_name'      => "Storefront {$bIdx}-{$cIdx}",
                         'email'              => $cEmail,
                         'phone'              => '+91 90002 ' . str_pad((string) ($bIdx * 100 + $cIdx), 5, '0', STR_PAD_LEFT),
                         'password_hash'      => $pw,
                         'status'             => 'active',
                     ], 'system');
                 }
+                $kbaSeq++;
             }
         }
 

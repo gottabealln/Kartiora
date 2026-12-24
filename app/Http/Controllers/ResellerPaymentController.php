@@ -103,7 +103,9 @@ class ResellerPaymentController extends Controller
                         $parent = Reseller::where('reseller_code', $pending['referral_code'])->first();
                         if ($parent) $parentId = (int) $parent->id;
                     }
-                    $resCode = ResellerHelperService::generateUniqueResellerCode();
+                    $lvlType   = $pending['level_type'] ?? 'individual';
+                    $tierLevel = $lvlType === 'master' ? 1 : ($lvlType === 'sub' ? 2 : 3);
+                    $resCode   = ResellerHelperService::generateUniqueResellerCode($tierLevel);
                     $created = Reseller::create([
                         'reseller_code'      => $resCode,
                         'parent_reseller_id' => $parentId,

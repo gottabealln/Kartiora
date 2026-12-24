@@ -84,7 +84,7 @@
         }
         .org-b-col {
             display: flex; flex-direction: column; align-items: center;
-            width: 68px; flex-shrink: 0;
+            width: 82px; flex-shrink: 0;
         }
         .org-b-stem { width: 2px; height: 12px; background: #64748B; margin-top: -12px; margin-bottom: 5px; }
         .org-box-b {
@@ -447,7 +447,7 @@ async function renderOrgForANode(aNode) {
             <div class="org-box-root">Kartiora</div>
             <div class="org-vline"></div>
             <div class="org-box-a" id="orgNodeA" data-search="${(aNode.name + ' ' + aNode.code).toLowerCase()}">
-                <div>${aNode.tier_name}</div>
+                <div>${aNode.code || aNode.tier_name}</div>
                 <div style="font-size:0.72rem;opacity:0.85;font-weight:500;">${aNode.name}</div>
             </div>
             <div class="org-vline"></div>
@@ -499,7 +499,7 @@ async function renderOrgForANode(aNode) {
             cBtn.className = 'org-box-c';
             cBtn.dataset.search = (cNode.name + ' ' + cNode.code).toLowerCase();
             cBtn.title = cNode.name + ' (' + cNode.code + ')';
-            cBtn.textContent = 'C' + (cIdx + 1);
+            cBtn.textContent = cNode.code || ('KBA-' + String(cIdx + 1).padStart(2, '0'));
             cBtn.addEventListener('click', () => inspectNode(cNode, cBtn));
             grid.appendChild(cBtn);
         });
@@ -511,14 +511,14 @@ async function renderOrgForANode(aNode) {
     }
 
     bNodes.forEach((bNode, bIdx) => {
-        const bLabel = 'B' + (bIdx + 1);
+        const bLabel = bNode.code || ('KCP-' + String(bIdx + 1).padStart(2, '0'));
         const col = document.createElement('div');
         col.className = 'org-b-col';
         col.innerHTML = `
             <div class="org-b-stem"></div>
-            <div class="org-box-b" data-search="${(bNode.name + ' ' + bNode.code).toLowerCase()}" title="${bNode.name} (${bNode.direct_count} C-tier)">
+            <div class="org-box-b" data-search="${(bNode.name + ' ' + bNode.code).toLowerCase()}" title="${bNode.name} (${bNode.direct_count} KBA)">
                 ${bLabel}
-                <div style="font-size:0.62rem;opacity:0.85;font-weight:500;">${bNode.direct_count} C</div>
+                <div style="font-size:0.62rem;opacity:0.85;font-weight:500;">${bNode.direct_count} KBA</div>
             </div>
         `;
         bRow.appendChild(col);

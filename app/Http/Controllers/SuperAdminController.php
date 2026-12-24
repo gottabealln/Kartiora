@@ -484,11 +484,13 @@ class SuperAdminController extends Controller
             if (Reseller::whereRaw('LOWER(email) = ?', [$email])->exists()) {
                 return redirect('/superadmin/resellers')->with('sa_flash', ['type' => 'danger', 'msg' => 'Reseller email already exists.']);
             }
-            $code = ResellerHelperService::generateUniqueResellerCode();
+            $levelType = in_array($request->input('level_type'), ['master', 'sub', 'individual'], true) ? $request->input('level_type') : 'individual';
+            $tierLevel = $levelType === 'master' ? 1 : ($levelType === 'sub' ? 2 : 3);
+            $code = ResellerHelperService::generateUniqueResellerCode($tierLevel);
             $created = Reseller::create([
                 'reseller_code'      => $code,
                 'parent_reseller_id' => $request->filled('parent_reseller_id') ? (int) $request->input('parent_reseller_id') : null,
-                'level_type'         => in_array($request->input('level_type'), ['master', 'sub', 'individual'], true) ? $request->input('level_type') : 'individual',
+                'level_type'         => $levelType,
                 'name'               => $name,
                 'business_name'      => $biz,
                 'email'              => $email,
