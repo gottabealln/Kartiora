@@ -76,11 +76,11 @@ class PartnerShowcaseSeeder extends Seeder
                 'pan_number'          => 'ABCDE1234F',
                 'id_proof_type'       => 'aadhaar',
                 'id_proof_number'     => '4829 6102 7734',
+                'passport_photo_path' => '/assets/images/kartiora-logo.png',
                 'bank_account_holder' => 'Arjun Menon',
                 'bank_name'           => 'HDFC Bank',
                 'bank_account_number' => '50100482910442',
                 'bank_ifsc'           => 'HDFC0001234',
-                'kyc_completed_at'    => now(),
             ]);
         }
 
@@ -127,11 +127,11 @@ class PartnerShowcaseSeeder extends Seeder
                     'pan_number'          => 'KBAPL' . (1000 + $idx) . 'A',
                     'id_proof_type'       => 'aadhaar',
                     'id_proof_number'     => '5510 2200 ' . (3300 + $idx),
+                    'passport_photo_path' => '/assets/images/kartiora-logo.png',
                     'bank_account_holder' => $kp['name'],
                     'bank_name'           => 'SBI',
                     'bank_account_number' => '309112200' . (4400 + $idx),
                     'bank_ifsc'           => 'SBIN0004321',
-                    'kyc_completed_at'    => now(),
                 ]);
             }
             PartnerTargetService::setTarget(
