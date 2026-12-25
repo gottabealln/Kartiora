@@ -14,6 +14,12 @@ class PartnerTargetController extends Controller
 {
     private function currentReseller(): ?Reseller
     {
+        if (session('superadmin_auth') && session('superadmin_impersonating_reseller_id')) {
+            $imp = Reseller::find((int) session('superadmin_impersonating_reseller_id'));
+            if ($imp) {
+                return $imp;
+            }
+        }
         if (Auth::guard('reseller')->check()) {
             return Auth::guard('reseller')->user();
         }
