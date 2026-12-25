@@ -272,6 +272,7 @@ Route::prefix('reseller')->group(function () {
     Route::middleware('auth.reseller')->group(function () {
         Route::get('/network', [HierarchyController::class, 'resellerNetwork'])->name('reseller.network');
         Route::get('/targets', [\App\Http\Controllers\PartnerTargetController::class, 'index'])->name('reseller.targets');
+        Route::get('/set-targets', [\App\Http\Controllers\PartnerTargetController::class, 'setTargets'])->name('reseller.set_targets');
         Route::post('/targets/seller-invites/generate', [\App\Http\Controllers\PartnerTargetController::class, 'generateSellerInvite'])->name('reseller.targets.seller_invites.generate');
         Route::post('/targets/seller-invites/{id}/revoke', [\App\Http\Controllers\PartnerTargetController::class, 'revokeSellerInvite'])->whereNumber('id')->name('reseller.targets.seller_invites.revoke');
         Route::post('/targets/assign', [\App\Http\Controllers\PartnerTargetController::class, 'assignDownlineTarget'])->name('reseller.targets.assign');

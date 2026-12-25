@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="/favicon.png">
-    <title>Targets &amp; Seller Invites — {{ $me->name }} ({{ $me->reseller_code }})</title>
+    <title>Targets &amp; Analytics — {{ $me->reseller_code }}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <style>
@@ -22,15 +22,62 @@
             font-weight: 700;
             font-size: 0.85rem;
         }
+        .kpi-tile {
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 14px;
+            padding: 14px 16px;
+            height: 100%;
+        }
+        .bar-chart {
+            display: flex;
+            align-items: flex-end;
+            gap: 6px;
+            height: 140px;
+            padding: 10px 4px 0;
+        }
+        .bar-col {
+            flex: 1 1 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 24px;
+            height: 100%;
+            justify-content: flex-end;
+        }
+        .bar-fill {
+            width: 100%;
+            max-width: 28px;
+            border-radius: 6px 6px 2px 2px;
+            background: linear-gradient(180deg, #2563EB, #003B95);
+            min-height: 4px;
+            transition: height .2s ease;
+        }
+        .bar-val { font-size: 0.68rem; font-weight: 700; color: #0F172A; margin-bottom: 3px; }
+        .bar-lbl { font-size: 0.64rem; color: #64748B; margin-top: 5px; white-space: nowrap; }
     </style>
 </head>
 <body>
+@php
+    $canSetDownline = $directChildren->isNotEmpty() || ($myTier && (int) $myTier->level < 3);
+    $statusMap = [
+        'achieved'  => ['label' => 'Target Achieved', 'cls' => 'bg-success text-white', 'icon' => 'bi-trophy-fill'],
+        'on_track'  => ['label' => 'On Track',        'cls' => 'bg-primary text-white', 'icon' => 'bi-graph-up-arrow'],
+        'at_risk'   => ['label' => 'Slightly Behind', 'cls' => 'bg-warning text-dark',  'icon' => 'bi-exclamation-triangle-fill'],
+        'behind'    => ['label' => 'Needs Acceleration', 'cls' => 'bg-danger text-white', 'icon' => 'bi-fire'],
+        'no_target' => ['label' => 'No Target Set',   'cls' => 'bg-secondary text-white', 'icon' => 'bi-dash-circle'],
+    ];
+    $stBadge = $statusMap[$progress['pace_status'] ?? 'no_target'] ?? $statusMap['no_target'];
+    $dailySeries = $progress['daily_series'] ?? [];
+    $maxDaySales = max(1, (int) (collect($dailySeries)->max('sales') ?? 1));
+@endphp
+
 @if(session('superadmin_auth') && session('superadmin_impersonating_reseller_id'))
 <div class="text-white py-2 px-3" style="background:linear-gradient(90deg,#0F172A,#1E3A8A);">
     <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2 small">
         <div>
             <i class="bi bi-shield-lock-fill text-warning me-1"></i>
-            <strong>Super Admin View:</strong> Viewing <strong>{{ $me->name }}</strong> ({{ $myTier?->name ?? 'Channel Partner' }} · {{ $me->reseller_code }})
+            <strong>Super Admin View:</strong> Viewing <strong>{{ $me->name }}</strong> ({{ $me->reseller_code }})
         </div>
         <div class="d-flex gap-2">
             <a href="/reseller/overview" class="btn btn-sm btn-outline-light rounded-pill py-0 px-3">Console</a>
@@ -44,12 +91,14 @@
     <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div class="d-flex align-items-center gap-2 flex-wrap">
             <a href="/reseller/overview" class="btn btn-sm btn-light border rounded-pill">← Console</a>
-            <a href="/reseller/network" class="btn btn-sm btn-outline-primary rounded-pill"><i class="bi bi-diagram-3 me-1"></i>Hierarchy</a>
-            <span class="fw-bold">Targets &amp; Seller Invites</span>
+            <a href="/reseller/targets" class="btn btn-sm btn-primary rounded-pill fw-semibold"><i class="bi bi-bullseye me-1"></i>Targets &amp; Analytics</a>
+            @if($canSetDownline)
+                <a href="/reseller/set-targets" class="btn btn-sm btn-outline-primary rounded-pill fw-semibold"><i class="bi bi-sliders2-vertical me-1"></i>Set Targets</a>
+            @endif
+            <a href="/reseller/network" class="btn btn-sm btn-outline-secondary rounded-pill"><i class="bi bi-diagram-3 me-1"></i>Hierarchy</a>
         </div>
         <div class="d-flex align-items-center gap-2">
-            <span class="badge rounded-pill bg-primary-subtle text-primary">{{ $myTier?->name ?? 'Channel Partner' }}</span>
-            <span class="badge rounded-pill bg-light text-dark border font-monospace">{{ $me->reseller_code }}</span>
+            <span class="badge rounded-pill bg-primary-subtle text-primary font-monospace px-3 py-2">{{ $me->reseller_code }}</span>
         </div>
     </div>
 </header>
@@ -60,9 +109,7 @@
     @endif
 
     @if(!empty($newSellerCode))
-        @php
-            $shareUrl = url('/login?mode=signup&activation=' . $newSellerCode);
-        @endphp
+        @php $shareUrl = url('/login?mode=signup&activation=' . $newSellerCode); @endphp
         <div class="alert alert-success rounded-4 border shadow-sm">
             <div class="fw-bold small mb-1"><i class="bi bi-check-circle-fill me-1"></i>New Storekeeper Invite Code Ready!</div>
             <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
@@ -74,35 +121,36 @@
                     <i class="bi bi-link-45deg me-1"></i>Copy Storekeeper Signup Link
                 </button>
             </div>
-            <div class="small text-muted">When a storekeeper signs up or logs in using this link/code, the sale and plan revenue are automatically credited to your target.</div>
+            <div class="small text-muted">Whenever a storekeeper signs up or logs in using this link/code, the sale and plan revenue are credited to your target automatically.</div>
         </div>
     @endif
 
-    <!-- SECTION 1: MY TARGET PROGRESS -->
+    <!-- SECTION 1: TARGET PROGRESS & PACING ANALYTICS -->
     <div class="hc-card p-4 mb-4">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
             <div>
-                <h1 class="h5 fw-bold mb-0"><i class="bi bi-bullseye me-2 text-primary"></i>My Target Progress</h1>
+                <h1 class="h5 fw-bold mb-1"><i class="bi bi-bullseye me-2 text-primary"></i>My Target &amp; Achievement Analytics</h1>
                 <div class="small text-muted">
                     @if($progress['target'])
                         Assigned by <strong>{{ $progress['assigned_by_label'] }}</strong> · Period:
                         <strong>{{ $progress['period_start'] }}</strong> to <strong>{{ $progress['period_end'] }}</strong>
-                        ({{ ucfirst($progress['target']->period_type) }})
+                        ({{ ucfirst($progress['target']->period_type) }} · Day {{ $progress['elapsed_days'] }} of {{ $progress['total_days'] }})
                     @else
-                        No active target assigned by your upline yet. Showing current month performance ({{ $progress['period_start'] }} – {{ $progress['period_end'] }}).
+                        No active target assigned yet. Showing current month performance ({{ $progress['period_start'] }} – {{ $progress['period_end'] }}).
                     @endif
                 </div>
             </div>
-            @if($progress['target'] && !empty($progress['target']->notes))
-                <span class="badge rounded-pill bg-light text-dark border px-3 py-2 fw-normal">{{ $progress['target']->notes }}</span>
-            @endif
+            <span class="badge rounded-pill px-3 py-2 {{ $stBadge['cls'] }}">
+                <i class="bi {{ $stBadge['icon'] }} me-1"></i>{{ $stBadge['label'] }}
+            </span>
         </div>
 
-        <div class="row g-3">
+        <!-- Primary Progress Bars -->
+        <div class="row g-3 mb-4">
             <div class="col-md-6">
                 <div class="p-3 rounded-4 border bg-light h-100">
                     <div class="d-flex justify-content-between align-items-baseline mb-1">
-                        <span class="small fw-semibold text-muted">Storekeeper Sales Target (Team Rollup)</span>
+                        <span class="small fw-semibold text-muted">Storekeeper Sales Target</span>
                         <span class="fw-bold text-primary">{{ $progress['sales_pct'] }}%</span>
                     </div>
                     <div class="h3 fw-bold mb-2">
@@ -112,9 +160,9 @@
                     <div class="progress mb-2">
                         <div class="progress-bar bg-primary" style="width: {{ $progress['sales_pct'] }}%;"></div>
                     </div>
-                    <div class="small text-muted">
-                        Direct by you: <strong>{{ number_format($progress['direct_sales']) }}</strong> ·
-                        Full hierarchy total: <strong>{{ number_format($progress['team_sales']) }}</strong>
+                    <div class="d-flex justify-content-between small text-muted">
+                        <span>Direct: <strong>{{ number_format($progress['direct_sales']) }}</strong> · Team: <strong>{{ number_format($progress['team_sales']) }}</strong></span>
+                        <span>Gap: <strong class="text-danger">{{ number_format($progress['remaining_sales']) }} left</strong></span>
                     </div>
                 </div>
             </div>
@@ -122,7 +170,7 @@
             <div class="col-md-6">
                 <div class="p-3 rounded-4 border bg-light h-100">
                     <div class="d-flex justify-content-between align-items-baseline mb-1">
-                        <span class="small fw-semibold text-muted">Revenue Target (Team Rollup)</span>
+                        <span class="small fw-semibold text-muted">Revenue Target</span>
                         <span class="fw-bold text-success">{{ $progress['revenue_pct'] }}%</span>
                     </div>
                     <div class="h3 fw-bold mb-2">
@@ -132,9 +180,87 @@
                     <div class="progress mb-2">
                         <div class="progress-bar bg-success" style="width: {{ $progress['revenue_pct'] }}%;"></div>
                     </div>
-                    <div class="small text-muted">
-                        Direct by you: <strong>₹{{ number_format($progress['direct_revenue'], 2) }}</strong> ·
-                        Full hierarchy total: <strong>₹{{ number_format($progress['team_revenue'], 2) }}</strong>
+                    <div class="d-flex justify-content-between small text-muted">
+                        <span>Direct: <strong>₹{{ number_format($progress['direct_revenue'], 0) }}</strong> · Team: <strong>₹{{ number_format($progress['team_revenue'], 0) }}</strong></span>
+                        <span>Gap: <strong class="text-danger">₹{{ number_format($progress['remaining_revenue'], 0) }} left</strong></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Required to Meet Target -->
+        <div class="small fw-bold text-uppercase text-muted mb-2" style="letter-spacing:0.06em;">Analytics Required to Meet Target</div>
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-lg-3">
+                <div class="kpi-tile">
+                    <div class="small text-muted fw-semibold">Days Remaining</div>
+                    <div class="h4 fw-bold text-dark mb-0">{{ $progress['days_remaining'] }} <span class="fs-6 fw-normal text-muted">days</span></div>
+                    <div class="text-muted" style="font-size:0.74rem;">Expected pace: {{ $progress['expected_pct'] }}% elapsed</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="kpi-tile">
+                    <div class="small text-muted fw-semibold">Required Daily Sales</div>
+                    <div class="h4 fw-bold text-primary mb-0">{{ number_format($progress['required_daily_sales'], 1) }} <span class="fs-6 fw-normal text-muted">/ day</span></div>
+                    <div class="text-muted" style="font-size:0.74rem;">Current avg: <strong>{{ number_format($progress['current_daily_sales'], 1) }}/day</strong></div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="kpi-tile">
+                    <div class="small text-muted fw-semibold">Required Daily Revenue</div>
+                    <div class="h4 fw-bold text-success mb-0">₹{{ number_format($progress['required_daily_revenue'], 0) }} <span class="fs-6 fw-normal text-muted">/ day</span></div>
+                    <div class="text-muted" style="font-size:0.74rem;">Current avg: <strong>₹{{ number_format($progress['current_daily_revenue'], 0) }}/day</strong></div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="kpi-tile">
+                    <div class="small text-muted fw-semibold">Projected Period Finish</div>
+                    <div class="h4 fw-bold text-dark mb-0">{{ number_format($progress['projected_sales']) }} <span class="fs-6 fw-normal text-muted">sales</span></div>
+                    <div class="text-muted" style="font-size:0.74rem;">Est. revenue: <strong>₹{{ number_format($progress['projected_revenue'], 0) }}</strong></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Daily Trend Chart + Code Breakdown -->
+        <div class="row g-3">
+            <div class="col-lg-7">
+                <div class="p-3 rounded-4 border h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="fw-bold small"><i class="bi bi-bar-chart-fill me-1 text-primary"></i>Daily Storekeeper Sales Trend (Last {{ count($dailySeries) }} Days)</div>
+                        <span class="text-muted" style="font-size:0.72rem;">Team Rollup</span>
+                    </div>
+                    <div class="bar-chart">
+                        @forelse($dailySeries as $pt)
+                            @php $hPct = $pt['sales'] > 0 ? max(10, round(($pt['sales'] / $maxDaySales) * 100)) : 4; @endphp
+                            <div class="bar-col" title="{{ $pt['label'] }}: {{ $pt['sales'] }} sales (₹{{ number_format($pt['revenue'], 0) }})">
+                                <div class="bar-val">{{ $pt['sales'] > 0 ? $pt['sales'] : '' }}</div>
+                                <div class="bar-fill" style="height: {{ $hPct }}%; {{ $pt['sales'] === 0 ? 'background:#E2E8F0;' : '' }}"></div>
+                                <div class="bar-lbl">{{ $pt['label'] }}</div>
+                            </div>
+                        @empty
+                            <div class="text-muted small py-4 w-100 text-center">No daily data yet.</div>
+                        @endforelse
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="p-3 rounded-4 border h-100">
+                    <div class="fw-bold small mb-2"><i class="bi bi-ticket-perforated me-1 text-primary"></i>Top Performing Seller Invite Codes</div>
+                    <div class="table-responsive">
+                        <table class="table table-sm small mb-0">
+                            <thead><tr><th>Code</th><th class="text-center">Sales</th><th class="text-end">Revenue</th></tr></thead>
+                            <tbody>
+                                @forelse($progress['code_breakdown'] ?? [] as $cb)
+                                    <tr>
+                                        <td><span class="code-pill">{{ $cb->code }}</span></td>
+                                        <td class="text-center fw-bold">{{ $cb->sales_count }}</td>
+                                        <td class="text-end fw-semibold text-success">₹{{ number_format((float) $cb->revenue_inr, 0) }}</td>
+                                    </tr>
+                                @empty
+                                    <tr><td colspan="3" class="text-center text-muted py-4">No code conversions recorded in this period yet.</td></tr>
+                                @endforelse
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
@@ -143,11 +269,9 @@
 
     <!-- SECTION 2: GENERATE SELLER INVITE CODES (INVITE STOREKEEPERS) -->
     <div class="hc-card p-4 mb-4">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <div>
-                <h2 class="h6 fw-bold mb-0"><i class="bi bi-shop-window me-2 text-primary"></i>Storekeeper Invite Codes</h2>
-                <div class="small text-muted">Generate a unique invite code for storekeepers. Every seller who signs up or logs in under your code counts as a sale toward your target.</div>
-            </div>
+        <div class="mb-3">
+            <h2 class="h6 fw-bold mb-0"><i class="bi bi-shop-window me-2 text-primary"></i>Storekeeper Invite Codes</h2>
+            <div class="small text-muted">Generate a unique invite code for storekeepers. Every seller who signs up or logs in under your code counts as a sale toward your target.</div>
         </div>
 
         <form method="POST" action="/reseller/targets/seller-invites/generate" class="row g-2 align-items-end mb-4">
@@ -190,9 +314,7 @@
                             <td><span class="code-pill">{{ $si->code }}</span></td>
                             <td>{{ $si->label ?: '—' }}</td>
                             <td class="fw-bold">{{ $si->used_count }}{{ $si->max_uses ? ' / ' . $si->max_uses : '' }}</td>
-                            <td>
-                                <span class="badge bg-{{ $si->status === 'active' ? 'success' : 'secondary' }}">{{ $si->status }}</span>
-                            </td>
+                            <td><span class="badge bg-{{ $si->status === 'active' ? 'success' : 'secondary' }}">{{ $si->status }}</span></td>
                             <td class="text-muted">{{ $si->expires_at ? \Carbon\Carbon::parse($si->expires_at)->format('M j, Y') : 'Never' }}</td>
                             <td class="text-end text-nowrap">
                                 @if($si->status === 'active')
@@ -213,111 +335,7 @@
         </div>
     </div>
 
-    <!-- SECTION 3: SET TARGETS FOR MY DOWNLINE (A -> KCP, KCP -> KBA) -->
-    @if($directChildren->isNotEmpty() || $childTier)
-    <div class="hc-card p-4 mb-4">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <div>
-                <h2 class="h6 fw-bold mb-0"><i class="bi bi-people-fill me-2 text-primary"></i>Set Targets for My Downline ({{ $childTier?->name ?? 'Direct Team' }})</h2>
-                <div class="small text-muted">Assign storekeeper sales count and/or revenue targets (₹) to individual partners or your entire direct team.</div>
-            </div>
-        </div>
-
-        @if($directChildren->isNotEmpty())
-        <form method="POST" action="/reseller/targets/assign" class="row g-2 align-items-end mb-4 p-3 rounded-4 bg-light border">
-            @csrf
-            <div class="col-md-3">
-                <label class="form-label small fw-semibold mb-1">Assign To *</label>
-                <select name="target_reseller_id" class="form-select form-select-sm" required>
-                    <option value="ALL">ALL Direct Partners ({{ $directChildren->count() }})</option>
-                    @foreach($directChildren as $dc)
-                        <option value="{{ $dc->id }}">{{ $dc->reseller_code }} — {{ $dc->name }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div class="col-6 col-md-2">
-                <label class="form-label small fw-semibold mb-1">Sales Target (#)</label>
-                <input type="number" name="target_sales" class="form-control form-control-sm" min="0" placeholder="e.g. 100" value="15">
-            </div>
-            <div class="col-6 col-md-2">
-                <label class="form-label small fw-semibold mb-1">Revenue Target (₹)</label>
-                <input type="number" step="100" name="target_revenue" class="form-control form-control-sm" min="0" placeholder="e.g. 200000" value="0">
-            </div>
-            <div class="col-6 col-md-2">
-                <label class="form-label small fw-semibold mb-1">Period</label>
-                <select name="period_type" class="form-select form-select-sm">
-                    <option value="monthly">This Month</option>
-                    <option value="quarterly">This Quarter</option>
-                    <option value="yearly">This Year</option>
-                </select>
-            </div>
-            <div class="col-6 col-md-3">
-                <button type="submit" class="btn btn-sm btn-success w-100 rounded-pill fw-semibold">
-                    <i class="bi bi-check2-circle me-1"></i>Save Target
-                </button>
-            </div>
-            <div class="col-12">
-                <input type="text" name="notes" class="form-control form-control-sm" placeholder="Optional note (e.g. Q1 district onboarding target)">
-            </div>
-        </form>
-
-        <div class="table-responsive">
-            <table class="table table-sm small align-middle mb-0">
-                <thead>
-                    <tr>
-                        <th>Code</th>
-                        <th>Partner</th>
-                        <th>Sales Target Progress</th>
-                        <th>Revenue Target Progress</th>
-                        <th>Period</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($directChildren as $dc)
-                        @php $cp = $childProgress[(int) $dc->id] ?? null; @endphp
-                        <tr>
-                            <td class="font-monospace fw-bold">{{ $dc->reseller_code }}</td>
-                            <td>
-                                <div class="fw-semibold">{{ $dc->name }}</div>
-                                <div class="text-muted" style="font-size:0.72rem;">{{ $dc->tier_name }}</div>
-                            </td>
-                            <td style="min-width:190px;">
-                                <div class="d-flex justify-content-between">
-                                    <span><strong>{{ $cp['team_sales'] ?? 0 }}</strong> / {{ ($cp['target_sales'] ?? 0) > 0 ? $cp['target_sales'] : '—' }}</span>
-                                    <span class="text-primary fw-bold">{{ $cp['sales_pct'] ?? 0 }}%</span>
-                                </div>
-                                <div class="progress mt-1" style="height:6px;">
-                                    <div class="progress-bar bg-primary" style="width:{{ $cp['sales_pct'] ?? 0 }}%;"></div>
-                                </div>
-                            </td>
-                            <td style="min-width:210px;">
-                                <div class="d-flex justify-content-between">
-                                    <span><strong>₹{{ number_format($cp['team_revenue'] ?? 0, 0) }}</strong> / {{ ($cp['target_revenue'] ?? 0) > 0 ? '₹' . number_format($cp['target_revenue'], 0) : '—' }}</span>
-                                    <span class="text-success fw-bold">{{ $cp['revenue_pct'] ?? 0 }}%</span>
-                                </div>
-                                <div class="progress mt-1" style="height:6px;">
-                                    <div class="progress-bar bg-success" style="width:{{ $cp['revenue_pct'] ?? 0 }}%;"></div>
-                                </div>
-                            </td>
-                            <td class="text-muted">
-                                @if(!empty($cp['target']))
-                                    {{ $cp['period_start'] }} → {{ $cp['period_end'] }}
-                                @else
-                                    No target set
-                                @endif
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
-        @else
-            <div class="text-muted small py-2">Once you onboard direct partners under your hierarchy, you can set their sales and revenue targets here.</div>
-        @endif
-    </div>
-    @endif
-
-    <!-- SECTION 4: MY CREDITED STOREKEEPER SALES -->
+    <!-- SECTION 3: CREDITED STOREKEEPER SALES -->
     <div class="hc-card p-4">
         <h2 class="h6 fw-bold mb-3"><i class="bi bi-bag-check-fill me-2 text-success"></i>My Credited Storekeeper Sales</h2>
         <div class="table-responsive">

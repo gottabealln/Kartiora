@@ -74,11 +74,11 @@
     <div class="sa-shell">
     <!-- LEFT SIDEBAR NAVIGATION (Identical Architecture to Super Admin Panel) -->
     <aside class="sa-sidebar" id="saSidebar">
-        <div class="sa-sidebar-header gap-2">
-            <a href="/reseller/overview" class="sa-brand text-decoration-none flex-grow-1" style="min-width:0;overflow:hidden;">
-                <img src="/assets/images/kartiora-logo.png" alt="Kartiora" style="height:24px;width:auto;display:block;flex-shrink:0;">
+        <div class="sa-sidebar-header gap-2 justify-content-between">
+            <a href="/reseller/overview" class="sa-brand text-decoration-none flex-shrink-0" style="overflow:visible;">
+                <img src="/assets/images/kartiora-logo.png" alt="Kartiora" style="height:26px;width:auto;max-width:128px;object-fit:contain;display:block;">
             </a>
-            <span class="sa-role-badge flex-shrink-0" style="font-size:0.65rem;padding:0.2rem 0.5rem;">Channel Partner</span>
+            <span class="sa-role-badge flex-shrink-0 font-monospace" style="font-size:0.7rem;padding:0.22rem 0.6rem;letter-spacing:0.03em;"><?= h($reseller['reseller_code'] ?: 'PARTNER') ?></span>
             <button type="button" class="btn btn-sm btn-light border d-lg-none flex-shrink-0" id="closeSidebarBtn" aria-label="Close Menu">
                 <i class="bi bi-x-lg"></i>
             </button>
@@ -89,6 +89,20 @@
             <a href="/reseller/overview" class="sa-nav-link <?= $tab === 'overview' ? 'active' : '' ?>">
                 <span class="sa-nav-left"><i class="bi bi-grid-1x2-fill"></i> Overview &amp; Earnings</span>
             </a>
+            <a href="/reseller/targets" class="sa-nav-link">
+                <span class="sa-nav-left"><i class="bi bi-bullseye"></i> Targets &amp; Analytics</span>
+            </a>
+            <?php
+                $canSetDownlineTargets = !empty($reseller['tier_id']) && (
+                    \App\Models\Reseller::where('parent_reseller_id', (int) ($reseller['id'] ?? 0))->exists()
+                    || (int) (\App\Models\Tier::where('id', (int) $reseller['tier_id'])->value('level') ?? 3) < 3
+                );
+            ?>
+            <?php if ($canSetDownlineTargets): ?>
+            <a href="/reseller/set-targets" class="sa-nav-link">
+                <span class="sa-nav-left"><i class="bi bi-sliders2-vertical"></i> Set Targets</span>
+            </a>
+            <?php endif; ?>
             <?php if (!empty($reseller['tier_id'])): ?>
             <a href="/reseller/network" class="sa-nav-link">
                 <span class="sa-nav-left"><i class="bi bi-diagram-3-fill"></i> My Network &amp; Invites</span>

@@ -270,6 +270,92 @@ class PartnerTargetService
         $teamSales     = (int) ($teamStats->sales_count ?? 0);
         $teamRevenue   = (float) ($teamStats->revenue_inr ?? 0);
 
+        // Pacing & Analytics required to meet the target
+        $today        = now()->startOfDay();
+        $totalDays    = max(1, (int) $start->copy()->startOfDay()->diffInDays($end->copy()->startOfDay()) + 1);
+        $elapsedDays  = $today->lt($start)
+            ? 0
+            : min($totalDays, (int) $start->copy()->startOfDay()->diffInDays($today) + 1);
+        $daysLeft     = $today->gt($end)
+            ? 0
+            : max(0, (int) $today->diffInDays($end->copy()->startOfDay()) + 1);
+
+        $remainingSales   = max(0, $targetSales - $teamSales);
+        $remainingRevenue = max(0.0, round($targetRevenue - $teamRevenue, 2));
+
+        $avgDivisor          = max(1, $elapsedDays);
+        $currentDailySales   = round($teamSales / $avgDivisor, 2);
+        $currentDailyRevenue = round($teamRevenue / $avgDivisor, 2);
+
+        $remDivisor           = max(1, $daysLeft);
+        $requiredDailySales   = $remainingSales > 0 ? round($remainingSales / $remDivisor, 2) : 0.0;
+        $requiredDailyRevenue = $remainingRevenue > 0 ? round($remainingRevenue / $remDivisor, 2) : 0.0;
+
+        $projectedSales   = (int) round($currentDailySales * $totalDays);
+        $projectedRevenue = round($currentDailyRevenue * $totalDays, 2);
+
+        $salesPct   = $targetSales > 0 ? min(100, round(($teamSales / $targetSales) * 100, 1)) : 0;
+        $revenuePct = $targetRevenue > 0 ? min(100, round(($teamRevenue / $targetRevenue) * 100, 1)) : 0;
+        $expectedPct = round(($elapsedDays / $totalDays) * 100, 1);
+
+        $primaryPct = $targetSales > 0 && $targetRevenue > 0
+            ? min($salesPct, $revenuePct)
+            : ($targetSales > 0 ? $salesPct : $revenuePct);
+
+        if (!$target || ($targetSales <= 0 && $targetRevenue <= 0)) {
+            $paceStatus = 'no_target';
+        } elseif ($remainingSales <= 0 && $remainingRevenue <= 0) {
+            $paceStatus = 'achieved';
+        } elseif ($primaryPct >= max(0, $expectedPct - 5)) {
+            $paceStatus = 'on_track';
+        } elseif ($primaryPct >= max(0, $expectedPct - 25)) {
+            $paceStatus = 'at_risk';
+        } else {
+            $paceStatus = 'behind';
+        }
+
+        // Daily trend for the last 14 days (capped within period)
+        $dailySeries = [];
+        $codeBreakdown = [];
+        if (Schema::hasTable('partner_sales')) {
+            $chartEnd   = $today->lt($end) ? $today->copy() : $end->copy()->startOfDay();
+            $chartStart = $chartEnd->copy()->subDays(13);
+            if ($chartStart->lt($start->copy()->startOfDay())) {
+                $chartStart = $start->copy()->startOfDay();
+            }
+
+            $rawDaily = DB::table('partner_sales')
+                ->whereIn('reseller_id', $subtreeIds)
+                ->whereBetween('credited_at', [$chartStart->copy()->startOfDay(), $chartEnd->copy()->endOfDay()])
+                ->selectRaw('DATE(credited_at) as d, COUNT(*) as cnt, COALESCE(SUM(amount_inr), 0) as rev')
+                ->groupBy('d')
+                ->get()
+                ->keyBy('d');
+
+            $cursor = $chartStart->copy();
+            while ($cursor->lte($chartEnd)) {
+                $dk = $cursor->toDateString();
+                $row = $rawDaily->get($dk);
+                $dailySeries[] = [
+                    'date'    => $dk,
+                    'label'   => $cursor->format('M j'),
+                    'sales'   => $row ? (int) $row->cnt : 0,
+                    'revenue' => $row ? (float) $row->rev : 0.0,
+                ];
+                $cursor->addDay();
+            }
+
+            $codeBreakdown = DB::table('partner_sales')
+                ->whereIn('reseller_id', $subtreeIds)
+                ->whereBetween('credited_at', [$start, $end])
+                ->selectRaw('COALESCE(seller_invite_code, "DIRECT") as code, COUNT(*) as sales_count, COALESCE(SUM(amount_inr), 0) as revenue_inr')
+                ->groupBy('seller_invite_code')
+                ->orderByDesc('sales_count')
+                ->limit(10)
+                ->get()
+                ->all();
+        }
+
         $assignedByLabel = null;
         if ($target) {
             if ($target->assigned_by_type === 'superadmin') {
@@ -281,18 +367,33 @@ class PartnerTargetService
         }
 
         return [
-            'target'            => $target,
-            'assigned_by_label' => $assignedByLabel,
-            'period_start'      => $start->toDateString(),
-            'period_end'        => $end->toDateString(),
-            'target_sales'      => $targetSales,
-            'target_revenue'    => $targetRevenue,
-            'direct_sales'      => (int) ($directStats->sales_count ?? 0),
-            'direct_revenue'    => (float) ($directStats->revenue_inr ?? 0),
-            'team_sales'        => $teamSales,
-            'team_revenue'      => $teamRevenue,
-            'sales_pct'         => $targetSales > 0 ? min(100, round(($teamSales / $targetSales) * 100, 1)) : 0,
-            'revenue_pct'       => $targetRevenue > 0 ? min(100, round(($teamRevenue / $targetRevenue) * 100, 1)) : 0,
+            'target'                 => $target,
+            'assigned_by_label'      => $assignedByLabel,
+            'period_start'           => $start->toDateString(),
+            'period_end'             => $end->toDateString(),
+            'total_days'             => $totalDays,
+            'elapsed_days'           => $elapsedDays,
+            'days_remaining'         => $daysLeft,
+            'expected_pct'           => $expectedPct,
+            'target_sales'           => $targetSales,
+            'target_revenue'         => $targetRevenue,
+            'direct_sales'           => (int) ($directStats->sales_count ?? 0),
+            'direct_revenue'         => (float) ($directStats->revenue_inr ?? 0),
+            'team_sales'             => $teamSales,
+            'team_revenue'           => $teamRevenue,
+            'remaining_sales'        => $remainingSales,
+            'remaining_revenue'      => $remainingRevenue,
+            'current_daily_sales'    => $currentDailySales,
+            'current_daily_revenue'  => $currentDailyRevenue,
+            'required_daily_sales'   => $requiredDailySales,
+            'required_daily_revenue' => $requiredDailyRevenue,
+            'projected_sales'        => $projectedSales,
+            'projected_revenue'      => $projectedRevenue,
+            'sales_pct'              => $salesPct,
+            'revenue_pct'            => $revenuePct,
+            'pace_status'            => $paceStatus,
+            'daily_series'           => $dailySeries,
+            'code_breakdown'         => $codeBreakdown,
         ];
     }
 }

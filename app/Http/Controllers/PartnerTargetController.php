@@ -79,6 +79,42 @@ class PartnerTargetController extends Controller
         ]);
     }
 
+    public function setTargets(Request $request)
+    {
+        $me = $this->currentReseller();
+        if (!$me) {
+            return redirect('/reseller/login');
+        }
+
+        $myTier   = $me->tier_id ? Tier::find((int) $me->tier_id) : null;
+        $progress = PartnerTargetService::getTargetProgress((int) $me->id);
+
+        $directChildren = Reseller::where('parent_reseller_id', $me->id)
+            ->leftJoin('tiers as t', 't.id', '=', 'resellers.tier_id')
+            ->select('resellers.*', 't.name as tier_name', 't.level as tier_level')
+            ->orderBy('resellers.id')
+            ->get();
+
+        $childProgress = [];
+        foreach ($directChildren as $child) {
+            $childProgress[(int) $child->id] = PartnerTargetService::getTargetProgress((int) $child->id);
+        }
+
+        $childTier = $myTier
+            ? Tier::where('level', $myTier->level + 1)->where('active', true)->first()
+            : null;
+
+        return view('reseller.set-targets', [
+            'me'             => $me,
+            'myTier'         => $myTier,
+            'childTier'      => $childTier,
+            'progress'       => $progress,
+            'directChildren' => $directChildren,
+            'childProgress'  => $childProgress,
+            'flash'          => session('rs_flash'),
+        ]);
+    }
+
     public function generateSellerInvite(Request $request)
     {
         $me = $this->currentReseller();
@@ -146,7 +182,7 @@ class PartnerTargetController extends Controller
                     $count++;
                 }
             }
-            return redirect('/reseller/targets')->with('rs_flash', ['type' => 'success', 'msg' => "Target applied to all {$count} direct partners under your hierarchy."]);
+            return redirect('/reseller/set-targets')->with('rs_flash', ['type' => 'success', 'msg' => "Target applied to all {$count} direct partners under your hierarchy."]);
         }
 
         $res = PartnerTargetService::setTarget((int) $targetScope, 'reseller', (int) $me->id, $targetSales, $targetRevenue, $periodType, $periodStart, $periodEnd, $notes);
@@ -154,7 +190,7 @@ class PartnerTargetController extends Controller
             return back()->with('rs_flash', ['type' => 'danger', 'msg' => $res['error']]);
         }
 
-        return redirect('/reseller/targets')->with('rs_flash', ['type' => 'success', 'msg' => 'Target updated for your direct partner.']);
+        return redirect('/reseller/set-targets')->with('rs_flash', ['type' => 'success', 'msg' => 'Target updated for your direct partner.']);
     }
 
     public function adminAssignTarget(Request $request)

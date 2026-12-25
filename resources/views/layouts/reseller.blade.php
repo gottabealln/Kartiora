@@ -69,21 +69,15 @@
     <div class="sa-shell">
     <!-- LEFT SIDEBAR NAVIGATION (Identical Architecture to Super Admin Panel) -->
     <aside class="sa-sidebar" id="saSidebar">
-        <div class="sa-sidebar-header gap-2">
-            <a href="/reseller/overview" class="sa-brand text-decoration-none flex-grow-1" style="min-width:0;overflow:hidden;">
+        <div class="sa-sidebar-header gap-2 justify-content-between">
+            <a href="/reseller/overview" class="sa-brand text-decoration-none flex-shrink-0" style="overflow:visible;">
                 @if($currLogoUrl)
-                    <img src="{{ $currLogoUrl }}" alt="{{ $reseller['business_name'] }}" id="sidebarBrandLogo" style="height:26px;max-width:120px;object-fit:contain;display:block;border-radius:6px;flex-shrink:0;">
-                @elseif(empty($reseller['white_label_enabled']))
-                    <img src="/assets/images/kartiora-logo.png" alt="Kartiora" style="height:24px;width:auto;display:block;flex-shrink:0;">
+                    <img src="{{ $currLogoUrl }}" alt="{{ $reseller['business_name'] }}" id="sidebarBrandLogo" style="height:26px;max-width:128px;object-fit:contain;display:block;">
                 @else
-                    <span class="d-inline-flex align-items-center justify-content-center rounded-3 text-white fw-bold flex-shrink-0"
-                          style="width:30px;height:30px;background:var(--sa-primary);font-size:0.76rem;">
-                        {{ strtoupper(substr($reseller['business_name'], 0, 2)) }}
-                    </span>
-                    <span class="fw-bold text-truncate" style="color:var(--sa-ink);font-size:0.88rem;min-width:0;">{{ $reseller['business_name'] }}</span>
+                    <img src="/assets/images/kartiora-logo.png" alt="Kartiora" style="height:26px;width:auto;max-width:128px;object-fit:contain;display:block;">
                 @endif
             </a>
-            <span class="sa-role-badge flex-shrink-0" style="font-size:0.65rem;padding:0.2rem 0.5rem;">Channel Partner</span>
+            <span class="sa-role-badge flex-shrink-0 font-monospace" style="font-size:0.7rem;padding:0.22rem 0.6rem;letter-spacing:0.03em;">{{ $reseller['reseller_code'] ?: 'PARTNER' }}</span>
             <button type="button" class="btn btn-sm btn-light border d-lg-none flex-shrink-0" id="closeSidebarBtn" aria-label="Close Menu">
                 <i class="bi bi-x-lg"></i>
             </button>
@@ -95,10 +89,13 @@
                 <span class="sa-nav-left"><i class="bi bi-grid-1x2-fill"></i> Overview &amp; Earnings</span>
             </a>
             <a href="/reseller/targets" class="sa-nav-link">
-                <span class="sa-nav-left"><i class="bi bi-bullseye"></i> Targets &amp; Seller Invites</span>
+                <span class="sa-nav-left"><i class="bi bi-bullseye"></i> Targets &amp; Analytics</span>
+            </a>
+            <a href="/reseller/set-targets" class="sa-nav-link">
+                <span class="sa-nav-left"><i class="bi bi-sliders2-vertical"></i> Set Targets</span>
             </a>
             <a href="/reseller/network" class="sa-nav-link">
-                <span class="sa-nav-left"><i class="bi bi-diagram-3-fill"></i> My Hierarchy &amp; Team</span>
+                <span class="sa-nav-left"><i class="bi bi-diagram-3-fill"></i> My Network &amp; Invites</span>
             </a>
             <a href="/reseller/customers" class="sa-nav-link {{ $tab === 'customers' ? 'active' : '' }}">
                 <span class="sa-nav-left"><i class="bi bi-people-fill"></i> My Customers</span>
