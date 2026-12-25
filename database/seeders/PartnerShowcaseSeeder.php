@@ -192,7 +192,7 @@ class PartnerShowcaseSeeder extends Seeder
         $vendorTierMap = [
             'explorer'  => 'starter',
             'essential' => 'growth',
-            'ultimate'  => 'enterprise',
+            'ultimate'  => 'pro',
         ];
         $sellerPw = Hash::make('Seller@2026');
         foreach ($sampleStores as $st) {
