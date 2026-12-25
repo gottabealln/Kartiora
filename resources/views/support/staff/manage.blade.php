@@ -94,7 +94,7 @@
                 <div class="col-md-3"><select name="audience" class="form-select form-select-sm"><option value="both">Both</option><option value="seller">Sellers</option><option value="partner">Partners</option></select></div>
                 <div class="col-md-3"><select name="action_set_status" class="form-select form-select-sm"><option value="">No status change</option><option value="pending">Set Pending</option><option value="resolved">Set Resolved</option></select></div>
                 <div class="col-md-2"><input type="text" name="action_add_tag" class="form-control form-control-sm" placeholder="Add tag"></div>
-                <div class="col-12"><textarea name="body" rows="3" class="form-control form-control-sm" required placeholder="Use {{requester_name}}, {{ticket_number}}, {{store_name}}…"></textarea></div>
+                <div class="col-12"><textarea name="body" rows="3" class="form-control form-control-sm" required placeholder="Use @{{requester_name}}, @{{ticket_number}}, @{{store_name}}…"></textarea></div>
                 <div class="col-12"><button class="btn btn-sm btn-primary rounded-pill px-4">Save Macro</button></div>
             </form>
         </div>

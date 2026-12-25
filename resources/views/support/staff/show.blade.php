@@ -283,9 +283,9 @@
 <script>
 // Macro variable interpolation & multi-step prefill
 const macroVars = {
-    '{{requester_name}}': @json($ticket->requester_name),
-    '{{ticket_number}}': @json($ticket->ticket_number),
-    '{{store_name}}': @json($profile['store_name'] ?? $profile['business'] ?? '')
+    '@{{requester_name}}': @json($ticket->requester_name),
+    '@{{ticket_number}}': @json($ticket->ticket_number),
+    '@{{store_name}}': @json($profile['store_name'] ?? $profile['business'] ?? '')
 };
 document.getElementById('macroSelect')?.addEventListener('change', function() {
     const opt = this.options[this.selectedIndex];
