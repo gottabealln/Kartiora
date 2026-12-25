@@ -232,21 +232,30 @@ class PartnerShowcaseSeeder extends Seeder
 
             // Also seed into reseller_customers for the KCP partner so "My Customers" & Overview show live stats
             if ($st['owner'] === 'partner' && !ResellerCustomer::where('reseller_id', $partner->id)->where('email', $email)->exists()) {
+                $sell   = (float) $st['price'];
+                $kShare = round($sell * 0.60, 2);
+                $rShare = round($sell * 0.15, 2);
+                $gst    = round($sell * 0.18, 2);
                 ResellerCustomer::create([
                     'reseller_id'            => $partner->id,
+                    'customer_name'          => $st['name'] . ' Owner',
                     'business_name'          => $st['name'],
                     'email'                  => $email,
                     'phone'                  => '+91 98472 10000',
                     'domain_name'            => $st['slug'] . '.kartiora.com',
                     'plan_key'               => $st['plan'],
                     'billing_cycle'          => $st['cycle'],
-                    'base_price'             => $st['price'],
-                    'selling_price'          => $st['price'],
-                    'kartiora_share_amount'  => round($st['price'] * 0.60, 2),
-                    'reseller_earning'       => round($st['price'] * 0.15, 2),
+                    'base_price'             => $sell,
+                    'selling_price'          => $sell,
+                    'kartiora_share'         => $kShare,
+                    'reseller_base_share'    => $rShare,
+                    'reseller_markup'        => 0,
+                    'reseller_total_earning' => $rShare,
+                    'gst_amount'             => $gst,
+                    'total_charged'          => round($sell + $gst, 2),
                     'status'                 => 'active',
-                    'subscription_starts_at' => now()->subDays($st['days_ago']),
-                    'subscription_ends_at'   => now()->addMonths($st['cycle'] === 'yearly' ? 12 : 1),
+                    'starts_at'              => now()->subDays($st['days_ago']),
+                    'expires_at'             => now()->addMonths($st['cycle'] === 'yearly' ? 12 : 1),
                 ]);
             }
         }
