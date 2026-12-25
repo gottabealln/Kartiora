@@ -112,6 +112,9 @@
                 <span class="sa-nav-left"><i class="bi bi-people-fill"></i> My Customers</span>
                 <span class="sa-nav-badge"><?= $totalCustomers ?></span>
             </a>
+            <a href="/reseller/accounting" class="sa-nav-link">
+                <span class="sa-nav-left"><i class="bi bi-journal-bookmark-fill"></i> Accounting Portal</span>
+            </a>
             <a href="/reseller/tickets" class="sa-nav-link">
                 <span class="sa-nav-left"><i class="bi bi-headset"></i> Kartiora Helpdesk</span>
                 <?php $totalRsUnread = (int) ($unreadPlatformMsgs ?? 0); if ($totalRsUnread > 0): ?>

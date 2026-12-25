@@ -101,6 +101,17 @@ Route::domain(env('PARTNER_HOST', 'partner.kartiora.com'))->group(function () {
         Route::post('/notifications/read', [\App\Http\Controllers\Support\RequesterSupportController::class, 'markNotificationsRead'])->defaults('support_group', 'partner');
         Route::post('/preferences', [\App\Http\Controllers\Support\RequesterSupportController::class, 'savePreferences'])->defaults('support_group', 'partner');
     });
+
+    // Scoped Channel Partner Accounting Portal on partner.kartiora.com/accounting/*
+    Route::prefix('accounting')->middleware('auth.reseller')->group(function () {
+        Route::get('/', [\App\Http\Controllers\PartnerAccountingController::class, 'dashboard'])->name('partner.accounting.dashboard');
+        Route::get('/commissions', [\App\Http\Controllers\PartnerAccountingController::class, 'commissions'])->name('partner.accounting.commissions');
+        Route::get('/payouts', [\App\Http\Controllers\PartnerAccountingController::class, 'payouts'])->name('partner.accounting.payouts');
+        Route::get('/expenses', [\App\Http\Controllers\PartnerAccountingController::class, 'expenses'])->name('partner.accounting.expenses');
+        Route::post('/expenses', [\App\Http\Controllers\PartnerAccountingController::class, 'storeExpense']);
+        Route::post('/expenses/{id}/delete', [\App\Http\Controllers\PartnerAccountingController::class, 'deleteExpense'])->whereNumber('id');
+        Route::get('/statement', [\App\Http\Controllers\PartnerAccountingController::class, 'statement'])->name('partner.accounting.statement');
+    });
 });
 
 // Root -> Kartiora Premium SaaS Landing Page (or ?store=<slug> redirect for legacy links)
@@ -337,7 +348,16 @@ Route::prefix('reseller')->group(function () {
         Route::post('/network/invites/{id}/revoke', [HierarchyController::class, 'resellerRevokeInvite'])->whereNumber('id')->name('reseller.network.invites.revoke');
         Route::post('/network/permanent-invite/regenerate', [HierarchyController::class, 'resellerRegeneratePermanentInvite'])->name('reseller.network.permanent_invite.regenerate');
         Route::get('/customer/{id}', [ResellerController::class, 'showCustomerAnalytics'])->whereNumber('id')->name('reseller.customer.analytics');
-        Route::get('/statement', [AccountingController::class, 'resellerSelfStatement'])->name('reseller.statement');
+        Route::prefix('accounting')->group(function () {
+            Route::get('/', [\App\Http\Controllers\PartnerAccountingController::class, 'dashboard'])->name('reseller.accounting.dashboard');
+            Route::get('/commissions', [\App\Http\Controllers\PartnerAccountingController::class, 'commissions'])->name('reseller.accounting.commissions');
+            Route::get('/payouts', [\App\Http\Controllers\PartnerAccountingController::class, 'payouts'])->name('reseller.accounting.payouts');
+            Route::get('/expenses', [\App\Http\Controllers\PartnerAccountingController::class, 'expenses'])->name('reseller.accounting.expenses');
+            Route::post('/expenses', [\App\Http\Controllers\PartnerAccountingController::class, 'storeExpense']);
+            Route::post('/expenses/{id}/delete', [\App\Http\Controllers\PartnerAccountingController::class, 'deleteExpense'])->whereNumber('id');
+            Route::get('/statement', [\App\Http\Controllers\PartnerAccountingController::class, 'statement'])->name('reseller.accounting.statement');
+        });
+        Route::get('/statement', fn (Request $r) => redirect('/reseller/accounting/statement' . ($r->getQueryString() ? '?' . $r->getQueryString() : '')))->name('reseller.statement');
     });
     Route::get('/{disabledTab}', fn () => redirect('/reseller/overview'))
         ->whereIn('disabledTab', ['brand', 'pricing', 'marketing']);

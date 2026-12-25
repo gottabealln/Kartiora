@@ -162,7 +162,7 @@ class AccountingController extends Controller
             $chartExpense[] = round($outP / 100, 2);
         }
 
-        // Top Expenses by Category (Zoho Books "Your Top Expenses")
+        // Top Expenses by Category
         $topExpenses = AccountingExpense::select('category', DB::raw('SUM(amount_paise) as total_paise'))
             ->groupBy('category')
             ->orderByDesc('total_paise')

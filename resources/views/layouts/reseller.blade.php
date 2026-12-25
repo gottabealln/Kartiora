@@ -101,6 +101,9 @@
                 <span class="sa-nav-left"><i class="bi bi-people-fill"></i> My Customers</span>
                 <span class="sa-nav-badge">{{ $totalCustomers }}</span>
             </a>
+            <a href="/reseller/accounting" class="sa-nav-link">
+                <span class="sa-nav-left"><i class="bi bi-journal-bookmark-fill"></i> Accounting Portal</span>
+            </a>
             <a href="/reseller/pricing" class="sa-nav-link {{ $tab === 'pricing' ? 'active' : '' }}">
                 <span class="sa-nav-left"><i class="bi bi-tags-fill"></i> Pricing Plans</span>
             </a>

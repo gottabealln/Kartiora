@@ -91,7 +91,7 @@
 <div class="acc-backdrop" id="accBackdrop"></div>
 
 <div class="acc-shell">
-    <!-- ZOHO BOOKS-STYLE SIDEBAR -->
+    <!-- ACCOUNTING SIDEBAR -->
     <aside class="acc-sidebar" id="accSidebar">
         <div class="px-3 py-3 border-bottom d-flex align-items-center justify-content-between gap-2">
             <a href="/accounting/dashboard" class="d-flex align-items-center gap-2 text-decoration-none">
@@ -110,7 +110,7 @@
                 <span class="sa-nav-left"><i class="bi bi-house-door-fill"></i> Home</span>
             </a>
 
-            <!-- 2. Sales (Zoho Books: Customers, Invoices, Payments Received, Credit Notes) -->
+            <!-- 2. Sales (Customers, Invoices, Payments Received, Credit Notes) -->
             <button type="button" class="zb-group-btn" data-bs-toggle="collapse" data-bs-target="#zbSalesNav" aria-expanded="true">
                 <span><i class="bi bi-cart-check-fill text-primary me-2"></i>Sales</span>
                 <i class="bi bi-chevron-down small text-muted"></i>
@@ -122,7 +122,7 @@
                 <a href="/accounting/clients#credit-notes" class="zb-sublink"><i class="bi bi-file-earmark-minus"></i> Credit &amp; Debit Notes</a>
             </div>
 
-            <!-- 3. Purchases & Payouts (Zoho Books: Vendors/Resellers, Bills/Payouts, Expenses) -->
+            <!-- 3. Purchases & Payouts (Vendors/Channel Partners, Payouts, Expenses) -->
             <button type="button" class="zb-group-btn" data-bs-toggle="collapse" data-bs-target="#zbPurchNav" aria-expanded="true">
                 <span><i class="bi bi-bag-fill text-warning me-2"></i>Purchases &amp; Payouts</span>
                 <i class="bi bi-chevron-down small text-muted"></i>
@@ -139,7 +139,7 @@
                 <span class="sa-nav-left"><i class="bi bi-bank2"></i> Banking &amp; Reconciliation</span>
             </a>
 
-            <!-- 5. Accountant (Zoho Books: Manual Journals, Chart of Accounts, Transaction Locking) -->
+            <!-- 5. Accountant (Manual Journals, Chart of Accounts, Transaction Locking) -->
             <button type="button" class="zb-group-btn" data-bs-toggle="collapse" data-bs-target="#zbAccNav" aria-expanded="true">
                 <span><i class="bi bi-journal-bookmark-fill text-success me-2"></i>Accountant</span>
                 <i class="bi bi-chevron-down small text-muted"></i>
@@ -173,7 +173,7 @@
         </div>
     </aside>
 
-    <!-- CONTENT AREA WITH ZOHO BOOKS TOP BAR -->
+    <!-- CONTENT AREA WITH TOP BAR -->
     <div class="acc-content-wrap">
         <header class="acc-topbar">
             <div class="d-flex align-items-center gap-2">

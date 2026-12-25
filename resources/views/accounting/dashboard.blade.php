@@ -4,7 +4,7 @@
 <div class="sa-page-head mb-3">
     <div>
         <h1 class="sa-page-title">Accounting &amp; Finance Overview</h1>
-        <p class="sa-page-sub mb-0">Zoho Books-style financial command center for receivables, payables, cash flow, and expenses.</p>
+        <p class="sa-page-sub mb-0">Financial command center for receivables, payables, cash flow, and expenses.</p>
     </div>
     <div class="d-flex flex-wrap gap-2">
         @if(in_array($actor['role'], ['accountant', 'accounts_manager', 'superadmin'], true))
@@ -25,7 +25,7 @@
 </div>
 @endif
 
-<!-- ROW 1: Zoho Books Total Receivables & Total Payables Cards -->
+<!-- ROW 1: Total Receivables & Total Payables Cards -->
 @php
     $recDen = max(1, $receivablesPaise);
     $recCurrPct = round(($receivablesCurrentPaise / $recDen) * 100);
@@ -93,7 +93,7 @@
     </div>
 </div>
 
-<!-- ROW 2: Zoho Books Signature Cash Flow Card -->
+<!-- ROW 2: Cash Flow Card -->
 <div class="acc-card p-4 mb-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <div>
@@ -167,7 +167,7 @@
     </div>
 </div>
 
-<!-- ROW 4: Zoho Books Account Watchlist (Live Ledger Balances) -->
+<!-- ROW 4: Account Watchlist (Live Ledger Balances) -->
 <div class="acc-card p-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h2 class="h6 fw-bold mb-0"><i class="bi bi-eye-fill text-primary me-2"></i>Account Watchlist</h2>
