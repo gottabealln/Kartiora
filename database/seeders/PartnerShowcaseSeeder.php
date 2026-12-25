@@ -235,7 +235,6 @@ class PartnerShowcaseSeeder extends Seeder
                 ResellerCustomer::create([
                     'reseller_id'            => $partner->id,
                     'business_name'          => $st['name'],
-                    'owner_name'             => $st['name'] . ' Owner',
                     'email'                  => $email,
                     'phone'                  => '+91 98472 10000',
                     'domain_name'            => $st['slug'] . '.kartiora.com',
