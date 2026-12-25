@@ -5,9 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <link rel="icon" type="image/png" href="/favicon.png">
-    <title>Support Staff Login — Kartiora</title>
+    <title>Support Staff Login â€” Kartiora</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>body { background: #0B1430; min-height: 100vh; display: flex; align-items: center; justify-content: center; font-family: 'Inter', sans-serif; }</style>
+    <link href="/assets/css/mobile-responsive.css?v=1" rel="stylesheet">
 </head>
 <body>
 <div class="card border-0 shadow-lg rounded-4 p-4" style="width: 100%; max-width: 400px;">

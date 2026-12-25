@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <link rel="icon" type="image/png" href="/favicon.png">
-    <title>Secure Payment Gateway — Kartiora</title>
+    <title>Secure Payment Gateway â€” Kartiora</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
@@ -50,6 +50,7 @@
         }
         .btn-pay-now:hover { color: #FFFFFF; filter: brightness(1.06); transform: translateY(-1px); }
     </style>
+    <link href="/assets/css/mobile-responsive.css?v=1" rel="stylesheet">
 </head>
 <body>
     <div class="container py-4 py-md-5" style="max-width: 960px;">
@@ -89,7 +90,7 @@
                         <h1 class="h5 fw-bold mb-0">Choose Payment Method</h1>
                         <?php if (!empty($razorpayConfigured)): ?>
                             <span class="badge rounded-pill" style="background:#ECFDF5;color:#047857;">
-                                <i class="bi bi-shield-check me-1"></i>Razorpay · <?= strtoupper(h($razorpayMode ?? 'test')) ?>
+                                <i class="bi bi-shield-check me-1"></i>Razorpay Â· <?= strtoupper(h($razorpayMode ?? 'test')) ?>
                             </span>
                         <?php else: ?>
                             <span class="badge rounded-pill" style="background:#FFF2E6;color:#C2410C;"><?= $isSandbox ? 'Sandbox Gateway' : 'Live Gateway' ?></span>
@@ -129,7 +130,7 @@
                                 <span>Pay <?= formatINR($grandTotal) ?> with Razorpay</span>
                             </button>
                             <div class="text-center text-muted mt-2" style="font-size:0.74rem;">
-                                Secured by Razorpay · 256-bit SSL encrypted checkout.
+                                Secured by Razorpay Â· 256-bit SSL encrypted checkout.
                             </div>
                         <?php else: ?>
                             <div class="d-flex flex-column gap-2 mb-4">
@@ -170,7 +171,7 @@
                             <div id="cardBox" class="p-3 rounded-4 border mb-4 d-none" style="background:#FAFBFD;">
                                 <div class="mb-2">
                                     <label class="form-label small fw-semibold mb-1">Card Number</label>
-                                    <input type="text" class="form-control rounded-3 font-monospace" placeholder="4242 •••• •••• 4242">
+                                    <input type="text" class="form-control rounded-3 font-monospace" placeholder="4242 â€¢â€¢â€¢â€¢ â€¢â€¢â€¢â€¢ 4242">
                                 </div>
                                 <div class="row g-2">
                                     <div class="col-6">
@@ -189,7 +190,7 @@
                                 <span>Pay <?= formatINR($grandTotal) ?> &amp; Activate Subdomain</span>
                             </button>
                             <div class="text-center text-muted mt-2" style="font-size:0.74rem;">
-                                Demo payment gateway active — ready for Razorpay / Cashfree live API keys.
+                                Demo payment gateway active â€” ready for Razorpay / Cashfree live API keys.
                             </div>
                         <?php endif; ?>
                     </form>
@@ -205,7 +206,7 @@
                         <div class="fw-bold text-dark"><?= h($pending['business_name']) ?></div>
                         <div class="font-monospace small text-primary mb-2"><?= h($pending['subdomain']) ?>.com</div>
                         <div class="small text-muted">
-                            <div><i class="bi bi-person me-1"></i><?= h($pending['seller_name']) ?> · <?= h($pending['phone']) ?></div>
+                            <div><i class="bi bi-person me-1"></i><?= h($pending['seller_name']) ?> Â· <?= h($pending['phone']) ?></div>
                             <?php if (!empty($pending['gst_number'])): ?>
                                 <div><i class="bi bi-receipt me-1"></i>GST: <span class="font-monospace"><?= h($pending['gst_number']) ?></span></div>
                             <?php endif; ?>
@@ -288,7 +289,7 @@
                     amount: <?= (int) ($razorpayOrder['amount'] ?? 0) ?>,
                     currency: 'INR',
                     name: 'Kartiora',
-                    description: <?= json_encode(($planMeta['label'] ?? 'Plan') . ' (' . ucfirst($billingCycle ?? 'monthly') . ') — ' . ($pending['business_name'] ?? 'Store')) ?>,
+                    description: <?= json_encode(($planMeta['label'] ?? 'Plan') . ' (' . ucfirst($billingCycle ?? 'monthly') . ') â€” ' . ($pending['business_name'] ?? 'Store')) ?>,
                     order_id: <?= json_encode((string) ($razorpayOrder['order_id'] ?? '')) ?>,
                     prefill: {
                         name: <?= json_encode((string) ($pending['seller_name'] ?? '')) ?>,

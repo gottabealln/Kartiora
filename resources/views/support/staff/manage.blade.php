@@ -4,16 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="/favicon.png">
-    <title>Support Desk Admin — KB, Macros, Rules &amp; Settings</title>
+    <title>Support Desk Admin â€” KB, Macros, Rules &amp; Settings</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <style>body { background: #F4F7FC; color: #0F172A; font-family: 'Inter', sans-serif; } .sd-card { background: #fff; border: 1px solid #E2E8F0; border-radius: 16px; }</style>
+    <link href="/assets/css/mobile-responsive.css?v=1" rel="stylesheet">
 </head>
 <body>
 <header class="bg-white border-bottom py-2 px-3 sticky-top">
     <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div class="d-flex align-items-center gap-2">
-            <a href="/superadmin/tickets" class="btn btn-sm btn-light border rounded-pill">← Inbox</a>
+            <a href="/superadmin/tickets" class="btn btn-sm btn-light border rounded-pill">â† Inbox</a>
             <span class="fw-bold">Support Desk Management</span>
         </div>
         <div class="d-flex gap-1 flex-wrap">
@@ -41,7 +42,7 @@
                 <div class="col-md-3">
                     <select name="status" class="form-select form-select-sm"><option value="published">Published</option><option value="draft">Draft</option></select>
                 </div>
-                <div class="col-12"><textarea name="body_markdown" rows="4" class="form-control form-control-sm" required placeholder="Markdown article content…"></textarea></div>
+                <div class="col-12"><textarea name="body_markdown" rows="4" class="form-control form-control-sm" required placeholder="Markdown article contentâ€¦"></textarea></div>
                 <div class="col-12"><button class="btn btn-sm btn-primary rounded-pill px-4">Save Article</button></div>
             </form>
         </div>
@@ -49,7 +50,7 @@
             <h2 class="h6 fw-bold mb-2">Existing Articles ({{ $articles->count() }})</h2>
             <table class="table table-sm small mb-0">
                 <thead><tr><th>Title</th><th>Audience</th><th>Status</th><th>Version</th><th>Helpful</th></tr></thead>
-                <tbody>@foreach($articles as $a)<tr><td class="fw-semibold">{{ $a->title }}</td><td>{{ $a->audience }}</td><td><span class="badge bg-{{ $a->status === 'published' ? 'success' : 'secondary' }}">{{ $a->status }}</span></td><td>v{{ $a->version }}</td><td>👍 {{ $a->helpful_yes }} / 👎 {{ $a->helpful_no }}</td></tr>@endforeach</tbody>
+                <tbody>@foreach($articles as $a)<tr><td class="fw-semibold">{{ $a->title }}</td><td>{{ $a->audience }}</td><td><span class="badge bg-{{ $a->status === 'published' ? 'success' : 'secondary' }}">{{ $a->status }}</span></td><td>v{{ $a->version }}</td><td>ðŸ‘ {{ $a->helpful_yes }} / ðŸ‘Ž {{ $a->helpful_no }}</td></tr>@endforeach</tbody>
             </table>
         </div>
     @elseif($section === 'announcements')
@@ -61,13 +62,13 @@
                 <div class="col-md-3"><select name="audience" class="form-select form-select-sm"><option value="both">Both</option><option value="seller">Sellers Only</option><option value="partner">Channel Partners Only</option></select></div>
                 <div class="col-md-2"><select name="severity" class="form-select form-select-sm"><option value="info">Info</option><option value="warning">Warning</option><option value="critical">Critical</option></select></div>
                 <div class="col-md-2"><button class="btn btn-sm btn-primary w-100 rounded-pill">Publish</button></div>
-                <div class="col-12"><input type="text" name="body" class="form-control form-control-sm" required placeholder="Banner message body…"></div>
+                <div class="col-12"><input type="text" name="body" class="form-control form-control-sm" required placeholder="Banner message bodyâ€¦"></div>
             </form>
         </div>
         <div class="sd-card p-4">
             @foreach($announcements as $an)
                 <div class="d-flex justify-content-between align-items-center py-2 border-bottom small">
-                    <div><strong>{{ $an->title }}</strong> ({{ $an->audience }} · {{ $an->severity }}) — {{ $an->body }}</div>
+                    <div><strong>{{ $an->title }}</strong> ({{ $an->audience }} Â· {{ $an->severity }}) â€” {{ $an->body }}</div>
                     <form method="POST" action="/superadmin/tickets/manage/announcements/{{ $an->id }}/toggle">@csrf<button class="btn btn-sm btn-outline-secondary rounded-pill">{{ $an->active ? 'Disable' : 'Enable' }}</button></form>
                 </div>
             @endforeach
@@ -81,10 +82,10 @@
                 <div class="col-md-3"><select name="audience" class="form-select form-select-sm"><option value="both">Both</option><option value="seller">Sellers</option><option value="partner">Partners</option></select></div>
                 <div class="col-md-2"><select name="status" class="form-select form-select-sm"><option value="investigating">Investigating</option><option value="identified">Identified</option><option value="monitoring">Monitoring</option><option value="resolved">Resolved</option></select></div>
                 <div class="col-md-2"><button class="btn btn-sm btn-primary w-100 rounded-pill">Publish</button></div>
-                <div class="col-12"><textarea name="description" rows="2" class="form-control form-control-sm" required placeholder="Description &amp; impact…"></textarea></div>
+                <div class="col-12"><textarea name="description" rows="2" class="form-control form-control-sm" required placeholder="Description &amp; impactâ€¦"></textarea></div>
             </form>
         </div>
-        <div class="sd-card p-4 small">@foreach($knownIssues as $ki)<div class="py-2 border-bottom"><strong>{{ $ki->title }}</strong> <span class="badge bg-warning text-dark">{{ $ki->status }}</span> · {{ $ki->subscribers_count }} linked tickets</div>@endforeach</div>
+        <div class="sd-card p-4 small">@foreach($knownIssues as $ki)<div class="py-2 border-bottom"><strong>{{ $ki->title }}</strong> <span class="badge bg-warning text-dark">{{ $ki->status }}</span> Â· {{ $ki->subscribers_count }} linked tickets</div>@endforeach</div>
     @elseif($section === 'macros')
         <div class="sd-card p-4 mb-4">
             <h2 class="h6 fw-bold mb-3">Create Canned Response (Macro)</h2>
@@ -94,11 +95,11 @@
                 <div class="col-md-3"><select name="audience" class="form-select form-select-sm"><option value="both">Both</option><option value="seller">Sellers</option><option value="partner">Partners</option></select></div>
                 <div class="col-md-3"><select name="action_set_status" class="form-select form-select-sm"><option value="">No status change</option><option value="pending">Set Pending</option><option value="resolved">Set Resolved</option></select></div>
                 <div class="col-md-2"><input type="text" name="action_add_tag" class="form-control form-control-sm" placeholder="Add tag"></div>
-                <div class="col-12"><textarea name="body" rows="3" class="form-control form-control-sm" required placeholder="Use @{{requester_name}}, @{{ticket_number}}, @{{store_name}}…"></textarea></div>
+                <div class="col-12"><textarea name="body" rows="3" class="form-control form-control-sm" required placeholder="Use @{{requester_name}}, @{{ticket_number}}, @{{store_name}}â€¦"></textarea></div>
                 <div class="col-12"><button class="btn btn-sm btn-primary rounded-pill px-4">Save Macro</button></div>
             </form>
         </div>
-        <div class="sd-card p-4 small">@foreach($macros as $m)<div class="py-2 border-bottom"><strong>{{ $m->title }}</strong> ({{ $m->audience }}) — {{ \Illuminate\Support\Str::limit($m->body, 120) }}</div>@endforeach</div>
+        <div class="sd-card p-4 small">@foreach($macros as $m)<div class="py-2 border-bottom"><strong>{{ $m->title }}</strong> ({{ $m->audience }}) â€” {{ \Illuminate\Support\Str::limit($m->body, 120) }}</div>@endforeach</div>
     @elseif($section === 'rules')
         <div class="sd-card p-4 mb-4">
             <h2 class="h6 fw-bold mb-3">Create Automation Trigger Rule</h2>
@@ -115,7 +116,7 @@
                 <div class="col-md-2"><button class="btn btn-sm btn-primary w-100 rounded-pill">Add Rule</button></div>
             </form>
         </div>
-        <div class="sd-card p-4 small">@foreach($rules as $r)<div class="py-2 border-bottom"><strong>{{ $r->name }}</strong> · Fired {{ $r->times_fired }}x</div>@endforeach</div>
+        <div class="sd-card p-4 small">@foreach($rules as $r)<div class="py-2 border-bottom"><strong>{{ $r->name }}</strong> Â· Fired {{ $r->times_fired }}x</div>@endforeach</div>
     @else
         @if($staff['is_super_admin'])
         <div class="sd-card p-4 mb-4">

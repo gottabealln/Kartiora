@@ -6,7 +6,7 @@
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <link rel="icon" type="image/png" href="/favicon.png">
     <meta name="csrf-token" content="<?= csrf_token() ?>">
-    <title>Preview Your Store for Free — Kartiora</title>
+    <title>Preview Your Store for Free â€” Kartiora</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -432,6 +432,7 @@
             }
         }
     </style>
+    <link href="/assets/css/mobile-responsive.css?v=1" rel="stylesheet">
 </head>
 <body>
 
@@ -470,7 +471,7 @@
                 Build &amp; Preview Your Store <span style="color:#FF7A00;">for Free</span>
             </h1>
             <p class="text-muted small mb-0">
-                Enter your business details, upload your logo to auto-match colors, and add sample products—no sign-up needed.
+                Enter your business details, upload your logo to auto-match colors, and add sample productsâ€”no sign-up needed.
             </p>
         </div>
 
@@ -550,10 +551,10 @@
                     </div>
                     <div class="row g-2 mb-2">
                         <div class="col-6">
-                            <input type="number" id="prodReal" class="form-control form-control-sm" placeholder="Real Price / MRP (₹)">
+                            <input type="number" id="prodReal" class="form-control form-control-sm" placeholder="Real Price / MRP (â‚¹)">
                         </div>
                         <div class="col-6">
-                            <input type="number" id="prodOffer" class="form-control form-control-sm" placeholder="Offer Price (₹)">
+                            <input type="number" id="prodOffer" class="form-control form-control-sm" placeholder="Offer Price (â‚¹)">
                         </div>
                     </div>
                     <div class="mb-2">
@@ -588,7 +589,7 @@
                     </div>
 
                     <!-- Editorial Announcement Bar -->
-                    <div class="edp-announce">Fast nationwide shipping · 14-day hassle-free returns</div>
+                    <div class="edp-announce">Fast nationwide shipping Â· 14-day hassle-free returns</div>
 
                     <!-- Editorial Brand-Colored Header -->
                     <div class="edp-header">
@@ -616,7 +617,7 @@
                         <div class="edp-hero">
                             <img id="prevCoverImg" src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=80" alt="Cover">
                             <div class="edp-hero-overlay">
-                                <div class="edp-hero-kicker" id="prevHeroKicker">AURA CRAFT BAKERY · BENGALURU</div>
+                                <div class="edp-hero-kicker" id="prevHeroKicker">AURA CRAFT BAKERY Â· BENGALURU</div>
                                 <h2 class="edp-hero-title" id="prevType">Artisan Bakery &amp; Gifts</h2>
                                 <p class="edp-hero-sub" id="prevTagline">Freshly baked sourdough, pastries &amp; curated gift hampers.</p>
                             </div>
@@ -667,7 +668,7 @@
                     </a>
                 </div>
                 <div class="small text-muted mt-3">
-                    <i class="bi bi-shield-check me-1 text-success"></i>Plans start at ₹999/month · Cancel anytime
+                    <i class="bi bi-shield-check me-1 text-success"></i>Plans start at â‚¹999/month Â· Cancel anytime
                 </div>
             </div>
         </section>
@@ -742,7 +743,7 @@
             const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'SB';
 
             document.getElementById('prevNavName').textContent = name;
-            document.getElementById('prevHeroKicker').textContent = (name + (city ? (' · ' + city) : '')).toUpperCase();
+            document.getElementById('prevHeroKicker').textContent = (name + (city ? (' Â· ' + city) : '')).toUpperCase();
             document.getElementById('prevUrl').textContent = slug + '.com';
             document.getElementById('prevType').textContent = typeInput.value.trim() || 'Online Store';
             document.getElementById('prevTagline').textContent = tagInput.value.trim();
@@ -779,8 +780,8 @@
                                 <div class="text-muted text-uppercase fw-semibold text-truncate" style="font-size:0.62rem;letter-spacing:0.05em;">${catLabel}</div>
                                 <h4 class="fw-bold text-dark text-truncate mt-1 mb-1" style="font-size:0.82rem;">${p.name}</h4>
                                 <div class="d-flex flex-wrap align-items-baseline gap-1 mb-2">
-                                    <span class="fw-bold" style="color:var(--gv-blue, #003B95);font-size:0.88rem;">₹${Number(activePrice).toLocaleString('en-IN')}</span>
-                                    ${hasOffer ? `<span class="text-muted text-decoration-line-through" style="font-size:0.72rem;">₹${Number(p.real).toLocaleString('en-IN')}</span>` : ''}
+                                    <span class="fw-bold" style="color:var(--gv-blue, #003B95);font-size:0.88rem;">â‚¹${Number(activePrice).toLocaleString('en-IN')}</span>
+                                    ${hasOffer ? `<span class="text-muted text-decoration-line-through" style="font-size:0.72rem;">â‚¹${Number(p.real).toLocaleString('en-IN')}</span>` : ''}
                                 </div>
                                 <button type="button" class="edp-choose-btn mt-auto">Choose options</button>
                             </div>
@@ -860,7 +861,7 @@
             const pFile = document.getElementById('prodImg').files[0];
 
             if (!pName || pReal <= 0) {
-                alert('Please enter a product name and Real Price (₹).');
+                alert('Please enter a product name and Real Price (â‚¹).');
                 return;
             }
 

@@ -4,14 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="/favicon.png">
-    <title>Customize {{ $theme->name }} — {{ $vendor->name }}</title>
+    <title>Customize {{ $theme->name }} â€” {{ $vendor->name }}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/assets/css/mobile-responsive.css?v=1" rel="stylesheet">
 </head>
 <body class="bg-light">
 <header class="bg-white border-bottom py-2 px-3 sticky-top">
     <div class="container-xl d-flex justify-content-between align-items-center">
         <div class="d-flex align-items-center gap-2">
-            <a href="/admin/themes" class="btn btn-sm btn-light border rounded-pill px-3">← Themes</a>
+            <a href="/admin/themes" class="btn btn-sm btn-light border rounded-pill px-3">â† Themes</a>
             <span class="fw-bold">Customize {{ $theme->name }}</span>
         </div>
         <a href="/store/{{ urlencode($vendor->subdomain) }}" target="_blank" class="btn btn-sm btn-primary rounded-pill px-3">View Live Store</a>

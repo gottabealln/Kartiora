@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="/favicon.png">
-    <title>{{ $ticket->ticket_number }} — {{ $req['brand_title'] }}</title>
+    <title>{{ $ticket->ticket_number }} â€” {{ $req['brand_title'] }}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <style>
@@ -14,12 +14,13 @@
         .msg-requester { background: #EEF4FF; border: 1px solid #C7DAFF; }
         .msg-staff { background: #FFFFFF; border: 1px solid #E2E8F0; }
     </style>
+    <link href="/assets/css/mobile-responsive.css?v=1" rel="stylesheet">
 </head>
 <body>
 <header class="bg-white border-bottom py-2 px-3 sticky-top">
     <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div class="d-flex align-items-center gap-2">
-            <a href="{{ $req['base_path'] }}" class="btn btn-sm btn-light border rounded-pill">← My Tickets</a>
+            <a href="{{ $req['base_path'] }}" class="btn btn-sm btn-light border rounded-pill">â† My Tickets</a>
             <span class="font-monospace fw-bold text-primary">{{ $ticket->ticket_number }}</span>
             <span class="badge rounded-pill bg-primary">{{ ucfirst(str_replace('_', ' ', $ticket->status)) }}</span>
         </div>
@@ -54,8 +55,8 @@
             <div class="sup-card p-4 mb-3">
                 <h1 class="h5 fw-bold mb-1">{{ $ticket->subject }}</h1>
                 <div class="small text-muted mb-3">
-                    Opened {{ $ticket->created_at->format('M j, Y · H:i') }} · Type: <strong>{{ ucfirst($ticket->type) }}</strong> · Priority: <strong>{{ ucfirst($ticket->priority) }}</strong>
-                    @if($ticket->bug_severity) · Severity: <strong>{{ strtoupper($ticket->bug_severity) }}</strong>@endif
+                    Opened {{ $ticket->created_at->format('M j, Y Â· H:i') }} Â· Type: <strong>{{ ucfirst($ticket->type) }}</strong> Â· Priority: <strong>{{ ucfirst($ticket->priority) }}</strong>
+                    @if($ticket->bug_severity) Â· Severity: <strong>{{ strtoupper($ticket->bug_severity) }}</strong>@endif
                 </div>
 
                 @if($ticket->type === 'bug' && ($ticket->affected_url || $ticket->steps_to_reproduce))
@@ -103,8 +104,8 @@
                         <div class="fw-bold small mb-2"><i class="bi bi-emoji-smile text-success me-1"></i>How was our support on this ticket?</div>
                         @if($csat)
                             <div class="small text-success fw-semibold">
-                                Thank you! You rated this ticket: <strong>{{ $csat->rating === 'up' ? '👍 Helpful' : '👎 Needs Improvement' }}</strong>
-                                @if($csat->comment) — "{{ $csat->comment }}"@endif
+                                Thank you! You rated this ticket: <strong>{{ $csat->rating === 'up' ? 'ðŸ‘ Helpful' : 'ðŸ‘Ž Needs Improvement' }}</strong>
+                                @if($csat->comment) â€” "{{ $csat->comment }}"@endif
                             </div>
                         @else
                             <form method="POST" action="{{ $req['base_path'] }}/tickets/{{ $ticket->public_uid }}/csat" class="row g-2 align-items-center">
@@ -112,13 +113,13 @@
                                 <div class="col-auto">
                                     <div class="btn-group" role="group">
                                         <input type="radio" class="btn-check" name="rating" id="csatUp" value="up" checked>
-                                        <label class="btn btn-sm btn-outline-success" for="csatUp">👍 Good</label>
+                                        <label class="btn btn-sm btn-outline-success" for="csatUp">ðŸ‘ Good</label>
                                         <input type="radio" class="btn-check" name="rating" id="csatDown" value="down">
-                                        <label class="btn btn-sm btn-outline-danger" for="csatDown">👎 Poor</label>
+                                        <label class="btn btn-sm btn-outline-danger" for="csatDown">ðŸ‘Ž Poor</label>
                                     </div>
                                 </div>
                                 <div class="col">
-                                    <input type="text" name="comment" class="form-control form-control-sm" placeholder="Optional feedback comment…">
+                                    <input type="text" name="comment" class="form-control form-control-sm" placeholder="Optional feedback commentâ€¦">
                                 </div>
                                 <div class="col-auto">
                                     <button type="submit" class="btn btn-sm btn-success rounded-pill px-3">Submit</button>
@@ -133,7 +134,7 @@
                     <form method="POST" action="{{ $req['base_path'] }}/tickets/{{ $ticket->public_uid }}/reply" enctype="multipart/form-data">
                         @csrf
                         <label class="form-label small fw-semibold">Add a Reply</label>
-                        <textarea name="body" rows="3" class="form-control mb-2" required placeholder="Type your reply…"></textarea>
+                        <textarea name="body" rows="3" class="form-control mb-2" required placeholder="Type your replyâ€¦"></textarea>
                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
                             <input type="file" name="attachments[]" multiple class="form-control form-control-sm" style="max-width:300px;" accept=".png,.jpg,.jpeg,.webp,.gif,.pdf,.txt,.log,.csv,.mp4,.webm">
                             <button type="submit" class="btn btn-sm btn-primary rounded-pill px-4 fw-semibold"><i class="bi bi-send me-1"></i>Send Reply</button>

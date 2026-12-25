@@ -4,15 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="/favicon.png">
-    <title>Storefront Themes — {{ $vendor->name }}</title>
+    <title>Storefront Themes â€” {{ $vendor->name }}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="/assets/css/mobile-responsive.css?v=1" rel="stylesheet">
 </head>
 <body class="bg-light">
 <header class="bg-white border-bottom py-2 px-3 sticky-top">
     <div class="container-xl d-flex justify-content-between align-items-center">
         <div class="d-flex align-items-center gap-2">
-            <a href="/admin/store" class="btn btn-sm btn-light border rounded-pill px-3">← Store Studio</a>
+            <a href="/admin/store" class="btn btn-sm btn-light border rounded-pill px-3">â† Store Studio</a>
             <span class="fw-bold">Dynamic Storefront Themes</span>
         </div>
         <a href="/store/{{ urlencode($vendor->subdomain) }}" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill px-3">Visit Live Store</a>
@@ -41,7 +42,7 @@
                             <h2 class="h6 fw-bold mb-0">{{ $t->name }}</h2>
                             @if($isSelected)<span class="badge rounded-pill bg-primary">Active</span>@endif
                         </div>
-                        <div class="small text-muted mb-3 font-monospace">v{{ $t->version }} · {{ $t->slug }}</div>
+                        <div class="small text-muted mb-3 font-monospace">v{{ $t->version }} Â· {{ $t->slug }}</div>
                         <div class="mt-auto d-flex flex-wrap gap-2">
                             <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="openSandboxPreview({{ $t->id }}, @json($t->name))">Preview</button>
                             @if($isSelected)
@@ -67,7 +68,7 @@
     <div class="modal-dialog modal-xl modal-dialog-centered">
         <div class="modal-content rounded-4 overflow-hidden border-0 shadow">
             <div class="modal-header py-2 px-3">
-                <h5 class="modal-title h6 fw-bold mb-0">Sandboxed Theme Preview — <span id="tpTitle"></span></h5>
+                <h5 class="modal-title h6 fw-bold mb-0">Sandboxed Theme Preview â€” <span id="tpTitle"></span></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body p-0" style="height:75vh;">

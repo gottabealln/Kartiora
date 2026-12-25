@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
-    <title>Upgrade Plan — {{ $vendor['name'] ?? 'Kartiora' }}</title>
+    <title>Upgrade Plan â€” {{ $vendor['name'] ?? 'Kartiora' }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -44,6 +44,7 @@
         .cycle-btn { border: 0; background: transparent; border-radius: 36px; padding: 8px 18px; font-weight: 600; font-size: .88rem; color: #475569; cursor: pointer; }
         .cycle-btn.active { background: #fff; color: #0F172A; box-shadow: 0 2px 8px rgba(15, 23, 42, .1); }
     </style>
+    <link href="/assets/css/mobile-responsive.css?v=1" rel="stylesheet">
 </head>
 <body>
     <header class="topbar py-3">
@@ -81,8 +82,8 @@
                 <div class="text-muted small">
                     Product usage:
                     <strong>{{ $productCount }} / {{ $entitlements['product_limit'] === null ? 'Unlimited' : $entitlements['product_limit'] }}</strong>
-                    · Staff limit: <strong>{{ $entitlements['staff_limit'] }}</strong>
-                    · Support: <strong>{{ $entitlements['support_tier'] }}</strong>
+                    Â· Staff limit: <strong>{{ $entitlements['staff_limit'] }}</strong>
+                    Â· Support: <strong>{{ $entitlements['support_tier'] }}</strong>
                 </div>
             </div>
             <div class="cycle-switch" role="group" aria-label="Billing cycle">
@@ -97,7 +98,7 @@
             <div class="alert border-0 rounded-4 mb-4 d-flex align-items-center gap-3" style="background:#FFF7ED;color:#9A3412;">
                 <i class="bi bi-stars fs-4"></i>
                 <div>
-                    <strong>Recommended upgrade: {{ $planCatalog[$recommended]['label'] }}</strong> —
+                    <strong>Recommended upgrade: {{ $planCatalog[$recommended]['label'] }}</strong> â€”
                     @if($featureParam === 'loyalty')
                         unlock Loyalty Points and Marketing Tools &amp; CRM integration.
                     @elseif($featureParam === 'marketing')
@@ -123,14 +124,14 @@
                         [true, 'Sales commission: <strong>0%</strong>'],
                         [true, 'Product, Inventory &amp; Order management'],
                         [true, 'Payment &amp; Shipping integration'],
-                        [false, 'Loyalty Points: —'],
-                        [false, 'Marketing tools &amp; CRM integration: —'],
+                        [false, 'Loyalty Points: â€”'],
+                        [false, 'Marketing tools &amp; CRM integration: â€”'],
                         [true, 'Staff accounts: <strong>1</strong>'],
                         [true, 'Support: <strong>Standard</strong>'],
                     ],
                 ],
                 'growth' => [
-                    'rank' => 2, 'cls' => 'is-growth', 'btnCls' => 'btn-plan-growth', 'badge' => '★ Most Popular',
+                    'rank' => 2, 'cls' => 'is-growth', 'btnCls' => 'btn-plan-growth', 'badge' => 'â˜… Most Popular',
                     'features' => [
                         [true, 'Own branded store'],
                         [true, 'Custom domain connection'],
@@ -139,8 +140,8 @@
                         [true, 'Sales commission: <strong>0%</strong>'],
                         [true, 'Product, Inventory &amp; Order management'],
                         [true, 'Payment &amp; Shipping integration'],
-                        [false, 'Loyalty Points: —'],
-                        [false, 'Marketing tools &amp; CRM integration: —'],
+                        [false, 'Loyalty Points: â€”'],
+                        [false, 'Marketing tools &amp; CRM integration: â€”'],
                         [true, 'Staff accounts: <strong>3</strong>'],
                         [true, 'Support: <strong>Advanced</strong>'],
                     ],
@@ -169,7 +170,7 @@
                 <i class="bi bi-exclamation-triangle-fill fs-5"></i>
                 <div>
                     <strong>Razorpay is not configured yet.</strong>
-                    To complete subscription payments, the Kartiora Super Admin must add the Razorpay API Key ID and Secret Key under <strong>Super Admin → Payments</strong>.
+                    To complete subscription payments, the Kartiora Super Admin must add the Razorpay API Key ID and Secret Key under <strong>Super Admin â†’ Payments</strong>.
                 </div>
             </div>
         @endif
@@ -196,13 +197,13 @@
                         <p class="small text-muted mb-3">{{ $plan['subtitle'] }}</p>
 
                         <div class="plan-price"
-                             data-monthly="₹{{ number_format((float) $plan['monthly_price'], 0) }}"
-                             data-yearly="₹{{ number_format((float) $plan['yearly_total'], 0) }}">
-                            ₹{{ number_format((float) ($currentCycle === 'yearly' ? $plan['yearly_total'] : $plan['monthly_price']), 0) }}
+                             data-monthly="â‚¹{{ number_format((float) $plan['monthly_price'], 0) }}"
+                             data-yearly="â‚¹{{ number_format((float) $plan['yearly_total'], 0) }}">
+                            â‚¹{{ number_format((float) ($currentCycle === 'yearly' ? $plan['yearly_total'] : $plan['monthly_price']), 0) }}
                             <span class="fs-6 fw-medium text-muted cycle-unit">/ {{ $currentCycle === 'yearly' ? 'year' : 'month' }}</span>
                         </div>
                         <div class="small text-muted mt-1">
-                            Or ₹{{ number_format((float) $plan['yearly_total'], 0) }}/year · 2 Months Free
+                            Or â‚¹{{ number_format((float) $plan['yearly_total'], 0) }}/year Â· 2 Months Free
                         </div>
 
                         <ul class="plan-features">

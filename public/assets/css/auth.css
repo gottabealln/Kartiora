@@ -610,4 +610,47 @@ body {
         padding: 1.6rem;
         border-radius: 22px;
     }
+
+    .below-fold-sheet {
+        border-radius: 22px 22px 0 0;
+    }
+
+    .step-card {
+        padding: 1.25rem;
+        border-radius: 18px;
+    }
+
+    .hero-cta-row {
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+    }
+
+    .hero-cta-row .btn,
+    .hero-cta-row .btn-hero-secondary {
+        width: 100%;
+        justify-content: center;
+        text-align: center;
+    }
+
+    .display-3 {
+        font-size: 2.35rem;
+    }
+}
+
+@media (max-width: 420px) {
+    .smartb-pill-nav {
+        padding: 0.38rem 0.5rem 0.38rem 0.75rem;
+    }
+    .smartb-pill-nav img {
+        height: 23px !important;
+    }
+    .smartb-pill-nav .btn-smartb-navy {
+        padding: 0.38rem 0.72rem !important;
+        font-size: 0.76rem;
+    }
+    .smartb-pill-nav .smartb-nav-link {
+        padding: 0.25rem 0.42rem;
+        font-size: 0.76rem;
+    }
 }

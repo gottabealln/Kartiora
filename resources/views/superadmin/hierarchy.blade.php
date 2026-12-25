@@ -7,6 +7,7 @@
     <title>Channel Partner Hierarchy &amp; Commissions — Kartiora Super Admin</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="/assets/css/mobile-responsive.css?v=1" rel="stylesheet">
     <style>
         body { background: #F4F7FC; color: #0F172A; font-family: 'Inter', sans-serif; }
         .hc-card { background: #fff; border: 1px solid #E2E8F0; border-radius: 16px; }

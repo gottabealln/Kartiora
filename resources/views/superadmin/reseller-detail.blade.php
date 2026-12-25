@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="/favicon.png">
-    <title>{{ $reseller->name }} — Channel Partner Analytics</title>
+    <title>{{ $reseller->name }} â€” Channel Partner Analytics</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
@@ -36,6 +36,7 @@
             padding: 1.25rem 1.4rem; box-shadow: 0 6px 20px rgba(15,23,42,.04);
         }
     </style>
+    <link href="/assets/css/mobile-responsive.css?v=1" rel="stylesheet">
 </head>
 <body>
 <div class="container py-4" style="max-width:1080px;">
@@ -43,7 +44,7 @@
         <a href="/superadmin/hierarchy" class="btn btn-sm btn-white bg-white border rounded-pill px-3 fw-semibold shadow-sm">
             <i class="bi bi-arrow-left me-1"></i>Back to Hierarchy
         </a>
-        <span class="small text-muted font-monospace">ID #{{ $reseller->id }} · {{ $reseller->reseller_code }}</span>
+        <span class="small text-muted font-monospace">ID #{{ $reseller->id }} Â· {{ $reseller->reseller_code }}</span>
     </div>
 
     @if(!empty($flash))
@@ -58,12 +59,12 @@
                 <div>
                     <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
                         <h1 class="h4 fw-bold mb-0 text-white">{{ $reseller->name }}</h1>
-                        <span class="badge rounded-pill bg-white text-primary fw-bold">{{ $tier?->name ?? 'Unassigned' }} · {{ $tier?->share_percent ?? 0 }}%</span>
+                        <span class="badge rounded-pill bg-white text-primary fw-bold">{{ $tier?->name ?? 'Unassigned' }} Â· {{ $tier?->share_percent ?? 0 }}%</span>
                         <span class="badge rounded-pill bg-{{ $reseller->status === 'active' ? 'success' : ($reseller->status === 'pending' ? 'warning text-dark' : 'danger') }}">{{ ucfirst($reseller->status) }}</span>
                     </div>
                     <div class="small" style="color:rgba(255,255,255,0.82);">
                         <i class="bi bi-envelope me-1"></i>{{ $reseller->email }}
-                        @if($reseller->phone) · <i class="bi bi-telephone ms-2 me-1"></i>{{ $reseller->phone }}@endif
+                        @if($reseller->phone) Â· <i class="bi bi-telephone ms-2 me-1"></i>{{ $reseller->phone }}@endif
                     </div>
                     <div class="small mt-1" style="color:rgba(255,255,255,0.72);">
                         <i class="bi bi-diagram-3 me-1"></i>Upline Parent:
@@ -108,18 +109,18 @@
             @endif
             <div class="col-md-4">
                 <div class="text-muted">PAN Card Number</div>
-                <div class="fw-bold font-monospace">{{ $reseller->pan_number ?: '—' }}</div>
+                <div class="fw-bold font-monospace">{{ $reseller->pan_number ?: 'â€”' }}</div>
                 <div class="text-muted mt-2">Personal ID ({{ strtoupper(str_replace('_', ' ', (string) ($reseller->id_proof_type ?: 'ID'))) }})</div>
-                <div class="fw-bold font-monospace">{{ $reseller->id_proof_number ?: '—' }}</div>
+                <div class="fw-bold font-monospace">{{ $reseller->id_proof_number ?: 'â€”' }}</div>
             </div>
             <div class="col-md-6">
                 <div class="text-muted">Bank Account Holder</div>
-                <div class="fw-bold">{{ $reseller->bank_account_holder ?: '—' }}</div>
+                <div class="fw-bold">{{ $reseller->bank_account_holder ?: 'â€”' }}</div>
                 <div class="text-muted mt-2">Bank &amp; Account</div>
                 <div class="fw-bold">
-                    {{ $reseller->bank_name ?: '—' }}
-                    @if(!empty($reseller->bank_account_number)) · <span class="font-monospace">{{ $reseller->bank_account_number }}</span>@endif
-                    @if(!empty($reseller->bank_ifsc)) · IFSC: <span class="font-monospace">{{ $reseller->bank_ifsc }}</span>@endif
+                    {{ $reseller->bank_name ?: 'â€”' }}
+                    @if(!empty($reseller->bank_account_number)) Â· <span class="font-monospace">{{ $reseller->bank_account_number }}</span>@endif
+                    @if(!empty($reseller->bank_ifsc)) Â· IFSC: <span class="font-monospace">{{ $reseller->bank_ifsc }}</span>@endif
                 </div>
             </div>
         </div>
@@ -154,7 +155,7 @@
                     <span class="small text-muted fw-semibold">Total Earned</span>
                     <span class="rd-kpi-icon bg-primary-subtle text-primary"><i class="bi bi-currency-rupee"></i></span>
                 </div>
-                <div class="h5 fw-bold text-primary mb-0">₹{{ number_format($earnedPaise / 100, 2) }}</div>
+                <div class="h5 fw-bold text-primary mb-0">â‚¹{{ number_format($earnedPaise / 100, 2) }}</div>
                 <div class="text-muted" style="font-size:0.7rem;">Eff. {{ $effectivePct }}% share</div>
             </div>
         </div>
@@ -164,7 +165,7 @@
                     <span class="small text-muted fw-semibold">Paid Out</span>
                     <span class="rd-kpi-icon bg-success-subtle text-success"><i class="bi bi-check-circle-fill"></i></span>
                 </div>
-                <div class="h5 fw-bold text-success mb-0">₹{{ number_format($paidPaise / 100, 2) }}</div>
+                <div class="h5 fw-bold text-success mb-0">â‚¹{{ number_format($paidPaise / 100, 2) }}</div>
                 <div class="text-muted" style="font-size:0.7rem;">Settled</div>
             </div>
         </div>
@@ -174,7 +175,7 @@
                     <span class="small text-muted fw-semibold">Pending</span>
                     <span class="rd-kpi-icon bg-warning-subtle text-warning"><i class="bi bi-hourglass-split"></i></span>
                 </div>
-                <div class="h5 fw-bold text-warning mb-0">₹{{ number_format($pendingPaise / 100, 2) }}</div>
+                <div class="h5 fw-bold text-warning mb-0">â‚¹{{ number_format($pendingPaise / 100, 2) }}</div>
                 <div class="text-muted" style="font-size:0.7rem;">Payout due</div>
             </div>
         </div>
@@ -184,8 +185,8 @@
                     <span class="small text-muted fw-semibold">Avg / Order</span>
                     <span class="rd-kpi-icon bg-secondary-subtle text-dark"><i class="bi bi-graph-up-arrow"></i></span>
                 </div>
-                <div class="h5 fw-bold mb-0">₹{{ number_format($avgCommPaise / 100, 2) }}</div>
-                <div class="text-muted" style="font-size:0.7rem;">Pool ₹{{ number_format($poolPaise / 100, 0) }}</div>
+                <div class="h5 fw-bold mb-0">â‚¹{{ number_format($avgCommPaise / 100, 2) }}</div>
+                <div class="text-muted" style="font-size:0.7rem;">Pool â‚¹{{ number_format($poolPaise / 100, 0) }}</div>
             </div>
         </div>
     </div>
@@ -231,7 +232,7 @@
                                     <td><a href="/superadmin/hierarchy/reseller/{{ $td->id }}" class="fw-semibold text-decoration-none">{{ $td->name }}</a></td>
                                     <td><span class="badge bg-light text-dark border">{{ $td->tier_name }}</span></td>
                                     <td>{{ $td->orders_cnt }}</td>
-                                    <td class="fw-bold text-primary">₹{{ number_format(((int) $td->earned_paise) / 100, 2) }}</td>
+                                    <td class="fw-bold text-primary">â‚¹{{ number_format(((int) $td->earned_paise) / 100, 2) }}</td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -273,9 +274,9 @@
                     @forelse($ledger as $row)
                         <tr>
                             <td class="font-monospace fw-semibold">#{{ $row->order_id }}</td>
-                            <td class="text-muted">₹{{ number_format(((int) $row->pool_paise) / 100, 2) }}</td>
+                            <td class="text-muted">â‚¹{{ number_format(((int) $row->pool_paise) / 100, 2) }}</td>
                             <td><span class="badge bg-primary-subtle text-primary">{{ $row->percent_applied }}%</span></td>
-                            <td class="fw-bold text-dark">₹{{ number_format(((int) $row->amount_paise) / 100, 2) }}</td>
+                            <td class="fw-bold text-dark">â‚¹{{ number_format(((int) $row->amount_paise) / 100, 2) }}</td>
                             <td>
                                 <span class="badge rounded-pill bg-{{ $row->status === 'paid' ? 'success' : ($row->status === 'reversed' ? 'danger' : 'primary') }}">
                                     {{ ucfirst($row->status) }}
@@ -304,7 +305,7 @@ new Chart(document.getElementById('rdEarningsChart'), {
     data: {
         labels: labels.length ? labels : ['No orders yet'],
         datasets: [{
-            label: 'Commission (₹)',
+            label: 'Commission (â‚¹)',
             data: values.length ? values : [0],
             backgroundColor: 'rgba(37, 99, 235, 0.85)',
             borderRadius: 8,
@@ -322,7 +323,7 @@ new Chart(document.getElementById('rdEarningsChart'), {
 new Chart(document.getElementById('rdPayoutChart'), {
     type: 'doughnut',
     data: {
-        labels: ['Paid Out (₹)', 'Pending (₹)'],
+        labels: ['Paid Out (â‚¹)', 'Pending (â‚¹)'],
         datasets: [{
             data: (paidVal + pendVal) > 0 ? [paidVal, pendVal] : [0, 1],
             backgroundColor: ['#10B981', '#F59E0B'],

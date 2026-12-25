@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kartiora – Build Your Own Online Store</title>
+<title>Kartiora â€“ Build Your Own Online Store</title>
 <meta name="description" content="Landing page for Kartiora, a SaaS ecommerce website builder that lets businesses launch their own branded online store with their own domain.">
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 <link rel="icon" type="image/png" href="/favicon.png">
@@ -58,7 +58,7 @@ header{position:sticky;top:0;z-index:40;background:transparent;border:0;margin-b
 .hero .btn.o:hover{background:#eef2fb}
 .cta{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0}
 .chips{display:flex;flex-wrap:wrap;gap:10px 22px;font-weight:600;font-size:.88rem;color:#fff}
-.chips span:before{content:"✓ ";color:#F97B27}
+.chips span:before{content:"âœ“ ";color:#F97B27}
 
 .mock{position:relative;padding:0 0 96px}
 .desk{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 30px 60px rgba(0,0,0,.4);overflow:hidden}
@@ -118,8 +118,8 @@ header{position:sticky;top:0;z-index:40;background:transparent;border:0;margin-b
 
 .cmp ul{list-style:none;padding:0;margin:0}.cmp li{position:relative;padding-left:30px;margin-bottom:10px}
 .cmp li:before{position:absolute;left:0;top:1px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:.7rem;font-weight:800}
-.cmp .bad{background:var(--grey);border:2px dashed #c3ccd8;opacity:.95}.cmp .bad li:before{content:"✕";background:rgba(200,60,60,.14);color:#c0392b}
-.cmp .good{background:linear-gradient(150deg,#133984,#1a4aa8);border:0;color:#e3ebfb;box-shadow:0 18px 36px rgba(19,57,132,.3)}.cmp .good h3{color:#fff}.cmp .good li:before{content:"✓";background:#F97B27;color:#fff}
+.cmp .bad{background:var(--grey);border:2px dashed #c3ccd8;opacity:.95}.cmp .bad li:before{content:"âœ•";background:rgba(200,60,60,.14);color:#c0392b}
+.cmp .good{background:linear-gradient(150deg,#133984,#1a4aa8);border:0;color:#e3ebfb;box-shadow:0 18px 36px rgba(19,57,132,.3)}.cmp .good h3{color:#fff}.cmp .good li:before{content:"âœ“";background:#F97B27;color:#fff}
 .cmp .card{padding:26px}
 .note{font-size:.78rem;text-align:center;margin-top:12px;opacity:.75}
 
@@ -131,7 +131,7 @@ header{position:sticky;top:0;z-index:40;background:transparent;border:0;margin-b
 #fg h3{margin:0;font-size:1.15rem}
 #fg ul{grid-column:1/-1;margin-top:18px;padding:16px 0 0;border-top:1px solid var(--line);list-style:none}
 #fg li{position:relative;padding:5px 0 5px 28px;font-size:.9rem}
-#fg li:before{content:"✓";position:absolute;left:0;top:7px;width:18px;height:18px;border-radius:50%;background:rgba(249,123,39,.15);color:#E0600C;font-size:.68rem;font-weight:800;display:grid;place-items:center}
+#fg li:before{content:"âœ“";position:absolute;left:0;top:7px;width:18px;height:18px;border-radius:50%;background:rgba(249,123,39,.15);color:#E0600C;font-size:.68rem;font-weight:800;display:grid;place-items:center}
 
 .dash{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:0 30px 60px rgba(19,57,132,.2);display:grid;grid-template-columns:150px 1fr;overflow:hidden}
 .side{background:var(--navy);color:#cdd8e6;padding:18px 14px;font-size:.78rem}
@@ -177,7 +177,7 @@ header{position:sticky;top:0;z-index:40;background:transparent;border:0;margin-b
 .ds b{position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:30px;height:30px;border-radius:50%;background:#F97B27;color:#fff;display:grid;place-items:center;font-size:.85rem}
 .di{display:grid;place-items:center;width:64px;height:64px;margin:6px auto 14px;border-radius:20px;background:#fff;font-size:1.75rem;color:#F97B27;font-weight:800;box-shadow:0 10px 22px rgba(0,0,0,.25)}
 .di svg{width:28px;height:28px;stroke-width:1.9;display:block}
-@media(min-width:901px){.ds:not(:last-child):after{content:"➜";position:absolute;right:-19px;top:50%;transform:translateY(-50%);color:#F97B27;font-size:1.2rem}}
+@media(min-width:901px){.ds:not(:last-child):after{content:"âžœ";position:absolute;right:-19px;top:50%;transform:translateY(-50%);color:#F97B27;font-size:1.2rem}}
 @media(max-width:900px){.dsteps{grid-template-columns:1fr 1fr;gap:28px 16px}}@media(max-width:480px){.dsteps{grid-template-columns:1fr}}
 .d2{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:800px){.d2{grid-template-columns:1fr}}
 .dcard{background:var(--card);color:var(--text);border-radius:22px;padding:24px;box-shadow:0 20px 40px rgba(0,0,0,.15)}.dcard h4{margin:0 0 16px;color:var(--head);font-size:1rem}
@@ -186,7 +186,7 @@ header{position:sticky;top:0;z-index:40;background:transparent;border:0;margin-b
 .trk{list-style:none;margin:0;padding:0}.trk li{position:relative;padding:4px 0 20px 44px;font-size:.92rem;font-weight:600;color:var(--head)}
 .trk li:before{content:"";position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--grey);border:2px solid var(--line);box-sizing:border-box}
 .trk li:after{content:"";position:absolute;left:13px;top:28px;bottom:0;width:2px;background:var(--line)}.trk li:last-child{padding-bottom:4px}.trk li:last-child:after{display:none}
-.trk li.dn:before{content:"✓";background:#F97B27;border-color:#F97B27;color:#fff;display:grid;place-items:center;font-size:.75rem}.trk li.dn:after{background:#F97B27}.trk li.cur:before{border-color:#F97B27;box-shadow:0 0 0 5px rgba(249,123,39,.22)}
+.trk li.dn:before{content:"âœ“";background:#F97B27;border-color:#F97B27;color:#fff;display:grid;place-items:center;font-size:.75rem}.trk li.dn:after{background:#F97B27}.trk li.cur:before{border-color:#F97B27;box-shadow:0 0 0 5px rgba(249,123,39,.22)}
 .wab{background:#dcf8c6;color:#173b22;border-radius:14px 14px 14px 4px;padding:10px 14px;font-size:.84rem;margin-top:14px;max-width:290px;font-weight:600;display:flex;align-items:center;gap:8px}
 .wab svg{width:16px;height:16px;color:#176b35;flex:none}
 .pay .ds{background:var(--card);border:1px solid var(--line);box-shadow:0 8px 22px rgba(19,57,132,.09)}.pay .ds h3{color:var(--head)}.pay .ds p{color:var(--text)}.pay .di{color:#E0600C;background:linear-gradient(145deg,#fff,#ffe6d4);box-shadow:inset 0 0 0 1px rgba(249,123,39,.2),0 10px 22px rgba(249,123,39,.22)}
@@ -237,18 +237,18 @@ header{position:sticky;top:0;z-index:40;background:transparent;border:0;margin-b
 .pr .price{color:var(--ac);font-size:2.85rem;letter-spacing:-.03em;font-weight:800}.pr .price small{font-size:1rem;font-weight:500;color:var(--text);letter-spacing:0}
 .pr .yr{font-size:.85rem;margin:0 0 4px}
 .pr .bdg{position:absolute;top:24px;right:22px;background:color-mix(in srgb,var(--ac) 12%,#fff);color:var(--ac);font-size:.76rem;padding:5px 12px;border-radius:20px;font-weight:700}.pr .bdg.hot{background:var(--ac);color:#fff}
-.pl{list-style:none;padding:0;margin:18px 0 0;font-size:.88rem}.pl li{padding:5px 0 5px 28px;position:relative;font-weight:500;color:var(--head)}.pl li:before{content:"✓";position:absolute;left:0;top:6px;width:18px;height:18px;border-radius:50%;background:#3a7d4f;color:#fff;font-size:.65rem;display:grid;place-items:center}.pl li.no{opacity:.5}.pl li.no:before{content:"–";background:#6b7280}.pl li:last-child:before{content:"★";background:var(--ac);font-size:.6rem}
+.pl{list-style:none;padding:0;margin:18px 0 0;font-size:.88rem}.pl li{padding:5px 0 5px 28px;position:relative;font-weight:500;color:var(--head)}.pl li:before{content:"âœ“";position:absolute;left:0;top:6px;width:18px;height:18px;border-radius:50%;background:#3a7d4f;color:#fff;font-size:.65rem;display:grid;place-items:center}.pl li.no{opacity:.5}.pl li.no:before{content:"â€“";background:#6b7280}.pl li:last-child:before{content:"â˜…";background:var(--ac);font-size:.6rem}
 .pr .btn{display:block;text-align:center;border-radius:40px;padding:16px;font-size:1.02rem;font-weight:800;margin-top:22px}
 .pr.p1 .btn{background:transparent;color:var(--ac);border:2px solid var(--ac);box-shadow:none}.pr.p1 .btn:hover{background:var(--ac);color:#fff}
 .pr.p2 .btn{background:linear-gradient(135deg,#59bb6b,#2f8a41);border-color:transparent;box-shadow:0 12px 26px rgba(63,154,80,.4)}
 .pr.p3 .btn{background:linear-gradient(135deg,#8f62f5,#5a2bc4);border-color:transparent;box-shadow:0 12px 26px rgba(109,59,220,.4)}
-.pn{display:flex;gap:30px;justify-content:center;flex-wrap:wrap;margin-top:28px;font-weight:600;color:var(--head)}.pn span:before{content:"● ";color:var(--teal)}
+.pn{display:flex;gap:30px;justify-content:center;flex-wrap:wrap;margin-top:28px;font-weight:600;color:var(--head)}.pn span:before{content:"â— ";color:var(--teal)}
 
 .faq{max-width:800px;margin:0 auto}
 .faq details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:10px;padding:16px 20px}
 .faq summary{cursor:pointer;font-weight:700;color:var(--head);list-style:none;display:flex;justify-content:space-between;gap:12px}
 .faq summary:after{content:"+";color:var(--teal);font-size:1.3rem;line-height:1}
-.faq details[open] summary:after{content:"–"}
+.faq details[open] summary:after{content:"â€“"}
 .faq p{margin:10px 0 0}
 
 .fin{background:radial-gradient(600px 300px at 50% 0%,rgba(249,123,39,.5),transparent 70%),linear-gradient(160deg,#0a2056,#133984);color:#fff;text-align:center;padding:96px 0}
@@ -272,12 +272,13 @@ footer a{display:block;margin-bottom:8px}footer a:hover{color:#fff}
 .rv{opacity:0;transform:translateY(20px);transition:opacity .6s,transform .6s}.rv.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.ph,.tab,.chip{animation:none}}
 </style>
+    <link href="/assets/css/mobile-responsive.css?v=1" rel="stylesheet">
 </head>
 <body>
 <header>
     <div class="w nav">
         <a href="#home" class="logo">
-            <img src="/assets/images/kartiora-logo.png" alt="Kartiora – Make your brand happen">
+            <img src="/assets/images/kartiora-logo.png" alt="Kartiora â€“ Make your brand happen">
         </a>
         <nav class="menu" id="menu" aria-label="Main">
             <a href="#home">Home</a>
@@ -290,7 +291,7 @@ footer a{display:block;margin-bottom:8px}footer a:hover{color:#fff}
         <div class="acts">
             <a href="/login" class="lg">Login</a>
             <a href="/login?mode=signup" class="btn">Sign Up</a>
-            <button class="burger" id="bg" aria-label="Open menu" aria-expanded="false">☰</button>
+            <button class="burger" id="bg" aria-label="Open menu" aria-expanded="false">â˜°</button>
         </div>
     </div>
 </header>
@@ -302,7 +303,7 @@ footer a{display:block;margin-bottom:8px}footer a:hover{color:#fff}
         <div class="hero-copy-panel">
             <h1>Your business deserves its own <span>online store.</span></h1>
             <h3>Build Your Own Online Store Without Coding or Technical Knowledge.</h3>
-            <p>Take your business online with Kartiora. Create your own branded eCommerce website, showcase your products, manage orders and connect with customers — all from one powerful platform.</p>
+            <p>Take your business online with Kartiora. Create your own branded eCommerce website, showcase your products, manage orders and connect with customers â€” all from one powerful platform.</p>
             <div class="cta">
                 <a href="/login?mode=signup" class="btn">Create Your Online Store</a>
                 <a href="#features" class="btn o">Explore Features</a>
@@ -319,18 +320,18 @@ footer a{display:block;margin-bottom:8px}footer a:hover{color:#fff}
             <div class="desk">
                 <div class="bar"><b></b><b></b><b></b><em>yourbrand.com</em></div>
                 <div class="sf">
-                    <div class="sfn"><span>YOUR BRAND</span><span>Shop · Categories · Cart (2)</span></div>
+                    <div class="sfn"><span>YOUR BRAND</span><span>Shop Â· Categories Â· Cart (2)</span></div>
                     <div class="ban"><div>Your Collection<small>Your logo, colours and identity</small></div><span class="bn">Shop now</span></div>
                     <div class="pg">
-                        <div><span class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span><b>Product</b><br><em>₹ —</em></div>
-                        <div><span class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg></span><b>Product</b><br><em>₹ —</em></div>
-                        <div><span class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6"/><polyline points="12 10 12 12 13 13"/><path d="m16.13 7.66-.81-4.05a2 2 0 0 0-2-1.61h-2.68a2 2 0 0 0-2 1.61l-.78 4.05"/><path d="m7.88 16.36.8 4a2 2 0 0 0 2 1.61h2.72a2 2 0 0 0 2-1.61l.81-4.05"/></svg></span><b>Product</b><br><em>₹ —</em></div>
-                        <div><span class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></span><b>Product</b><br><em>₹ —</em></div>
+                        <div><span class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span><b>Product</b><br><em>â‚¹ â€”</em></div>
+                        <div><span class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg></span><b>Product</b><br><em>â‚¹ â€”</em></div>
+                        <div><span class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6"/><polyline points="12 10 12 12 13 13"/><path d="m16.13 7.66-.81-4.05a2 2 0 0 0-2-1.61h-2.68a2 2 0 0 0-2 1.61l-.78 4.05"/><path d="m7.88 16.36.8 4a2 2 0 0 0 2 1.61h2.72a2 2 0 0 0 2-1.61l.81-4.05"/></svg></span><b>Product</b><br><em>â‚¹ â€”</em></div>
+                        <div><span class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></span><b>Product</b><br><em>â‚¹ â€”</em></div>
                     </div>
                 </div>
             </div>
-            <div class="tab"><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>Your cart (2)</p><div class="ci"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/></svg></span><i></i><em>₹ —</em></div><div class="ci"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg></span><i></i><em>₹ —</em></div><u>Checkout</u></div>
-            <div class="ph"><div class="phi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></div><p>Your product</p><em>₹ —</em><u>Add to cart</u></div>
+            <div class="tab"><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>Your cart (2)</p><div class="ci"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/></svg></span><i></i><em>â‚¹ â€”</em></div><div class="ci"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg></span><i></i><em>â‚¹ â€”</em></div><u>Checkout</u></div>
+            <div class="ph"><div class="phi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></div><p>Your product</p><em>â‚¹ â€”</em><u>Add to cart</u></div>
             <span class="chip c1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>Your own domain</span>
             <span class="chip c2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>0% commission</span>
             <span class="chip c3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>Mobile-friendly</span>
@@ -364,10 +365,10 @@ footer a{display:block;margin-bottom:8px}footer a:hover{color:#fff}
         <div class="side"><b>Kartiora</b><div class="on">Dashboard</div><div>Orders</div><div>Products</div><div>Customers</div><div>Inventory</div><div>Payments</div><div>Reports</div></div>
         <div class="main">
             <div class="kp">
-                <div><span class="ki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></svg></span>Total Orders<b>—</b></div>
-                <div><span class="ki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span>Products<b>—</b></div>
-                <div><span class="ki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>Customers<b>—</b></div>
-                <div><span class="ki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></span>Inventory<b>—</b></div>
+                <div><span class="ki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></svg></span>Total Orders<b>â€”</b></div>
+                <div><span class="ki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span>Products<b>â€”</b></div>
+                <div><span class="ki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>Customers<b>â€”</b></div>
+                <div><span class="ki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></span>Inventory<b>â€”</b></div>
             </div>
             <div class="dg">
                 <div class="pan"><b>Sales Overview</b><div class="bars"><i style="height:35%"></i><i style="height:55%"></i><i style="height:45%"></i><i style="height:70%"></i><i style="height:60%"></i><i style="height:85%"></i><i style="height:75%"></i></div></div>
@@ -397,15 +398,15 @@ footer a{display:block;margin-bottom:8px}footer a:hover{color:#fff}
     <div class="d2">
         <div class="dcard"><h4>Add a product</h4>
             <div class="fk">Product name</div><div class="ff">Your product name</div>
-            <div class="fk">Description</div><div class="ff" style="min-height:46px">Describe your product…</div>
+            <div class="fk">Description</div><div class="ff" style="min-height:46px">Describe your productâ€¦</div>
             <div class="fk">Images</div><div class="ims"><i data-icon="image"></i><i data-icon="image"></i><i data-icon="image"></i><i class="add">+</i></div>
-            <div class="fr2"><div><div class="fk">Category</div><div class="ff">Category ▾</div></div><div><div class="fk">Subcategory</div><div class="ff">Subcategory ▾</div></div></div>
+            <div class="fr2"><div><div class="fk">Category</div><div class="ff">Category â–¾</div></div><div><div class="fk">Subcategory</div><div class="ff">Subcategory â–¾</div></div></div>
             <div class="fk">Variations</div><div><span class="cp2">Size</span><span class="cp2">Colour</span></div>
-            <div class="fr2"><div><div class="fk">SKU</div><div class="ff">SKU</div></div><div><div class="fk">Price</div><div class="ff">₹ —</div></div></div>
+            <div class="fr2"><div><div class="fk">SKU</div><div class="ff">SKU</div></div><div><div class="fk">Price</div><div class="ff">â‚¹ â€”</div></div></div>
             <div class="pb">Publish product</div>
         </div>
         <div class="dcard"><h4>How it looks on your storefront</h4>
-            <div class="pv"><div class="pvi" data-icon="bag"></div><div class="pvb"><b>Your product name</b><div class="pr2">₹ —</div><div class="dots"><i style="background:#133984"></i><i style="background:#F97B27"></i><i style="background:#3a7d4f"></i></div><span class="stk">In stock</span><div class="pb" style="margin-top:12px">Add to cart</div></div></div>
+            <div class="pv"><div class="pvi" data-icon="bag"></div><div class="pvb"><b>Your product name</b><div class="pr2">â‚¹ â€”</div><div class="dots"><i style="background:#133984"></i><i style="background:#F97B27"></i><i style="background:#3a7d4f"></i></div><span class="stk">In stock</span><div class="pb" style="margin-top:12px">Add to cart</div></div></div>
         </div>
     </div>
     <div class="dcard" style="margin-top:20px"><h4>Product listing limit by plan</h4>
@@ -427,7 +428,7 @@ footer a{display:block;margin-bottom:8px}footer a:hover{color:#fff}
     <div class="d2">
         <div class="dcard"><h4>Delivery zones &amp; charges</h4>
             <div class="zn"><svg viewBox="0 0 200 200" role="img" aria-label="Delivery zones around your store"><circle cx="100" cy="100" r="96" fill="rgba(249,123,39,.16)"/><circle cx="100" cy="100" r="64" fill="rgba(249,123,39,.3)"/><circle cx="100" cy="100" r="32" fill="rgba(249,123,39,.55)"/><circle cx="100" cy="100" r="9" fill="#133984" stroke="#fff" stroke-width="3"/><text x="100" y="150" font-size="11" text-anchor="middle" fill="#133984" font-weight="700">Zone 2</text><text x="100" y="185" font-size="11" text-anchor="middle" fill="#133984" font-weight="700">Zone 3</text><text x="100" y="122" font-size="10" text-anchor="middle" fill="#fff" font-weight="700">Zone 1</text></svg>
-            <div class="zr"><div><b>Zone 1</b><span>₹ —</span></div><div><b>Zone 2</b><span>₹ —</span></div><div><b>Zone 3</b><span>₹ —</span></div><div><b>Delivery partner</b><span>Your partner</span></div></div></div>
+            <div class="zr"><div><b>Zone 1</b><span>â‚¹ â€”</span></div><div><b>Zone 2</b><span>â‚¹ â€”</span></div><div><b>Zone 3</b><span>â‚¹ â€”</span></div><div><b>Delivery partner</b><span>Your partner</span></div></div></div>
         </div>
         <div class="dcard"><h4>Delivery status updates</h4>
             <ol class="trk"><li class="dn">Order placed</li><li class="dn">Packed</li><li class="dn">Dispatched</li><li class="cur">Out for delivery</li><li>Delivered</li></ol>
@@ -445,7 +446,7 @@ footer a{display:block;margin-bottom:8px}footer a:hover{color:#fff}
         <div class="ds"><b>3</b><span class="di" data-icon="creditCard"></span><h3>Enable payment methods</h3><p>Offer online payments, UPI, and Cash on Delivery where supported.</p></div>
         <div class="ds"><b>4</b><span class="di" data-icon="trending"></span><h3>Track every payment</h3><p>Follow payment status and manage transactions.</p></div>
     </div>
-    <div class="fl"><div class="fn"><i data-icon="cart"></i>Customer pays</div><span class="fa">➜</span><div class="fn"><i data-icon="store"></i>Your branded store</div><span class="fa">➜</span><div class="fn"><i data-icon="shield"></i>UPI / Gateway</div><span class="fa">➜</span><div class="fn"><i data-icon="landmark"></i>Your account</div></div>
+    <div class="fl"><div class="fn"><i data-icon="cart"></i>Customer pays</div><span class="fa">âžœ</span><div class="fn"><i data-icon="store"></i>Your branded store</div><span class="fa">âžœ</span><div class="fn"><i data-icon="shield"></i>UPI / Gateway</div><span class="fa">âžœ</span><div class="fn"><i data-icon="landmark"></i>Your account</div></div>
     <p class="c" style="margin:0 0 30px"><span class="zb">0% sales commission on your sales</span></p>
     <div class="d2">
         <div class="dcard"><h4>Payment methods at checkout</h4>
@@ -478,9 +479,9 @@ footer a{display:block;margin-bottom:8px}footer a:hover{color:#fff}
 <section id="pricing"><div class="w">
     <div class="c"><div class="eyebrow">Pricing</div><h2>Choose the right plan for your business.</h2></div>
     <div class="g3" style="margin-top:36px">
-        <div class="card pr p1"><span class="bdg">2 Months Free Yearly</span><h3>EXPLORER</h3><p class="tg">For startups and small businesses.</p><div class="price">₹999 <small>/ month + GST</small></div><p class="yr">Or ₹9,990/year · 2 Months Free</p><ul class="pl"><li>Own branded store</li><li>Custom domain connection</li><li>Product listing: 25</li><li>Monthly order limit: Unlimited</li><li>Sales commission: 0%</li><li>Product, Inventory &amp; Order management</li><li>Payment &amp; Shipping integration</li><li class="no">Loyalty Points: —</li><li class="no">Marketing tools &amp; CRM integration: —</li><li>Staff accounts: 1</li><li>Support: Standard</li></ul><a href="/login?mode=signup&plan=starter" class="btn o">Get Started →</a></div>
-        <div class="card pr f p2"><span class="bdg hot">★ Most Popular</span><h3>ESSENTIAL</h3><p class="tg">For growing businesses.</p><div class="price">₹1,499 <small>/ month + GST</small></div><p class="yr">Or ₹14,990/year · 2 Months Free</p><ul class="pl"><li>Own branded store</li><li>Custom domain connection</li><li>Product listing: 50</li><li>Monthly order limit: Unlimited</li><li>Sales commission: 0%</li><li>Product, Inventory &amp; Order management</li><li>Payment &amp; Shipping integration</li><li class="no">Loyalty Points: —</li><li class="no">Marketing tools &amp; CRM integration: —</li><li>Staff accounts: 3</li><li>Support: Advanced</li></ul><a href="/login?mode=signup&plan=growth" class="btn">Get Started →</a></div>
-        <div class="card pr p3"><span class="bdg">Full Suite</span><h3>ULTIMATE</h3><p class="tg">For established and scaling brands.</p><div class="price">₹2,999 <small>/ month + GST</small></div><p class="yr">Or ₹29,990/year · 2 Months Free</p><ul class="pl"><li>Own branded store</li><li>Custom domain connection</li><li>Product listing: Unlimited</li><li>Monthly order limit: Unlimited</li><li>Sales commission: 0%</li><li>Product, Inventory &amp; Order management</li><li>Payment &amp; Shipping integration</li><li>Loyalty Points: Included</li><li>Marketing tools &amp; CRM integration: Included</li><li>Staff accounts: 10</li><li>Support: Priority</li></ul><a href="/login?mode=signup&plan=pro" class="btn">Get Started →</a></div>
+        <div class="card pr p1"><span class="bdg">2 Months Free Yearly</span><h3>EXPLORER</h3><p class="tg">For startups and small businesses.</p><div class="price">â‚¹999 <small>/ month + GST</small></div><p class="yr">Or â‚¹9,990/year Â· 2 Months Free</p><ul class="pl"><li>Own branded store</li><li>Custom domain connection</li><li>Product listing: 25</li><li>Monthly order limit: Unlimited</li><li>Sales commission: 0%</li><li>Product, Inventory &amp; Order management</li><li>Payment &amp; Shipping integration</li><li class="no">Loyalty Points: â€”</li><li class="no">Marketing tools &amp; CRM integration: â€”</li><li>Staff accounts: 1</li><li>Support: Standard</li></ul><a href="/login?mode=signup&plan=starter" class="btn o">Get Started â†’</a></div>
+        <div class="card pr f p2"><span class="bdg hot">â˜… Most Popular</span><h3>ESSENTIAL</h3><p class="tg">For growing businesses.</p><div class="price">â‚¹1,499 <small>/ month + GST</small></div><p class="yr">Or â‚¹14,990/year Â· 2 Months Free</p><ul class="pl"><li>Own branded store</li><li>Custom domain connection</li><li>Product listing: 50</li><li>Monthly order limit: Unlimited</li><li>Sales commission: 0%</li><li>Product, Inventory &amp; Order management</li><li>Payment &amp; Shipping integration</li><li class="no">Loyalty Points: â€”</li><li class="no">Marketing tools &amp; CRM integration: â€”</li><li>Staff accounts: 3</li><li>Support: Advanced</li></ul><a href="/login?mode=signup&plan=growth" class="btn">Get Started â†’</a></div>
+        <div class="card pr p3"><span class="bdg">Full Suite</span><h3>ULTIMATE</h3><p class="tg">For established and scaling brands.</p><div class="price">â‚¹2,999 <small>/ month + GST</small></div><p class="yr">Or â‚¹29,990/year Â· 2 Months Free</p><ul class="pl"><li>Own branded store</li><li>Custom domain connection</li><li>Product listing: Unlimited</li><li>Monthly order limit: Unlimited</li><li>Sales commission: 0%</li><li>Product, Inventory &amp; Order management</li><li>Payment &amp; Shipping integration</li><li>Loyalty Points: Included</li><li>Marketing tools &amp; CRM integration: Included</li><li>Staff accounts: 10</li><li>Support: Priority</li></ul><a href="/login?mode=signup&plan=pro" class="btn">Get Started â†’</a></div>
     </div>
     <div class="pn"><span>0% sales commission on every plan</span><span>Annual subscription: pay for 10 months, get 12 months of service</span></div>
 </div></section>
@@ -508,13 +509,13 @@ footer a{display:block;margin-bottom:8px}footer a:hover{color:#fff}
         <div>
             <a href="#home" class="logo"><img src="/assets/images/kartiora-logo.png" alt="Kartiora"></a>
             <p>Your Business. Your Brand. Your Online Store.</p>
-            <div class="soc"><a href="#contact" aria-label="Facebook">f</a><a href="#contact" aria-label="Instagram">in</a><a href="#contact" aria-label="LinkedIn">li</a><a href="#contact" aria-label="YouTube">▶</a></div>
+            <div class="soc"><a href="#contact" aria-label="Facebook">f</a><a href="#contact" aria-label="Instagram">in</a><a href="#contact" aria-label="LinkedIn">li</a><a href="#contact" aria-label="YouTube">â–¶</a></div>
         </div>
         <div><h4>Quick Links</h4><a href="#home">Home</a><a href="#features">Features</a><a href="#solutions">Solutions</a><a href="#pricing">Pricing</a><a href="#how">About Us</a><a href="#contact">Contact Us</a></div>
         <div><h4>Support</h4><a href="#contact">Help Centre</a><a href="/faq">FAQs</a><a href="/terms">Terms &amp; Conditions</a><a href="/privacy">Privacy Policy</a></div>
         <div><h4>Company</h4><p>Kartiora is a brand operated by Medowa Global Ventures Pvt Ltd.</p><p>www.kartiora.com</p></div>
     </div>
-    <div class="cp">© {{ date('Y') }} Kartiora — Medowa Global Ventures Pvt Ltd. All rights reserved.</div>
+    <div class="cp">Â© {{ date('Y') }} Kartiora â€” Medowa Global Ventures Pvt Ltd. All rights reserved.</div>
 </div></footer>
 <a class="wa" href="https://wa.me/919847055123?text=Hi%20Kartiora%2C%20I%20want%20to%20start%20my%20online%20store." target="_blank" rel="noopener" aria-label="Contact on WhatsApp">WhatsApp</a>
 
@@ -588,7 +589,7 @@ document.getElementById("fq").innerHTML=Q.map(function(q){return "<details><summ
 var m=document.getElementById("menu"),b=document.getElementById("bg");
 b.onclick=function(){var o=m.classList.toggle("open");b.setAttribute("aria-expanded",o)};
 m.onclick=function(e){if(e.target.tagName==="A"){m.classList.remove("open");b.setAttribute("aria-expanded","false")}};
-document.getElementById("cf").onsubmit=function(e){e.preventDefault();document.getElementById("ok").textContent="Thanks! We’ll get back to you soon.";this.reset()};
+document.getElementById("cf").onsubmit=function(e){e.preventDefault();document.getElementById("ok").textContent="Thanks! Weâ€™ll get back to you soon.";this.reset()};
 var io=new IntersectionObserver(function(x){x.forEach(function(i){if(i.isIntersecting){i.target.classList.add("in");io.unobserve(i.target)}})},{threshold:.1});
 document.querySelectorAll(".rv").forEach(function(n){io.observe(n)});
 </script>

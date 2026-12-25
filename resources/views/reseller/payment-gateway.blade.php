@@ -10,7 +10,7 @@
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <link rel="icon" type="image/png" href="/favicon.png">
     @endif
-    <title>Channel Partner Subscription Renewal — Kartiora</title>
+    <title>Channel Partner Subscription Renewal â€” Kartiora</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
@@ -65,6 +65,7 @@
         }
         .btn-pay-now:hover { color: #fff; filter: brightness(1.08); }
     </style>
+    <link href="/assets/css/mobile-responsive.css?v=1" rel="stylesheet">
 </head>
 <body class="py-4 py-md-5">
     @php
@@ -95,7 +96,7 @@
             <div class="alert alert-danger rounded-4 border-0 shadow-sm mb-4 d-flex align-items-start gap-3 p-3">
                 <i class="bi bi-exclamation-octagon-fill fs-4 mt-1 flex-shrink-0"></i>
                 <div>
-                    <div class="fw-bold">Account Suspended — Renewal Required</div>
+                    <div class="fw-bold">Account Suspended â€” Renewal Required</div>
                     <div class="small">
                         Your channel partner subscription expired{{ !empty($graceInfo['expires_label']) ? (' on ' . $graceInfo['expires_label']) : '' }} and the 3-day grace period has ended. Renew your monthly or annual plan below to reactivate your account immediately.
                     </div>
@@ -132,7 +133,7 @@
                             {{ $isRenewal ? 'Renew Your Channel Partner Subscription' : 'Activate Your Channel Partner Plan' }}
                         </h1>
                         <p class="text-muted small mb-3">
-                            Choose a Monthly or Annual billing cycle. No wallet top-ups required — if a renewal is missed, you receive a 3-day grace period before account suspension.
+                            Choose a Monthly or Annual billing cycle. No wallet top-ups required â€” if a renewal is missed, you receive a 3-day grace period before account suspension.
                         </p>
 
                         <div class="row g-3 mb-4">
@@ -160,7 +161,7 @@
                                     <input type="radio" name="payment_method" value="upi" checked class="form-check-input mt-0">
                                     <div>
                                         <div class="fw-bold small"><i class="bi bi-phone-fill text-primary me-1"></i>UPI / Google Pay / PhonePe / Paytm</div>
-                                        <div class="text-muted" style="font-size:0.73rem;">Instant activation · Zero gateway fee</div>
+                                        <div class="text-muted" style="font-size:0.73rem;">Instant activation Â· Zero gateway fee</div>
                                     </div>
                                 </div>
                                 <span class="badge rounded-pill bg-success-subtle text-success">Instant</span>
@@ -192,7 +193,7 @@
                         <h2 class="h6 fw-bold mb-3">Subscription Summary</h2>
                         <div class="p-3 rounded-3 bg-light border small mb-3">
                             <div class="fw-bold text-dark">{{ $isRenewal ? ($activeReseller['business_name'] ?? '') : ($pending['business_name'] ?? '') }}</div>
-                            <div class="text-muted">{{ $isRenewal ? ($activeReseller['name'] ?? '') : ($pending['name'] ?? '') }} · {{ $isRenewal ? ($activeReseller['email'] ?? '') : ($pending['email'] ?? '') }}</div>
+                            <div class="text-muted">{{ $isRenewal ? ($activeReseller['name'] ?? '') : ($pending['name'] ?? '') }} Â· {{ $isRenewal ? ($activeReseller['email'] ?? '') : ($pending['email'] ?? '') }}</div>
                             @if(!empty($graceInfo['expires_label']))
                                 <div class="text-muted mt-1" style="font-size:0.74rem;">Current expiry: <strong>{{ $graceInfo['expires_label'] }}</strong></div>
                             @endif
@@ -221,7 +222,7 @@
     </div>
 
     <script>
-        const fmt = (n) => '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const fmt = (n) => 'â‚¹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         document.querySelectorAll('.pack-pill').forEach((card) => {
             card.addEventListener('click', () => {
                 document.querySelectorAll('.pack-pill').forEach(c => c.classList.remove('active'));

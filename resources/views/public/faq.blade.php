@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <link rel="icon" type="image/png" href="/favicon.png">
-    <title>Frequently Asked Questions — Kartiora</title>
+    <title>Frequently Asked Questions â€” Kartiora</title>
     <link rel="manifest" href="/manifest.php">
     <meta name="theme-color" content="#003B95">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,6 +14,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="/assets/css/auth.css?v=20261204g" rel="stylesheet">
+    <link href="/assets/css/mobile-responsive.css?v=1" rel="stylesheet">
 </head>
 <body style="background: radial-gradient(circle at 14% 0%, rgba(0,59,149,0.08) 0%, transparent 40%), radial-gradient(circle at 86% 6%, rgba(255,122,0,0.09) 0%, transparent 38%), #F4F7FC;">
 
@@ -54,15 +55,15 @@
             ],
             [
                 'What details are required to activate my subdomain?',
-                'During onboarding you provide your Business Name, desired custom domain (e.g. <code>yourstore.com</code>), Seller Name, Phone Number, Seller Address, and Registered Business Address. <strong>GST Number is completely optional</strong> — you can leave it blank if you are not GST-registered yet.'
+                'During onboarding you provide your Business Name, desired custom domain (e.g. <code>yourstore.com</code>), Seller Name, Phone Number, Seller Address, and Registered Business Address. <strong>GST Number is completely optional</strong> â€” you can leave it blank if you are not GST-registered yet.'
             ],
             [
                 'What is the difference between Starter, Growth, and Pro Brand plans?',
-                'Every plan — including <strong>Starter</strong> — includes your own custom domain, Store Studio, and the full <strong>Orders &amp; Shipment Tracking</strong> tab. Upgrading to <strong>Growth</strong> or <strong>Pro Brand</strong> unlocks the <strong>Store Analytics Dashboard</strong>, unlimited products, product video galleries, multi-staff access, and zero transaction fees.'
+                'Every plan â€” including <strong>Starter</strong> â€” includes your own custom domain, Store Studio, and the full <strong>Orders &amp; Shipment Tracking</strong> tab. Upgrading to <strong>Growth</strong> or <strong>Pro Brand</strong> unlocks the <strong>Store Analytics Dashboard</strong>, unlimited products, product video galleries, multi-staff access, and zero transaction fees.'
             ],
             [
                 'How do buyers place orders and track deliveries?',
-                'Buyers can check out via <strong>Buy Now</strong> or the <strong>Cart Drawer</strong> (with saved Buyer Profile autofill). Every order receives a unique <strong>Order ID</strong> (like <code>SB-2026-1001</code>). Sellers update order status (Confirmed, Packed, Shipped, Out for Delivery, Delivered) and share a courier tracking number from Store Studio, which updates the buyer’s live tracking timeline.'
+                'Buyers can check out via <strong>Buy Now</strong> or the <strong>Cart Drawer</strong> (with saved Buyer Profile autofill). Every order receives a unique <strong>Order ID</strong> (like <code>SB-2026-1001</code>). Sellers update order status (Confirmed, Packed, Shipped, Out for Delivery, Delivered) and share a courier tracking number from Store Studio, which updates the buyerâ€™s live tracking timeline.'
             ],
             [
                 'Can I highlight Featured Items and New Arrivals on my storefront?',
@@ -74,7 +75,7 @@
             ],
             [
                 'How do I get help if I have an issue with my store or domain?',
-                'Open the <strong>Support</strong> tab inside your Seller Store Studio to message the Kartiora Super Admin team directly. You’ll see live replies and unread notifications right inside your dashboard.'
+                'Open the <strong>Support</strong> tab inside your Seller Store Studio to message the Kartiora Super Admin team directly. Youâ€™ll see live replies and unread notifications right inside your dashboard.'
             ],
         ];
         ?>
@@ -113,7 +114,7 @@
         <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3" style="max-width: 860px;">
             <div class="d-flex align-items-center gap-2">
                 <img src="/assets/images/kartiora-logo.png" alt="Kartiora" style="height:22px;width:auto;vertical-align:middle;">
-                <span class="opacity-50">•</span>
+                <span class="opacity-50">â€¢</span>
                 <span>Multi-Vendor E-Commerce Platform</span>
             </div>
             <div class="d-flex gap-3 flex-wrap">

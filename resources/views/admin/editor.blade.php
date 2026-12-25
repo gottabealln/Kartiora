@@ -8,7 +8,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ $csrfToken }}">
-    <title>Storefront Editor — {{ $vendor['name'] ?? 'Kartiora Studio' }}</title>
+    <title>Storefront Editor â€” {{ $vendor['name'] ?? 'Kartiora Studio' }}</title>
     <link rel="icon" type="image/png" href="/favicon.png">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
@@ -196,12 +196,13 @@
             }
         }
     </style>
+    <link href="/assets/css/mobile-responsive.css?v=1" rel="stylesheet">
 </head>
 <body>
 
 @if($isAdminDemo)
 <div class="bg-warning-subtle text-dark text-center py-1 px-3 small fw-semibold border-bottom">
-    <i class="bi bi-eye me-1"></i>Demo Preview Mode — You can test the live editor &amp; preview, but saving/publishing is disabled.
+    <i class="bi bi-eye me-1"></i>Demo Preview Mode â€” You can test the live editor &amp; preview, but saving/publishing is disabled.
 </div>
 @endif
 
@@ -213,7 +214,7 @@
         </a>
         <div>
             <div class="sfe-title">Storefront Editor</div>
-            <div class="sfe-sub">{{ $vendor['name'] }} · {{ $vendor['subdomain'] }}.com</div>
+            <div class="sfe-sub">{{ $vendor['name'] }} Â· {{ $vendor['subdomain'] }}.com</div>
         </div>
     </div>
 
@@ -250,7 +251,7 @@
                 <i class="bi bi-three-dots"></i>
             </button>
             <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                <li><button class="dropdown-item small" type="button" id="btnCopyFromTheme" data-bs-toggle="modal" data-bs-target="#sfeCopyThemeModal"><i class="bi bi-files me-2"></i>Copy Settings from Another Theme…</button></li>
+                <li><button class="dropdown-item small" type="button" id="btnCopyFromTheme" data-bs-toggle="modal" data-bs-target="#sfeCopyThemeModal"><i class="bi bi-files me-2"></i>Copy Settings from Another Themeâ€¦</button></li>
                 <li><button class="dropdown-item small" type="button" id="btnDiscardDraft"><i class="bi bi-arrow-counterclockwise me-2"></i>Discard Draft Changes</button></li>
                 <li><button class="dropdown-item small text-danger" type="button" id="btnRevertDefault"><i class="bi bi-trash3 me-2"></i>Reset This Theme to Defaults</button></li>
                 <li><hr class="dropdown-divider"></li>
@@ -282,7 +283,7 @@
 
         <!-- Theme Switch Loading / Error Banner -->
         <div id="sfeSwitchAlert" class="alert alert-warning py-2 px-3 small d-none align-items-center justify-content-between mb-3" role="alert">
-            <span id="sfeSwitchAlertText">Loading theme settings…</span>
+            <span id="sfeSwitchAlertText">Loading theme settingsâ€¦</span>
             <button type="button" class="btn btn-sm btn-outline-dark py-0 px-2 d-none" id="sfeSwitchRetryBtn">Retry</button>
         </div>
 
@@ -308,7 +309,7 @@
                 </div>
                 <div class="mb-2">
                     <label class="sfe-label" for="annText">Announcement Text</label>
-                    <input type="text" class="form-control form-control-sm" id="annText" maxlength="180" placeholder="Free shipping over ₹999 · 14-day hassle-free returns">
+                    <input type="text" class="form-control form-control-sm" id="annText" maxlength="180" placeholder="Free shipping over â‚¹999 Â· 14-day hassle-free returns">
                 </div>
                 <div class="mb-2">
                     <label class="sfe-label" for="annLink">Optional Link URL</label>
@@ -349,7 +350,7 @@
                     <input type="text" class="form-control form-control-sm" id="hdrStoreName" maxlength="80">
                 </div>
                 <div class="mb-2">
-                    <label class="sfe-label">Store Logo <span class="text-muted fw-normal">(256×256 recommended)</span></label>
+                    <label class="sfe-label">Store Logo <span class="text-muted fw-normal">(256Ã—256 recommended)</span></label>
                     <div class="d-flex align-items-center gap-2">
                         <img id="hdrLogoPreview" class="sfe-img-thumb" src="" alt="Logo preview">
                         <div class="flex-grow-1">
@@ -496,7 +497,7 @@
                     <input type="datetime-local" class="form-control form-control-sm" id="promoCountdown">
                 </div>
                 <div>
-                    <label class="sfe-label">Promo Image <span class="text-muted fw-normal">(900×900 recommended)</span></label>
+                    <label class="sfe-label">Promo Image <span class="text-muted fw-normal">(900Ã—900 recommended)</span></label>
                     <div class="d-flex align-items-center gap-2">
                         <img id="promoImgPreview" class="sfe-img-thumb" src="" alt="Promo preview">
                         <button type="button" class="btn btn-sm btn-outline-primary flex-grow-1" id="btnPickPromoImg">
@@ -589,7 +590,7 @@
                 </div>
                 <div>
                     <label class="sfe-label" for="ftrCopyright">Copyright Bar Text</label>
-                    <input type="text" class="form-control form-control-sm" id="ftrCopyright" placeholder="© 2026, YOUR STORE. All rights reserved">
+                    <input type="text" class="form-control form-control-sm" id="ftrCopyright" placeholder="Â© 2026, YOUR STORE. All rights reserved">
                 </div>
             </div>
         </section>
@@ -677,7 +678,7 @@
             <div class="modal-header border-0 pb-1">
                 <div>
                     <h6 class="modal-title fw-bold mb-0">Select or Upload Image</h6>
-                    <div class="small text-muted" id="sfeImageRecHint">Recommended: 1200×1600 · Max 5 MB (auto-optimized to WebP)</div>
+                    <div class="small text-muted" id="sfeImageRecHint">Recommended: 1200Ã—1600 Â· Max 5 MB (auto-optimized to WebP)</div>
                 </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
@@ -954,7 +955,7 @@
         if (previewTimer) { clearTimeout(previewTimer); previewTimer = null; }
         if (autosaveAbort) { autosaveAbort.abort(); autosaveAbort = null; }
 
-        setSwitchAlert('Switching theme…', false, false);
+        setSwitchAlert('Switching themeâ€¦', false, false);
 
         try {
             if (isDirty && !IS_DEMO) {
@@ -1175,7 +1176,7 @@
     bindInput('ftrCol2', v => state.footer.col2_title = v);
     bindInput('ftrCopyright', v => state.footer.copyright = v);
 
-    // Categorised Section Toggle Bar — filters & expands matching section editors
+    // Categorised Section Toggle Bar â€” filters & expands matching section editors
     (function () {
         const catMap = {
             header:  ['announcement', 'header', 'hero'],
@@ -1237,7 +1238,7 @@
                 <div class="d-flex align-items-center gap-2 mb-2">
                     <img class="sfe-img-thumb" src="${s.image || 'https://placehold.co/100x100/EEF3FF/2563EB?text=Hero'}" alt="">
                     <button type="button" class="btn btn-sm btn-outline-primary flex-grow-1" data-pick-slide="${idx}">
-                        <i class="bi bi-image me-1"></i>Hero Image (1200×1600)
+                        <i class="bi bi-image me-1"></i>Hero Image (1200Ã—1600)
                     </button>
                 </div>
                 <input type="text" class="form-control form-control-sm mb-1" data-field="eyebrow" value="${esc(s.eyebrow)}" placeholder="Eyebrow / Badge (e.g. NEW DROP)">
@@ -1248,7 +1249,7 @@
                     <div class="col-7"><input type="text" class="form-control form-control-sm" data-field="cta_link" value="${esc(s.cta_link)}" placeholder="Redirect URL or #anchor"></div>
                 </div>
                 <select class="form-select form-select-sm" data-quick-link="${idx}" aria-label="Quick redirect target">
-                    <option value="">Quick pick redirect target…</option>
+                    <option value="">Quick pick redirect targetâ€¦</option>
                     <option value="#store-products-anchor">Products Section (#store-products-anchor)</option>
                     <option value="/store/{{ urlencode($vendor['subdomain'] ?? '') }}/categories">All Categories Page</option>
                     <option value="/store/{{ urlencode($vendor['subdomain'] ?? '') }}/products">All Products Page</option>
@@ -1286,7 +1287,7 @@
             card.querySelector('[data-pick-slide]')?.addEventListener('click', () => {
                 openImageModal({
                     url: s.image || '', alt: s.image_alt || '', focal: s.focal_point || '50% 50%',
-                    hint: 'Hero Slide: 1200×1600 (Editorial) or 1400×700 (Classic/Boutique) recommended'
+                    hint: 'Hero Slide: 1200Ã—1600 (Editorial) or 1400Ã—700 (Classic/Boutique) recommended'
                 }, (res) => {
                     s.image = res.url; s.image_alt = res.alt; s.focal_point = res.focal;
                     renderHeroSlides(); markDirty(true);
@@ -1304,7 +1305,7 @@
             eyebrow: 'FEATURED',
             headline: 'New Season Collection',
             subheadline: 'Explore our latest arrivals crafted for everyday living.',
-            cta_label: 'Shop Now →',
+            cta_label: 'Shop Now â†’',
             cta_link: '#store-products-anchor',
             image: state.hero.slides[0]?.image || '',
             image_alt: 'Hero slide',
@@ -1342,7 +1343,7 @@
                 if (idx < items.length - 1) { [items[idx + 1], items[idx]] = [items[idx], items[idx + 1]]; renderCategories(); markDirty(true); }
             });
             row.querySelector('[data-pick]').addEventListener('click', () => {
-                openImageModal({ url: cat.image || '', alt: cat.alt || cat.name, focal: '50% 50%', hint: 'Category Tile: 600×600 square recommended' }, (res) => {
+                openImageModal({ url: cat.image || '', alt: cat.alt || cat.name, focal: '50% 50%', hint: 'Category Tile: 600Ã—600 square recommended' }, (res) => {
                     cat.image = res.url; cat.alt = res.alt; renderCategories(); markDirty(true);
                 });
             });
@@ -1372,7 +1373,7 @@
                 </div>
                 <div class="row g-1 mb-1">
                     <div class="col-7"><input type="text" class="form-control form-control-sm" data-f="title" value="${esc(sec.title)}" placeholder="Section title"></div>
-                    <div class="col-5"><input type="text" class="form-control form-control-sm" data-f="swipe_label" value="${esc(sec.swipe_label)}" placeholder="Swipe →"></div>
+                    <div class="col-5"><input type="text" class="form-control form-control-sm" data-f="swipe_label" value="${esc(sec.swipe_label)}" placeholder="Swipe â†’"></div>
                 </div>
                 <div class="row g-1">
                     <div class="col-8">
@@ -1414,7 +1415,7 @@
         if (state.product_sections.length >= 6) return;
         state.product_sections.push({
             id: 'sec-' + Date.now(), title: 'Curated Picks', enabled: true,
-            source: 'all', category: '', product_ids: [], limit: 8, swipe_label: 'Swipe →'
+            source: 'all', category: '', product_ids: [], limit: 8, swipe_label: 'Swipe â†’'
         });
         renderProductSections();
         markDirty(true);
@@ -1461,7 +1462,7 @@
                         <i class="bi bi-image me-1"></i>Banner Image (optional)
                     </button>
                 </div>
-                <input type="text" class="form-control form-control-sm mb-1" data-bf="eyebrow" value="${esc(b.eyebrow)}" placeholder="Badge (e.g. FLASH SALE · 30% OFF)">
+                <input type="text" class="form-control form-control-sm mb-1" data-bf="eyebrow" value="${esc(b.eyebrow)}" placeholder="Badge (e.g. FLASH SALE Â· 30% OFF)">
                 <input type="text" class="form-control form-control-sm mb-1" data-bf="headline" value="${esc(b.headline)}" placeholder="Banner Headline">
                 <input type="text" class="form-control form-control-sm mb-1" data-bf="subtext" value="${esc(b.subtext)}" placeholder="Short offer details">
                 <div class="row g-1 mb-1">
@@ -1471,7 +1472,7 @@
                 <div class="row g-1">
                     <div class="col-7">
                         <select class="form-select form-select-sm" data-bqlink="${idx}">
-                            <option value="">Quick pick redirect…</option>
+                            <option value="">Quick pick redirectâ€¦</option>
                             <option value="#store-products-anchor">Products Section</option>
                             <option value="/store/{{ urlencode($vendor['subdomain'] ?? '') }}/categories">All Categories</option>
                             ${ALL_PRODUCTS.map(pr => `<option value="/store/{{ urlencode($vendor['subdomain'] ?? '') }}/product/${pr.id}">Product: ${esc(pr.name)}</option>`).join('')}
@@ -1503,7 +1504,7 @@
                 list.splice(idx, 1); renderCustomBanners(); markDirty(true);
             });
             card.querySelector('[data-bpick]').addEventListener('click', () => {
-                openImageModal({ url: b.image || '', alt: b.image_alt || '', focal: b.focal_point || '50% 50%', hint: 'Offer Banner: 1200×400 wide recommended' }, (res) => {
+                openImageModal({ url: b.image || '', alt: b.image_alt || '', focal: b.focal_point || '50% 50%', hint: 'Offer Banner: 1200Ã—400 wide recommended' }, (res) => {
                     b.image = res.url; b.image_alt = res.alt; b.focal_point = res.focal; renderCustomBanners(); markDirty(true);
                 });
             });
@@ -1522,7 +1523,7 @@
             eyebrow: 'FLASH OFFER',
             headline: 'Flat 20% Off This Weekend',
             subtext: 'Limited-time savings on our most popular picks.',
-            cta_label: 'Shop Offer →',
+            cta_label: 'Shop Offer â†’',
             cta_link: '#store-products-anchor',
             image: '',
             image_alt: 'Offer banner',
@@ -1573,7 +1574,7 @@
         $('sfeModalImgUrl').value = opts.url || '';
         $('sfeModalImgAlt').value = opts.alt || '';
         $('sfeModalFocal').value = opts.focal || '50% 50%';
-        $('sfeImageRecHint').textContent = opts.hint || 'Max 5 MB · Automatically optimized to WebP';
+        $('sfeImageRecHint').textContent = opts.hint || 'Max 5 MB Â· Automatically optimized to WebP';
         renderMediaLibrary();
         imgModal.show();
     }
@@ -1593,7 +1594,7 @@
     }
 
     $('btnPickHeaderLogo').addEventListener('click', () => {
-        openImageModal({ url: state.header.logo || '', alt: state.header.logo_alt || '', focal: '50% 50%', hint: 'Store Logo: 256×256 PNG or WebP recommended' }, (res) => {
+        openImageModal({ url: state.header.logo || '', alt: state.header.logo_alt || '', focal: '50% 50%', hint: 'Store Logo: 256Ã—256 PNG or WebP recommended' }, (res) => {
             state.header.logo = res.url; state.header.logo_alt = res.alt;
             $('hdrLogoPreview').src = res.url || 'https://placehold.co/100x100/EEF3FF/2563EB?text=Logo';
             $('hdrLogoAlt').value = res.alt;
@@ -1601,7 +1602,7 @@
         });
     });
     $('btnPickPromoImg').addEventListener('click', () => {
-        openImageModal({ url: state.promo.image || '', alt: state.promo.image_alt || '', focal: state.promo.focal_point || '50% 50%', hint: 'Promo Image: 900×900 recommended' }, (res) => {
+        openImageModal({ url: state.promo.image || '', alt: state.promo.image_alt || '', focal: state.promo.focal_point || '50% 50%', hint: 'Promo Image: 900Ã—900 recommended' }, (res) => {
             state.promo.image = res.url; state.promo.image_alt = res.alt; state.promo.focal_point = res.focal;
             $('promoImgPreview').src = res.url || 'https://placehold.co/100x100/EEF3FF/2563EB?text=Promo';
             markDirty(true);
@@ -1680,7 +1681,7 @@
             });
 
             if (res.redirected && res.url && res.url.includes('/login')) {
-                notify('Your session expired. Redirecting to login…');
+                notify('Your session expired. Redirecting to loginâ€¦');
                 window.location.href = '/login';
                 return;
             }
@@ -1723,11 +1724,11 @@
                     currentEtag = data.etag || currentEtag;
                     isDirty = false;
                     $('sfeStatusDot').classList.remove('is-dirty');
-                    $('sfeStatusText').textContent = 'Draft saved · ' + data.saved_at;
+                    $('sfeStatusText').textContent = 'Draft saved Â· ' + data.saved_at;
                 }
                 if (!silent) notify('Draft saved for ' + targetTheme + '!');
             } else if (res.status === 409) {
-                notify(data.error || 'This theme was updated elsewhere. Reloading latest state…');
+                notify(data.error || 'This theme was updated elsewhere. Reloading latest stateâ€¦');
                 if (data.etag) currentEtag = data.etag;
             } else if (!silent) {
                 notify(data.error || 'Failed to save draft.');
@@ -1853,8 +1854,8 @@
         wrap.innerHTML = versions.map(v => `
             <div class="d-flex align-items-center justify-content-between py-2 border-bottom">
                 <div>
-                    <div class="fw-bold small">v${v.version_number} · ${esc(v.label)}</div>
-                    <div class="text-muted" style="font-size:0.74rem;">${esc(v.created_at)} · Theme: ${esc(v.theme_key || v.ui_theme || currentTheme)}</div>
+                    <div class="fw-bold small">v${v.version_number} Â· ${esc(v.label)}</div>
+                    <div class="text-muted" style="font-size:0.74rem;">${esc(v.created_at)} Â· Theme: ${esc(v.theme_key || v.ui_theme || currentTheme)}</div>
                 </div>
                 <button type="button" class="btn btn-sm btn-outline-primary rounded-3" data-restore="${v.id}" ${IS_DEMO ? 'disabled' : ''}>Restore</button>
             </div>

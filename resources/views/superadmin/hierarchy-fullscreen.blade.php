@@ -7,6 +7,7 @@
     <title>Full-Screen Hierarchy Tree — Kartiora Super Admin</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="/assets/css/mobile-responsive.css?v=1" rel="stylesheet">
     <style>
         html, body {
             height: 100%;
@@ -181,6 +182,20 @@
                 box-shadow: -8px 0 30px rgba(0,0,0,0.35);
             }
         }
+        @media (max-width: 767.98px) {
+            .fs-topbar {
+                padding: 6px 10px;
+                gap: 6px;
+            }
+            .fs-topbar > div {
+                overflow-x: auto;
+                flex-wrap: nowrap !important;
+                max-width: 100%;
+                scrollbar-width: none;
+            }
+            .fs-topbar > div::-webkit-scrollbar { display: none; }
+            .fs-canvas-stage { padding: 16px 12px 48px; }
+        }
     </style>
 </head>
 <body>
@@ -285,7 +300,7 @@ document.getElementById('btnCloseInspector').addEventListener('click', () => {
     inspectorDrawer.classList.add('collapsed');
 });
 
-// Click-and-drag panning on the Org Chart stage
+// Click-and-drag + Touch panning on the Org Chart stage
 let isPanning = false, panStartX = 0, panStartY = 0, panScrollLeft = 0, panScrollTop = 0;
 orgChartStage.addEventListener('mousedown', (e) => {
     if (e.target.closest('.org-box-a, .org-box-b, .org-box-c, button, a')) return;
@@ -308,6 +323,22 @@ orgChartStage.addEventListener('mousemove', (e) => {
     orgChartStage.scrollLeft = panScrollLeft - (x - panStartX);
     orgChartStage.scrollTop  = panScrollTop - (y - panStartY);
 });
+orgChartStage.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1 || e.target.closest('.org-box-a, .org-box-b, .org-box-c, button, a')) return;
+    isPanning = true;
+    panStartX = e.touches[0].pageX - orgChartStage.offsetLeft;
+    panStartY = e.touches[0].pageY - orgChartStage.offsetTop;
+    panScrollLeft = orgChartStage.scrollLeft;
+    panScrollTop = orgChartStage.scrollTop;
+}, { passive: true });
+orgChartStage.addEventListener('touchmove', (e) => {
+    if (!isPanning || e.touches.length !== 1) return;
+    const x = e.touches[0].pageX - orgChartStage.offsetLeft;
+    const y = e.touches[0].pageY - orgChartStage.offsetTop;
+    orgChartStage.scrollLeft = panScrollLeft - (x - panStartX);
+    orgChartStage.scrollTop  = panScrollTop - (y - panStartY);
+}, { passive: true });
+orgChartStage.addEventListener('touchend', () => { isPanning = false; });
 
 function inspectNode(n, pillEl) {
     if (selectedPill) selectedPill.classList.remove('selected');

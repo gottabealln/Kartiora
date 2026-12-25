@@ -9,7 +9,7 @@
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <link rel="icon" type="image/png" href="/favicon.png">
     @endif
-    <title>@yield('title', $reseller['business_name'] . ' — Launch Your Online Store')</title>
+    <title>@yield('title', $reseller['business_name'] . ' â€” Launch Your Online Store')</title>
     <meta name="theme-color" content="{{ $palette['primary'] }}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
@@ -74,6 +74,7 @@
         }
     </style>
     @stack('styles')
+    <link href="/assets/css/mobile-responsive.css?v=1" rel="stylesheet">
 </head>
 <body>
     <!-- FULL-HERO INTERACTIVE FRACTAL GLASS SECTION (MATCHES MAIN LOGIN PAGE) -->
@@ -138,7 +139,7 @@
                             <strong style="color:var(--rp-primary);">{{ $reseller['business_name'] }}</strong>
                         @endif
                         @if(!empty($reseller['address']))
-                            <span class="opacity-50">•</span>
+                            <span class="opacity-50">â€¢</span>
                             <span>{{ $reseller['address'] }}</span>
                         @endif
                     </div>

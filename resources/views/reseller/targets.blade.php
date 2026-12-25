@@ -7,6 +7,7 @@
     <title>Targets &amp; Analytics — {{ $me->reseller_code }}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="/assets/css/mobile-responsive.css?v=1" rel="stylesheet">
     <style>
         body { background: #F4F7FC; color: #0F172A; font-family: 'Inter', sans-serif; }
         .hc-card { background: #fff; border: 1px solid #E2E8F0; border-radius: 16px; }
@@ -281,7 +282,7 @@
                 $waMsg = rawurlencode("Launch your own branded online store on Kartiora with 0% sales commission! Sign up using my invite link: {$primaryLink} (Activation Code: {$primaryCode})");
             @endphp
             <div class="p-3 p-md-4 rounded-4 border mb-4" style="background:linear-gradient(135deg,#F8FAFF,#EEF4FF);border-color:#C7DAFF !important;">
-                <div class="row g-3 align-items-center">
+                <div class="row g-3 align-items-center qr-invite-row">
                     <div class="col-auto">
                         <div class="bg-white p-2 rounded-4 border shadow-sm text-center" style="width:168px;">
                             <div id="primarySellerQr" class="d-flex justify-content-center align-items-center" style="width:150px;height:150px;" data-url="{{ $primaryLink }}" data-code="{{ $primaryCode }}"></div>

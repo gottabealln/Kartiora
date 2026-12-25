@@ -1,0 +1,184 @@
+/* ==========================================================================
+   KARTIORA UNIVERSAL MOBILE RESPONSIVENESS LAYER (360px - 991px)
+   Ensures zero horizontal overflow, touch-friendly headers, tables, charts,
+   modals, dropdowns, and KPI cards across all portals.
+   ========================================================================== */
+
+html, body {
+    max-width: 100%;
+    overflow-x: clip;
+}
+
+img, svg, video, canvas {
+    max-width: 100%;
+}
+
+.table-responsive {
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Horizontal pill scroller for multi-button mobile headers & saved views */
+.mob-scroll-strip {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+}
+.mob-scroll-strip::-webkit-scrollbar {
+    display: none;
+}
+
+/* Tablet & Mobile (< 992px) */
+@media (max-width: 991.98px) {
+    /* Support Desk Inbox: turn vertical Saved Views list into a horizontal pill bar */
+    .sd-views-nav {
+        flex-direction: row !important;
+        overflow-x: auto;
+        flex-wrap: nowrap !important;
+        gap: 0.4rem !important;
+        padding-bottom: 2px;
+        scrollbar-width: none;
+    }
+    .sd-views-nav::-webkit-scrollbar {
+        display: none;
+    }
+    .sd-views-nav hr {
+        display: none;
+    }
+    .sd-view-link {
+        white-space: nowrap;
+        gap: 0.45rem;
+        padding: 0.42rem 0.75rem !important;
+        border: 1px solid #E2E8F0;
+        border-radius: 999px !important;
+        background: #F8FAFC;
+        font-size: 0.78rem !important;
+    }
+    .sd-view-link.active {
+        border-color: #003B95;
+        background: #EEF4FF !important;
+    }
+}
+
+/* Mobile Phones (< 768px) */
+@media (max-width: 767.98px) {
+    /* Keep sticky headers compact on small viewports */
+    header.sticky-top .container,
+    header.sticky-top .container-fluid {
+        gap: 0.45rem !important;
+    }
+
+    header.sticky-top .d-flex.flex-wrap {
+        overflow-x: auto;
+        flex-wrap: nowrap !important;
+        max-width: 100%;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+    header.sticky-top .d-flex.flex-wrap::-webkit-scrollbar {
+        display: none;
+    }
+    header.sticky-top .btn,
+    header.sticky-top .badge {
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    /* Dropdown menus (notifications, quick-create) never clip off-screen */
+    .dropdown-menu {
+        max-width: calc(100vw - 24px) !important;
+    }
+
+    /* Card padding & border radius scale gracefully */
+    .hc-card, .sup-card, .sd-card, .acc-card, .chk-card {
+        border-radius: 14px !important;
+    }
+    .hc-card.p-4, .sup-card.p-4, .sd-card.p-4, .acc-card.p-4 {
+        padding: 1rem !important;
+    }
+
+    /* Daily bar chart horizontal scroll wrapper on narrow screens */
+    .bar-chart {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 6px;
+    }
+    .bar-col {
+        min-width: 32px !important;
+    }
+
+    /* Compact table typography so tables scroll cleanly */
+    .table-sm th,
+    .table-sm td {
+        padding: 0.48rem 0.55rem;
+        font-size: 0.78rem;
+    }
+}
+
+/* Small Phones (<= 575.98px, down to 360px) */
+@media (max-width: 575.98px) {
+    main.container,
+    main.container-fluid {
+        padding-left: 12px !important;
+        padding-right: 12px !important;
+    }
+
+    h1.h4, .h4 {
+        font-size: 1.15rem !important;
+    }
+    h1.h5, .h5 {
+        font-size: 1.02rem !important;
+    }
+
+    /* Scale numbers inside 2-column (col-6) KPI grids so ₹1,58,410.00 never clips */
+    .col-6 .h3,
+    .col-6 .h4 {
+        font-size: 1.18rem !important;
+        word-break: break-word;
+    }
+    .col-6 .kpi-tile,
+    .col-6 .hc-card.p-3,
+    .col-6 .sd-card.p-3,
+    .col-6 .acc-card.p-3 {
+        padding: 0.75rem !important;
+    }
+
+    /* Storekeeper QR card stacks cleanly on phones */
+    .qr-invite-row {
+        flex-direction: column;
+        text-align: center;
+    }
+    .qr-invite-row > .col-auto {
+        margin: 0 auto;
+    }
+    .qr-invite-row .d-flex.flex-wrap {
+        justify-content: center;
+    }
+    .qr-invite-row .d-flex.flex-wrap .btn {
+        flex: 1 1 auto;
+    }
+
+    /* Touch-friendly form controls */
+    .form-control,
+    .form-select {
+        font-size: 16px; /* Prevents iOS auto-zoom on focus */
+    }
+    .form-control-sm,
+    .form-select-sm {
+        font-size: 0.86rem;
+        min-height: 36px;
+    }
+
+    /* Checkout 3-step timeline compact fit on 360px */
+    .chk-stepper {
+        padding: 0 0.15rem !important;
+    }
+    .chk-step-item {
+        min-width: 64px !important;
+    }
+    .chk-step-label {
+        font-size: 0.7rem !important;
+    }
+}

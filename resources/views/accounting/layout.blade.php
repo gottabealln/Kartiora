@@ -11,6 +11,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="/superadmin/assets/superadmin.css?v=20261207b" rel="stylesheet">
+    <link href="/assets/css/mobile-responsive.css?v=1" rel="stylesheet">
     <style>
         :root {
             --acc-primary: #003B95;
@@ -83,7 +84,7 @@
             }
             .acc-sidebar.open { transform: translateX(0); }
             .acc-topbar { padding: 10px 14px; }
-            .acc-main { padding: 14px 12px; }
+            .acc-main { padding: 14px 12px 5.25rem; }
         }
     </style>
 </head>
@@ -214,6 +215,14 @@
         </main>
     </div>
 </div>
+
+<nav class="sa-mobile-bottom-nav" aria-label="Accounting Mobile Navigation">
+    <a href="/accounting/dashboard" class="{{ ($activeNav ?? '') === 'dashboard' ? 'active' : '' }}"><i class="bi bi-house-door-fill"></i><span>Home</span></a>
+    <a href="/accounting/clients" class="{{ ($activeNav ?? '') === 'clients' ? 'active' : '' }}"><i class="bi bi-people"></i><span>Clients</span></a>
+    <a href="/accounting/resellers" class="{{ ($activeNav ?? '') === 'resellers' ? 'active' : '' }}"><i class="bi bi-diagram-3"></i><span>Partners</span></a>
+    <a href="/accounting/reconciliation" class="{{ ($activeNav ?? '') === 'reconciliation' ? 'active' : '' }}"><i class="bi bi-bank2"></i><span>Banking</span></a>
+    <a href="/accounting/reports" class="{{ ($activeNav ?? '') === 'reports' ? 'active' : '' }}"><i class="bi bi-file-earmark-bar-graph-fill"></i><span>Reports</span></a>
+</nav>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>

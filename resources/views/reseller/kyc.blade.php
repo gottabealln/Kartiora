@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <link rel="icon" type="image/png" href="/favicon.png">
-    <title>Complete KYC &amp; Bank Details — Kartiora Channel Partner</title>
+    <title>Complete KYC &amp; Bank Details â€” Kartiora Channel Partner</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
@@ -36,6 +36,7 @@
         }
         .btn-kyc-submit:hover { color: #FFFFFF; filter: brightness(1.08); }
     </style>
+    <link href="/assets/css/mobile-responsive.css?v=1" rel="stylesheet">
 </head>
 <body class="py-4 py-md-5">
     <div class="container" style="max-width: 720px;">

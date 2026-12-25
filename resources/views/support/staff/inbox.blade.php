@@ -7,6 +7,7 @@
     <title>Support Desk Inbox — Kartiora</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="/assets/css/mobile-responsive.css?v=1" rel="stylesheet">
     <style>
         body { background: #F4F7FC; color: #0F172A; font-family: 'Inter', sans-serif; }
         .sd-card { background: #fff; border: 1px solid #E2E8F0; border-radius: 16px; }
@@ -49,7 +50,7 @@
         <div class="col-lg-2">
             <div class="sd-card p-3">
                 <div class="small text-uppercase fw-bold text-muted mb-2" style="font-size:0.7rem;">Saved Views</div>
-                <div class="d-flex flex-column gap-1">
+                <div class="d-flex flex-column gap-1 sd-views-nav">
                     <a href="/superadmin/tickets?view=all" class="sd-view-link {{ $view === 'all' ? 'active' : '' }}"><span>All Tickets</span><span class="badge bg-light text-dark border">{{ $counts['all'] }}</span></a>
                     <a href="/superadmin/tickets?view=unassigned" class="sd-view-link {{ $view === 'unassigned' ? 'active' : '' }}"><span>Unassigned</span><span class="badge bg-warning text-dark">{{ $counts['unassigned'] }}</span></a>
                     @if($staff['type'] === 'agent')

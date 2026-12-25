@@ -12,7 +12,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <link rel="icon" type="image/png" href="/favicon.png">
-    <title>Track Your Order — Kartiora</title>
+    <title>Track Your Order â€” Kartiora</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
@@ -46,6 +46,7 @@
         .tr-step.is-done .tr-dot { background: #047857; color: #fff; box-shadow: 0 0 0 2px #A7F3D0; }
         .tr-step.is-current .tr-dot { background: var(--tr-accent); color: #fff; box-shadow: 0 0 0 4px color-mix(in srgb, var(--tr-accent) 22%, transparent); }
     </style>
+    <link href="/assets/css/mobile-responsive.css?v=1" rel="stylesheet">
 </head>
 <body>
 
@@ -87,7 +88,7 @@
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3 small text-muted">
                 <span>Have a guest Order ID? Enter it above to look up a specific package.</span>
                 @if(empty($activeBuyer))
-                    <a href="/buyer-profile{{ $storeSlug !== '' ? '?store=' . urlencode($storeSlug) : '' }}" class="fw-semibold text-primary text-decoration-none">Sign in to see all your orders automatically →</a>
+                    <a href="/buyer-profile{{ $storeSlug !== '' ? '?store=' . urlencode($storeSlug) : '' }}" class="fw-semibold text-primary text-decoration-none">Sign in to see all your orders automatically â†’</a>
                 @endif
             </div>
         </div>
@@ -112,8 +113,8 @@
                                         <div>
                                             <div class="fw-bold text-dark">{{ $item['product_name'] }}</div>
                                             <div class="small text-muted">
-                                                Qty: {{ (int) ($item['quantity'] ?? $item['qty'] ?? 1) }} · {{ formatINR((float) ($item['line_total'] ?? $item['unit_price'] ?? 0)) }}
-                                                · Order <span class="font-monospace fw-semibold text-primary">{{ $bo['order_code'] }}</span>
+                                                Qty: {{ (int) ($item['quantity'] ?? $item['qty'] ?? 1) }} Â· {{ formatINR((float) ($item['line_total'] ?? $item['unit_price'] ?? 0)) }}
+                                                Â· Order <span class="font-monospace fw-semibold text-primary">{{ $bo['order_code'] }}</span>
                                             </div>
                                         </div>
                                         <span class="badge rounded-pill px-3 py-2" style="background:{{ $sm['bg'] }};color:{{ $sm['color'] }};">
@@ -123,7 +124,7 @@
                                     @if(!empty($bo['courier_name']) || !empty($bo['tracking_number']))
                                         <div class="small text-muted mt-1">
                                             <i class="bi bi-truck me-1"></i>{{ $bo['courier_name'] ?: 'Courier' }}
-                                            @if(!empty($bo['tracking_number'])) · AWB: <span class="font-monospace">{{ $bo['tracking_number'] }}</span>@endif
+                                            @if(!empty($bo['tracking_number'])) Â· AWB: <span class="font-monospace">{{ $bo['tracking_number'] }}</span>@endif
                                         </div>
                                     @endif
                                 </div>

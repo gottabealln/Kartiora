@@ -13,6 +13,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="/superadmin/assets/superadmin.css?v=20261207b" rel="stylesheet">
+    <link href="/assets/css/mobile-responsive.css?v=1" rel="stylesheet">
     <style id="resellerDynamicPalette">
         :root {
             --sa-primary: <?= h($rsPrimary) ?>;
@@ -220,7 +221,7 @@
                     ?>
                     <?php if ($ovSellerInvite): ?>
                     <div class="sa-card p-3 p-md-4 mb-4" style="background:linear-gradient(135deg,#F8FAFF,#EEF4FF);border-color:#C7DAFF;">
-                        <div class="row g-3 align-items-center">
+                        <div class="row g-3 align-items-center qr-invite-row">
                             <div class="col-auto">
                                 <div class="bg-white p-2 rounded-4 border shadow-sm text-center" style="width:132px;">
                                     <div id="overviewSellerQr" class="d-flex justify-content-center align-items-center" style="width:114px;height:114px;" data-url="<?= h($ovSellerLink) ?>" data-code="<?= h($ovSellerCode) ?>"></div>
@@ -1383,6 +1384,14 @@ function extractColorsFromLogo(imgEl) {
         </main>
     </div>
     </div>
+
+    <nav class="sa-mobile-bottom-nav" aria-label="Channel Partner Mobile Navigation">
+        <a href="/reseller/overview" class="<?= $tab === 'overview' ? 'active' : '' ?>"><i class="bi bi-grid-1x2-fill"></i><span>Overview</span></a>
+        <a href="/reseller/targets"><i class="bi bi-bullseye"></i><span>Targets</span></a>
+        <a href="/reseller/network"><i class="bi bi-diagram-3-fill"></i><span>Network</span></a>
+        <a href="/reseller/accounting"><i class="bi bi-journal-bookmark-fill"></i><span>Accounting</span></a>
+        <a href="/reseller/tickets"><i class="bi bi-headset"></i><span>Helpdesk</span></a>
+    </nav>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>

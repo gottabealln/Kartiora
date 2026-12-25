@@ -13,6 +13,7 @@
         h1 { font-family: 'Plus Jakarta Sans', sans-serif; }
         .join-card { background: #fff; border: 1px solid #DCE5F4; border-radius: 22px; box-shadow: 0 18px 46px rgba(7,25,58,.08); }
     </style>
+    <link href="/assets/css/mobile-responsive.css?v=1" rel="stylesheet">
 </head>
 <body>
 <div class="container py-4" style="max-width:480px;">

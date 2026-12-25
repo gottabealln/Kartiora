@@ -5,8 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="/favicon.png">
-    <title>Kartiora Accounting — Staff Login</title>
+    <title>Kartiora Accounting â€” Staff Login</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/assets/css/mobile-responsive.css?v=1" rel="stylesheet">
 </head>
 
 <body class="bg-light d-flex align-items-center justify-content-center" style="min-height:100vh;">
@@ -14,7 +15,7 @@
         <div class="text-center mb-3">
             <img src="/assets/images/kartiora-logo.png" alt="Kartiora" style="height:28px;" class="mb-2">
             <h1 class="h5 fw-bold mb-0">Accounting Portal</h1>
-            <p class="small text-muted">Accountant · Accounts Manager · Auditor</p>
+            <p class="small text-muted">Accountant Â· Accounts Manager Â· Auditor</p>
         </div>
         @if(!empty($error))
             <div class="alert alert-danger small rounded-3 py-2">{{ $error }}</div>
@@ -35,7 +36,7 @@
             <div class="fw-bold text-dark mb-1">Demo Accounts (password: <code>accounting123</code>):</div>
             <div><code>accountant@kartiora.com</code> (Accountant)</div>
             <div><code>manager@kartiora.com</code> (Accounts Manager)</div>
-            <div><code>auditor@kartiora.com</code> (Auditor · Read-Only)</div>
+            <div><code>auditor@kartiora.com</code> (Auditor Â· Read-Only)</div>
         </div>
     </div>
 </body>

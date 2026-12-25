@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="/favicon.png">
-    <title>Users &amp; Password Management — Kartiora Super Admin</title>
+    <title>Users &amp; Password Management â€” Kartiora Super Admin</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
@@ -22,12 +22,13 @@
         .u-cat-pill.active { background: #003B95; border-color: #003B95; color: #fff; box-shadow: 0 6px 16px rgba(0,59,149,.18); }
         .u-cat-pill.active .badge { background: rgba(255,255,255,.22) !important; color: #fff !important; }
     </style>
+    <link href="/assets/css/mobile-responsive.css?v=1" rel="stylesheet">
 </head>
 <body>
 <header class="bg-white border-bottom py-2 px-3 sticky-top">
     <div class="container-xl d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div class="d-flex align-items-center gap-2">
-            <a href="/superadmin/overview" class="btn btn-sm btn-light border rounded-pill px-3">← Super Admin</a>
+            <a href="/superadmin/overview" class="btn btn-sm btn-light border rounded-pill px-3">â† Super Admin</a>
             <span class="fw-bold">Users &amp; Password Management</span>
         </div>
         <div class="d-flex gap-2">
@@ -73,7 +74,7 @@
             <h1 class="h6 fw-bold mb-0">{{ $cats[$cat]['label'] }} ({{ $counts[$cat] }})</h1>
             <form method="GET" action="/superadmin/users" class="d-flex gap-2">
                 <input type="hidden" name="cat" value="{{ $cat }}">
-                <input type="search" name="q" value="{{ $q }}" class="form-control form-control-sm rounded-pill px-3" placeholder="Search name, email, code…">
+                <input type="search" name="q" value="{{ $q }}" class="form-control form-control-sm rounded-pill px-3" placeholder="Search name, email, codeâ€¦">
                 <button class="btn btn-sm btn-outline-primary rounded-pill px-3">Search</button>
             </form>
         </div>
@@ -93,13 +94,13 @@
                 <tbody>
                     @forelse($users as $u)
                         @php
-                            $uEmail = $cat === 'sellers' ? ($u->owner_email ?? $u->contact_email) : ($u->email ?? '—');
+                            $uEmail = $cat === 'sellers' ? ($u->owner_email ?? $u->contact_email) : ($u->email ?? 'â€”');
                             $uBadge = match($cat) {
                                 'accounting'     => ucwords(str_replace('_', ' ', (string) $u->role)),
-                                'sellers'        => ($u->subdomain ?? 'store') . ' · ' . ucfirst((string) ($u->plan_tier ?? 'starter')),
-                                'channel partners'      => ($u->tier_name ?: 'Standalone') . ' · ' . ($u->reseller_code ?? ''),
+                                'sellers'        => ($u->subdomain ?? 'store') . ' Â· ' . ucfirst((string) ($u->plan_tier ?? 'starter')),
+                                'channel partners'      => ($u->tier_name ?: 'Standalone') . ' Â· ' . ($u->reseller_code ?? ''),
                                 'reseller_staff' => $u->role_label ?? 'Staff',
-                                'buyers'         => 'Buyer · ' . ($u->phone ?: 'No phone'),
+                                'buyers'         => 'Buyer Â· ' . ($u->phone ?: 'No phone'),
                             };
                             $uStatus = $u->status ?? 'active';
                         @endphp
@@ -184,7 +185,7 @@
         <form method="POST" id="changePassForm" class="modal-content rounded-4 border-0 shadow">
             @csrf
             <div class="modal-header border-0 pb-1">
-                <h5 class="modal-title h6 fw-bold"><i class="bi bi-key-fill text-primary me-2"></i>Change Password — <span id="cpUserName"></span></h5>
+                <h5 class="modal-title h6 fw-bold"><i class="bi bi-key-fill text-primary me-2"></i>Change Password â€” <span id="cpUserName"></span></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">

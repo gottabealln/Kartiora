@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <link rel="icon" type="image/png" href="/favicon.png">
-    <title>Pricing Plans — Kartiora</title>
+    <title>Pricing Plans â€” Kartiora</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -67,6 +67,7 @@
             color: #fff;
         }
     </style>
+    <link href="/assets/css/mobile-responsive.css?v=1" rel="stylesheet">
 </head>
 <body style="background: radial-gradient(circle at 18% 0%, rgba(0,59,149,0.09) 0%, transparent 42%), radial-gradient(circle at 86% 6%, rgba(255,122,0,0.11) 0%, transparent 40%), #F4F7FC;">
 
@@ -101,7 +102,7 @@
         <?php endif; ?>
 
         <div class="text-center mb-4">
-            <div class="section-eyebrow-light mb-2">YOUR STORE · YOUR BRAND · YOUR CUSTOMERS</div>
+            <div class="section-eyebrow-light mb-2">YOUR STORE Â· YOUR BRAND Â· YOUR CUSTOMERS</div>
             <h1 class="section-heading mb-2">
                 <?php if ($demoStore !== ''): ?>
                     Publish <span style="color:#003B95;"><?= h($demoStore) ?></span> &amp; start selling today
@@ -127,7 +128,7 @@
         <div class="row g-4 align-items-stretch mb-5">
             <?php $st = $plans['starter']; $gr = $plans['growth']; $pr = $plans['pro']; ?>
 
-            <!-- Explorer Plan (₹999/mo | ₹9,990/yr) -->
+            <!-- Explorer Plan (â‚¹999/mo | â‚¹9,990/yr) -->
             <div class="col-lg-4">
                 <div class="pricing-card <?= !empty($st['is_popular']) ? 'featured' : '' ?>" style="border: 2px solid #003B95;">
                     <div class="d-flex justify-content-between align-items-center mb-1">
@@ -139,7 +140,7 @@
                         <span class="plan-price" style="color:#003B95;" data-monthly="<?= h(formatINR($st['monthly_price'])) ?>" data-yearly="<?= h(formatINR($st['yearly_total'])) ?>"><?= h(formatINR($st['monthly_price'])) ?></span>
                         <span class="text-muted small plan-cycle-label">/ month</span>
                     </div>
-                    <div class="small text-muted mb-4">Or <strong><?= h(formatINR($st['yearly_total'])) ?>/year</strong> · 2 Months Free</div>
+                    <div class="small text-muted mb-4">Or <strong><?= h(formatINR($st['yearly_total'])) ?>/year</strong> Â· 2 Months Free</div>
 
                     <ul class="list-unstyled d-flex flex-column gap-2 small mb-4">
                         <li><i class="bi bi-check-circle-fill text-success me-2"></i>Own branded store</li>
@@ -149,8 +150,8 @@
                         <li><i class="bi bi-check-circle-fill text-success me-2"></i>Sales commission: <strong>0%</strong></li>
                         <li><i class="bi bi-check-circle-fill text-success me-2"></i>Product, Inventory &amp; Order management</li>
                         <li><i class="bi bi-check-circle-fill text-success me-2"></i>Payment &amp; Shipping integration</li>
-                        <li class="text-muted"><i class="bi bi-dash-circle text-secondary me-2"></i>Loyalty Points: —</li>
-                        <li class="text-muted"><i class="bi bi-dash-circle text-secondary me-2"></i>Marketing tools &amp; CRM integration: —</li>
+                        <li class="text-muted"><i class="bi bi-dash-circle text-secondary me-2"></i>Loyalty Points: â€”</li>
+                        <li class="text-muted"><i class="bi bi-dash-circle text-secondary me-2"></i>Marketing tools &amp; CRM integration: â€”</li>
                         <li><i class="bi bi-check-circle-fill text-success me-2"></i>Staff accounts: <strong>1</strong></li>
                         <li><i class="bi bi-headset text-primary me-2"></i>Support: <strong>Standard</strong></li>
                     </ul>
@@ -161,19 +162,19 @@
                 </div>
             </div>
 
-            <!-- Essential Plan (Most Popular · ₹1,499/mo | ₹14,990/yr) -->
+            <!-- Essential Plan (Most Popular Â· â‚¹1,499/mo | â‚¹14,990/yr) -->
             <div class="col-lg-4">
                 <div class="pricing-card featured" style="border-color:#16A34A;">
                     <div class="d-flex justify-content-between align-items-center mb-1">
                         <span class="fw-bold text-uppercase small" style="color:#15803D;"><?= h($gr['label']) ?></span>
-                        <span class="badge rounded-pill px-3 py-1 fw-bold" style="background:#16A34A;color:#fff;">★ Most Popular</span>
+                        <span class="badge rounded-pill px-3 py-1 fw-bold" style="background:#16A34A;color:#fff;">â˜… Most Popular</span>
                     </div>
                     <p class="small text-muted mb-3"><?= h($gr['subtitle']) ?></p>
                     <div class="d-flex align-items-baseline gap-1 mb-1">
                         <span class="plan-price" style="color:#15803D;" data-monthly="<?= h(formatINR($gr['monthly_price'])) ?>" data-yearly="<?= h(formatINR($gr['yearly_total'])) ?>"><?= h(formatINR($gr['monthly_price'])) ?></span>
                         <span class="text-muted small plan-cycle-label">/ month</span>
                     </div>
-                    <div class="small text-muted mb-4">Or <strong><?= h(formatINR($gr['yearly_total'])) ?>/year</strong> · 2 Months Free</div>
+                    <div class="small text-muted mb-4">Or <strong><?= h(formatINR($gr['yearly_total'])) ?>/year</strong> Â· 2 Months Free</div>
 
                     <ul class="list-unstyled d-flex flex-column gap-2 small mb-4">
                         <li><i class="bi bi-check-circle-fill text-success me-2"></i>Own branded store</li>
@@ -183,8 +184,8 @@
                         <li><i class="bi bi-check-circle-fill text-success me-2"></i>Sales commission: <strong>0%</strong></li>
                         <li><i class="bi bi-check-circle-fill text-success me-2"></i>Product, Inventory &amp; Order management</li>
                         <li><i class="bi bi-check-circle-fill text-success me-2"></i>Payment &amp; Shipping integration</li>
-                        <li class="text-muted"><i class="bi bi-dash-circle text-secondary me-2"></i>Loyalty Points: —</li>
-                        <li class="text-muted"><i class="bi bi-dash-circle text-secondary me-2"></i>Marketing tools &amp; CRM integration: —</li>
+                        <li class="text-muted"><i class="bi bi-dash-circle text-secondary me-2"></i>Loyalty Points: â€”</li>
+                        <li class="text-muted"><i class="bi bi-dash-circle text-secondary me-2"></i>Marketing tools &amp; CRM integration: â€”</li>
                         <li><i class="bi bi-check-circle-fill text-success me-2"></i>Staff accounts: <strong>3</strong></li>
                         <li><i class="bi bi-headset text-success me-2"></i>Support: <strong>Advanced</strong></li>
                     </ul>
@@ -195,7 +196,7 @@
                 </div>
             </div>
 
-            <!-- Ultimate Plan (₹2,999/mo | ₹29,990/yr) -->
+            <!-- Ultimate Plan (â‚¹2,999/mo | â‚¹29,990/yr) -->
             <div class="col-lg-4">
                 <div class="pricing-card <?= !empty($pr['is_popular']) ? 'featured' : '' ?>" style="border-color:#7C3AED;">
                     <div class="d-flex justify-content-between align-items-center mb-1">
@@ -207,7 +208,7 @@
                         <span class="plan-price" style="color:#6D28D9;" data-monthly="<?= h(formatINR($pr['monthly_price'])) ?>" data-yearly="<?= h(formatINR($pr['yearly_total'])) ?>"><?= h(formatINR($pr['monthly_price'])) ?></span>
                         <span class="text-muted small plan-cycle-label">/ month</span>
                     </div>
-                    <div class="small text-muted mb-4">Or <strong><?= h(formatINR($pr['yearly_total'])) ?>/year</strong> · 2 Months Free</div>
+                    <div class="small text-muted mb-4">Or <strong><?= h(formatINR($pr['yearly_total'])) ?>/year</strong> Â· 2 Months Free</div>
 
                     <ul class="list-unstyled d-flex flex-column gap-2 small mb-4">
                         <li><i class="bi bi-check-circle-fill text-success me-2"></i>Own branded store</li>
@@ -253,7 +254,7 @@
                 <a href="<?= h($signupBase . '&plan=starter') ?>" class="btn btn-lg rounded-pill fw-bold px-4 text-white shadow" style="background:linear-gradient(135deg,#003B95,#0A53BE);">
                     Get Started Now <i class="bi bi-arrow-right ms-1"></i>
                 </a>
-                <div class="text-muted mt-1" style="font-size:0.74rem;">0% Sales Commission · Your Store. Your Brand. Your Business.</div>
+                <div class="text-muted mt-1" style="font-size:0.74rem;">0% Sales Commission Â· Your Store. Your Brand. Your Business.</div>
             </div>
         </div>
     </main>

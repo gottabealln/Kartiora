@@ -24,6 +24,7 @@
 
     <!-- Storefront Theme -->
     <link href="assets/css/storefront.css?v=20261204d" rel="stylesheet">
+    <link href="/assets/css/mobile-responsive.css?v=1" rel="stylesheet">
     {!! renderVendorThemeStyle($vendor) !!}
     <style>
         .sf-wish-btn {

@@ -11,6 +11,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="/superadmin/assets/superadmin.css?v=20261207b" rel="stylesheet">
+    <link href="/assets/css/mobile-responsive.css?v=1" rel="stylesheet">
     <style>
         :root {
             --acc-primary: #003B95;
@@ -56,7 +57,7 @@
             }
             .acc-sidebar.open { transform: translateX(0); }
             .acc-topbar { padding: 10px 14px; }
-            .acc-main { padding: 14px 12px; }
+            .acc-main { padding: 14px 12px 5.25rem; }
         }
     </style>
 </head>
@@ -153,6 +154,14 @@
         </main>
     </div>
 </div>
+
+<nav class="sa-mobile-bottom-nav" aria-label="Accounting Mobile Navigation">
+    <a href="{{ $base_path }}" class="{{ ($activeNav ?? '') === 'dashboard' ? 'active' : '' }}"><i class="bi bi-grid-1x2-fill"></i><span>Overview</span></a>
+    <a href="{{ $base_path }}/commissions" class="{{ ($activeNav ?? '') === 'commissions' ? 'active' : '' }}"><i class="bi bi-graph-up-arrow"></i><span>Sales</span></a>
+    <a href="{{ $base_path }}/payouts" class="{{ ($activeNav ?? '') === 'payouts' ? 'active' : '' }}"><i class="bi bi-bank2"></i><span>Payouts</span></a>
+    <a href="{{ $base_path }}/expenses" class="{{ ($activeNav ?? '') === 'expenses' ? 'active' : '' }}"><i class="bi bi-cash-stack"></i><span>Expenses</span></a>
+    <a href="{{ $base_path }}/statement" class="{{ ($activeNav ?? '') === 'statement' ? 'active' : '' }}"><i class="bi bi-file-earmark-spreadsheet-fill"></i><span>Statement</span></a>
+</nav>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
