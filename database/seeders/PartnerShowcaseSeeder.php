@@ -189,6 +189,11 @@ class PartnerShowcaseSeeder extends Seeder
             ['name' => 'Bloom Kids Boutique',    'slug' => 'bloom-kids-store', 'plan' => 'essential', 'cycle' => 'yearly',  'price' => 14990, 'days_ago' => 0,  'owner' => 'kba',     'code_idx' => 0],
         ];
 
+        $vendorTierMap = [
+            'explorer'  => 'starter',
+            'essential' => 'growth',
+            'ultimate'  => 'enterprise',
+        ];
         $sellerPw = Hash::make('Seller@2026');
         foreach ($sampleStores as $st) {
             $email = $st['slug'] . '@demo-store.kartiora.in';
@@ -204,7 +209,7 @@ class PartnerShowcaseSeeder extends Seeder
                     'contact_email' => $email,
                     'password_hash' => $sellerPw,
                     'phone'         => '+91 98472 10000',
-                    'plan_tier'     => $st['plan'],
+                    'plan_tier'     => $vendorTierMap[$st['plan']] ?? 'starter',
                     'billing_cycle' => $st['cycle'],
                     'plan_price'    => $st['price'],
                     'status'        => 'active',
