@@ -120,6 +120,9 @@
             </a>
 
             <div class="sa-nav-section-label mt-2">Operations</div>
+            <a href="/superadmin/tickets" class="sa-nav-link">
+                <span class="sa-nav-left"><i class="bi bi-life-preserver"></i> Support Tickets</span>
+            </a>
             <a href="/superadmin/messages" class="sa-nav-link <?= $section === 'messages' ? 'active' : '' ?>">
                 <span class="sa-nav-left"><i class="bi bi-chat-left-text-fill"></i> Support Messages</span>
                 <?php if ($totalUnreadMsgs > 0): ?>

@@ -112,11 +112,14 @@
                 <span class="sa-nav-left"><i class="bi bi-people-fill"></i> My Customers</span>
                 <span class="sa-nav-badge"><?= $totalCustomers ?></span>
             </a>
-            <a href="/reseller/support" class="sa-nav-link <?= $tab === 'support' ? 'active' : '' ?>">
+            <a href="/reseller/tickets" class="sa-nav-link">
                 <span class="sa-nav-left"><i class="bi bi-headset"></i> Kartiora Helpdesk</span>
                 <?php $totalRsUnread = (int) ($unreadPlatformMsgs ?? 0); if ($totalRsUnread > 0): ?>
                     <span class="sa-nav-badge is-alert"><?= $totalRsUnread ?></span>
                 <?php endif; ?>
+            </a>
+            <a href="/reseller/tickets/new?type=bug" class="sa-nav-link">
+                <span class="sa-nav-left"><i class="bi bi-bug text-danger"></i> Report a Bug</span>
             </a>
 
             <?php if (!$isStaff): ?>

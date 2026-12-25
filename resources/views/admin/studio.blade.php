@@ -292,6 +292,11 @@
                 <button type="button" class="studio-action-btn" data-bs-toggle="modal" data-bs-target="#storeQrModal" title="Share Store QR Code">
                     <i class="bi bi-qr-code"></i><span>Store QR</span>
                 </button>
+                <?php if (!$isAdminDemo): ?>
+                <a href="/admin/support/new?type=bug" class="studio-action-btn d-none d-md-inline-flex" id="studioReportBugBtn" title="Report a Bug" onclick="this.href='/admin/support/new?type=bug&from='+encodeURIComponent(window.location.href)">
+                    <i class="bi bi-bug"></i><span>Report Bug</span>
+                </a>
+                <?php endif; ?>
                 <a href="/store/<?= urlencode($vendor['subdomain'] ?? '') ?><?= $isAdminDemo ? '?preview=demo' : '' ?>"
                    target="_blank" class="studio-action-btn" title="<?= $isAdminDemo ? 'Store Preview' : 'Live Store' ?>">
                     <i class="bi bi-box-arrow-up-right"></i><span><?= $isAdminDemo ? 'Store Preview' : 'Live Store' ?></span>
