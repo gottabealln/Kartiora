@@ -64,6 +64,10 @@ return [
             'driver' => 'session',
             'provider' => 'accounting_users',
         ],
+        'support_agent' => [
+            'driver' => 'session',
+            'provider' => 'support_agents',
+        ],
     ],
 
     /*
@@ -111,6 +115,10 @@ return [
         'accounting_users' => [
             'driver' => 'eloquent',
             'model' => App\Models\AccountingUser::class,
+        ],
+        'support_agents' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\SupportAgent::class,
         ],
     ],
 

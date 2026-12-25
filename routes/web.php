@@ -82,6 +82,25 @@ Route::domain(env('PARTNER_HOST', 'partner.kartiora.com'))->group(function () {
     })->name('partner.join');
 
     Route::get('/logout', [ResellerAuthController::class, 'logout'])->name('partner.logout');
+
+    // Partner Support Tickets & Knowledge Base on partner.kartiora.com/support/*
+    Route::prefix('support')->middleware('auth.reseller')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Support\RequesterSupportController::class, 'index'])->defaults('support_group', 'partner')->name('partner.support.index');
+        Route::get('/new', [\App\Http\Controllers\Support\RequesterSupportController::class, 'create'])->defaults('support_group', 'partner')->name('partner.support.create');
+        Route::post('/tickets', [\App\Http\Controllers\Support\RequesterSupportController::class, 'store'])->defaults('support_group', 'partner')->middleware('throttle:20,1')->name('partner.support.store');
+        Route::get('/tickets/{uid}', [\App\Http\Controllers\Support\RequesterSupportController::class, 'show'])->defaults('support_group', 'partner')->name('partner.support.show');
+        Route::post('/tickets/{uid}/reply', [\App\Http\Controllers\Support\RequesterSupportController::class, 'reply'])->defaults('support_group', 'partner')->middleware('throttle:30,1');
+        Route::post('/tickets/{uid}/reopen', [\App\Http\Controllers\Support\RequesterSupportController::class, 'reopen'])->defaults('support_group', 'partner');
+        Route::post('/tickets/{uid}/close', [\App\Http\Controllers\Support\RequesterSupportController::class, 'close'])->defaults('support_group', 'partner');
+        Route::post('/tickets/{uid}/csat', [\App\Http\Controllers\Support\RequesterSupportController::class, 'csat'])->defaults('support_group', 'partner');
+        Route::get('/tickets/{uid}/attachments/{attachmentId}', [\App\Http\Controllers\Support\RequesterSupportController::class, 'downloadAttachment'])->defaults('support_group', 'partner')->whereNumber('attachmentId');
+        Route::get('/suggest', [\App\Http\Controllers\Support\RequesterSupportController::class, 'suggestDuplicates'])->defaults('support_group', 'partner');
+        Route::get('/kb', [\App\Http\Controllers\Support\RequesterSupportController::class, 'kbIndex'])->defaults('support_group', 'partner');
+        Route::get('/kb/{slug}', [\App\Http\Controllers\Support\RequesterSupportController::class, 'kbShow'])->defaults('support_group', 'partner');
+        Route::post('/kb/{slug}/vote', [\App\Http\Controllers\Support\RequesterSupportController::class, 'kbVote'])->defaults('support_group', 'partner');
+        Route::post('/notifications/read', [\App\Http\Controllers\Support\RequesterSupportController::class, 'markNotificationsRead'])->defaults('support_group', 'partner');
+        Route::post('/preferences', [\App\Http\Controllers\Support\RequesterSupportController::class, 'savePreferences'])->defaults('support_group', 'partner');
+    });
 });
 
 // Root -> Kartiora Premium SaaS Landing Page (or ?store=<slug> redirect for legacy links)
@@ -248,6 +267,25 @@ Route::prefix('admin/invoices')->middleware('auth.seller')->group(function () {
 Route::get('/admin/upgrade', [AdminController::class, 'showUpgrade'])->middleware('auth.seller')->name('admin.upgrade');
 Route::post('/admin/upgrade', [AdminController::class, 'handleUpgrade'])->middleware('auth.seller')->name('admin.upgrade.post');
 Route::post('/admin/upgrade/verify', [AdminController::class, 'verifyUpgradePayment'])->middleware('auth.seller')->name('admin.upgrade.verify');
+
+// Seller Support Tickets & Help Center (/admin/support/*) — strictly isolated from partners
+Route::prefix('admin/support')->middleware('auth.seller')->group(function () {
+    Route::get('/', [\App\Http\Controllers\Support\RequesterSupportController::class, 'index'])->defaults('support_group', 'seller')->name('seller.support.index');
+    Route::get('/new', [\App\Http\Controllers\Support\RequesterSupportController::class, 'create'])->defaults('support_group', 'seller')->name('seller.support.create');
+    Route::post('/tickets', [\App\Http\Controllers\Support\RequesterSupportController::class, 'store'])->defaults('support_group', 'seller')->middleware('throttle:20,1')->name('seller.support.store');
+    Route::get('/tickets/{uid}', [\App\Http\Controllers\Support\RequesterSupportController::class, 'show'])->defaults('support_group', 'seller')->name('seller.support.show');
+    Route::post('/tickets/{uid}/reply', [\App\Http\Controllers\Support\RequesterSupportController::class, 'reply'])->defaults('support_group', 'seller')->middleware('throttle:30,1');
+    Route::post('/tickets/{uid}/reopen', [\App\Http\Controllers\Support\RequesterSupportController::class, 'reopen'])->defaults('support_group', 'seller');
+    Route::post('/tickets/{uid}/close', [\App\Http\Controllers\Support\RequesterSupportController::class, 'close'])->defaults('support_group', 'seller');
+    Route::post('/tickets/{uid}/csat', [\App\Http\Controllers\Support\RequesterSupportController::class, 'csat'])->defaults('support_group', 'seller');
+    Route::get('/tickets/{uid}/attachments/{attachmentId}', [\App\Http\Controllers\Support\RequesterSupportController::class, 'downloadAttachment'])->defaults('support_group', 'seller')->whereNumber('attachmentId');
+    Route::get('/suggest', [\App\Http\Controllers\Support\RequesterSupportController::class, 'suggestDuplicates'])->defaults('support_group', 'seller');
+    Route::get('/kb', [\App\Http\Controllers\Support\RequesterSupportController::class, 'kbIndex'])->defaults('support_group', 'seller');
+    Route::get('/kb/{slug}', [\App\Http\Controllers\Support\RequesterSupportController::class, 'kbShow'])->defaults('support_group', 'seller');
+    Route::post('/kb/{slug}/vote', [\App\Http\Controllers\Support\RequesterSupportController::class, 'kbVote'])->defaults('support_group', 'seller');
+    Route::post('/notifications/read', [\App\Http\Controllers\Support\RequesterSupportController::class, 'markNotificationsRead'])->defaults('support_group', 'seller');
+    Route::post('/preferences', [\App\Http\Controllers\Support\RequesterSupportController::class, 'savePreferences'])->defaults('support_group', 'seller');
+});
 Route::match(['get', 'post'], '/admin/{tab}', [AdminController::class, 'showTab'])
     ->middleware('auth.seller')
     ->whereIn('tab', ['store', 'products', 'inventory', 'categories', 'orders', 'returns', 'payments', 'payment-approvals', 'loyalty', 'analytics', 'notifications', 'support', 'staff'])
@@ -276,6 +314,23 @@ Route::prefix('reseller')->group(function () {
         Route::post('/targets/seller-invites/generate', [\App\Http\Controllers\PartnerTargetController::class, 'generateSellerInvite'])->name('reseller.targets.seller_invites.generate');
         Route::post('/targets/seller-invites/{id}/revoke', [\App\Http\Controllers\PartnerTargetController::class, 'revokeSellerInvite'])->whereNumber('id')->name('reseller.targets.seller_invites.revoke');
         Route::post('/targets/assign', [\App\Http\Controllers\PartnerTargetController::class, 'assignDownlineTarget'])->name('reseller.targets.assign');
+        Route::prefix('tickets')->group(function () {
+            Route::get('/', [\App\Http\Controllers\Support\RequesterSupportController::class, 'index'])->defaults('support_group', 'partner')->name('reseller.tickets.index');
+            Route::get('/new', [\App\Http\Controllers\Support\RequesterSupportController::class, 'create'])->defaults('support_group', 'partner')->name('reseller.tickets.create');
+            Route::post('/tickets', [\App\Http\Controllers\Support\RequesterSupportController::class, 'store'])->defaults('support_group', 'partner')->middleware('throttle:20,1')->name('reseller.tickets.store');
+            Route::get('/tickets/{uid}', [\App\Http\Controllers\Support\RequesterSupportController::class, 'show'])->defaults('support_group', 'partner')->name('reseller.tickets.show');
+            Route::post('/tickets/{uid}/reply', [\App\Http\Controllers\Support\RequesterSupportController::class, 'reply'])->defaults('support_group', 'partner')->middleware('throttle:30,1');
+            Route::post('/tickets/{uid}/reopen', [\App\Http\Controllers\Support\RequesterSupportController::class, 'reopen'])->defaults('support_group', 'partner');
+            Route::post('/tickets/{uid}/close', [\App\Http\Controllers\Support\RequesterSupportController::class, 'close'])->defaults('support_group', 'partner');
+            Route::post('/tickets/{uid}/csat', [\App\Http\Controllers\Support\RequesterSupportController::class, 'csat'])->defaults('support_group', 'partner');
+            Route::get('/tickets/{uid}/attachments/{attachmentId}', [\App\Http\Controllers\Support\RequesterSupportController::class, 'downloadAttachment'])->defaults('support_group', 'partner')->whereNumber('attachmentId');
+            Route::get('/suggest', [\App\Http\Controllers\Support\RequesterSupportController::class, 'suggestDuplicates'])->defaults('support_group', 'partner');
+            Route::get('/kb', [\App\Http\Controllers\Support\RequesterSupportController::class, 'kbIndex'])->defaults('support_group', 'partner');
+            Route::get('/kb/{slug}', [\App\Http\Controllers\Support\RequesterSupportController::class, 'kbShow'])->defaults('support_group', 'partner');
+            Route::post('/kb/{slug}/vote', [\App\Http\Controllers\Support\RequesterSupportController::class, 'kbVote'])->defaults('support_group', 'partner');
+            Route::post('/notifications/read', [\App\Http\Controllers\Support\RequesterSupportController::class, 'markNotificationsRead'])->defaults('support_group', 'partner');
+            Route::post('/preferences', [\App\Http\Controllers\Support\RequesterSupportController::class, 'savePreferences'])->defaults('support_group', 'partner');
+        });
         Route::get('/network/children/{parentId?}', [HierarchyController::class, 'resellerTreeChildren'])->name('reseller.network.children');
         Route::get('/network/reseller/{id}', [HierarchyController::class, 'resellerSubtreeDetail'])->whereNumber('id')->name('reseller.network.detail');
         Route::post('/network/invites/generate', [HierarchyController::class, 'resellerGenerateInvite'])->name('reseller.network.invites.generate');
@@ -298,6 +353,32 @@ Route::prefix('superadmin')->group(function () {
     Route::get('/login', [SuperAdminAuthController::class, 'showLogin'])->name('superadmin.login');
     Route::post('/login', [SuperAdminAuthController::class, 'login'])->middleware('throttle:10,1')->name('superadmin.login.post');
     Route::get('/logout', [SuperAdminAuthController::class, 'logout'])->name('superadmin.logout');
+
+    // Support Staff & Super Admin Unified Ticket Workspace (/superadmin/tickets/*)
+    Route::prefix('tickets')->middleware('auth.support_staff')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Support\StaffSupportController::class, 'inbox'])->name('support.staff.inbox');
+        Route::post('/bulk', [\App\Http\Controllers\Support\StaffSupportController::class, 'bulkAction'])->name('support.staff.bulk');
+        Route::get('/reports', [\App\Http\Controllers\Support\StaffSupportController::class, 'reports'])->name('support.staff.reports');
+        Route::get('/export-csv', [\App\Http\Controllers\Support\StaffSupportController::class, 'exportCsv'])->name('support.staff.export');
+        Route::get('/manage', [\App\Http\Controllers\Support\StaffSupportController::class, 'manage'])->name('support.staff.manage');
+        Route::post('/manage/kb', [\App\Http\Controllers\Support\StaffSupportController::class, 'saveKbArticle']);
+        Route::post('/manage/announcements', [\App\Http\Controllers\Support\StaffSupportController::class, 'saveAnnouncement']);
+        Route::post('/manage/announcements/{id}/toggle', [\App\Http\Controllers\Support\StaffSupportController::class, 'toggleAnnouncement'])->whereNumber('id');
+        Route::post('/manage/known-issues', [\App\Http\Controllers\Support\StaffSupportController::class, 'saveKnownIssue']);
+        Route::post('/manage/macros', [\App\Http\Controllers\Support\StaffSupportController::class, 'saveMacro']);
+        Route::post('/manage/rules', [\App\Http\Controllers\Support\StaffSupportController::class, 'saveRule']);
+        Route::post('/manage/agents', [\App\Http\Controllers\Support\StaffSupportController::class, 'saveAgent']);
+        Route::post('/manage/settings', [\App\Http\Controllers\Support\StaffSupportController::class, 'saveSettings']);
+        Route::get('/{uid}', [\App\Http\Controllers\Support\StaffSupportController::class, 'show'])->name('support.staff.show');
+        Route::post('/{uid}/reply', [\App\Http\Controllers\Support\StaffSupportController::class, 'reply']);
+        Route::post('/{uid}/meta', [\App\Http\Controllers\Support\StaffSupportController::class, 'updateMeta']);
+        Route::post('/{uid}/merge', [\App\Http\Controllers\Support\StaffSupportController::class, 'merge']);
+        Route::post('/{uid}/split/{messageId}', [\App\Http\Controllers\Support\StaffSupportController::class, 'split'])->whereNumber('messageId');
+        Route::post('/{uid}/link', [\App\Http\Controllers\Support\StaffSupportController::class, 'linkTicket']);
+        Route::post('/{uid}/escalate', [\App\Http\Controllers\Support\StaffSupportController::class, 'escalateEngineering']);
+        Route::post('/{uid}/presence', [\App\Http\Controllers\Support\StaffSupportController::class, 'presenceHeartbeat']);
+        Route::get('/{uid}/attachments/{attachmentId}', [\App\Http\Controllers\Support\StaffSupportController::class, 'downloadAttachment'])->whereNumber('attachmentId');
+    });
     Route::prefix('hierarchy')->middleware('auth.superadmin')->group(function () {
         Route::get('/', [HierarchyController::class, 'adminIndex'])->name('superadmin.hierarchy');
         Route::get('/tree', [HierarchyController::class, 'adminFullscreenTree'])->name('superadmin.hierarchy.tree');
@@ -332,6 +413,12 @@ Route::prefix('superadmin')->group(function () {
         ->whereIn('section', ['overview', 'resellers', 'wallets', 'payments', 'sellers', 'onboard', 'pricing', 'messages', 'activity', 'reseller-overview', 'subscriptions', 'reseller-messages'])
         ->name('superadmin.section');
 });
+
+// Support Agent standalone login & Inbound Email Webhook (disabled until configured)
+Route::get('/support-staff/login', [\App\Http\Controllers\Support\StaffSupportController::class, 'showLogin'])->name('support.staff.login');
+Route::post('/support-staff/login', [\App\Http\Controllers\Support\StaffSupportController::class, 'login'])->middleware('throttle:10,1');
+Route::get('/support-staff/logout', [\App\Http\Controllers\Support\StaffSupportController::class, 'logout'])->name('support.staff.logout');
+Route::post('/api/support/inbound-email', [\App\Http\Controllers\Support\InboundEmailController::class, 'receive'])->middleware('throttle:60,1');
 
 // Accounting Module (/accounting/*) — Accountant, Accounts Manager, Auditor, Super Admin
 Route::prefix('accounting')->group(function () {

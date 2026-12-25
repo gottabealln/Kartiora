@@ -20,12 +20,14 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
         $middleware->validateCsrfTokens(except: [
             'api/webhooks/razorpay',
+            'api/support/inbound-email',
         ]);
         $middleware->alias([
             'auth.seller'     => \App\Http\Middleware\AuthenticateSeller::class,
             'auth.reseller'   => \App\Http\Middleware\AuthenticateReseller::class,
-            'auth.superadmin' => \App\Http\Middleware\AuthenticateSuperAdmin::class,
-            'auth.accounting' => \App\Http\Middleware\AuthenticateAccounting::class,
+            'auth.superadmin'    => \App\Http\Middleware\AuthenticateSuperAdmin::class,
+            'auth.support_staff' => \App\Http\Middleware\AuthenticateSupportStaff::class,
+            'auth.accounting'    => \App\Http\Middleware\AuthenticateAccounting::class,
             'theme.resolve'   => \App\Http\Middleware\ResolveStorefrontTheme::class,
         ]);
     })
