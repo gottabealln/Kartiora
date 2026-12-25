@@ -238,13 +238,15 @@ class PublicPagesController extends Controller
                     'ui_theme'           => 'editorial',
                 ]));
 
-                if (!empty($pending['activation_code'])) {
+                $actCode = strtoupper(trim((string) ($pending['activation_code'] ?? session('pending_seller_activation_code', ''))));
+                if ($actCode !== '') {
                     try {
                         \App\Services\PartnerTargetService::recordSellerSale(
                             $vendor,
-                            (string) $pending['activation_code'],
+                            $actCode,
                             (float) ($quote['total'] ?? 0)
                         );
+                        session()->forget('pending_seller_activation_code');
                     } catch (\Throwable $e) {
                     }
                 }

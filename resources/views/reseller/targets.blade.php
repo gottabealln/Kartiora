@@ -267,12 +267,54 @@
         </div>
     </div>
 
-    <!-- SECTION 2: GENERATE SELLER INVITE CODES (INVITE STOREKEEPERS) -->
+    <!-- SECTION 2: STOREKEEPER INVITE QR, LINK & CODE -->
     <div class="hc-card p-4 mb-4">
         <div class="mb-3">
-            <h2 class="h6 fw-bold mb-0"><i class="bi bi-shop-window me-2 text-primary"></i>Storekeeper Invite Codes</h2>
-            <div class="small text-muted">Generate a unique invite code for storekeepers. Every seller who signs up or logs in under your code counts as a sale toward your target.</div>
+            <h2 class="h6 fw-bold mb-0"><i class="bi bi-qr-code-scan me-2 text-primary"></i>Storekeeper Invite Code, Link &amp; QR</h2>
+            <div class="small text-muted">Share your unique QR code, link, or code with storekeepers. When they scan or click, sign up, and enroll in a plan, 1 sale + plan revenue is automatically logged to your target.</div>
         </div>
+
+        @if(!empty($primarySellerInvite))
+            @php
+                $primaryCode = $primarySellerInvite->code;
+                $primaryLink = url('/login?mode=signup&activation=' . $primaryCode);
+                $waMsg = rawurlencode("Launch your own branded online store on Kartiora with 0% sales commission! Sign up using my invite link: {$primaryLink} (Activation Code: {$primaryCode})");
+            @endphp
+            <div class="p-3 p-md-4 rounded-4 border mb-4" style="background:linear-gradient(135deg,#F8FAFF,#EEF4FF);border-color:#C7DAFF !important;">
+                <div class="row g-3 align-items-center">
+                    <div class="col-auto">
+                        <div class="bg-white p-2 rounded-4 border shadow-sm text-center" style="width:168px;">
+                            <div id="primarySellerQr" class="d-flex justify-content-center align-items-center" style="width:150px;height:150px;" data-url="{{ $primaryLink }}" data-code="{{ $primaryCode }}"></div>
+                            <div class="font-monospace fw-bold text-primary mt-1" style="font-size:0.75rem;">{{ $primaryCode }}</div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <span class="badge rounded-pill bg-primary text-white mb-2">Your Permanent Storekeeper Invite</span>
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                            <span class="code-pill fs-5">{{ $primaryCode }}</span>
+                            <span class="small text-muted fw-semibold">{{ $primarySellerInvite->used_count }} storekeepers enrolled</span>
+                        </div>
+                        <div class="input-group input-group-sm mb-3" style="max-width:560px;">
+                            <input type="text" class="form-control bg-white font-monospace" value="{{ $primaryLink }}" readonly>
+                            <button type="button" class="btn btn-primary copy-btn fw-semibold" data-copy="{{ $primaryLink }}">
+                                <i class="bi bi-link-45deg me-1"></i>Copy Link
+                            </button>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" class="btn btn-sm btn-dark rounded-pill copy-btn" data-copy="{{ $primaryCode }}">
+                                <i class="bi bi-clipboard me-1"></i>Copy Code
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill fw-semibold" id="btnDownloadPrimaryQr">
+                                <i class="bi bi-download me-1"></i>Download QR (PNG)
+                            </button>
+                            <a href="https://wa.me/?text={{ $waMsg }}" target="_blank" rel="noopener" class="btn btn-sm btn-success rounded-pill fw-semibold">
+                                <i class="bi bi-whatsapp me-1"></i>Share on WhatsApp
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @endif
 
         <form method="POST" action="/reseller/targets/seller-invites/generate" class="row g-2 align-items-end mb-4">
             @csrf
@@ -318,6 +360,7 @@
                             <td class="text-muted">{{ $si->expires_at ? \Carbon\Carbon::parse($si->expires_at)->format('M j, Y') : 'Never' }}</td>
                             <td class="text-end text-nowrap">
                                 @if($si->status === 'active')
+                                    <button type="button" class="btn btn-xs btn-outline-success py-0 px-2 rounded-pill open-qr-btn me-1" data-code="{{ $si->code }}" data-url="{{ $link }}" style="font-size:0.72rem;"><i class="bi bi-qr-code me-1"></i>QR</button>
                                     <button type="button" class="btn btn-xs btn-outline-dark py-0 px-2 rounded-pill copy-btn me-1" data-copy="{{ $si->code }}" style="font-size:0.72rem;">Copy Code</button>
                                     <button type="button" class="btn btn-xs btn-outline-primary py-0 px-2 rounded-pill copy-btn me-1" data-copy="{{ $link }}" style="font-size:0.72rem;">Copy Link</button>
                                     <form method="POST" action="/reseller/targets/seller-invites/{{ $si->id }}/revoke" class="d-inline">
@@ -370,7 +413,92 @@
     </div>
 </main>
 
+<!-- QR Code Modal -->
+<div class="modal fade" id="sellerQrModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title h6 fw-bold"><i class="bi bi-qr-code-scan me-1 text-primary"></i>Storekeeper Invite QR</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center pt-2">
+                <div id="modalQrCanvasWrap" class="d-inline-flex justify-content-center p-2 bg-white border rounded-4 mb-2"></div>
+                <div class="font-monospace fw-bold text-primary fs-6 mb-1" id="modalQrCodeText"></div>
+                <div class="small text-muted mb-3">Storekeeper scans QR → signs up &amp; enrolls in a plan → 1 sale credited to you.</div>
+                <div class="d-grid gap-2">
+                    <button type="button" class="btn btn-sm btn-primary rounded-pill fw-semibold" id="btnDownloadModalQr">
+                        <i class="bi bi-download me-1"></i>Download QR (PNG)
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-dark rounded-pill copy-btn" id="btnCopyModalLink" data-copy="">
+                        <i class="bi bi-link-45deg me-1"></i>Copy Signup Link
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
+function downloadQrFromContainer(containerEl, filename) {
+    const canvas = containerEl?.querySelector('canvas');
+    const img    = containerEl?.querySelector('img');
+    const dataUrl = canvas ? canvas.toDataURL('image/png') : (img ? img.src : null);
+    if (!dataUrl) return;
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+}
+
+const primaryQrEl = document.getElementById('primarySellerQr');
+if (primaryQrEl && typeof QRCode !== 'undefined') {
+    new QRCode(primaryQrEl, {
+        text: primaryQrEl.dataset.url || '',
+        width: 148,
+        height: 148,
+        colorDark: '#003B95',
+        colorLight: '#FFFFFF',
+        correctLevel: QRCode.CorrectLevel.M
+    });
+    document.getElementById('btnDownloadPrimaryQr')?.addEventListener('click', () => {
+        downloadQrFromContainer(primaryQrEl, 'kartiora-seller-invite-' + (primaryQrEl.dataset.code || 'qr') + '.png');
+    });
+}
+
+const qrModalEl = document.getElementById('sellerQrModal');
+const qrModal = qrModalEl ? new bootstrap.Modal(qrModalEl) : null;
+const modalQrWrap = document.getElementById('modalQrCanvasWrap');
+let activeModalCode = 'qr';
+
+document.querySelectorAll('.open-qr-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const code = btn.dataset.code || '';
+        const url  = btn.dataset.url || '';
+        activeModalCode = code;
+        modalQrWrap.innerHTML = '';
+        if (typeof QRCode !== 'undefined') {
+            new QRCode(modalQrWrap, {
+                text: url,
+                width: 196,
+                height: 196,
+                colorDark: '#003B95',
+                colorLight: '#FFFFFF',
+                correctLevel: QRCode.CorrectLevel.M
+            });
+        }
+        document.getElementById('modalQrCodeText').textContent = code;
+        document.getElementById('btnCopyModalLink').dataset.copy = url;
+        qrModal?.show();
+    });
+});
+document.getElementById('btnDownloadModalQr')?.addEventListener('click', () => {
+    downloadQrFromContainer(modalQrWrap, 'kartiora-seller-invite-' + activeModalCode + '.png');
+});
+
 document.querySelectorAll('.copy-btn').forEach(btn => {
     btn.addEventListener('click', async () => {
         const text = btn.dataset.copy || '';

@@ -11,6 +11,29 @@ use Illuminate\Support\Facades\Schema;
 class PartnerTargetService
 {
     /**
+     * Ensure every partner always has at least one active unique storekeeper invite code.
+     */
+    public static function ensureDefaultSellerInviteCode(Reseller $reseller): ?object
+    {
+        if (!Schema::hasTable('seller_invite_codes')) {
+            return null;
+        }
+
+        $existing = DB::table('seller_invite_codes')
+            ->where('reseller_id', $reseller->id)
+            ->where('status', 'active')
+            ->orderBy('id')
+            ->first();
+
+        if ($existing) {
+            return $existing;
+        }
+
+        $gen = self::generateSellerInviteCode($reseller, 'Primary Storekeeper QR & Link');
+        return DB::table('seller_invite_codes')->where('id', $gen['id'])->first();
+    }
+
+    /**
      * Generate a unique seller-onboarding invite code for a Channel Partner or Business Associate.
      */
     public static function generateSellerInviteCode(
@@ -128,6 +151,44 @@ class PartnerTargetService
                         'referred_by_reseller_id' => (int) $invite->reseller_id,
                         'seller_invite_code'      => (string) $invite->code,
                     ]);
+            }
+
+            // Mirror into reseller_customers so the partner's Overview & My Customers stay in sync
+            if (Schema::hasTable('reseller_customers')) {
+                $email = strtolower(trim((string) ($vendor->owner_email ?? '')));
+                $already = $email !== ''
+                    ? DB::table('reseller_customers')
+                        ->where('reseller_id', (int) $invite->reseller_id)
+                        ->whereRaw('LOWER(email) = ?', [$email])
+                        ->exists()
+                    : false;
+                if (!$already) {
+                    $planKeyMap = ['starter' => 'explorer', 'growth' => 'essential', 'pro' => 'ultimate'];
+                    $planKey    = $planKeyMap[(string) ($vendor->plan_tier ?? 'starter')] ?? 'explorer';
+                    $cycle      = (string) ($vendor->billing_cycle ?? 'monthly');
+                    $gst        = round($creditedAmount * 0.18, 2);
+                    DB::table('reseller_customers')->insert([
+                        'reseller_id'            => (int) $invite->reseller_id,
+                        'customer_name'          => (string) ($vendor->owner_name ?: $vendor->name ?: 'Seller'),
+                        'business_name'          => (string) ($vendor->name ?: 'New Store'),
+                        'email'                  => $email ?: ('seller-' . $vendor->id . '@kartiora.com'),
+                        'phone'                  => (string) ($vendor->phone ?? ''),
+                        'domain_name'            => (string) (($vendor->subdomain ?: 'store-' . $vendor->id) . '.kartiora.com'),
+                        'plan_key'               => $planKey,
+                        'billing_cycle'          => $cycle,
+                        'base_price'             => round($creditedAmount, 2),
+                        'selling_price'          => round($creditedAmount, 2),
+                        'kartiora_share'         => round($creditedAmount * 0.60, 2),
+                        'reseller_base_share'    => round($creditedAmount * 0.15, 2),
+                        'reseller_markup'        => 0,
+                        'reseller_total_earning' => round($creditedAmount * 0.15, 2),
+                        'gst_amount'             => $gst,
+                        'total_charged'          => round($creditedAmount + $gst, 2),
+                        'status'                 => 'active',
+                        'starts_at'              => $now,
+                        'expires_at'             => $now->copy()->addMonths($cycle === 'yearly' ? 12 : 1),
+                    ]);
+                }
             }
 
             return DB::table('partner_sales')->where('id', $saleId)->first();

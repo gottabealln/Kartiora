@@ -33,6 +33,7 @@ class PartnerTargetController extends Controller
 
         $myTier   = $me->tier_id ? Tier::find((int) $me->tier_id) : null;
         $progress = PartnerTargetService::getTargetProgress((int) $me->id);
+        $primarySellerInvite = PartnerTargetService::ensureDefaultSellerInviteCode($me);
 
         $sellerInvites = Schema::hasTable('seller_invite_codes')
             ? DB::table('seller_invite_codes')
@@ -66,11 +67,12 @@ class PartnerTargetController extends Controller
             : null;
 
         return view('reseller.targets', [
-            'me'             => $me,
-            'myTier'         => $myTier,
-            'childTier'      => $childTier,
-            'progress'       => $progress,
-            'sellerInvites'  => $sellerInvites,
+            'me'                  => $me,
+            'myTier'              => $myTier,
+            'childTier'           => $childTier,
+            'progress'            => $progress,
+            'primarySellerInvite' => $primarySellerInvite,
+            'sellerInvites'       => $sellerInvites,
             'mySales'        => $mySales,
             'directChildren' => $directChildren,
             'childProgress'  => $childProgress,

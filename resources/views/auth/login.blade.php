@@ -168,7 +168,7 @@
                                 <label class="form-label small fw-semibold">Activation Code <span class="text-muted fw-normal">(Optional)</span></label>
                                 <input type="text" name="activation_code" class="form-control font-monospace"
                                        placeholder="e.g. KCP01-4829"
-                                       value="{{ old('activation_code', strtoupper(trim((string) request('activation', '')))) }}">
+                                       value="{{ old('activation_code', strtoupper(trim((string) request('activation', session('pending_seller_activation_code', ''))))) }}">
                             </div>
 
                             <button type="submit" class="btn btn-smartb-navy w-100 py-2">

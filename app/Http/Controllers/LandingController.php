@@ -21,6 +21,11 @@ class LandingController extends Controller
         $selectedCycle = strtolower(trim((string) $request->input('cycle', 'monthly'))) === 'yearly' ? 'yearly' : 'monthly';
         $mode = $request->query('mode') === 'signup' ? 'signup' : 'login';
 
+        $incomingActivation = strtoupper(trim((string) $request->query('activation', '')));
+        if ($incomingActivation !== '') {
+            session(['pending_seller_activation_code' => $incomingActivation]);
+        }
+
         return view('auth.login', [
             'planCatalog'   => $planCatalog,
             'selectedPlan'  => $selectedPlan,
@@ -56,7 +61,7 @@ class LandingController extends Controller
                 $request->session()->forget('superadmin_impersonating_vendor_id');
 
                 // If storekeeper signed in with an activation code and wasn't credited yet, credit the sale
-                $loginActCode = strtoupper(trim((string) $request->input('activation_code', '')));
+                $loginActCode = strtoupper(trim((string) $request->input('activation_code', session('pending_seller_activation_code', ''))));
                 if ($loginActCode !== '' && empty($vendor->referred_by_reseller_id)) {
                     try {
                         \App\Services\PartnerTargetService::recordSellerSale(
@@ -64,6 +69,7 @@ class LandingController extends Controller
                             $loginActCode,
                             (float) ($vendor->plan_price ?: 999)
                         );
+                        $request->session()->forget('pending_seller_activation_code');
                     } catch (\Throwable $e) {
                     }
                 }
@@ -140,7 +146,7 @@ class LandingController extends Controller
                 return redirect('/login?mode=signup')->withInput()->with('error', 'An account with this email address already exists. Please sign in instead.');
             }
 
-            $activationCode = strtoupper(trim((string) $request->input('activation_code', '')));
+            $activationCode = strtoupper(trim((string) $request->input('activation_code', session('pending_seller_activation_code', ''))));
 
             session([
                 'pending_seller' => [

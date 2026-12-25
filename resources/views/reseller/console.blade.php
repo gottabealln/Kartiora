@@ -201,9 +201,84 @@
                             <p class="sa-page-sub">Real-time revenue, subdomain growth, and seller activity for <strong><?= h($reseller['business_name']) ?></strong>.</p>
                         </div>
                         <div class="d-flex flex-wrap gap-2">
+                            <a href="/reseller/targets" class="sa-btn-primary"><i class="bi bi-bullseye"></i> Targets &amp; Analytics</a>
                             <a href="/reseller/enroll" class="sa-btn-primary" style="background:#F97316;border-color:#F97316;"><i class="bi bi-person-plus-fill"></i> Onboard Seller</a>
                         </div>
                     </div>
+
+                    <?php
+                        $ovSellerInvite = $rsModelForInvite ? \App\Services\PartnerTargetService::ensureDefaultSellerInviteCode($rsModelForInvite) : null;
+                        $ovSellerCode   = $ovSellerInvite ? (string) $ovSellerInvite->code : '';
+                        $ovSellerLink   = $ovSellerCode !== '' ? url('/login?mode=signup&activation=' . $ovSellerCode) : '';
+                        $ovWaText       = $ovSellerCode !== '' ? rawurlencode("Launch your own branded online store on Kartiora! Sign up here: {$ovSellerLink} (Code: {$ovSellerCode})") : '';
+                    ?>
+                    <?php if ($ovSellerInvite): ?>
+                    <div class="sa-card p-3 p-md-4 mb-4" style="background:linear-gradient(135deg,#F8FAFF,#EEF4FF);border-color:#C7DAFF;">
+                        <div class="row g-3 align-items-center">
+                            <div class="col-auto">
+                                <div class="bg-white p-2 rounded-4 border shadow-sm text-center" style="width:132px;">
+                                    <div id="overviewSellerQr" class="d-flex justify-content-center align-items-center" style="width:114px;height:114px;" data-url="<?= h($ovSellerLink) ?>" data-code="<?= h($ovSellerCode) ?>"></div>
+                                    <div class="font-monospace fw-bold text-primary mt-1" style="font-size:0.7rem;"><?= h($ovSellerCode) ?></div>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                    <span class="badge rounded-pill bg-primary text-white">Storekeeper Invite QR &amp; Link</span>
+                                    <span class="small text-muted fw-semibold"><?= (int) $ovSellerInvite->used_count ?> sellers enrolled</span>
+                                </div>
+                                <div class="small text-muted mb-2">Give this QR code, link, or code to storekeepers. When they scan or click, log in, and enroll in a plan, <strong>1 sale</strong> is automatically credited to your target.</div>
+                                <div class="input-group input-group-sm mb-2" style="max-width:520px;">
+                                    <input type="text" class="form-control bg-white font-monospace" value="<?= h($ovSellerLink) ?>" readonly>
+                                    <button type="button" class="btn btn-primary fw-semibold ov-copy-btn" data-copy="<?= h($ovSellerLink) ?>"><i class="bi bi-link-45deg me-1"></i>Copy Link</button>
+                                </div>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button type="button" class="btn btn-sm btn-dark rounded-pill ov-copy-btn" data-copy="<?= h($ovSellerCode) ?>"><i class="bi bi-clipboard me-1"></i>Copy Code: <?= h($ovSellerCode) ?></button>
+                                    <button type="button" class="btn btn-sm btn-outline-primary rounded-pill fw-semibold" id="btnDownloadOvQr"><i class="bi bi-download me-1"></i>Download QR</button>
+                                    <a href="https://wa.me/?text=<?= $ovWaText ?>" target="_blank" rel="noopener" class="btn btn-sm btn-success rounded-pill fw-semibold"><i class="bi bi-whatsapp me-1"></i>WhatsApp</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+                    <script>
+                        (function() {
+                            const qrBox = document.getElementById('overviewSellerQr');
+                            if (qrBox && typeof QRCode !== 'undefined') {
+                                new QRCode(qrBox, {
+                                    text: qrBox.dataset.url || '',
+                                    width: 112,
+                                    height: 112,
+                                    colorDark: '#003B95',
+                                    colorLight: '#FFFFFF',
+                                    correctLevel: QRCode.CorrectLevel.M
+                                });
+                                document.getElementById('btnDownloadOvQr')?.addEventListener('click', () => {
+                                    const c = qrBox.querySelector('canvas');
+                                    const img = qrBox.querySelector('img');
+                                    const src = c ? c.toDataURL('image/png') : (img ? img.src : null);
+                                    if (!src) return;
+                                    const a = document.createElement('a');
+                                    a.href = src;
+                                    a.download = 'kartiora-seller-invite-' + (qrBox.dataset.code || 'qr') + '.png';
+                                    document.body.appendChild(a);
+                                    a.click();
+                                    a.remove();
+                                });
+                            }
+                            document.querySelectorAll('.ov-copy-btn').forEach(btn => {
+                                btn.addEventListener('click', async () => {
+                                    const txt = btn.dataset.copy || '';
+                                    try {
+                                        await navigator.clipboard.writeText(txt);
+                                        const orig = btn.innerHTML;
+                                        btn.innerHTML = '<i class="bi bi-check2 me-1"></i>Copied!';
+                                        setTimeout(() => { btn.innerHTML = orig; }, 1500);
+                                    } catch (e) { prompt('Copy:', txt); }
+                                });
+                            });
+                        })();
+                    </script>
+                    <?php endif; ?>
 
                     <div class="row g-3 mb-4">
                         <div class="col-6 col-lg-3">
