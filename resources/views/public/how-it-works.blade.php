@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <link rel="icon" type="image/png" href="/favicon.png">
-    <title>How It Works â€” Kartiora Multi-Vendor E-Commerce</title>
+    <title>How It Works — Kartiora Multi-Vendor E-Commerce</title>
     <link rel="manifest" href="/manifest.php">
     <meta name="theme-color" content="#003B95">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -102,7 +102,7 @@
                     <span class="step-number orange">04</span>
                     <h2 class="h5 fw-bold mb-2">Accept Orders, Ship with Tracking &amp; Grow</h2>
                     <p class="text-muted small mb-3">
-                        Every buyer order gets a unique <strong>Order ID</strong> (`SB-YYYY-XXXX`). Update order status (Confirmed â†’ Packed â†’ Shipped â†’ Delivered) with courier tracking numbers so buyers can track deliveries live, unlock <strong>Store Analytics</strong> on Growth/Pro plans, and message Kartiora Support directly anytime.
+                        Every buyer order gets a unique <strong>Order ID</strong> (`SB-YYYY-XXXX`). Update order status (Confirmed → Packed → Shipped → Delivered) with courier tracking numbers so buyers can track deliveries live, unlock <strong>Store Analytics</strong> on Growth/Pro plans, and message Kartiora Support directly anytime.
                     </p>
                     <a href="track.php?order=SB-2026-1001" class="small fw-bold text-decoration-none" style="color:#FF7A00;">
                         See Live Demo Order Tracker <i class="bi bi-arrow-right ms-1"></i>
@@ -126,19 +126,19 @@
                         <div class="col-sm-4">
                             <a href="/store/nordiccraft" class="d-block p-3 rounded-4 border text-decoration-none h-100" style="background:#F8FAFF;">
                                 <div class="fw-bold small text-dark mb-1">Nordic Craft Studio</div>
-                                <div class="text-muted" style="font-size:0.74rem;">Design &amp; Workspace Â· Pro Brand</div>
+                                <div class="text-muted" style="font-size:0.74rem;">Design &amp; Workspace · Pro Brand</div>
                             </a>
                         </div>
                         <div class="col-sm-4">
                             <a href="/store/velvetbean" class="d-block p-3 rounded-4 border text-decoration-none h-100" style="background:#F4FBF7;">
                                 <div class="fw-bold small text-dark mb-1">Velvet Bean Roasters</div>
-                                <div class="text-muted" style="font-size:0.74rem;">Specialty Coffee Â· Growth</div>
+                                <div class="text-muted" style="font-size:0.74rem;">Specialty Coffee · Growth</div>
                             </a>
                         </div>
                         <div class="col-sm-4">
                             <a href="/store/crimsonwear" class="d-block p-3 rounded-4 border text-decoration-none h-100" style="background:#FFF5F7;">
                                 <div class="fw-bold small text-dark mb-1">Crimson Street Studio</div>
-                                <div class="text-muted" style="font-size:0.74rem;">Streetwear &amp; Sneakers Â· Starter</div>
+                                <div class="text-muted" style="font-size:0.74rem;">Streetwear &amp; Sneakers · Starter</div>
                             </a>
                         </div>
                     </div>
@@ -151,7 +151,7 @@
         <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3" style="max-width: 1120px;">
             <div class="d-flex align-items-center gap-2">
                 <img src="/assets/images/kartiora-logo.png" alt="Kartiora" style="height:22px;width:auto;vertical-align:middle;">
-                <span class="opacity-50">â€¢</span>
+                <span class="opacity-50">•</span>
                 <span>Multi-Vendor E-Commerce Platform</span>
             </div>
             <div class="d-flex gap-3 flex-wrap">

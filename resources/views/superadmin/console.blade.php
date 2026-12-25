@@ -6,7 +6,7 @@
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <link rel="icon" type="image/png" href="/favicon.png">
     <meta name="csrf-token" content="<?= csrf_token() ?>">
-    <title>Super Admin Console â€” Kartiora Platform</title>
+    <title>Super Admin Console — Kartiora Platform</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
@@ -33,7 +33,7 @@
             </button>
         </div>
 
-        <!-- WORKSPACE TOGGLE: Sellers â†” Resellers -->
+        <!-- WORKSPACE TOGGLE: Sellers ↔ Resellers -->
         <div class="sa-workspace-toggle" role="tablist" aria-label="Switch workspace">
             <a href="/superadmin/overview" role="tab" aria-selected="<?= $workspace === 'sellers' ? 'true' : 'false' ?>"
                class="sa-workspace-opt <?= $workspace === 'sellers' ? 'active' : '' ?>">
@@ -263,7 +263,7 @@
                                 </div>
                                 <div class="sa-kpi-value"><?= $totalUnreadMsgs ?></div>
                                 <div class="sa-kpi-meta">
-                                    <a href="/superadmin/messages" class="text-decoration-none fw-semibold">Open Support Inbox â†’</a>
+                                    <a href="/superadmin/messages" class="text-decoration-none fw-semibold">Open Support Inbox →</a>
                                 </div>
                             </div>
                         </div>
@@ -285,7 +285,7 @@
                             <div class="sa-card h-100">
                                 <div class="sa-card-header">
                                     <h2 class="sa-card-title"><i class="bi bi-pie-chart-fill text-primary"></i> Revenue &amp; Sellers by Pricing Plan</h2>
-                                    <a href="/superadmin/pricing" class="small fw-semibold text-decoration-none">Edit Plans â†’</a>
+                                    <a href="/superadmin/pricing" class="small fw-semibold text-decoration-none">Edit Plans →</a>
                                 </div>
                                 <div class="sa-card-body">
                                     <div class="row align-items-center g-4">
@@ -308,7 +308,7 @@
                                                         <div>
                                                             <div class="fw-bold small text-dark"><?= h($planMeta['label']) ?></div>
                                                             <div class="text-muted" style="font-size: 0.75rem;">
-                                                                <?= $tCount ?> <?= $tCount === 1 ? 'seller' : 'sellers' ?> Â· <?= formatINR($planMeta['monthly_price']) ?>/mo
+                                                                <?= $tCount ?> <?= $tCount === 1 ? 'seller' : 'sellers' ?> · <?= formatINR($planMeta['monthly_price']) ?>/mo
                                                             </div>
                                                         </div>
                                                     </div>
@@ -328,7 +328,7 @@
                             <div class="sa-card h-100">
                                 <div class="sa-card-header">
                                     <h2 class="sa-card-title"><i class="bi bi-rocket-takeoff-fill" style="color: var(--sa-accent);"></i> Newest Subdomain Buyers</h2>
-                                    <a href="/superadmin/sellers" class="small fw-semibold text-decoration-none">View All â†’</a>
+                                    <a href="/superadmin/sellers" class="small fw-semibold text-decoration-none">View All →</a>
                                 </div>
                                 <div class="sa-card-body">
                                     <?php foreach ($newestSellers as $ns):
@@ -371,7 +371,7 @@
                     <div class="sa-card">
                         <div class="sa-card-header">
                             <h2 class="sa-card-title"><i class="bi bi-clock-history text-primary"></i> Recent Seller Activity</h2>
-                            <a href="/superadmin/activity" class="small fw-semibold text-decoration-none">Full History â†’</a>
+                            <a href="/superadmin/activity" class="small fw-semibold text-decoration-none">Full History →</a>
                         </div>
                         <div class="table-responsive">
                             <table class="sa-table">
@@ -675,7 +675,7 @@
                                                 </select>
                                             </div>
                                             <div class="col-6">
-                                                <label class="form-label small fw-semibold" for="obPrice">Agreed Rate (â‚¹/mo)</label>
+                                                <label class="form-label small fw-semibold" for="obPrice">Agreed Rate (₹/mo)</label>
                                                 <input type="number" step="1" min="0" class="form-control rounded-3" id="obPrice" name="plan_price"
                                                        value="<?= (int)$plans['growth']['monthly_price'] ?>">
                                             </div>
@@ -795,7 +795,7 @@
                                 </div>
                                 <div class="sa-kpi-value"><?= $rsUnreadMsgs ?></div>
                                 <div class="sa-kpi-meta">
-                                    <a href="/superadmin/reseller-messages" class="text-decoration-none fw-semibold">Open Channel Partner Inbox â†’</a>
+                                    <a href="/superadmin/reseller-messages" class="text-decoration-none fw-semibold">Open Channel Partner Inbox →</a>
                                 </div>
                             </div>
                         </div>
@@ -807,7 +807,7 @@
                             <div class="sa-card overflow-hidden h-100">
                                 <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
                                     <span class="fw-bold small"><i class="bi bi-hourglass-split text-warning me-1"></i>Renewals Due (Next 15 Days)</span>
-                                    <a href="/superadmin/subscriptions?status=expiring" class="small fw-semibold text-decoration-none">View All â†’</a>
+                                    <a href="/superadmin/subscriptions?status=expiring" class="small fw-semibold text-decoration-none">View All →</a>
                                 </div>
                                 <?php if (empty($rsExpiringSubs)): ?>
                                     <div class="p-4 text-center text-muted small">No client subscriptions expiring in the next 15 days.</div>
@@ -819,10 +819,10 @@
                                                     <tr>
                                                         <td class="ps-3 py-2.5">
                                                             <div class="fw-bold"><?= h($sub['business_name']) ?></div>
-                                                            <div class="text-muted" style="font-size:0.73rem;">via <?= h($sub['reseller_biz'] ?? 'Partner') ?> Â· <?= h(ucfirst($sub['plan_key'])) ?> (<?= h($sub['billing_cycle']) ?>)</div>
+                                                            <div class="text-muted" style="font-size:0.73rem;">via <?= h($sub['reseller_biz'] ?? 'Partner') ?> · <?= h(ucfirst($sub['plan_key'])) ?> (<?= h($sub['billing_cycle']) ?>)</div>
                                                         </td>
                                                         <td class="text-end pe-3">
-                                                            <div class="fw-semibold text-danger"><?= !empty($sub['expires_at']) ? date('d M Y', strtotime($sub['expires_at'])) : 'â€”' ?></div>
+                                                            <div class="fw-semibold text-danger"><?= !empty($sub['expires_at']) ? date('d M Y', strtotime($sub['expires_at'])) : '—' ?></div>
                                                             <div class="text-muted" style="font-size:0.72rem;"><?= formatINR((float)$sub['selling_price']) ?></div>
                                                         </td>
                                                     </tr>
@@ -839,7 +839,7 @@
                             <div class="sa-card overflow-hidden h-100">
                                 <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
                                     <span class="fw-bold small"><i class="bi bi-cash-coin text-primary me-1"></i>Recent Wallet Activity</span>
-                                    <a href="/superadmin/wallets" class="small fw-semibold text-decoration-none">Full Ledger â†’</a>
+                                    <a href="/superadmin/wallets" class="small fw-semibold text-decoration-none">Full Ledger →</a>
                                 </div>
                                 <?php if (empty($rsRecentTxns)): ?>
                                     <div class="p-4 text-center text-muted small">No wallet transactions recorded yet.</div>
@@ -873,7 +873,7 @@
                             <div class="sa-card overflow-hidden">
                                 <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
                                     <span class="fw-bold small"><i class="bi bi-people-fill text-primary me-1"></i>Newest Channel Partner Client Subscriptions</span>
-                                    <a href="/superadmin/subscriptions" class="small fw-semibold text-decoration-none">Manage Subscriptions â†’</a>
+                                    <a href="/superadmin/subscriptions" class="small fw-semibold text-decoration-none">Manage Subscriptions →</a>
                                 </div>
                                 <?php if (empty($rsRecentSubs)): ?>
                                     <div class="p-4 text-center text-muted small">No channel partner clients enrolled yet.</div>
@@ -888,13 +888,13 @@
                                                     <tr>
                                                         <td class="ps-3 py-2.5">
                                                             <div class="fw-bold"><?= h($sub['business_name']) ?></div>
-                                                            <div class="text-muted" style="font-size:0.73rem;"><?= h($sub['customer_name']) ?> Â· <?= h($sub['email']) ?></div>
+                                                            <div class="text-muted" style="font-size:0.73rem;"><?= h($sub['customer_name']) ?> · <?= h($sub['email']) ?></div>
                                                         </td>
-                                                        <td><span class="fw-semibold"><?= h($sub['reseller_biz'] ?? 'â€”') ?></span> <span class="text-muted font-monospace" style="font-size:0.7rem;"><?= h($sub['reseller_code'] ?? '') ?></span></td>
-                                                        <td><span class="badge rounded-pill bg-light text-dark border"><?= h(ucfirst($sub['plan_key'])) ?> Â· <?= h(ucfirst($sub['billing_cycle'])) ?></span></td>
+                                                        <td><span class="fw-semibold"><?= h($sub['reseller_biz'] ?? '—') ?></span> <span class="text-muted font-monospace" style="font-size:0.7rem;"><?= h($sub['reseller_code'] ?? '') ?></span></td>
+                                                        <td><span class="badge rounded-pill bg-light text-dark border"><?= h(ucfirst($sub['plan_key'])) ?> · <?= h(ucfirst($sub['billing_cycle'])) ?></span></td>
                                                         <td><span class="badge rounded-pill <?= $sub['status'] === 'active' ? 'bg-success-subtle text-success' : ($sub['status'] === 'trial' ? 'bg-info-subtle text-info' : 'bg-danger-subtle text-danger') ?>"><?= h(ucfirst($sub['status'])) ?></span></td>
                                                         <td class="text-end fw-semibold"><?= formatINR((float)$sub['selling_price']) ?></td>
-                                                        <td class="pe-3 text-end text-muted"><?= !empty($sub['expires_at']) ? date('d M Y', strtotime($sub['expires_at'])) : 'â€”' ?></td>
+                                                        <td class="pe-3 text-end text-muted"><?= !empty($sub['expires_at']) ? date('d M Y', strtotime($sub['expires_at'])) : '—' ?></td>
                                                     </tr>
                                                 <?php endforeach; ?>
                                             </tbody>
@@ -921,7 +921,7 @@
                     </div>
 
                     <div class="row g-3 mb-4">
-                        <div class="col-6 col-lg-3"><div class="sa-card p-3"><div class="small text-muted">Active Subscriptions</div><div class="h4 fw-bold mb-0 text-success"><?= (int)$rsSubsTotals['active'] ?></div><div class="text-muted" style="font-size:0.74rem;"><?= (int)$rsSubsTotals['trial'] ?> on trial Â· <?= (int)$rsSubsTotals['suspended'] ?> suspended</div></div></div>
+                        <div class="col-6 col-lg-3"><div class="sa-card p-3"><div class="small text-muted">Active Subscriptions</div><div class="h4 fw-bold mb-0 text-success"><?= (int)$rsSubsTotals['active'] ?></div><div class="text-muted" style="font-size:0.74rem;"><?= (int)$rsSubsTotals['trial'] ?> on trial · <?= (int)$rsSubsTotals['suspended'] ?> suspended</div></div></div>
                         <div class="col-6 col-lg-3"><div class="sa-card p-3"><div class="small text-muted">Renewals Due (15d)</div><div class="h4 fw-bold mb-0 text-warning"><?= $rsExpiringCount ?></div><div class="text-muted" style="font-size:0.74rem;"><?= (int)$rsSubsTotals['expired'] ?> already expired</div></div></div>
                         <div class="col-6 col-lg-3"><div class="sa-card p-3"><div class="small text-muted">Kartiora Share (Active)</div><div class="h4 fw-bold mb-0 text-primary"><?= formatINR($rsSubsTotals['kartiora']) ?></div><div class="text-muted" style="font-size:0.74rem;">Normalized MRR: <?= formatINR($rsSubsTotals['mrr']) ?></div></div></div>
                         <div class="col-6 col-lg-3"><div class="sa-card p-3"><div class="small text-muted">Channel Partner Earnings</div><div class="h4 fw-bold mb-0" style="color:#D95800;"><?= formatINR($rsSubsTotals['earning']) ?></div><div class="text-muted" style="font-size:0.74rem;">40% base + channel partner markup</div></div></div>
@@ -982,10 +982,10 @@
                                             <tr>
                                                 <td class="ps-3 py-2.5">
                                                     <div class="fw-bold"><?= h($sub['business_name']) ?></div>
-                                                    <div class="text-muted" style="font-size:0.73rem;"><?= h($sub['customer_name']) ?> Â· <?= h($sub['email']) ?></div>
+                                                    <div class="text-muted" style="font-size:0.73rem;"><?= h($sub['customer_name']) ?> · <?= h($sub['email']) ?></div>
                                                 </td>
                                                 <td>
-                                                    <div class="fw-semibold"><?= h($sub['reseller_biz'] ?? 'â€”') ?></div>
+                                                    <div class="fw-semibold"><?= h($sub['reseller_biz'] ?? '—') ?></div>
                                                     <div class="font-monospace text-primary" style="font-size:0.7rem;"><?= h($sub['reseller_code'] ?? '') ?></div>
                                                 </td>
                                                 <td>
@@ -994,11 +994,11 @@
                                                 </td>
                                                 <td class="text-end">
                                                     <div class="fw-bold"><?= formatINR((float)$sub['selling_price']) ?></div>
-                                                    <div class="text-muted" style="font-size:0.71rem;">K: <?= formatINR((float)$sub['kartiora_share']) ?> Â· R: <?= formatINR((float)$sub['reseller_total_earning']) ?></div>
+                                                    <div class="text-muted" style="font-size:0.71rem;">K: <?= formatINR((float)$sub['kartiora_share']) ?> · R: <?= formatINR((float)$sub['reseller_total_earning']) ?></div>
                                                 </td>
                                                 <td>
                                                     <span class="badge rounded-pill <?= $sub['status'] === 'active' ? 'bg-success-subtle text-success' : ($sub['status'] === 'trial' ? 'bg-info-subtle text-info' : 'bg-danger-subtle text-danger') ?>"><?= h(ucfirst($sub['status'])) ?></span>
-                                                    <div class="text-muted mt-1" style="font-size:0.72rem;">Exp: <?= !empty($sub['expires_at']) ? date('d M Y', strtotime($sub['expires_at'])) : 'â€”' ?></div>
+                                                    <div class="text-muted mt-1" style="font-size:0.72rem;">Exp: <?= !empty($sub['expires_at']) ? date('d M Y', strtotime($sub['expires_at'])) : '—' ?></div>
                                                 </td>
                                                 <td class="pe-3 text-end">
                                                     <form method="POST" action="/superadmin/subscriptions" class="d-inline-flex gap-1">
@@ -1100,7 +1100,7 @@
                                                 <div class="sa-msg-bubble <?= $isAdmin ? 'from-superadmin' : 'from-vendor' ?>">
                                                     <div><?= nl2br(h($msg['message'])) ?></div>
                                                     <div class="sa-msg-meta">
-                                                        <?= $isAdmin ? 'Super Admin' : h($chatRs['business_name']) ?> Â·
+                                                        <?= $isAdmin ? 'Super Admin' : h($chatRs['business_name']) ?> ·
                                                         <?= !empty($msg['created_at']) ? date('d M, h:i A', strtotime($msg['created_at'])) : '' ?>
                                                     </div>
                                                 </div>
@@ -1154,7 +1154,7 @@
                     </div>
 
                     <div class="row g-3 mb-4">
-                        <div class="col-6 col-lg-3"><div class="sa-card p-3"><div class="small text-muted">Registered Channel Partners</div><div class="h4 fw-bold mb-0 text-primary"><?= count($saResellers) ?></div><div class="text-muted" style="font-size:0.74rem;"><?= $rsActive ?> active Â· <?= $rsPending ?> pending approval</div></div></div>
+                        <div class="col-6 col-lg-3"><div class="sa-card p-3"><div class="small text-muted">Registered Channel Partners</div><div class="h4 fw-bold mb-0 text-primary"><?= count($saResellers) ?></div><div class="text-muted" style="font-size:0.74rem;"><?= $rsActive ?> active · <?= $rsPending ?> pending approval</div></div></div>
                         <div class="col-6 col-lg-3"><div class="sa-card p-3"><div class="small text-muted">Kartiora 60% Share</div><div class="h4 fw-bold mb-0 text-success"><?= formatINR($rsKartioraTotal) ?></div><div class="text-muted" style="font-size:0.74rem;">Auto-deducted from wallets</div></div></div>
                         <div class="col-6 col-lg-3"><div class="sa-card p-3"><div class="small text-muted">Total Channel Partner Earnings</div><div class="h4 fw-bold mb-0" style="color:#D95800;"><?= formatINR($rsEarnTotal) ?></div><div class="text-muted" style="font-size:0.74rem;">40% base + channel partner markup</div></div></div>
                         <div class="col-6 col-lg-3"><div class="sa-card p-3"><div class="small text-muted">Total Wallet Pool</div><div class="h4 fw-bold mb-0"><?= formatINR($rsTotalWallet) ?></div><div class="text-muted" style="font-size:0.74rem;">Across all channel partner wallets</div></div></div>
@@ -1174,7 +1174,7 @@
                                                 <tr>
                                                     <td class="ps-3 py-3">
                                                         <div class="fw-bold small"><?= h($r['business_name']) ?></div>
-                                                        <div class="text-muted" style="font-size:0.74rem;"><?= h($r['name']) ?> Â· <?= h($r['email']) ?></div>
+                                                        <div class="text-muted" style="font-size:0.74rem;"><?= h($r['name']) ?> · <?= h($r['email']) ?></div>
                                                         <div class="font-monospace text-primary" style="font-size:0.7rem;"><?= h($r['reseller_code']) ?></div>
                                                     </td>
                                                     <td class="small">
@@ -1230,11 +1230,11 @@
                                                 <option value="individual" selected>Individual</option>
                                             </select>
                                         </div>
-                                        <div class="col-6"><label class="form-label small fw-semibold mb-1">Opening Credit (â‚¹)</label><input type="number" step="100" min="0" name="opening_credit" value="2500" class="form-control form-control-sm rounded-3"></div>
+                                        <div class="col-6"><label class="form-label small fw-semibold mb-1">Opening Credit (₹)</label><input type="number" step="100" min="0" name="opening_credit" value="2500" class="form-control form-control-sm rounded-3"></div>
                                     </div>
                                     <div class="row g-2 mb-3">
                                         <div class="col-6"><label class="form-label small fw-semibold mb-1">Kartiora Share (%)</label><input type="number" step="1" name="kartiora_share_pct" value="<?= h($saPlatformSettings['kartiora_share_pct']) ?>" class="form-control form-control-sm rounded-3"></div>
-                                        <div class="col-6"><label class="form-label small fw-semibold mb-1">Min Wallet (â‚¹)</label><input type="number" step="100" name="min_wallet_balance" value="<?= h($saPlatformSettings['min_wallet_balance']) ?>" class="form-control form-control-sm rounded-3"></div>
+                                        <div class="col-6"><label class="form-label small fw-semibold mb-1">Min Wallet (₹)</label><input type="number" step="100" name="min_wallet_balance" value="<?= h($saPlatformSettings['min_wallet_balance']) ?>" class="form-control form-control-sm rounded-3"></div>
                                     </div>
                                     <button type="submit" class="sa-btn-primary w-100 justify-content-center py-2">Create Channel Partner Account</button>
                                 </form>
@@ -1253,9 +1253,9 @@
                                 <tbody>
                                     <?php foreach ($saResellerCusts as $rc): ?>
                                         <tr>
-                                            <td class="ps-3 py-3"><div class="fw-bold small"><?= h($rc['business_name']) ?></div><div class="text-muted" style="font-size:0.72rem;"><?= h($rc['customer_name']) ?> Â· <?= h($rc['domain_name'] ?: $rc['email']) ?></div></td>
+                                            <td class="ps-3 py-3"><div class="fw-bold small"><?= h($rc['business_name']) ?></div><div class="text-muted" style="font-size:0.72rem;"><?= h($rc['customer_name']) ?> · <?= h($rc['domain_name'] ?: $rc['email']) ?></div></td>
                                             <td class="small"><div><?= h($rc['reseller_biz'] ?? '') ?></div><div class="font-monospace text-muted" style="font-size:0.7rem;"><?= h($rc['reseller_code'] ?? '') ?></div></td>
-                                            <td><span class="badge rounded-pill bg-light text-dark border"><?= h(ucfirst($rc['plan_key'])) ?> Â· <?= h(ucfirst($rc['billing_cycle'])) ?></span></td>
+                                            <td><span class="badge rounded-pill bg-light text-dark border"><?= h(ucfirst($rc['plan_key'])) ?> · <?= h(ucfirst($rc['billing_cycle'])) ?></span></td>
                                             <td class="text-end small fw-semibold"><?= formatINR((float)$rc['selling_price']) ?></td>
                                             <td class="text-end small fw-bold text-primary"><?= formatINR((float)$rc['kartiora_share']) ?></td>
                                             <td class="pe-3 text-end small fw-bold text-success"><?= formatINR((float)$rc['reseller_total_earning']) ?></td>
@@ -1289,7 +1289,7 @@
                                         <label class="form-label small fw-semibold mb-1">Select Channel Partner *</label>
                                         <select name="reseller_id" class="form-select form-select-sm rounded-3" required>
                                             <?php foreach ($saResellers as $r): ?>
-                                                <option value="<?= (int)$r['id'] ?>"><?= h($r['business_name']) ?> (<?= h($r['reseller_code']) ?>) â€” Bal: <?= formatINR((float)$r['wallet_balance']) ?></option>
+                                                <option value="<?= (int)$r['id'] ?>"><?= h($r['business_name']) ?> (<?= h($r['reseller_code']) ?>) — Bal: <?= formatINR((float)$r['wallet_balance']) ?></option>
                                             <?php endforeach; ?>
                                         </select>
                                     </div>
@@ -1302,7 +1302,7 @@
                                                 <option value="debit">Authorized Debit (-)</option>
                                             </select>
                                         </div>
-                                        <div class="col-6"><label class="form-label small fw-semibold mb-1">Amount (â‚¹) *</label><input type="number" step="0.01" min="1" name="amount" class="form-control form-control-sm rounded-3" required placeholder="5000"></div>
+                                        <div class="col-6"><label class="form-label small fw-semibold mb-1">Amount (₹) *</label><input type="number" step="0.01" min="1" name="amount" class="form-control form-control-sm rounded-3" required placeholder="5000"></div>
                                     </div>
                                     <div class="mb-3"><label class="form-label small fw-semibold mb-1">Reference / Note</label><input type="text" name="description" class="form-control form-control-sm rounded-3" placeholder="e.g. NEFT / UPI wallet recharge UTR #..."></div>
                                     <button type="submit" class="sa-btn-primary w-100 justify-content-center py-2">Record Wallet Transaction</button>
@@ -1318,14 +1318,14 @@
                                     <input type="hidden" name="action" value="sa_save_reseller_settings">
                                     <div class="row g-2 mb-2">
                                         <div class="col-6 col-md-3"><label class="form-label small fw-semibold mb-1">Kartiora Share (%)</label><input type="number" step="0.5" name="kartiora_share_pct" value="<?= h($saPlatformSettings['kartiora_share_pct']) ?>" class="form-control form-control-sm rounded-3"></div>
-                                        <div class="col-6 col-md-3"><label class="form-label small fw-semibold mb-1">Min Wallet (â‚¹)</label><input type="number" step="100" name="min_wallet_balance" value="<?= h($saPlatformSettings['min_wallet_balance']) ?>" class="form-control form-control-sm rounded-3"></div>
+                                        <div class="col-6 col-md-3"><label class="form-label small fw-semibold mb-1">Min Wallet (₹)</label><input type="number" step="100" name="min_wallet_balance" value="<?= h($saPlatformSettings['min_wallet_balance']) ?>" class="form-control form-control-sm rounded-3"></div>
                                         <div class="col-6 col-md-3"><label class="form-label small fw-semibold mb-1">GST (%)</label><input type="number" step="0.5" name="gst_pct" value="<?= h($saPlatformSettings['gst_pct']) ?>" class="form-control form-control-sm rounded-3"></div>
                                         <div class="col-6 col-md-3"><label class="form-label small fw-semibold mb-1">Annual Months</label><input type="number" min="1" max="12" name="annual_months_charged" value="<?= h($saPlatformSettings['annual_months_charged']) ?>" class="form-control form-control-sm rounded-3"></div>
                                     </div>
                                     <div class="row g-2 mb-3">
-                                        <div class="col-4"><label class="form-label small fw-semibold mb-1">Explorer Base (â‚¹)</label><input type="number" name="explorer_base_price" value="<?= h($saPlatformSettings['explorer_base_price']) ?>" class="form-control form-control-sm rounded-3"></div>
-                                        <div class="col-4"><label class="form-label small fw-semibold mb-1">Essential Base (â‚¹)</label><input type="number" name="essential_base_price" value="<?= h($saPlatformSettings['essential_base_price']) ?>" class="form-control form-control-sm rounded-3"></div>
-                                        <div class="col-4"><label class="form-label small fw-semibold mb-1">Ultimate Base (â‚¹)</label><input type="number" name="ultimate_base_price" value="<?= h($saPlatformSettings['ultimate_base_price']) ?>" class="form-control form-control-sm rounded-3"></div>
+                                        <div class="col-4"><label class="form-label small fw-semibold mb-1">Explorer Base (₹)</label><input type="number" name="explorer_base_price" value="<?= h($saPlatformSettings['explorer_base_price']) ?>" class="form-control form-control-sm rounded-3"></div>
+                                        <div class="col-4"><label class="form-label small fw-semibold mb-1">Essential Base (₹)</label><input type="number" name="essential_base_price" value="<?= h($saPlatformSettings['essential_base_price']) ?>" class="form-control form-control-sm rounded-3"></div>
+                                        <div class="col-4"><label class="form-label small fw-semibold mb-1">Ultimate Base (₹)</label><input type="number" name="ultimate_base_price" value="<?= h($saPlatformSettings['ultimate_base_price']) ?>" class="form-control form-control-sm rounded-3"></div>
                                     </div>
                                     <div class="d-flex flex-wrap gap-3 mb-3 small">
                                         <label class="form-check-label"><input type="checkbox" name="hierarchy_enabled" value="1" <?= !empty($saPlatformSettings['hierarchy_enabled']) ? 'checked' : '' ?>> Enable Master/Sub-Channel Partner Hierarchy</label>
@@ -1389,7 +1389,7 @@
                                     <h2 class="h6 fw-bold mb-0">Razorpay Subscription Gateway</h2>
                                     <?php if (!empty($rzp['is_configured'])): ?>
                                         <span class="badge rounded-pill" style="background:#ECFDF5;color:#047857;font-size:0.7rem;">
-                                            <i class="bi bi-check-circle-fill me-1"></i>Connected Â· <?= strtoupper(h($rzp['mode'])) ?>
+                                            <i class="bi bi-check-circle-fill me-1"></i>Connected · <?= strtoupper(h($rzp['mode'])) ?>
                                         </span>
                                     <?php else: ?>
                                         <span class="badge rounded-pill" style="background:#FEF3C7;color:#92400E;font-size:0.7rem;">
@@ -1467,7 +1467,7 @@
                                     <span class="badge rounded-pill" style="background:#EBF2FF;color:#003B95;"><i class="bi bi-shop-window"></i></span>
                                 </div>
                                 <div class="h4 fw-bold mb-0" style="color:#003B95;"><?= $totalSellers ?></div>
-                                <div class="text-muted" style="font-size:0.74rem;"><?= $activeSellers ?> active Â· <?= $trialSellers ?> trial Â· <?= $suspendedSellers ?> suspended</div>
+                                <div class="text-muted" style="font-size:0.74rem;"><?= $activeSellers ?> active · <?= $trialSellers ?> trial · <?= $suspendedSellers ?> suspended</div>
                             </div>
                         </div>
                         <div class="col-6 col-lg-3">
@@ -1565,22 +1565,22 @@
                                                     'payment_method'     => strtoupper((string)$pp['payment_method']),
                                                     'plan_label'         => $pMeta['label'] . ' (' . ucfirst($pp['billing_cycle'] ?? 'monthly') . ')',
                                                     'subtotal'           => formatINR((float)$pp['subtotal']),
-                                                    'discount'           => (float)$pp['discount_amount'] > 0 ? ('-' . formatINR((float)$pp['discount_amount']) . (!empty($pp['coupon_code']) ? ' (' . $pp['coupon_code'] . ')' : '')) : 'â‚¹0',
+                                                    'discount'           => (float)$pp['discount_amount'] > 0 ? ('-' . formatINR((float)$pp['discount_amount']) . (!empty($pp['coupon_code']) ? ' (' . $pp['coupon_code'] . ')' : '')) : '₹0',
                                                     'gst'                => formatINR((float)$pp['gst_amount']),
                                                     'total_paid'         => formatINR((float)$pp['total_paid']),
-                                                    'paid_at'            => !empty($pp['created_at']) ? date('d M Y, h:i A', strtotime($pp['created_at'])) : 'â€”',
+                                                    'paid_at'            => !empty($pp['created_at']) ? date('d M Y, h:i A', strtotime($pp['created_at'])) : '—',
                                                     'seller_name'        => $sellerNm,
-                                                    'owner_email'        => $sellerEm ?: 'â€”',
-                                                    'phone'              => ($pp['phone'] ?? '') ?: 'â€”',
-                                                    'whatsapp'           => ($pp['whatsapp'] ?? '') ?: 'â€”',
+                                                    'owner_email'        => $sellerEm ?: '—',
+                                                    'phone'              => ($pp['phone'] ?? '') ?: '—',
+                                                    'whatsapp'           => ($pp['whatsapp'] ?? '') ?: '—',
                                                     'registered_address' => ($pp['registered_address'] ?? '') ?: 'Not provided',
                                                     'gst_number'         => ($pp['gst_number'] ?? '') ?: 'Not provided',
                                                     'vendor_id'          => $vid,
                                                     'store_name'         => $pp['store_name'],
                                                     'subdomain'          => $pp['subdomain'],
                                                     'business_type'      => ($pp['business_type'] ?? '') ?: 'Online Store',
-                                                    'location'           => ($pp['location'] ?? '') ?: 'â€”',
-                                                    'address'            => ($pp['address'] ?? '') ?: 'â€”',
+                                                    'location'           => ($pp['location'] ?? '') ?: '—',
+                                                    'address'            => ($pp['address'] ?? '') ?: '—',
                                                     'vendor_status'      => strtoupper((string)($pp['vendor_status'] ?? 'active')),
                                                     'product_count'      => (int)($pp['product_count'] ?? 0),
                                                     'order_count'        => (int)$oStats['orders'],
@@ -1599,7 +1599,7 @@
                                                     <td class="py-3">
                                                         <div class="fw-semibold small text-dark"><?= h($pp['store_name']) ?></div>
                                                         <div class="text-muted" style="font-size:0.74rem;">
-                                                            <?= h($pp['subdomain']) ?>.com Â· <?= (int)($pp['product_count'] ?? 0) ?> products
+                                                            <?= h($pp['subdomain']) ?>.com · <?= (int)($pp['product_count'] ?? 0) ?> products
                                                         </div>
                                                     </td>
                                                     <td class="py-3">
@@ -1608,7 +1608,7 @@
                                                     </td>
                                                     <td class="py-3">
                                                         <span class="badge rounded-pill" style="background:<?= h($pMeta['badge_bg']) ?>;color:<?= h($pMeta['badge_color']) ?>;font-size:0.72rem;">
-                                                            <?= h($pMeta['label']) ?> Â· <?= h(ucfirst($pp['billing_cycle'] ?? 'monthly')) ?>
+                                                            <?= h($pMeta['label']) ?> · <?= h(ucfirst($pp['billing_cycle'] ?? 'monthly')) ?>
                                                         </span>
                                                         <div class="mt-1">
                                                             <span class="badge rounded-pill bg-light text-dark border" style="font-size:0.7rem;">
@@ -1672,22 +1672,22 @@
                                                     'payment_method'     => 'PLATFORM PLAN',
                                                     'plan_label'         => $sMeta['label'] . ' (' . ucfirst($sCycle) . ')',
                                                     'subtotal'           => formatINR($sSub),
-                                                    'discount'           => 'â‚¹0',
+                                                    'discount'           => '₹0',
                                                     'gst'                => formatINR($sGst),
                                                     'total_paid'         => formatINR($sSub + $sGst),
-                                                    'paid_at'            => !empty($s['created_at']) ? date('d M Y, h:i A', strtotime($s['created_at'])) : 'â€”',
+                                                    'paid_at'            => !empty($s['created_at']) ? date('d M Y, h:i A', strtotime($s['created_at'])) : '—',
                                                     'seller_name'        => $sOwner,
-                                                    'owner_email'        => ($s['owner_email'] ?? $s['contact_email'] ?? '') ?: 'â€”',
-                                                    'phone'              => ($s['phone'] ?? '') ?: 'â€”',
-                                                    'whatsapp'           => ($s['whatsapp'] ?? '') ?: 'â€”',
+                                                    'owner_email'        => ($s['owner_email'] ?? $s['contact_email'] ?? '') ?: '—',
+                                                    'phone'              => ($s['phone'] ?? '') ?: '—',
+                                                    'whatsapp'           => ($s['whatsapp'] ?? '') ?: '—',
                                                     'registered_address' => ($s['registered_address'] ?? '') ?: 'Not provided',
                                                     'gst_number'         => ($s['gst_number'] ?? '') ?: 'Not provided',
                                                     'vendor_id'          => $vid,
                                                     'store_name'         => $s['name'],
                                                     'subdomain'          => $s['subdomain'],
                                                     'business_type'      => ($s['business_type'] ?? '') ?: 'Online Store',
-                                                    'location'           => ($s['location'] ?? '') ?: 'â€”',
-                                                    'address'            => ($s['address'] ?? '') ?: 'â€”',
+                                                    'location'           => ($s['location'] ?? '') ?: '—',
+                                                    'address'            => ($s['address'] ?? '') ?: '—',
                                                     'vendor_status'      => strtoupper((string)($s['status'] ?? 'active')),
                                                     'product_count'      => (int)($s['product_count'] ?? 0),
                                                     'order_count'        => (int)$oStats['orders'],
@@ -1697,7 +1697,7 @@
                                                 <tr data-review='<?= h(json_encode($dashPayload, JSON_UNESCAPED_SLASHES)) ?>'>
                                                     <td class="ps-3 py-3">
                                                         <div class="fw-bold small text-dark"><?= h($s['name']) ?></div>
-                                                        <div class="text-muted" style="font-size:0.74rem;"><?= h($s['subdomain']) ?>.com Â· <?= h($s['business_type'] ?: 'Online Store') ?></div>
+                                                        <div class="text-muted" style="font-size:0.74rem;"><?= h($s['subdomain']) ?>.com · <?= h($s['business_type'] ?: 'Online Store') ?></div>
                                                     </td>
                                                     <td class="py-3">
                                                         <div class="fw-semibold small text-dark"><?= h($sOwner) ?></div>
@@ -1707,12 +1707,12 @@
                                                         <?php endif; ?>
                                                     </td>
                                                     <td class="py-3 small">
-                                                        <div class="text-dark"><?= h($s['location'] ?: 'â€”') ?></div>
+                                                        <div class="text-dark"><?= h($s['location'] ?: '—') ?></div>
                                                         <div class="text-muted" style="font-size:0.72rem;">GST: <?= h($s['gst_number'] ?: 'Not provided') ?></div>
                                                     </td>
                                                     <td class="py-3">
                                                         <span class="badge rounded-pill" style="background:<?= h($sMeta['badge_bg']) ?>;color:<?= h($sMeta['badge_color']) ?>;font-size:0.72rem;">
-                                                            <?= h($sMeta['label']) ?> Â· <?= formatINR((float)$s['plan_price']) ?>/mo
+                                                            <?= h($sMeta['label']) ?> · <?= formatINR((float)$s['plan_price']) ?>/mo
                                                         </span>
                                                         <div class="mt-1">
                                                             <span class="badge rounded-pill <?= ($s['status'] ?? 'active') === 'active' ? 'bg-success-subtle text-success' : (($s['status'] ?? '') === 'trial' ? 'bg-warning-subtle text-warning' : 'bg-danger-subtle text-danger') ?>" style="font-size:0.7rem;">
@@ -1787,7 +1787,7 @@
                                                         </td>
                                                         <td class="py-3">
                                                             <div class="fw-semibold small text-dark"><?= h($bo['buyer_name']) ?></div>
-                                                            <div class="text-muted" style="font-size:0.74rem;"><?= h($bo['buyer_phone']) ?><?= !empty($bo['buyer_email']) ? ' Â· ' . h($bo['buyer_email']) : '' ?></div>
+                                                            <div class="text-muted" style="font-size:0.74rem;"><?= h($bo['buyer_phone']) ?><?= !empty($bo['buyer_email']) ? ' · ' . h($bo['buyer_email']) : '' ?></div>
                                                         </td>
                                                         <td class="py-3">
                                                             <span class="badge rounded-pill bg-light text-dark border" style="font-size:0.72rem;"><?= h($bMethod) ?></span>
@@ -1905,25 +1905,25 @@
                                     const tr = btn.closest('tr[data-review]');
                                     if (!tr) return;
                                     const d = JSON.parse(tr.dataset.review || '{}');
-                                    document.getElementById('revHeaderRef').textContent = `${d.payment_ref || ''} Â· ${d.store_name || ''}`;
+                                    document.getElementById('revHeaderRef').textContent = `${d.payment_ref || ''} · ${d.store_name || ''}`;
                                     document.getElementById('revPayStatus').textContent = d.payment_status || 'PAID';
-                                    document.getElementById('revPlan').textContent = d.plan_label || 'â€”';
-                                    document.getElementById('revMethod').textContent = d.payment_method || 'â€”';
-                                    document.getElementById('revDate').textContent = d.paid_at || 'â€”';
-                                    document.getElementById('revSub').textContent = d.subtotal || 'â€”';
-                                    document.getElementById('revDisc').textContent = d.discount || 'â‚¹0';
-                                    document.getElementById('revGst').textContent = d.gst || 'â€”';
-                                    document.getElementById('revTotal').textContent = d.total_paid || 'â€”';
-                                    document.getElementById('revSellerName').textContent = d.seller_name || 'â€”';
-                                    document.getElementById('revEmail').textContent = d.owner_email || 'â€”';
-                                    document.getElementById('revPhone').textContent = [d.phone, d.whatsapp && d.whatsapp !== d.phone ? ('WA: ' + d.whatsapp) : ''].filter(Boolean).join(' Â· ');
+                                    document.getElementById('revPlan').textContent = d.plan_label || '—';
+                                    document.getElementById('revMethod').textContent = d.payment_method || '—';
+                                    document.getElementById('revDate').textContent = d.paid_at || '—';
+                                    document.getElementById('revSub').textContent = d.subtotal || '—';
+                                    document.getElementById('revDisc').textContent = d.discount || '₹0';
+                                    document.getElementById('revGst').textContent = d.gst || '—';
+                                    document.getElementById('revTotal').textContent = d.total_paid || '—';
+                                    document.getElementById('revSellerName').textContent = d.seller_name || '—';
+                                    document.getElementById('revEmail').textContent = d.owner_email || '—';
+                                    document.getElementById('revPhone').textContent = [d.phone, d.whatsapp && d.whatsapp !== d.phone ? ('WA: ' + d.whatsapp) : ''].filter(Boolean).join(' · ');
                                     document.getElementById('revGstNum').textContent = d.gst_number || 'Not provided';
                                     document.getElementById('revRegAddr').textContent = d.registered_address || 'Not provided';
-                                    document.getElementById('revStoreName').textContent = d.store_name || 'â€”';
+                                    document.getElementById('revStoreName').textContent = d.store_name || '—';
                                     document.getElementById('revSubdomain').textContent = (d.subdomain || '') + '.com';
-                                    document.getElementById('revBizType').textContent = `${d.business_type || 'Online Store'} Â· ${d.vendor_status || 'ACTIVE'}`;
-                                    document.getElementById('revLocation').textContent = [d.location, d.address !== 'â€”' ? d.address : ''].filter(Boolean).join(' â€” ');
-                                    document.getElementById('revMetrics').textContent = `${d.product_count ?? 0} products Â· ${d.order_count ?? 0} orders (${d.order_revenue || 'â‚¹0'})`;
+                                    document.getElementById('revBizType').textContent = `${d.business_type || 'Online Store'} · ${d.vendor_status || 'ACTIVE'}`;
+                                    document.getElementById('revLocation').textContent = [d.location, d.address !== '—' ? d.address : ''].filter(Boolean).join(' — ');
+                                    document.getElementById('revMetrics').textContent = `${d.product_count ?? 0} products · ${d.order_count ?? 0} orders (${d.order_revenue || '₹0'})`;
 
                                     const dashLink = document.getElementById('revDashboardLink');
                                     const storeLink = document.getElementById('revStorefrontLink');
@@ -1996,11 +1996,11 @@
                                             </div>
                                             <div class="row g-2 mb-3">
                                                 <div class="col-6">
-                                                    <label class="form-label small fw-semibold">Monthly (â‚¹)</label>
+                                                    <label class="form-label small fw-semibold">Monthly (₹)</label>
                                                     <input type="number" step="1" min="0" class="form-control rounded-3" name="monthly_price" value="<?= (int)$planMeta['monthly_price'] ?>" required>
                                                 </div>
                                                 <div class="col-6">
-                                                    <label class="form-label small fw-semibold">Yearly (â‚¹/mo)</label>
+                                                    <label class="form-label small fw-semibold">Yearly (₹/mo)</label>
                                                     <input type="number" step="1" min="0" class="form-control rounded-3" name="yearly_price" value="<?= (int)$planMeta['yearly_price'] ?>" required>
                                                 </div>
                                             </div>
@@ -2043,7 +2043,7 @@
                                                 <label class="form-label small fw-semibold">Discount Type</label>
                                                 <select class="form-select rounded-3" name="discount_type">
                                                     <option value="percent">Percentage (%)</option>
-                                                    <option value="flat">Flat Amount (â‚¹)</option>
+                                                    <option value="flat">Flat Amount (₹)</option>
                                                 </select>
                                             </div>
                                             <div class="col-6">
@@ -2105,7 +2105,7 @@
                                                             <div class="small fw-semibold text-dark"><?= h($of['title']) ?></div>
                                                             <div class="text-muted" style="font-size: 0.72rem;">
                                                                 Plan: <?= h(ucfirst($of['applicable_tier'])) ?>
-                                                                <?= !empty($of['expires_at']) ? ' Â· Exp: ' . h(date('d M Y', strtotime($of['expires_at']))) : '' ?>
+                                                                <?= !empty($of['expires_at']) ? ' · Exp: ' . h(date('d M Y', strtotime($of['expires_at']))) : '' ?>
                                                             </div>
                                                         </td>
                                                         <td class="fw-bold text-dark">
@@ -2234,7 +2234,7 @@
                                                 <div class="sa-msg-bubble <?= $isAdmin ? 'from-superadmin' : 'from-vendor' ?>">
                                                     <div><?= nl2br(h($msg['message'])) ?></div>
                                                     <div class="sa-msg-meta">
-                                                        <?= $isAdmin ? 'Super Admin' : h($chatVendor['name']) ?> Â·
+                                                        <?= $isAdmin ? 'Super Admin' : h($chatVendor['name']) ?> ·
                                                         <?= !empty($msg['created_at']) ? date('d M, h:i A', strtotime($msg['created_at'])) : '' ?>
                                                     </div>
                                                 </div>
@@ -2427,7 +2427,7 @@
                     </select>
                 </div>
                 <div class="col-6">
-                    <label class="form-label small fw-semibold" for="mpPlanPrice">Monthly Rate (â‚¹)</label>
+                    <label class="form-label small fw-semibold" for="mpPlanPrice">Monthly Rate (₹)</label>
                     <input type="number" step="1" min="0" class="form-control rounded-3" name="plan_price" id="mpPlanPrice" required>
                 </div>
             </div>
@@ -2514,7 +2514,7 @@
                     legend: { display: false },
                     tooltip: {
                         callbacks: {
-                            label: (c) => ' â‚¹' + Number(c.raw || 0).toLocaleString('en-IN') + '/mo'
+                            label: (c) => ' ₹' + Number(c.raw || 0).toLocaleString('en-IN') + '/mo'
                         }
                     }
                 }
@@ -2574,7 +2574,7 @@
         btn.addEventListener('click', () => {
             const seller = JSON.parse(btn.dataset.seller);
             document.getElementById('mpVendorId').value = seller.id;
-            document.getElementById('mpSellerMeta').textContent = seller.name + ' Â· ' + seller.subdomain + '.com';
+            document.getElementById('mpSellerMeta').textContent = seller.name + ' · ' + seller.subdomain + '.com';
             const r = document.getElementById('mpTier_' + seller.plan_tier);
             if (r) r.checked = true;
             document.getElementById('mpBillingCycle').value = seller.billing_cycle;

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $invoice->invoice_number }} â€” {{ $vendor->name }}</title>
+    <title>{{ $invoice->invoice_number }} — {{ $vendor->name }}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
     <link href="/assets/css/mobile-responsive.css?v=1" rel="stylesheet">
@@ -38,7 +38,7 @@
                     <form method="POST" action="{{ route('admin.invoices.credit_note', $invoice->public_id) }}">
                         @csrf
                         <div class="mb-2">
-                            <label class="form-label small mb-1">Refund Amount (â‚¹) â€” leave blank for full</label>
+                            <label class="form-label small mb-1">Refund Amount (₹) — leave blank for full</label>
                             <input type="number" step="0.01" name="refund_amount" class="form-control form-control-sm" placeholder="{{ number_format($invoice->grand_total_paise / 100, 2, '.', '') }}">
                         </div>
                         <div class="mb-2">

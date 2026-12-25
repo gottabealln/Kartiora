@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
-    <title>Complete Upgrade Payment â€” {{ $vendor['name'] ?? 'Kartiora' }}</title>
+    <title>Complete Upgrade Payment — {{ $vendor['name'] ?? 'Kartiora' }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -36,7 +36,7 @@
                     <i class="bi bi-shield-lock-fill"></i>
                 </div>
                 <h1 class="h4 fw-bold mb-1">Complete Your Plan Upgrade</h1>
-                <p class="small text-muted mb-0">Secured by Razorpay Â· Instant plan activation after verification</p>
+                <p class="small text-muted mb-0">Secured by Razorpay · Instant plan activation after verification</p>
             </div>
 
             <div class="rounded-4 p-3 mb-4" style="background:#F8FAFC;border:1px solid #E2E8F0;">
@@ -55,7 +55,7 @@
                 <hr class="my-2">
                 <div class="d-flex justify-content-between align-items-baseline">
                     <span class="fw-semibold text-dark">Total Payable</span>
-                    <span class="amount h3 fw-bold mb-0" style="color:#133984;">â‚¹{{ number_format((float) $amountInr, 0) }}</span>
+                    <span class="amount h3 fw-bold mb-0" style="color:#133984;">₹{{ number_format((float) $amountInr, 0) }}</span>
                 </div>
                 <div class="text-end text-muted" style="font-size:0.72rem;">+ applicable GST handled via Razorpay receipt</div>
             </div>
@@ -64,7 +64,7 @@
 
             <button type="button" id="rzpPayBtn" class="btn w-100 rounded-pill py-3 fw-bold text-white mb-2"
                     style="background:linear-gradient(135deg,#0C2461,#133984);border:0;">
-                <i class="bi bi-lock-fill me-1"></i>Pay â‚¹{{ number_format((float) $amountInr, 0) }} with Razorpay
+                <i class="bi bi-lock-fill me-1"></i>Pay ₹{{ number_format((float) $amountInr, 0) }} with Razorpay
             </button>
             <a href="/admin/upgrade" class="btn btn-light w-100 rounded-pill py-2 small fw-semibold text-secondary">
                 Cancel &amp; Return to Plans
@@ -118,7 +118,7 @@
                 modal: {
                     ondismiss: function () {
                         statusEl.classList.remove('d-none');
-                        statusEl.textContent = 'Payment window closed. Your plan has not been changed â€” click the button below to try again.';
+                        statusEl.textContent = 'Payment window closed. Your plan has not been changed — click the button below to try again.';
                     }
                 }
             };

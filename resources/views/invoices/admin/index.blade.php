@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Invoices â€” {{ $vendor->name }} | Kartiora</title>
+    <title>Invoices — {{ $vendor->name }} | Kartiora</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
     <link href="/assets/css/mobile-responsive.css?v=1" rel="stylesheet">
@@ -14,7 +14,7 @@
         <div>
             <a href="/admin/orders" class="text-decoration-none small text-muted"><i class="bi bi-arrow-left me-1"></i>Back to Store Studio</a>
             <h1 class="h4 fw-bold mb-0 mt-1">Invoices &amp; Credit Notes</h1>
-            <div class="small text-muted">{{ $vendor->name }} Â· Sequential, immutable seller-branded invoices</div>
+            <div class="small text-muted">{{ $vendor->name }} · Sequential, immutable seller-branded invoices</div>
         </div>
         <div class="d-flex gap-2">
             <a href="{{ route('admin.invoices.export_csv') }}" class="btn btn-sm btn-outline-success"><i class="bi bi-file-earmark-spreadsheet me-1"></i>GST CSV Export</a>
@@ -28,8 +28,8 @@
     <div class="row g-3 mb-4">
         <div class="col-md-3"><div class="card border-0 shadow-sm p-3"><div class="small text-muted">Issued Invoices</div><div class="h4 fw-bold mb-0">{{ $stats['total_count'] }}</div></div></div>
         <div class="col-md-3"><div class="card border-0 shadow-sm p-3"><div class="small text-muted">Credit Notes</div><div class="h4 fw-bold mb-0">{{ $stats['credit_notes'] }}</div></div></div>
-        <div class="col-md-3"><div class="card border-0 shadow-sm p-3"><div class="small text-muted">Total Invoiced</div><div class="h4 fw-bold mb-0">â‚¹{{ number_format($stats['total_paise'] / 100, 2) }}</div></div></div>
-        <div class="col-md-3"><div class="card border-0 shadow-sm p-3"><div class="small text-muted">Total Tax</div><div class="h4 fw-bold mb-0">â‚¹{{ number_format($stats['tax_paise'] / 100, 2) }}</div></div></div>
+        <div class="col-md-3"><div class="card border-0 shadow-sm p-3"><div class="small text-muted">Total Invoiced</div><div class="h4 fw-bold mb-0">₹{{ number_format($stats['total_paise'] / 100, 2) }}</div></div></div>
+        <div class="col-md-3"><div class="card border-0 shadow-sm p-3"><div class="small text-muted">Total Tax</div><div class="h4 fw-bold mb-0">₹{{ number_format($stats['tax_paise'] / 100, 2) }}</div></div></div>
     </div>
 
     <form method="GET" class="card border-0 shadow-sm p-3 mb-3">
@@ -73,7 +73,7 @@
                             <td>{{ $inv->issued_at ? $inv->issued_at->format('d M Y') : '' }}</td>
                             <td>{{ $inv->order_code }}</td>
                             <td><div>{{ $inv->buyer_name }}</div><div class="text-muted" style="font-size:.75rem;">{{ $inv->buyer_email }}</div></td>
-                            <td class="text-end fw-bold">â‚¹{{ number_format($inv->grand_total_paise / 100, 2) }}</td>
+                            <td class="text-end fw-bold">₹{{ number_format($inv->grand_total_paise / 100, 2) }}</td>
                             <td><span class="badge {{ $inv->status === 'paid' ? 'bg-success' : ($inv->status === 'refunded' ? 'bg-danger' : 'bg-secondary') }}">{{ strtoupper($inv->status) }}</span></td>
                             <td class="text-end">
                                 <a href="{{ route('admin.invoices.show', $inv->public_id) }}" class="btn btn-sm btn-outline-dark">View</a>

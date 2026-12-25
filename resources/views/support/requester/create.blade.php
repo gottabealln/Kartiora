@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="/favicon.png">
-    <title>New Support Ticket â€” {{ $req['brand_title'] }}</title>
+    <title>New Support Ticket — {{ $req['brand_title'] }}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <style>
@@ -22,7 +22,7 @@
 <header class="bg-white border-bottom py-2 px-3 sticky-top">
     <div class="container d-flex justify-content-between align-items-center">
         <div class="d-flex align-items-center gap-2">
-            <a href="{{ $req['base_path'] }}" class="btn btn-sm btn-light border rounded-pill">â† Back to Support</a>
+            <a href="{{ $req['base_path'] }}" class="btn btn-sm btn-light border rounded-pill">← Back to Support</a>
             <span class="fw-bold">Submit a Ticket</span>
         </div>
         <span class="small text-muted" id="draftStatus"></span>
@@ -57,7 +57,7 @@
                 <div class="col-md-4">
                     <label class="form-label small fw-semibold">Category</label>
                     <select name="category_id" id="categorySelect" class="form-select">
-                        <option value="">Select categoryâ€¦</option>
+                        <option value="">Select category…</option>
                         @foreach($categories->whereNull('parent_id') as $cat)
                             <option value="{{ $cat->id }}" {{ (string) old('category_id') === (string) $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
                         @endforeach
@@ -88,7 +88,7 @@
             <div class="mb-3">
                 <label class="form-label small fw-semibold">Description * <span class="text-muted fw-normal">(Supports Markdown: **bold**, `code`, - lists)</span></label>
                 <textarea name="description" id="ticketDesc" rows="5" class="form-control" required minlength="10"
-                          placeholder="Describe what you need help with in detailâ€¦">{{ old('description') }}</textarea>
+                          placeholder="Describe what you need help with in detail…">{{ old('description') }}</textarea>
             </div>
 
             <!-- Conditional Bug Report Fields -->
@@ -152,7 +152,7 @@
 
             <!-- Attachments (Drag & Drop + Paste Screenshot) -->
             <div class="mb-3">
-                <label class="form-label small fw-semibold">Attachments <span class="text-muted fw-normal">(PNG, JPG, WebP, PDF, LOG, TXT, MP4, WebM Â· max 5 files, 10MB each)</span></label>
+                <label class="form-label small fw-semibold">Attachments <span class="text-muted fw-normal">(PNG, JPG, WebP, PDF, LOG, TXT, MP4, WebM · max 5 files, 10MB each)</span></label>
                 <div class="drop-zone" id="dropZone">
                     <i class="bi bi-cloud-arrow-up fs-4 text-primary d-block"></i>
                     <div class="small fw-semibold">Drag &amp; drop files here, click to browse, or press <kbd>Ctrl+V</kbd> to paste a screenshot</div>
@@ -242,7 +242,7 @@ subEl.addEventListener('input', () => {
             const data = await res.json();
             const items = [];
             (data.articles || []).forEach(a => items.push(`<div><i class="bi bi-book text-primary me-1"></i><a href="${a.url}" target="_blank" class="fw-semibold">${a.title}</a></div>`));
-            (data.tickets || []).forEach(t => items.push(`<div><i class="bi bi-ticket text-warning me-1"></i>Existing open ticket: <a href="${t.url}" class="fw-semibold">${t.ticket_number} â€” ${t.subject}</a> (${t.status})</div>`));
+            (data.tickets || []).forEach(t => items.push(`<div><i class="bi bi-ticket text-warning me-1"></i>Existing open ticket: <a href="${t.url}" class="fw-semibold">${t.ticket_number} — ${t.subject}</a> (${t.status})</div>`));
             const box = document.getElementById('suggestBox');
             if (items.length) {
                 document.getElementById('suggestContent').innerHTML = items.join('');
@@ -287,7 +287,7 @@ document.getElementById('ticketForm').addEventListener('submit', () => {
     localStorage.removeItem(draftKey);
     const btn = document.getElementById('btnSubmitTicket');
     btn.disabled = true;
-    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Submittingâ€¦';
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Submitting…';
 });
 </script>
 </body>

@@ -20,7 +20,7 @@
         <tr><td class="text-muted">Issue Date</td><td class="text-end fw-semibold">{{ $issuedAt }}</td></tr>
         <tr><td class="text-muted">Grand Total</td><td class="text-end fw-bold">{{ $grandTotal }}</td></tr>
         <tr><td class="text-muted">Status</td><td class="text-end"><span class="badge bg-dark">{{ $status }}</span></td></tr>
-        <tr><td class="text-muted">Checksum</td><td class="text-end"><code>{{ $checksumShort }}â€¦</code></td></tr>
+        <tr><td class="text-muted">Checksum</td><td class="text-end"><code>{{ $checksumShort }}…</code></td></tr>
     </table>
 </div>
 </body>

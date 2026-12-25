@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="/favicon.png">
-    <title>{{ $ticket->ticket_number }} â€” Kartiora Support Desk</title>
+    <title>{{ $ticket->ticket_number }} — Kartiora Support Desk</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <style>
@@ -20,7 +20,7 @@
 <header class="bg-white border-bottom py-2 px-3 sticky-top">
     <div class="container-fluid d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div class="d-flex align-items-center gap-2">
-            <a href="/superadmin/tickets" class="btn btn-sm btn-light border rounded-pill">â† Inbox</a>
+            <a href="/superadmin/tickets" class="btn btn-sm btn-light border rounded-pill">← Inbox</a>
             <span class="font-monospace fw-bold text-primary">{{ $ticket->ticket_number }}</span>
             <span class="badge rounded-pill {{ $ticket->requester_group === 'partner' ? 'bg-info text-dark' : 'bg-light text-dark border' }}">
                 {{ $ticket->requester_group === 'partner' ? 'Channel Partner' : 'Seller' }}
@@ -42,9 +42,9 @@
             <div class="sd-card p-4 mb-3">
                 <h1 class="h5 fw-bold mb-1">{{ $ticket->subject }}</h1>
                 <div class="small text-muted mb-3">
-                    Opened {{ $ticket->created_at->format('M j, Y H:i') }} by <strong>{{ $ticket->requester_name }}</strong> ({{ $ticket->requester_email }}) Â· Type: <strong>{{ ucfirst($ticket->type) }}</strong>
+                    Opened {{ $ticket->created_at->format('M j, Y H:i') }} by <strong>{{ $ticket->requester_name }}</strong> ({{ $ticket->requester_email }}) · Type: <strong>{{ ucfirst($ticket->type) }}</strong>
                     @if($ticket->engineering_issue_ref)
-                        Â· <span class="badge bg-dark">Engineering: {{ $ticket->engineering_issue_ref }} ({{ $ticket->engineering_issue_status }})</span>
+                        · <span class="badge bg-dark">Engineering: {{ $ticket->engineering_issue_ref }} ({{ $ticket->engineering_issue_status }})</span>
                     @endif
                 </div>
 
@@ -111,7 +111,7 @@
                         </div>
 
                         <select id="macroSelect" class="form-select form-select-sm" style="max-width:260px;">
-                            <option value="">Insert Canned Response / Macroâ€¦</option>
+                            <option value="">Insert Canned Response / Macro…</option>
                             @foreach($macros as $mac)
                                 <option value="{{ $mac->id }}"
                                         data-body="{{ e($mac->body) }}"
@@ -123,7 +123,7 @@
                         </select>
                     </div>
 
-                    <textarea name="body" id="replyBody" rows="4" class="form-control mb-2" required placeholder="Write a public reply or internal note (use @name to mention a teammate)â€¦"></textarea>
+                    <textarea name="body" id="replyBody" rows="4" class="form-control mb-2" required placeholder="Write a public reply or internal note (use @name to mention a teammate)…"></textarea>
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
                         <div class="d-flex align-items-center gap-2 flex-wrap">
                             <input type="file" name="attachments[]" multiple class="form-control form-control-sm" style="max-width:240px;">
@@ -147,7 +147,7 @@
                 <div class="small" style="max-height:240px;overflow-y:auto;">
                     @foreach($events as $ev)
                         <div class="py-1 border-bottom d-flex justify-content-between gap-2">
-                            <span><strong>{{ $ev->actor_name }}</strong> Â· {{ str_replace('_', ' ', $ev->event_type) }} @if($ev->old_value)<span class="text-muted">{{ $ev->old_value }} â†’</span>@endif <strong>{{ $ev->new_value }}</strong></span>
+                            <span><strong>{{ $ev->actor_name }}</strong> · {{ str_replace('_', ' ', $ev->event_type) }} @if($ev->old_value)<span class="text-muted">{{ $ev->old_value }} →</span>@endif <strong>{{ $ev->new_value }}</strong></span>
                             <span class="text-muted text-nowrap">{{ $ev->created_at->diffForHumans() }}</span>
                         </div>
                     @endforeach
@@ -235,7 +235,7 @@
                 <h2 class="h6 fw-bold mb-2"><i class="bi bi-wrench-adjustable me-1 text-danger"></i>Engineering Escalation &amp; Links</h2>
                 <form method="POST" action="/superadmin/tickets/{{ $ticket->public_uid }}/escalate" class="mb-3">
                     @csrf
-                    <input type="text" name="summary" class="form-control form-control-sm mb-2" placeholder="Optional engineering summaryâ€¦">
+                    <input type="text" name="summary" class="form-control form-control-sm mb-2" placeholder="Optional engineering summary…">
                     <button type="submit" class="btn btn-sm btn-outline-danger w-100 rounded-pill fw-semibold">
                         <i class="bi bi-bug me-1"></i>Create Engineering Issue
                     </button>
@@ -264,7 +264,7 @@
                 @if($linkedTickets->isNotEmpty())
                     <div class="mt-2 pt-2 border-top">
                         @foreach($linkedTickets as $lt)
-                            <div><span class="badge bg-light text-dark border me-1">{{ $lt->link_type }}</span><a href="/superadmin/tickets/{{ $lt->public_uid }}">{{ $lt->ticket_number }}</a> â€” {{ \Illuminate\Support\Str::limit($lt->subject, 30) }}</div>
+                            <div><span class="badge bg-light text-dark border me-1">{{ $lt->link_type }}</span><a href="/superadmin/tickets/{{ $lt->public_uid }}">{{ $lt->ticket_number }}</a> — {{ \Illuminate\Support\Str::limit($lt->subject, 30) }}</div>
                         @endforeach
                     </div>
                 @endif
@@ -313,7 +313,7 @@ async function pingPresence() {
         isTyping = false;
         const banner = document.getElementById('collisionBanner');
         if (data.others && data.others.length) {
-            banner.textContent = data.others.map(o => o.viewer_name + (o.is_typing ? ' is typingâ€¦' : ' is viewing')).join(', ');
+            banner.textContent = data.others.map(o => o.viewer_name + (o.is_typing ? ' is typing…' : ' is viewing')).join(', ');
             banner.classList.remove('d-none');
         } else {
             banner.classList.add('d-none');

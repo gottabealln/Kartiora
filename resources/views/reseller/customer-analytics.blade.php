@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="/favicon.png">
-    <title>{{ $customer->business_name }} â€” Customer Analytics</title>
+    <title>{{ $customer->business_name }} — Customer Analytics</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <style>
@@ -63,13 +63,13 @@
                 <div>
                     <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
                         <h1 class="h4 fw-bold mb-0 text-white">{{ $customer->business_name }}</h1>
-                        <span class="badge rounded-pill bg-white text-primary fw-bold">{{ ucfirst($customer->plan_key) }} Â· {{ ucfirst($customer->billing_cycle) }}</span>
+                        <span class="badge rounded-pill bg-white text-primary fw-bold">{{ ucfirst($customer->plan_key) }} · {{ ucfirst($customer->billing_cycle) }}</span>
                         <span class="badge rounded-pill bg-{{ $customer->status === 'active' ? 'success' : ($customer->status === 'trial' ? 'warning text-dark' : 'danger') }}">{{ ucfirst($customer->status) }}</span>
                     </div>
                     <div class="small" style="color:rgba(255,255,255,0.85);">
                         <i class="bi bi-person me-1"></i>{{ $customer->customer_name }}
-                        Â· <i class="bi bi-envelope ms-2 me-1"></i>{{ $customer->email }}
-                        @if($customer->phone) Â· <i class="bi bi-telephone ms-2 me-1"></i>{{ $customer->phone }}@endif
+                        · <i class="bi bi-envelope ms-2 me-1"></i>{{ $customer->email }}
+                        @if($customer->phone) · <i class="bi bi-telephone ms-2 me-1"></i>{{ $customer->phone }}@endif
                     </div>
                     @if($customer->domain_name)
                         <div class="small mt-1" style="color:rgba(255,255,255,0.78);">
@@ -80,7 +80,7 @@
             </div>
             <div class="text-md-end">
                 <div class="small" style="color:rgba(255,255,255,0.75);">Subscription Renewal</div>
-                <div class="fw-bold fs-6">{{ $customer->expires_at ? \Carbon\Carbon::parse($customer->expires_at)->format('M j, Y') : 'â€”' }}</div>
+                <div class="fw-bold fs-6">{{ $customer->expires_at ? \Carbon\Carbon::parse($customer->expires_at)->format('M j, Y') : '—' }}</div>
                 <span class="badge rounded-pill {{ $daysLeft > 7 ? 'bg-success' : ($daysLeft > 0 ? 'bg-warning text-dark' : 'bg-danger') }}">
                     {{ $daysLeft > 0 ? $daysLeft . ' days remaining' : 'Expired' }}
                 </span>
@@ -96,7 +96,7 @@
                     <span class="small text-muted fw-semibold">Store GMV</span>
                     <span class="ca-kpi-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-currency-rupee"></i></span>
                 </div>
-                <div class="h5 fw-bold text-primary mb-0">â‚¹{{ number_format($storeRevenue, 2) }}</div>
+                <div class="h5 fw-bold text-primary mb-0">₹{{ number_format($storeRevenue, 2) }}</div>
                 <div class="text-muted" style="font-size:0.72rem;">6-month sales</div>
             </div>
         </div>
@@ -107,7 +107,7 @@
                     <span class="ca-kpi-icon bg-info bg-opacity-10 text-info"><i class="bi bi-bag-check"></i></span>
                 </div>
                 <div class="h5 fw-bold text-dark mb-0">{{ $storeOrdersCount }}</div>
-                <div class="text-muted" style="font-size:0.72rem;">Avg â‚¹{{ $storeOrdersCount > 0 ? number_format($storeRevenue / $storeOrdersCount, 0) : '0' }}/order</div>
+                <div class="text-muted" style="font-size:0.72rem;">Avg ₹{{ $storeOrdersCount > 0 ? number_format($storeRevenue / $storeOrdersCount, 0) : '0' }}/order</div>
             </div>
         </div>
         <div class="col-6 col-md-4 col-lg-2">
@@ -126,7 +126,7 @@
                     <span class="small text-muted fw-semibold">Plan Price</span>
                     <span class="ca-kpi-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-receipt"></i></span>
                 </div>
-                <div class="h5 fw-bold text-dark mb-0">â‚¹{{ number_format((float) $customer->selling_price, 2) }}</div>
+                <div class="h5 fw-bold text-dark mb-0">₹{{ number_format((float) $customer->selling_price, 2) }}</div>
                 <div class="text-muted" style="font-size:0.72rem;">{{ ucfirst($customer->billing_cycle) }} billing</div>
             </div>
         </div>
@@ -136,7 +136,7 @@
                     <span class="small text-muted fw-semibold">Your Earning</span>
                     <span class="ca-kpi-icon bg-success bg-opacity-10 text-success"><i class="bi bi-graph-up-arrow"></i></span>
                 </div>
-                <div class="h5 fw-bold text-success mb-0">â‚¹{{ number_format((float) $customer->reseller_total_earning, 2) }}</div>
+                <div class="h5 fw-bold text-success mb-0">₹{{ number_format((float) $customer->reseller_total_earning, 2) }}</div>
                 <div class="text-muted" style="font-size:0.72rem;">Net partner profit</div>
             </div>
         </div>
@@ -184,7 +184,7 @@
                 </div>
                 <div class="pt-3 border-top mt-3 small d-flex justify-content-between">
                     <span class="text-muted">Enrolled On</span>
-                    <strong>{{ $customer->created_at ? \Carbon\Carbon::parse($customer->created_at)->format('M j, Y') : 'â€”' }}</strong>
+                    <strong>{{ $customer->created_at ? \Carbon\Carbon::parse($customer->created_at)->format('M j, Y') : '—' }}</strong>
                 </div>
             </div>
         </div>
@@ -195,8 +195,8 @@
         <h2 class="h6 fw-bold mb-3"><i class="bi bi-shield-check me-2 text-primary"></i>Subscription &amp; Account Summary</h2>
         <div class="row g-3 small">
             <div class="col-md-3"><div class="text-muted">Plan Tier</div><div class="fw-bold">{{ ucfirst($customer->plan_key) }} ({{ ucfirst($customer->billing_cycle) }})</div></div>
-            <div class="col-md-3"><div class="text-muted">Customer Selling Price</div><div class="fw-bold">â‚¹{{ number_format((float) $customer->selling_price, 2) }}</div></div>
-            <div class="col-md-3"><div class="text-muted">Your Net Earning</div><div class="fw-bold text-success">â‚¹{{ number_format((float) $customer->reseller_total_earning, 2) }}</div></div>
+            <div class="col-md-3"><div class="text-muted">Customer Selling Price</div><div class="fw-bold">₹{{ number_format((float) $customer->selling_price, 2) }}</div></div>
+            <div class="col-md-3"><div class="text-muted">Your Net Earning</div><div class="fw-bold text-success">₹{{ number_format((float) $customer->reseller_total_earning, 2) }}</div></div>
             <div class="col-md-3"><div class="text-muted">Domain / Subdomain</div><div class="fw-bold font-monospace">{{ $customer->domain_name ?: 'Not configured' }}</div></div>
         </div>
     </div>
@@ -213,7 +213,7 @@ new Chart(document.getElementById('custRevChart'), {
     data: {
         labels: months,
         datasets: [{
-            label: 'Revenue (â‚¹)',
+            label: 'Revenue (₹)',
             data: revSeries,
             backgroundColor: 'rgba(37, 99, 235, 0.85)',
             borderRadius: 8,

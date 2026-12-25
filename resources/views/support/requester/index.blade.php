@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="/favicon.png">
-    <title>{{ $req['brand_title'] }} â€” Help &amp; Tickets</title>
+    <title>{{ $req['brand_title'] }} — Help &amp; Tickets</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <style>
@@ -18,7 +18,7 @@
 <header class="bg-white border-bottom py-2 px-3 sticky-top">
     <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div class="d-flex align-items-center gap-2 flex-wrap">
-            <a href="{{ $req['back_url'] }}" class="btn btn-sm btn-light border rounded-pill">â† {{ $req['back_label'] }}</a>
+            <a href="{{ $req['back_url'] }}" class="btn btn-sm btn-light border rounded-pill">← {{ $req['back_label'] }}</a>
             <img src="/assets/images/kartiora-logo.png" alt="Kartiora" style="height:24px;width:auto;">
             <span class="fw-bold">{{ $req['brand_title'] }}</span>
         </div>
@@ -89,7 +89,7 @@
                 <h1 class="h4 fw-bold mb-1">How can we help you today?</h1>
                 <p class="small opacity-75 mb-3">Search our self-service guides before opening a ticket, or track your active requests below.</p>
                 <form method="GET" action="{{ $req['base_path'] }}/kb" class="input-group">
-                    <input type="search" name="q" class="form-control border-0 rounded-start-pill ps-3" placeholder="Search help articles (e.g. domain setup, invoices, orders)â€¦">
+                    <input type="search" name="q" class="form-control border-0 rounded-start-pill ps-3" placeholder="Search help articles (e.g. domain setup, invoices, orders)…">
                     <button class="btn btn-warning fw-bold rounded-end-pill px-4" type="submit">Search</button>
                 </form>
             </div>
@@ -107,7 +107,7 @@
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                     <h2 class="h6 fw-bold mb-0"><i class="bi bi-inbox me-2 text-primary"></i>My Support Tickets</h2>
                     <form method="GET" class="d-flex gap-2">
-                        <input type="search" name="q" value="{{ $search }}" class="form-control form-control-sm rounded-pill" placeholder="Search ticket # or subjectâ€¦">
+                        <input type="search" name="q" value="{{ $search }}" class="form-control form-control-sm rounded-pill" placeholder="Search ticket # or subject…">
                         <select name="status" class="form-select form-select-sm rounded-pill" onchange="this.form.submit()">
                             <option value="all">All Status</option>
                             @foreach(['new','open','in_progress','pending','on_hold','resolved','reopened','closed'] as $st)

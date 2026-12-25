@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <link rel="icon" type="image/png" href="/favicon.png">
-    <title>Platform Features â€” Kartiora</title>
+    <title>Platform Features — Kartiora</title>
     <link rel="manifest" href="/manifest.php">
     <meta name="theme-color" content="#003B95">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -50,12 +50,12 @@
         <div class="row g-4 mb-5">
             <?php
             $featureList = [
-                ['bi-palette-fill', '#003B95', '#EBF2FF', 'Auto Logo-Matched Branding', 'Upload your logo and Kartiora automatically extracts your brandâ€™s primary & accent colors to theme your buttons, badges, and storefront canvas.'],
+                ['bi-palette-fill', '#003B95', '#EBF2FF', 'Auto Logo-Matched Branding', 'Upload your logo and Kartiora automatically extracts your brand’s primary & accent colors to theme your buttons, badges, and storefront canvas.'],
                 ['bi-globe2', '#FF7A00', '#FFF2E6', 'Dedicated Store Subdomains', 'Every business gets its own branded storefront address (yourbrand.com) with optional custom domain support on Growth & Pro plans.'],
-                ['bi-bag-check-fill', '#047857', '#ECFDF5', 'Orders & Unique Order IDs', 'Included on every plan â€” even Starter. Receive buyer orders with unique Order IDs (SB-YYYY-XXXX) and update status from Placed to Delivered.'],
+                ['bi-bag-check-fill', '#047857', '#ECFDF5', 'Orders & Unique Order IDs', 'Included on every plan — even Starter. Receive buyer orders with unique Order IDs (SB-YYYY-XXXX) and update status from Placed to Delivered.'],
                 ['bi-truck', '#003B95', '#EBF2FF', 'Live Order Tracking & Courier API', 'Share courier partner & AWB tracking numbers with buyers. Built-in 6-step shipment tracker ready for Shiprocket, Delhivery, or BlueDart APIs.'],
                 ['bi-person-badge-fill', '#7C3AED', '#F3E8FF', 'Buyer Profiles & Saved Addresses', 'Shoppers can save their name, phone, and delivery address once for 1-click prefilled checkout and track all past orders from their Buyer Profile.'],
-                ['bi-graph-up-arrow', '#FF7A00', '#FFF2E6', 'Store Analytics Dashboard', 'Available on Growth & Pro Brand plans: monitor catalog valuation in â‚¹, active discount rates, category breakdown, store ratings, and low-stock alerts.'],
+                ['bi-graph-up-arrow', '#FF7A00', '#FFF2E6', 'Store Analytics Dashboard', 'Available on Growth & Pro Brand plans: monitor catalog valuation in ₹, active discount rates, category breakdown, store ratings, and low-stock alerts.'],
                 ['bi-star-fill', '#B45309', '#FEF3C7', 'Featured Items & New Arrivals', 'Highlight bestsellers and fresh drops directly on your storefront with dedicated Featured Items and New Arrivals tabs toggled from Store Studio.'],
                 ['bi-camera-video-fill', '#003B95', '#EBF2FF', 'Multi-Photo & Video Galleries', 'Showcase products with multiple gallery images, MP4/YouTube product videos, MRP vs Offer Price savings badges, and verified customer reviews.'],
                 ['bi-phone-fill', '#047857', '#ECFDF5', 'Installable Web App (PWA)', 'Both your storefront and Seller Studio can be installed directly onto Android, iOS, and Desktop home screens like a native app.'],
@@ -82,7 +82,7 @@
         <div class="rounded-4 p-4 p-md-5 text-center text-white shadow-sm" style="background: linear-gradient(135deg, #003B95 0%, #07193A 70%, #FF7A00 100%);">
             <h2 class="h3 fw-bold mb-2 text-white">Ready to see your own brand on Kartiora?</h2>
             <p class="opacity-90 small mx-auto mb-4" style="max-width: 520px;">
-                Build a live preview with your logo and products in under 60 seconds â€” no credit card required.
+                Build a live preview with your logo and products in under 60 seconds — no credit card required.
             </p>
             <div class="d-flex flex-wrap justify-content-center gap-2">
                 <a href="/demo-builder" class="btn btn-light rounded-pill px-4 py-2 fw-bold" style="color:#003B95;">
@@ -99,7 +99,7 @@
         <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3" style="max-width: 1140px;">
             <div class="d-flex align-items-center gap-2">
                 <img src="/assets/images/kartiora-logo.png" alt="Kartiora" style="height:22px;width:auto;vertical-align:middle;">
-                <span class="opacity-50">â€¢</span>
+                <span class="opacity-50">•</span>
                 <span>Multi-Vendor E-Commerce Platform</span>
             </div>
             <div class="d-flex gap-3 flex-wrap">

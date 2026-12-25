@@ -30,7 +30,7 @@
     <meta name="theme-color" content="{{ $bpPrimary }}">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <link rel="apple-touch-icon" href="/assets/icons/icon-192.png">
-    <title>{{ $pageHeading }} â€” Kartiora</title>
+    <title>{{ $pageHeading }} — Kartiora</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -471,7 +471,7 @@
                 <div class="mp-rewards-expiry">
                     <span class="mp-cash-icon" style="width:28px;height:28px;font-size:0.95rem;"><i class="bi bi-cash-stack"></i></span>
                     @if($totalLoyaltyPoints > 0)
-                        <span><strong style="color:var(--mp-accent);">{{ formatINR($expiringInr) }}</strong> Loyalty Points ({{ $expiringPoints }} pts) expiring soon Â· Apply directly at checkout</span>
+                        <span><strong style="color:var(--mp-accent);">{{ formatINR($expiringInr) }}</strong> Loyalty Points ({{ $expiringPoints }} pts) expiring soon · Apply directly at checkout</span>
                     @else
                         <span>Place an order on any Kartiora store to start earning Loyalty Points automatically!</span>
                     @endif
@@ -500,7 +500,7 @@
                                 <div class="min-w-0">
                                     <div class="fw-bold small text-truncate">{{ $lb['program_name'] }}</div>
                                     <div class="text-muted" style="font-size:0.75rem;">
-                                        {{ $lb['store_name'] }} Â· Earn {{ $lb['points_per_100'] }} pts / â‚¹100 Â· Min redeem {{ $lb['min_redeem'] }} pts
+                                        {{ $lb['store_name'] }} · Earn {{ $lb['points_per_100'] }} pts / ₹100 · Min redeem {{ $lb['min_redeem'] }} pts
                                     </div>
                                 </div>
                             </div>
@@ -508,7 +508,7 @@
                                 <div class="fw-bold text-success">{{ formatINR($lb['inr_value']) }}</div>
                                 <div class="text-muted" style="font-size:0.72rem;">{{ $lb['points_balance'] }} pts</div>
                                 @if($lb['store_slug'])
-                                    <a href="/store/{{ urlencode($lb['store_slug']) }}" class="small fw-semibold text-decoration-none" style="color:var(--mp-primary);font-size:0.74rem;">Use â†’</a>
+                                    <a href="/store/{{ urlencode($lb['store_slug']) }}" class="small fw-semibold text-decoration-none" style="color:var(--mp-primary);font-size:0.74rem;">Use →</a>
                                 @endif
                             </div>
                         </div>
@@ -529,8 +529,8 @@
                                 <div class="fw-semibold small text-truncate">{{ $tx['note'] ?: ucfirst($tx['txn_type'] ?? 'earn') . ' points' }}</div>
                                 <div class="text-muted" style="font-size:0.74rem;">
                                     {{ $tx['store_name'] ?? 'Store' }}
-                                    @if(!empty($tx['order_code'])) Â· <span class="font-monospace">{{ $tx['order_code'] }}</span>@endif
-                                    @if(!empty($tx['created_at'])) Â· {{ date('d M Y', strtotime($tx['created_at'])) }}@endif
+                                    @if(!empty($tx['order_code'])) · <span class="font-monospace">{{ $tx['order_code'] }}</span>@endif
+                                    @if(!empty($tx['created_at'])) · {{ date('d M Y', strtotime($tx['created_at'])) }}@endif
                                 </div>
                             </div>
                             <span class="fw-bold small flex-shrink-0 {{ $isRedeem ? 'text-danger' : 'text-success' }}">
@@ -564,12 +564,12 @@
                         </div>
                         @foreach($ord['items'] as $it)
                             <div class="d-flex justify-content-between align-items-center small py-1">
-                                <span class="text-truncate">{{ $it['product_name'] }} Ã— {{ (int)$it['quantity'] }}</span>
+                                <span class="text-truncate">{{ $it['product_name'] }} × {{ (int)$it['quantity'] }}</span>
                                 <span class="fw-semibold">{{ formatINR((float)$it['unit_price'] * (int)$it['quantity']) }}</span>
                             </div>
                         @endforeach
                         <div class="d-flex justify-content-between align-items-center pt-2 mt-2 border-top small flex-wrap gap-2">
-                            <span class="text-muted">{{ !empty($ord['created_at']) ? date('d M Y', strtotime($ord['created_at'])) : '' }} Â· {{ $ord['payment_method'] }}</span>
+                            <span class="text-muted">{{ !empty($ord['created_at']) ? date('d M Y', strtotime($ord['created_at'])) : '' }} · {{ $ord['payment_method'] }}</span>
                             <div class="d-flex align-items-center gap-2">
                                 <strong>{{ formatINR((float)$ord['total_amount']) }}</strong>
                                 @if(!empty($ord['invoice_url']))
@@ -597,7 +597,7 @@
                                 <div class="fw-bold small">{{ $cp['title'] }}</div>
                                 <div class="text-muted" style="font-size:0.75rem;">
                                     Code: <strong class="font-monospace text-dark">{{ $cp['code'] }}</strong>
-                                    @if(!empty($cp['expires_at'])) Â· Valid till {{ date('d M Y', strtotime($cp['expires_at'])) }}@endif
+                                    @if(!empty($cp['expires_at'])) · Valid till {{ date('d M Y', strtotime($cp['expires_at'])) }}@endif
                                 </div>
                             </div>
                             <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold"
@@ -647,7 +647,7 @@
                                         <img src="${p.image}" alt="" style="width:100%;height:100%;object-fit:cover;">
                                     </a>
                                     <a href="${p.url}" class="text-decoration-none text-dark fw-bold small text-truncate mb-1">${p.name}</a>
-                                    <div class="fw-bold small text-primary mb-2">â‚¹${Number(p.price).toLocaleString('en-IN')}</div>
+                                    <div class="fw-bold small text-primary mb-2">₹${Number(p.price).toLocaleString('en-IN')}</div>
                                     <a href="${p.url}" class="btn btn-sm btn-outline-primary rounded-pill mt-auto fw-semibold">View Product</a>
                                 </div>
                             </div>
@@ -678,7 +678,7 @@
                             </div>
                             <div class="min-w-0">
                                 <div class="fw-bold small text-truncate">{{ $st['name'] }}</div>
-                                <div class="text-muted text-truncate" style="font-size:0.75rem;">{{ $st['business_type'] }} Â· â˜… {{ $st['rating'] }}</div>
+                                <div class="text-muted text-truncate" style="font-size:0.75rem;">{{ $st['business_type'] }} · ★ {{ $st['rating'] }}</div>
                             </div>
                         </div>
                         <i class="bi bi-chevron-right mp-row-chevron"></i>
@@ -737,7 +737,7 @@
 
         @else
             <!-- =========================================================
-                 MY PROFILE HUB (SCREENSHOT 1 â€” MYNTRA-STYLE GROUPED CARDS)
+                 MY PROFILE HUB (SCREENSHOT 1 — MYNTRA-STYLE GROUPED CARDS)
                  ========================================================= -->
             <!-- Group 1: Shopping Shortcuts -->
             <div class="mp-group-card">
@@ -798,10 +798,10 @@
                 <div class="collapse" id="mpPaymentsCollapse">
                     <div class="px-3 pb-3 pt-1 small text-muted border-top">
                         <div class="d-flex justify-content-between py-2 border-bottom">
-                            <span>Default Currency</span><strong class="text-dark">INR (â‚¹)</strong>
+                            <span>Default Currency</span><strong class="text-dark">INR (₹)</strong>
                         </div>
                         <div class="d-flex justify-content-between py-2">
-                            <span>Supported Methods</span><strong class="text-dark">UPI Â· Cards Â· COD Â· Loyalty Points</strong>
+                            <span>Supported Methods</span><strong class="text-dark">UPI · Cards · COD · Loyalty Points</strong>
                         </div>
                     </div>
                 </div>
@@ -898,7 +898,7 @@
                 const granted = Notification.permission === 'granted' && localStorage.getItem(prefKey) !== 'off';
                 notifSwitch.checked = granted;
                 if (Notification.permission === 'denied' && notifHint) {
-                    notifHint.textContent = 'Blocked in browser settings â€” allow notifications in site settings.';
+                    notifHint.textContent = 'Blocked in browser settings — allow notifications in site settings.';
                 }
                 notifSwitch.addEventListener('change', async () => {
                     if (notifSwitch.checked) {

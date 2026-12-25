@@ -6,7 +6,7 @@
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <link rel="icon" type="image/png" href="/favicon.png">
     <meta name="csrf-token" content="<?= csrf_token() ?>">
-    <title>Store Studio â€” <?= h($vendor['name'] ?? 'Kartiora') ?></title>
+    <title>Store Studio — <?= h($vendor['name'] ?? 'Kartiora') ?></title>
     <link rel="manifest" href="/manifest.php">
     <meta name="theme-color" content="#003B95">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -210,7 +210,7 @@
     @include('partials.subscription-renewal-alert', [
         'subDaysLeft'   => $__vDaysLeft,
         'subExpiresAt'  => $__vExpRaw ? \Carbon\Carbon::parse($__vExpRaw)->format('M j, Y') : null,
-        'subPlanLabel'  => ucfirst((string) ($vendor['plan_tier'] ?? 'Starter')) . ' Â· ' . ucfirst((string) ($vendor['billing_cycle'] ?? 'Monthly')),
+        'subPlanLabel'  => ucfirst((string) ($vendor['plan_tier'] ?? 'Starter')) . ' · ' . ucfirst((string) ($vendor['billing_cycle'] ?? 'Monthly')),
         'subRenewUrl'   => '/seller-onboarding',
         'subStorageKey' => 'krt_renewal_vendor_' . ($vendor['id'] ?? 0),
     ])
@@ -221,7 +221,7 @@
             <div class="container d-flex flex-wrap align-items-center justify-content-between gap-2 small">
                 <div class="d-flex align-items-center flex-wrap gap-2">
                     <span class="badge rounded-pill" style="background:#FF7A00;color:#fff;">Admin Demo Preview</span>
-                    <span>Exploring Store Studio for <strong><?= h($vendor['name']) ?></strong> â€” all tabs unlocked</span>
+                    <span>Exploring Store Studio for <strong><?= h($vendor['name']) ?></strong> — all tabs unlocked</span>
                 </div>
                 <div class="d-flex align-items-center flex-wrap gap-2">
                     <a href="/store/<?= urlencode($vendor['subdomain']) ?>?preview=demo" class="btn btn-sm btn-outline-light rounded-pill px-3">
@@ -402,7 +402,7 @@
             <?php endif; ?>
             <?php if ($__canTab('payment-approvals')): ?>
             <?php if (!empty($sellerRazorpayEnabled)): ?>
-                <span class="studio-side-link" title="Auto-verified via Razorpay â€” manual UPI approval not required" style="opacity:0.42;pointer-events:none;cursor:not-allowed;">
+                <span class="studio-side-link" title="Auto-verified via Razorpay — manual UPI approval not required" style="opacity:0.42;pointer-events:none;cursor:not-allowed;">
                     <span class="studio-side-link-left"><i class="bi bi-patch-check"></i>Payment Approvals</span>
                 </span>
             <?php else: ?>
@@ -493,7 +493,7 @@
                         <div id="bannerEmptyPrompt" class="cover-empty-prompt <?= $currCover ? 'd-none' : '' ?>">
                             <i class="bi bi-image fs-2 mb-1 opacity-75"></i>
                             <div class="fw-semibold">Click to Upload Business Cover Photo</div>
-                            <div class="small opacity-75">Recommended 1200 Ã— 400px (JPG, PNG, WebP)</div>
+                            <div class="small opacity-75">Recommended 1200 × 400px (JPG, PNG, WebP)</div>
                         </div>
                         <div class="cover-edit-overlay">
                             <button type="button" class="btn btn-light btn-sm rounded-pill fw-semibold shadow-sm" id="changeBannerBtn">
@@ -709,9 +709,9 @@
                                 <div>
                                     <div class="fw-bold small d-flex align-items-center gap-2">
                                         <i class="bi bi-arrows-move text-primary"></i>
-                                        Storefront Page Layout â€” Drag to Place Offers Banner
+                                        Storefront Page Layout — Drag to Place Offers Banner
                                     </div>
-                                    <div class="text-muted" style="font-size:0.75rem;">Drag and drop sections (or use â†‘ / â†“ on mobile) to choose exactly where your Offers Banner appears on your live page.</div>
+                                    <div class="text-muted" style="font-size:0.75rem;">Drag and drop sections (or use ↑ / ↓ on mobile) to choose exactly where your Offers Banner appears on your live page.</div>
                                 </div>
                                 <span class="badge rounded-pill" style="background:#FFF2E6;color:#C2410C;">Live Layout</span>
                             </div>
@@ -918,7 +918,7 @@
                     <div class="bg-white border rounded-4 p-3 h-100">
                         <div class="small text-muted fw-semibold">Total SKUs</div>
                         <div class="h4 fw-bold text-primary mb-0"><?= count($products) ?></div>
-                        <div class="text-muted" style="font-size:0.74rem;">Value: â‚¹<?= number_format($invTotalVal, 0) ?></div>
+                        <div class="text-muted" style="font-size:0.74rem;">Value: ₹<?= number_format($invTotalVal, 0) ?></div>
                     </div>
                 </div>
                 <div class="col-6 col-lg-3">
@@ -953,7 +953,7 @@
                         <button type="button" class="btn btn-sm btn-outline-warning rounded-pill px-3 inv-filter-btn" data-inv-filt="low">Low Stock (<?= $invLowCount ?>)</button>
                         <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 inv-filter-btn" data-inv-filt="out">Out of Stock (<?= $invOutCount ?>)</button>
                     </div>
-                    <input type="search" id="invSearchInput" class="form-control form-control-sm rounded-pill px-3" style="max-width:240px;" placeholder="Search product or SKUâ€¦">
+                    <input type="search" id="invSearchInput" class="form-control form-control-sm rounded-pill px-3" style="max-width:240px;" placeholder="Search product or SKU…">
                 </div>
 
                 <div class="table-responsive">
@@ -982,7 +982,7 @@
                                         <img src="<?= h(assetUrl($ip['image_path'] ?? '')) ?>" alt="" style="width:38px;height:38px;object-fit:cover;border-radius:8px;background:#f1f5f9;">
                                         <div>
                                             <div class="fw-bold"><?= h($ip['name']) ?></div>
-                                            <div class="text-muted" style="font-size:0.72rem;"><?= h($ip['category'] ?? 'General') ?> Â· â‚¹<?= number_format((float)$ip['price'], 0) ?></div>
+                                            <div class="text-muted" style="font-size:0.72rem;"><?= h($ip['category'] ?? 'General') ?> · ₹<?= number_format((float)$ip['price'], 0) ?></div>
                                         </div>
                                     </div>
                                 </td>
@@ -1024,7 +1024,7 @@
                 <div class="table-responsive">
                     <table class="table table-sm small align-middle mb-0">
                         <thead class="table-light">
-                            <tr><th>Date</th><th>Product</th><th>Reason</th><th class="text-end">Change</th><th class="text-end">Before â†’ After</th></tr>
+                            <tr><th>Date</th><th>Product</th><th>Reason</th><th class="text-end">Change</th><th class="text-end">Before → After</th></tr>
                         </thead>
                         <tbody>
                             <?php if ($invLogs->isEmpty()): ?>
@@ -1038,7 +1038,7 @@
                                         <td class="text-end fw-bold <?= $il->change_qty >= 0 ? 'text-success' : 'text-danger' ?>">
                                             <?= $il->change_qty >= 0 ? '+' : '' ?><?= (int) $il->change_qty ?>
                                         </td>
-                                        <td class="text-end font-monospace"><?= (int) $il->previous_stock ?> â†’ <strong><?= (int) $il->new_stock ?></strong></td>
+                                        <td class="text-end font-monospace"><?= (int) $il->previous_stock ?> → <strong><?= (int) $il->new_stock ?></strong></td>
                                     </tr>
                                 <?php endforeach; ?>
                             <?php endif; ?>
@@ -1101,7 +1101,7 @@
                             <div class="p-3 d-flex flex-column flex-grow-1">
                                 <h2 class="h6 fw-bold mb-1"><?= h($mc['name']) ?></h2>
                                 <p class="small text-muted mb-3">
-                                    <?= $mc['description'] !== '' ? h($mc['description']) : 'No custom description yet â€” click Edit to add a title photo or description.' ?>
+                                    <?= $mc['description'] !== '' ? h($mc['description']) : 'No custom description yet — click Edit to add a title photo or description.' ?>
                                 </p>
                                 <div class="mt-auto d-flex flex-wrap gap-2">
                                     <button type="button"
@@ -1222,7 +1222,7 @@
                                                 <div class="min-w-0 flex-grow-1">
                                                     <div class="fw-semibold small text-truncate"><?= h($ap['name']) ?></div>
                                                     <div class="text-muted" style="font-size:0.72rem;">
-                                                        <?= formatINR((float)$ap['price']) ?> Â· Currently: <strong><?= h($ap['category']) ?></strong>
+                                                        <?= formatINR((float)$ap['price']) ?> · Currently: <strong><?= h($ap['category']) ?></strong>
                                                     </div>
                                                 </div>
                                             </label>
@@ -1409,7 +1409,7 @@
                             $isUnopened  = empty($ord['is_opened']) && $ord['status'] !== 'cancelled';
                             $isUnshipped = in_array($ord['status'], ['placed', 'confirmed', 'packed'], true);
                             $isShipped   = in_array($ord['status'], ['shipped', 'out_for_delivery'], true);
-                            $itemNames   = array_map(fn($it) => (int)$it['quantity'] . 'Ã— ' . $it['product_name'], $ord['items']);
+                            $itemNames   = array_map(fn($it) => (int)$it['quantity'] . '× ' . $it['product_name'], $ord['items']);
                             $itemSummary = implode(', ', $itemNames);
                             $ordPayload  = [
                                 'id'               => (int)$ord['id'],
@@ -1463,7 +1463,7 @@
                                             <div class="small text-dark fw-semibold text-truncate">
                                                 <?= h($ord['buyer_name']) ?>
                                                 <?php if (!empty($ord['city'])): ?>
-                                                    <span class="text-muted fw-normal">Â· <?= h($ord['city']) ?></span>
+                                                    <span class="text-muted fw-normal">· <?= h($ord['city']) ?></span>
                                                 <?php endif; ?>
                                             </div>
                                             <div class="text-muted text-truncate" style="font-size:0.76rem;max-width:520px;">
@@ -1631,7 +1631,7 @@
                                 stEl.style.color = ord.status_color;
                                 document.getElementById('orderDrawerTrackLink').href = ord.track_url;
                                 document.getElementById('orderDrawerBuyer').textContent = ord.buyer_name;
-                                document.getElementById('orderDrawerContact').textContent = ord.buyer_phone + (ord.buyer_email ? ' Â· ' + ord.buyer_email : '');
+                                document.getElementById('orderDrawerContact').textContent = ord.buyer_phone + (ord.buyer_email ? ' · ' + ord.buyer_email : '');
                                 document.getElementById('orderDrawerAddr').textContent = ord.full_address;
                                 document.getElementById('orderDrawerPay').textContent = ord.payment_method;
                                 document.getElementById('orderDrawerTotal').textContent = ord.total_formatted;
@@ -1720,7 +1720,7 @@
                                             <?= strtoupper(h($rr['request_type'])) ?>
                                         </span>
                                         <span class="font-monospace fw-bold"><?= h($rr['order_code']) ?></span>
-                                        <span class="small text-muted ms-2"><?= h($rr['buyer_name']) ?> Â· <?= h($rr['buyer_phone']) ?></span>
+                                        <span class="small text-muted ms-2"><?= h($rr['buyer_name']) ?> · <?= h($rr['buyer_phone']) ?></span>
                                     </div>
                                     <span class="badge rounded-pill bg-primary">
                                         <?= h($returnStatusLabels[$rr['status']] ?? $rr['status']) ?>
@@ -1905,7 +1905,7 @@
                     <div class="d-flex align-items-center gap-2">
                         <?php if (!empty($sellerRzp['is_configured'])): ?>
                             <span class="badge rounded-pill px-3 py-2" style="background:#ECFDF5;color:#047857;">
-                                <i class="bi bi-check-circle-fill me-1"></i>Connected Â· <?= strtoupper(h($sellerRzp['mode'])) ?>
+                                <i class="bi bi-check-circle-fill me-1"></i>Connected · <?= strtoupper(h($sellerRzp['mode'])) ?>
                             </span>
                         <?php else: ?>
                             <span class="badge rounded-pill px-3 py-2" style="background:#FEF3C7;color:#92400E;">Not Configured</span>
@@ -2007,7 +2007,7 @@
                         <img src="https://api.qrserver.com/v1/create-qr-code/?size=96x96&data=<?= urlencode($upiDeepLink) ?>" alt="Store UPI QR" class="rounded-3 border p-1 bg-white" width="76" height="76">
                         <div>
                             <div class="fw-bold text-dark">Connected UPI: <span class="text-primary"><?= h($sellerUpiId) ?></span></div>
-                            <div class="text-muted">Payee: <?= h($sellerUpiName) ?> Â· Buyers at checkout will see your dynamic QR code &amp; one-tap GPay / PhonePe / Paytm buttons.</div>
+                            <div class="text-muted">Payee: <?= h($sellerUpiName) ?> · Buyers at checkout will see your dynamic QR code &amp; one-tap GPay / PhonePe / Paytm buttons.</div>
                         </div>
                     </div>
                 <?php endif; ?>
@@ -2118,7 +2118,7 @@
                                         <td class="ps-3 py-3">
                                             <div class="fw-bold font-monospace small" style="color:#003B95;"><?= h($pr['pay_ref']) ?></div>
                                             <div class="text-muted" style="font-size:0.74rem;">
-                                                Order <span class="font-monospace fw-semibold"><?= h($pr['order_code']) ?></span> Â· <?= h($pr['created_at_fmt']) ?>
+                                                Order <span class="font-monospace fw-semibold"><?= h($pr['order_code']) ?></span> · <?= h($pr['created_at_fmt']) ?>
                                             </div>
                                         </td>
                                         <td class="py-3">
@@ -2256,14 +2256,14 @@
                                 const tr = btn.closest('.payment-row');
                                 if (!tr) return;
                                 const p = JSON.parse(tr.dataset.payment || '{}');
-                                document.getElementById('rcptRefLine').textContent = `${p.pay_ref} Â· Order ${p.order_code}`;
+                                document.getElementById('rcptRefLine').textContent = `${p.pay_ref} · Order ${p.order_code}`;
                                 document.getElementById('rcptAmount').textContent = p.amount_fmt || '';
                                 const stBadge = document.getElementById('rcptStatusBadge');
                                 stBadge.textContent = p.pay_label || '';
                                 stBadge.style.background = p.pay_bg || '#EEF4FF';
                                 stBadge.style.color = p.pay_color || '#003B95';
                                 document.getElementById('rcptBuyer').textContent = p.buyer_name || '';
-                                document.getElementById('rcptContact').textContent = [p.buyer_phone, p.buyer_email].filter(Boolean).join(' Â· ');
+                                document.getElementById('rcptContact').textContent = [p.buyer_phone, p.buyer_email].filter(Boolean).join(' · ');
                                 document.getElementById('rcptMethod').textContent = p.method_label || '';
                                 document.getElementById('rcptDate').textContent = p.created_at_fmt || '';
                                 const itemsEl = document.getElementById('rcptItemsList');
@@ -2271,7 +2271,7 @@
                                 (p.items || []).forEach((it) => {
                                     const line = document.createElement('div');
                                     line.className = 'd-flex justify-content-between align-items-center small py-1 border-bottom';
-                                    line.innerHTML = `<span><strong>${it.qty}Ã—</strong> ${String(it.name).replace(/</g, '&lt;')}${it.options ? ` <span class="text-muted">(${String(it.options).replace(/</g, '&lt;')})</span>` : ''}</span><span class="fw-semibold">${it.total}</span>`;
+                                    line.innerHTML = `<span><strong>${it.qty}×</strong> ${String(it.name).replace(/</g, '&lt;')}${it.options ? ` <span class="text-muted">(${String(it.options).replace(/</g, '&lt;')})</span>` : ''}</span><span class="fw-semibold">${it.total}</span>`;
                                     itemsEl.appendChild(line);
                                 });
                                 rcptModal?.show();
@@ -2343,7 +2343,7 @@
                             <?php else: ?>
                                 <?php foreach ($upiApprovalOrders as $uo):
                                     $uStatus = (string) ($uo['upi_approval_status'] ?? 'pending');
-                                    $uUtr    = (string) ($uo['upi_utr'] ?: $uo['payment_ref'] ?: 'â€”');
+                                    $uUtr    = (string) ($uo['upi_utr'] ?: $uo['payment_ref'] ?: '—');
                                     $uItems  = $upiOrderItemsByOrder[(int) $uo['id']] ?? [];
                                 ?>
                                     <tr style="cursor:pointer;" data-bs-toggle="modal" data-bs-target="#upiDetailModal<?= (int) $uo['id'] ?>">
@@ -2358,7 +2358,7 @@
                                         <td>
                                             <div class="d-inline-flex align-items-center gap-1">
                                                 <code class="px-2 py-1 rounded bg-light border text-dark fw-semibold small"><?= h($uUtr) ?></code>
-                                                <?php if ($uUtr !== 'â€”'): ?>
+                                                <?php if ($uUtr !== '—'): ?>
                                                     <button type="button" class="btn btn-sm btn-link p-0 text-secondary" title="Copy UTR"
                                                             data-copy-utr="<?= h($uUtr) ?>"
                                                             onclick="navigator.clipboard && navigator.clipboard.writeText(this.dataset.copyUtr); this.innerHTML='<i class=\'bi bi-check2 text-success\'></i>';">
@@ -2378,13 +2378,13 @@
                                             <?php endif; ?>
                                         </td>
                                         <td>
-                                            <span class="fw-bold" style="color:#003B95;font-size:0.95rem;">â‚¹<?= number_format((float) ($uo['total_amount'] ?? 0), 0) ?></span>
+                                            <span class="fw-bold" style="color:#003B95;font-size:0.95rem;">₹<?= number_format((float) ($uo['total_amount'] ?? 0), 0) ?></span>
                                         </td>
                                         <td>
                                             <?php if ($uStatus === 'approved'): ?>
                                                 <span class="badge rounded-pill" style="background:#ECFDF5;color:#047857;"><i class="bi bi-check-circle-fill me-1"></i>Approved</span>
                                             <?php elseif ($uStatus === 'flagged'): ?>
-                                                <span class="badge rounded-pill" style="background:#FEE2E2;color:#B91C1C;"><i class="bi bi-flag-fill me-1"></i>Flagged Â· Re-submit Requested</span>
+                                                <span class="badge rounded-pill" style="background:#FEE2E2;color:#B91C1C;"><i class="bi bi-flag-fill me-1"></i>Flagged · Re-submit Requested</span>
                                             <?php else: ?>
                                                 <span class="badge rounded-pill" style="background:#FEF3C7;color:#92400E;"><i class="bi bi-hourglass-split me-1"></i>Pending Approval</span>
                                             <?php endif; ?>
@@ -2414,7 +2414,7 @@
                                                             <input type="hidden" name="action" value="flag_upi_payment">
                                                             <input type="hidden" name="order_id" value="<?= (int) $uo['id'] ?>">
                                                             <div class="modal-header border-0 pb-0">
-                                                                <h5 class="modal-title fw-bold fs-6">Flag Payment Â· <?= h($uo['order_code'] ?? '') ?></h5>
+                                                                <h5 class="modal-title fw-bold fs-6">Flag Payment · <?= h($uo['order_code'] ?? '') ?></h5>
                                                                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                                                             </div>
                                                             <div class="modal-body">
@@ -2443,7 +2443,7 @@
 
             <?php foreach ($upiApprovalOrders as $uo):
                 $uStatus = (string) ($uo['upi_approval_status'] ?? 'pending');
-                $uUtr    = (string) ($uo['upi_utr'] ?: $uo['payment_ref'] ?: 'â€”');
+                $uUtr    = (string) ($uo['upi_utr'] ?: $uo['payment_ref'] ?: '—');
                 $uItems  = $upiOrderItemsByOrder[(int) $uo['id']] ?? [];
             ?>
                 <div class="modal fade" id="upiDetailModal<?= (int) $uo['id'] ?>" tabindex="-1" aria-hidden="true">
@@ -2462,7 +2462,7 @@
                                         <div class="p-3 rounded-3 border bg-light h-100">
                                             <div class="text-uppercase small fw-bold text-muted mb-2" style="font-size:0.68rem;">Buyer &amp; Shipping</div>
                                             <div class="fw-bold small"><?= h($uo['buyer_name'] ?? '') ?></div>
-                                            <div class="small text-muted"><?= h($uo['buyer_phone'] ?? '') ?><?= !empty($uo['buyer_email']) ? ' Â· ' . h($uo['buyer_email']) : '' ?></div>
+                                            <div class="small text-muted"><?= h($uo['buyer_phone'] ?? '') ?><?= !empty($uo['buyer_email']) ? ' · ' . h($uo['buyer_email']) : '' ?></div>
                                             <div class="small text-muted mt-1">
                                                 <?= h($uo['shipping_address'] ?? '') ?><?= !empty($uo['city']) ? ', ' . h($uo['city']) : '' ?><?= !empty($uo['pincode']) ? ' - ' . h($uo['pincode']) : '' ?>
                                             </div>
@@ -2473,12 +2473,12 @@
                                             <div class="text-uppercase small fw-bold mb-2" style="font-size:0.68rem;color:#1E40AF;">Payment Cross-Check</div>
                                             <div class="d-flex justify-content-between align-items-baseline mb-2">
                                                 <span class="small text-muted">Order Amount</span>
-                                                <span class="h4 fw-bold mb-0" style="color:#003B95;">â‚¹<?= number_format((float) ($uo['total_amount'] ?? 0), 0) ?></span>
+                                                <span class="h4 fw-bold mb-0" style="color:#003B95;">₹<?= number_format((float) ($uo['total_amount'] ?? 0), 0) ?></span>
                                             </div>
                                             <div class="small text-muted mb-1">Transaction ID / UTR</div>
                                             <div class="d-flex align-items-center gap-2">
                                                 <code class="px-2 py-1 rounded bg-white border text-dark fw-bold small flex-grow-1"><?= h($uUtr) ?></code>
-                                                <?php if ($uUtr !== 'â€”'): ?>
+                                                <?php if ($uUtr !== '—'): ?>
                                                     <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-2 py-0"
                                                             data-copy-utr="<?= h($uUtr) ?>"
                                                             onclick="navigator.clipboard && navigator.clipboard.writeText(this.dataset.copyUtr); this.textContent='Copied!';">
@@ -2511,7 +2511,7 @@
                                                     <tr>
                                                         <td class="ps-3 fw-semibold"><?= h($it['product_name'] ?? 'Item') ?></td>
                                                         <td class="text-center"><?= (int) ($it['qty'] ?? 1) ?></td>
-                                                        <td class="text-end pe-3">â‚¹<?= number_format((float) ($it['price'] ?? 0) * (int) ($it['qty'] ?? 1), 0) ?></td>
+                                                        <td class="text-end pe-3">₹<?= number_format((float) ($it['price'] ?? 0) * (int) ($it['qty'] ?? 1), 0) ?></td>
                                                     </tr>
                                                 <?php endforeach; ?>
                                             <?php endif; ?>
@@ -2631,11 +2631,11 @@
                                     <input type="text" name="program_name" class="form-control form-control-sm rounded-3" value="<?= h($loyaltySettings['program_name']) ?>" required>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="studio-label mb-1">Points Earned per â‚¹100 Spent</label>
+                                    <label class="studio-label mb-1">Points Earned per ₹100 Spent</label>
                                     <input type="number" min="1" max="500" name="points_per_100" id="lPtsPer100" class="form-control form-control-sm rounded-3" value="<?= (int)$loyaltySettings['points_per_100'] ?>" required>
                                 </div>
                                 <div class="col-md-3 col-6">
-                                    <label class="studio-label mb-1">Value per Point (â‚¹)</label>
+                                    <label class="studio-label mb-1">Value per Point (₹)</label>
                                     <input type="number" step="0.1" min="0.1" max="100" name="point_value_inr" id="lPtVal" class="form-control form-control-sm rounded-3" value="<?= h((string)$loyaltySettings['point_value_inr']) ?>" required>
                                 </div>
                                 <div class="col-md-3 col-6">
@@ -2658,7 +2658,7 @@
 
                             <div class="p-3 rounded-3 small mb-3" style="background:#FFF7ED;border:1px dashed #FDBA74;color:#9A3412;">
                                 <i class="bi bi-award-fill me-1"></i>
-                                Buyers earn <strong><?= (int)$loyaltySettings['points_per_100'] ?> pts</strong> per â‚¹100 spent (1 pt = <strong>â‚¹<?= h((string)$loyaltySettings['point_value_inr']) ?></strong>) Â· Redeem up to <strong><?= (int)($loyaltySettings['max_redeem_percent'] ?? 20) ?>%</strong> of order value (hard cap 50% so no product can be free) Â· Min <strong><?= (int)$loyaltySettings['min_redeem_points'] ?> pts</strong> Â· <strong>+<?= (int)$loyaltySettings['welcome_bonus_points'] ?> pts</strong> first-order bonus.
+                                Buyers earn <strong><?= (int)$loyaltySettings['points_per_100'] ?> pts</strong> per ₹100 spent (1 pt = <strong>₹<?= h((string)$loyaltySettings['point_value_inr']) ?></strong>) · Redeem up to <strong><?= (int)($loyaltySettings['max_redeem_percent'] ?? 20) ?>%</strong> of order value (hard cap 50% so no product can be free) · Min <strong><?= (int)$loyaltySettings['min_redeem_points'] ?> pts</strong> · <strong>+<?= (int)$loyaltySettings['welcome_bonus_points'] ?> pts</strong> first-order bonus.
                             </div>
 
                             <button type="submit" class="btn btn-gv-primary rounded-pill px-4">
@@ -2782,7 +2782,7 @@
                     </div>
                     <h2 class="h4 fw-bold mb-2">Store Analytics is Locked on <?= h($vendorPlan['label']) ?></h2>
                     <p class="text-muted mb-4">
-                        Unlock real-time catalog valuation, discount performance, category breakdowns, and low-stock alerts by upgrading to <strong>Growth</strong> or <strong>Pro Brand</strong> â€” or ask the Kartiora platform team to enable Analytics for your store.
+                        Unlock real-time catalog valuation, discount performance, category breakdowns, and low-stock alerts by upgrading to <strong>Growth</strong> or <strong>Pro Brand</strong> — or ask the Kartiora platform team to enable Analytics for your store.
                     </p>
                     <div class="d-flex justify-content-center gap-2 flex-wrap">
                         <a href="/pricing" target="_blank" class="btn btn-gv-primary px-4">
@@ -2898,7 +2898,7 @@
                     </div>
                     <div class="col-12 col-lg-6">
                         <div class="studio-card p-4 h-100">
-                            <h2 class="h6 fw-bold mb-3"><i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>Low Stock Alerts (â‰¤ 10 units)</h2>
+                            <h2 class="h6 fw-bold mb-3"><i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>Low Stock Alerts (≤ 10 units)</h2>
                             <?php if (empty($lowStockItems)): ?>
                                 <p class="text-muted small mb-0">All products are well-stocked!</p>
                             <?php else: ?>
@@ -2907,7 +2907,7 @@
                                         <div class="d-flex align-items-center justify-content-between p-2 rounded-3 border">
                                             <div>
                                                 <div class="fw-semibold small"><?= h($ls['name']) ?></div>
-                                                <div class="text-muted" style="font-size:0.75rem;"><?= h($ls['category']) ?> Â· <?= formatINR((float)$ls['price']) ?></div>
+                                                <div class="text-muted" style="font-size:0.75rem;"><?= h($ls['category']) ?> · <?= formatINR((float)$ls['price']) ?></div>
                                             </div>
                                             <span class="badge rounded-pill <?= (int)$ls['stock'] <= 5 ? 'bg-danger-subtle text-danger' : 'bg-warning-subtle text-warning-emphasis' ?>">
                                                 <?= (int)$ls['stock'] ?> left
@@ -2931,7 +2931,7 @@
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
                 <div>
                     <h1 class="h4 fw-bold mb-1">Buyer Push Notifications</h1>
-                    <p class="text-muted small mb-0">Send instant device alerts for new products, stock restocks, and new categories â€” or modify any existing notification.</p>
+                    <p class="text-muted small mb-0">Send instant device alerts for new products, stock restocks, and new categories — or modify any existing notification.</p>
                 </div>
                 <div class="d-flex align-items-center gap-2">
                     <span class="badge rounded-pill px-3 py-2" style="background:#ECFDF5;color:#047857;">
@@ -3117,7 +3117,7 @@
                                  style="max-width: 78%; <?= $isMine ? 'align-self:flex-end;background:#003B95;color:#fff;border-bottom-right-radius:4px;' : 'align-self:flex-start;background:#fff;border:1px solid #E2E8F0;color:#07193A;border-bottom-left-radius:4px;' ?>">
                                 <div class="small" style="line-height:1.5;"><?= nl2br(h($sm['message'])) ?></div>
                                 <div class="mt-1" style="font-size:0.7rem;opacity:0.75;">
-                                    <?= $isMine ? 'You' : 'Kartiora Super Admin' ?> Â·
+                                    <?= $isMine ? 'You' : 'Kartiora Super Admin' ?> ·
                                     <?= !empty($sm['created_at']) ? date('d M, h:i A', strtotime($sm['created_at'])) : '' ?>
                                 </div>
                             </div>
@@ -3167,7 +3167,7 @@
             <div class="studio-card p-3 mb-4">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 small mb-2">
                     <span class="fw-semibold text-dark">Plan Staff Allowance</span>
-                    <span class="text-muted">Explorer: <strong>1</strong> Â· Essential: <strong>3</strong> Â· Ultimate: <strong>10</strong></span>
+                    <span class="text-muted">Explorer: <strong>1</strong> · Essential: <strong>3</strong> · Ultimate: <strong>10</strong></span>
                 </div>
                 <div class="progress rounded-pill" style="height:8px;background:#EEF2F6;">
                     <div class="progress-bar rounded-pill" style="width:<?= $staffPct ?>%;background:<?= $atLimit ? '#FF7A00' : '#003B95' ?>;"></div>
@@ -3275,7 +3275,7 @@
                                                 <div class="small text-muted mt-1">
                                                     <?= h($sm['email']) ?>
                                                     <?php if (!empty($sm['last_login_at'])): ?>
-                                                        Â· Last login: <?= date('d M, h:i A', strtotime($sm['last_login_at'])) ?>
+                                                        · Last login: <?= date('d M, h:i A', strtotime($sm['last_login_at'])) ?>
                                                     <?php endif; ?>
                                                 </div>
                                             </div>
@@ -3319,7 +3319,7 @@
                                                 <input type="hidden" name="action" value="update_staff_perms">
                                                 <input type="hidden" name="staff_id" value="<?= (int) $sm['id'] ?>">
                                                 <div class="modal-header border-bottom">
-                                                    <h5 class="modal-title h6 fw-bold">Edit Access â€” <?= h($sm['name']) ?></h5>
+                                                    <h5 class="modal-title h6 fw-bold">Edit Access — <?= h($sm['name']) ?></h5>
                                                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                                                 </div>
                                                 <div class="modal-body">
@@ -3523,13 +3523,13 @@
                 <div class="mb-3">
                     <div class="d-flex justify-content-between align-items-center mb-1">
                         <label class="studio-label mb-0"><i class="bi bi-images"></i>Product Photos &amp; Videos</label>
-                        <span class="text-muted" style="font-size:0.72rem;">Drag or use arrows to reorder Â· 1st photo = Cover</span>
+                        <span class="text-muted" style="font-size:0.72rem;">Drag or use arrows to reorder · 1st photo = Cover</span>
                     </div>
                     <div class="photo-dropzone py-3" id="productDropzone">
                         <div id="drawerImgPlaceholder">
                             <i class="bi bi-cloud-arrow-up fs-2" style="color:var(--gv-blue);"></i>
                             <div class="fw-semibold small mt-1">Click or drop multiple photos &amp; videos here</div>
-                            <div class="text-muted" style="font-size:0.74rem;">JPG, PNG, WebP (up to 5 MB) Â· MP4, WebM (up to 25 MB)</div>
+                            <div class="text-muted" style="font-size:0.74rem;">JPG, PNG, WebP (up to 5 MB) · MP4, WebM (up to 25 MB)</div>
                         </div>
                         <input type="file" name="media_files[]" id="drawerMediaFilesInput" class="d-none" accept="image/*,video/mp4,video/webm,video/ogg" multiple>
                     </div>
@@ -3569,11 +3569,11 @@
 
                 <div class="row g-2 mb-2">
                     <div class="col-6">
-                        <label class="studio-label"><i class="bi bi-currency-rupee"></i>Real Price / MRP (â‚¹) *</label>
+                        <label class="studio-label"><i class="bi bi-currency-rupee"></i>Real Price / MRP (₹) *</label>
                         <input type="number" step="0.01" min="0" name="real_price" id="drawerRealPrice" class="form-control" required placeholder="1999">
                     </div>
                     <div class="col-6">
-                        <label class="studio-label"><i class="bi bi-tag-fill"></i>Offer Price (â‚¹)</label>
+                        <label class="studio-label"><i class="bi bi-tag-fill"></i>Offer Price (₹)</label>
                         <input type="number" step="0.01" min="0" name="offer_price" id="drawerOfferPrice" class="form-control" placeholder="1499 (Optional)">
                     </div>
                 </div>
@@ -3656,7 +3656,7 @@
                             </button>
                         </div>
                     </div>
-                    <textarea name="description" id="drawerDescription" rows="5" class="form-control" placeholder="Tell buyers about materials, size, or what's included â€” or click Auto-Generate above!"></textarea>
+                    <textarea name="description" id="drawerDescription" rows="5" class="form-control" placeholder="Tell buyers about materials, size, or what's included — or click Auto-Generate above!"></textarea>
                     <div id="descGenFeedback" class="form-text mt-1" style="font-size:0.73rem;">Tip: Enter a Product Name &amp; Category first, then click Auto-Generate. Click again for another variation.</div>
                 </div>
                 </div><!-- /STEP 3 -->
@@ -3693,7 +3693,7 @@
                     div.className = 'p-2 bg-white border rounded-3';
                     div.innerHTML = `<div class="d-flex gap-1 mb-1">
                         <input type="text" name="detail_section_titles[]" class="form-control form-control-sm" placeholder="Section Title (e.g. Specifications, Care, Ingredients)" value="${String(title).replace(/"/g,'&quot;')}">
-                        <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="this.closest('.p-2').remove()">Ã—</button>
+                        <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="this.closest('.p-2').remove()">×</button>
                     </div>
                     <textarea name="detail_section_contents[]" rows="2" class="form-control form-control-sm" placeholder="Section details...">${String(content).replace(/</g,'&lt;')}</textarea>`;
                     wrap.appendChild(div);
@@ -3704,7 +3704,7 @@
                     div.className = 'p-2 bg-white border rounded-3';
                     div.innerHTML = `<div class="d-flex gap-1 mb-1">
                         <input type="text" name="faq_questions[]" class="form-control form-control-sm" placeholder="Question (e.g. How do I care for this item?)" value="${String(q).replace(/"/g,'&quot;')}">
-                        <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="this.closest('.p-2').remove()">Ã—</button>
+                        <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="this.closest('.p-2').remove()">×</button>
                     </div>
                     <textarea name="faq_answers[]" rows="2" class="form-control form-control-sm" placeholder="Answer...">${String(a).replace(/</g,'&lt;')}</textarea>`;
                     wrap.appendChild(div);
@@ -3969,7 +3969,7 @@ function brandSafe(hex, maxL) {
                 accent.hex = brandSafe(accent.hex, 0.58);
  aInput.value = accent.hex;
                 if (hint) {
-                    hint.innerHTML = `<i class="bi bi-check-circle-fill text-success me-1"></i>Auto-matched from logo: <strong>${primary.hex}</strong> &amp; <strong>${accent.hex}</strong> â€” click Save to apply!`;
+                    hint.innerHTML = `<i class="bi bi-check-circle-fill text-success me-1"></i>Auto-matched from logo: <strong>${primary.hex}</strong> &amp; <strong>${accent.hex}</strong> — click Save to apply!`;
                 }
                 showSaveDock();
             } catch (err) {
@@ -4263,7 +4263,7 @@ function brandSafe(hex, maxL) {
             if (!isNaN(real) && real > 0 && !isNaN(offer) && offer > 0 && offer < real) {
                 const save = real - offer;
                 const pct = Math.round((save / real) * 100);
-                pricePreviewEl.innerHTML = `<strong>Storefront Preview:</strong> <span style="color:#003B95;font-weight:700;">â‚¹${offer.toLocaleString('en-IN')}</span> <span class="text-muted text-decoration-line-through ms-1">â‚¹${real.toLocaleString('en-IN')}</span> <span class="badge rounded-pill ms-1" style="background:#FF7A00;color:#fff;">${pct}% OFF Â· Save â‚¹${save.toLocaleString('en-IN')}</span>`;
+                pricePreviewEl.innerHTML = `<strong>Storefront Preview:</strong> <span style="color:#003B95;font-weight:700;">₹${offer.toLocaleString('en-IN')}</span> <span class="text-muted text-decoration-line-through ms-1">₹${real.toLocaleString('en-IN')}</span> <span class="badge rounded-pill ms-1" style="background:#FF7A00;color:#fff;">${pct}% OFF · Save ₹${save.toLocaleString('en-IN')}</span>`;
                 pricePreviewEl.classList.remove('d-none');
             } else {
                 pricePreviewEl.classList.add('d-none');
@@ -4421,7 +4421,7 @@ function brandSafe(hex, maxL) {
                 apparel: {
                     hooks: [
                         `Designed for all-day comfort and effortless layering, ${name} brings together breathable feel and clean everyday styling.`,
-                        `Upgrade your rotation with ${name} â€” crafted for a relaxed, flattering drape that transitions smoothly from casual days to evenings out.`,
+                        `Upgrade your rotation with ${name} — crafted for a relaxed, flattering drape that transitions smoothly from casual days to evenings out.`,
                         `Thoughtfully tailored for daily wear, ${name} pairs soft-touch fabric with durable stitching that holds its shape wash after wash.`
                     ],
                     details: [
@@ -4454,7 +4454,7 @@ function brandSafe(hex, maxL) {
                     hooks: [
                         `Freshly packed for rich aroma and authentic flavor, ${name} brings small-batch quality straight to your kitchen.`,
                         `Sourced with care and sealed for freshness, ${name} delivers balanced taste in every serving.`,
-                        `Treat your pantry to ${name} â€” crafted in clean batches to preserve natural flavor, aroma, and texture.`
+                        `Treat your pantry to ${name} — crafted in clean batches to preserve natural flavor, aroma, and texture.`
                     ],
                     details: [
                         `Hygienically packed to lock in freshness from our kitchen to yours, with no unnecessary fillers.`,
@@ -4469,7 +4469,7 @@ function brandSafe(hex, maxL) {
                 electronics: {
                     hooks: [
                         `Built for dependable everyday performance, ${name} combines practical features with a clean, compact form factor.`,
-                        `Simplify your daily setup with ${name} â€” engineered for smooth operation, sturdy build quality, and clutter-free convenience.`,
+                        `Simplify your daily setup with ${name} — engineered for smooth operation, sturdy build quality, and clutter-free convenience.`,
                         `${name} delivers reliable performance right out of the box, making it a smart pick for work, home, or travel.`
                     ],
                     details: [
@@ -4532,7 +4532,7 @@ function brandSafe(hex, maxL) {
                 },
                 general: {
                     hooks: [
-                        `Meet ${name} â€” thoughtfully put together by ${storeName} for reliable everyday quality and great value.`,
+                        `Meet ${name} — thoughtfully put together by ${storeName} for reliable everyday quality and great value.`,
                         `Designed for practical daily use, ${name} delivers clean finishing, dependable durability, and a fuss-free experience.`,
                         `${name}${category ? ` from our ${category} collection` : ''} brings dependable craftsmanship and everyday convenience together in one essential pick.`
                     ],
@@ -4554,14 +4554,14 @@ function brandSafe(hex, maxL) {
             const badgeLine = cleanBadge ? `Highlighted as a ${cleanBadge} pick at ${storeName}. ` : '';
             const optSentence = optPhrase ? `Available options: ${optPhrase}. ` : '';
             const offerSentence = hasOffer
-                ? `Special offer: get it now for â‚¹${offerPrice.toLocaleString('en-IN')} instead of â‚¹${realPrice.toLocaleString('en-IN')} (${savePct}% off â€” save â‚¹${saveAmt.toLocaleString('en-IN')}). `
+                ? `Special offer: get it now for ₹${offerPrice.toLocaleString('en-IN')} instead of ₹${realPrice.toLocaleString('en-IN')} (${savePct}% off — save ₹${saveAmt.toLocaleString('en-IN')}). `
                 : '';
             const stockSentence = !isNaN(stock) && stock > 0 && stock <= 8
                 ? `Limited stock available (${stock} left). `
                 : '';
             const assuranceParts = [STORE_DESC_CTX.shipping, STORE_DESC_CTX.returns].filter(Boolean);
             const assuranceLine = assuranceParts.length
-                ? assuranceParts.join(' Â· ') + '.'
+                ? assuranceParts.join(' · ') + '.'
                 : `Dispatched with care by ${storeName}.`;
 
             if (tone === 'short') {
@@ -4571,22 +4571,22 @@ function brandSafe(hex, maxL) {
 
             if (tone === 'bullets') {
                 const bullets = [
-                    `â€¢ ${bank.bulletPerks[0]}`,
-                    `â€¢ ${bank.bulletPerks[1]}`
+                    `• ${bank.bulletPerks[0]}`,
+                    `• ${bank.bulletPerks[1]}`
                 ];
-                if (category) bullets.push(`â€¢ Category: ${category}${cleanBadge ? ` (${cleanBadge})` : ''}`);
-                if (optPhrase) bullets.push(`â€¢ Available choices: ${optPhrase}`);
+                if (category) bullets.push(`• Category: ${category}${cleanBadge ? ` (${cleanBadge})` : ''}`);
+                if (optPhrase) bullets.push(`• Available choices: ${optPhrase}`);
                 if (hasOffer) {
-                    bullets.push(`â€¢ Offer price: â‚¹${offerPrice.toLocaleString('en-IN')} (MRP â‚¹${realPrice.toLocaleString('en-IN')} â€” Save ${savePct}%)`);
+                    bullets.push(`• Offer price: ₹${offerPrice.toLocaleString('en-IN')} (MRP ₹${realPrice.toLocaleString('en-IN')} — Save ${savePct}%)`);
                 }
-                bullets.push(`â€¢ ${assuranceLine}`);
+                bullets.push(`• ${assuranceLine}`);
                 return `${hook}\n\n${bullets.join('\n')}`;
             }
 
             if (tone === 'friendly') {
                 const opener = [
                     `Looking for a dependable ${category ? category.toLowerCase() + ' find' : 'everyday essential'}? You'll love ${name} from ${storeName}!`,
-                    `Say hello to ${name} â€” one of our favorite${category ? ' ' + category.toLowerCase() : ''} picks designed to make your day easier.`,
+                    `Say hello to ${name} — one of our favorite${category ? ' ' + category.toLowerCase() : ''} picks designed to make your day easier.`,
                     `We picked ${name} for shoppers who appreciate quality that feels great from day one.`
                 ][variantIdx % 3];
                 const body = `${detail} ${optSentence}${stockSentence}`.trim();
@@ -4619,7 +4619,7 @@ function brandSafe(hex, maxL) {
             descGenVariantIdx += 1;
             autoGenDescBtn.innerHTML = '<i class="bi bi-arrow-repeat"></i><span>Try Another</span>';
             if (descGenFeedback) {
-                descGenFeedback.textContent = 'Description generated â€” feel free to tweak any details before saving.';
+                descGenFeedback.textContent = 'Description generated — feel free to tweak any details before saving.';
                 descGenFeedback.style.color = '#0F766E';
             }
         });
@@ -4856,7 +4856,7 @@ function brandSafe(hex, maxL) {
                     <div class="d-flex justify-content-center align-items-center gap-2 mb-4 small">
                         <span class="badge rounded-pill bg-light text-secondary border px-3 py-2" id="ufmCurrent"><?= h($vendorPlan['label'] ?? 'Explorer') ?></span>
                         <i class="bi bi-arrow-right text-muted"></i>
-                        <span class="badge rounded-pill px-3 py-2 fw-bold" style="background:#133984;color:#fff;" id="ufmRequired">Ultimate Â· â‚¹2,999/mo</span>
+                        <span class="badge rounded-pill px-3 py-2 fw-bold" style="background:#133984;color:#fff;" id="ufmRequired">Ultimate · ₹2,999/mo</span>
                     </div>
                     <div class="d-grid gap-2">
                         <a href="/admin/upgrade" id="ufmUpgradeBtn" class="btn rounded-pill py-2 fw-bold text-white" style="background:linear-gradient(135deg,#FF9142,#E0600C);border:0;">
@@ -4881,7 +4881,7 @@ function brandSafe(hex, maxL) {
                 document.getElementById('ufmTitle').textContent = p.title;
                 document.getElementById('ufmDesc').textContent = p.description;
                 document.getElementById('ufmCurrent').textContent = p.current_label;
-                document.getElementById('ufmRequired').textContent = p.required_label + ' Â· â‚¹' + p.required_price + '/mo';
+                document.getElementById('ufmRequired').textContent = p.required_label + ' · ₹' + p.required_price + '/mo';
                 const btn = document.getElementById('ufmUpgradeBtn');
                 btn.href = p.upgrade_url;
                 btn.innerHTML = 'Upgrade to ' + p.required_label + ' <i class="bi bi-arrow-right ms-1"></i>';

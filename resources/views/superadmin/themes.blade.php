@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="/favicon.png">
-    <title>Dynamic Themes Manager â€” Kartiora Super Admin</title>
+    <title>Dynamic Themes Manager — Kartiora Super Admin</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="/assets/css/mobile-responsive.css?v=1" rel="stylesheet">
@@ -13,7 +13,7 @@
 <header class="bg-white border-bottom py-2 px-3 sticky-top">
     <div class="container-xl d-flex justify-content-between align-items-center">
         <div class="d-flex align-items-center gap-2">
-            <a href="/superadmin/overview" class="btn btn-sm btn-light border rounded-pill px-3">â† Super Admin</a>
+            <a href="/superadmin/overview" class="btn btn-sm btn-light border rounded-pill px-3">← Super Admin</a>
             <span class="fw-bold">Dynamic Storefront Themes</span>
         </div>
         <span class="badge rounded-pill bg-primary bg-opacity-10 text-primary">Contract v1</span>
@@ -87,7 +87,7 @@
                     @forelse($logs as $l)
                         <tr>
                             <td>{{ $l->created_at }}</td>
-                            <td class="font-monospace">{{ $l->slug ?: 'â€”' }} {{ $l->version ? 'v'.$l->version : '' }}</td>
+                            <td class="font-monospace">{{ $l->slug ?: '—' }} {{ $l->version ? 'v'.$l->version : '' }}</td>
                             <td><span class="badge bg-{{ $l->result === 'success' ? 'success' : 'danger' }}">{{ $l->result }}</span></td>
                             <td class="text-muted">{{ !empty($l->errors) ? implode('; ', $l->errors) : (!empty($l->warnings) ? 'Warnings: '.implode('; ', $l->warnings) : 'Passed all security & render checks') }}</td>
                         </tr>

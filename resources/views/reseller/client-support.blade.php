@@ -9,7 +9,7 @@
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <link rel="icon" type="image/png" href="/favicon.png">
     <?php endif; ?>
-    <title><?= h($reseller['business_name'] ?? 'Client Support') ?> â€” Support Chat</title>
+    <title><?= h($reseller['business_name'] ?? 'Client Support') ?> — Support Chat</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <style>
@@ -64,7 +64,7 @@
 
                 <div class="p-3 flex-grow-1 overflow-auto d-flex flex-column gap-3" id="clientChatScroll" style="background:<?= h($rsBg) ?>;">
                     <?php if (empty($messages)): ?>
-                        <div class="text-center text-muted small my-auto">Send your first message below â€” <?= h($reseller['business_name']) ?> will reply right here.</div>
+                        <div class="text-center text-muted small my-auto">Send your first message below — <?= h($reseller['business_name']) ?> will reply right here.</div>
                     <?php else: ?>
                         <?php foreach ($messages as $m):
                             $isClient = ($m['sender_role'] === 'client');
@@ -75,7 +75,7 @@
                                     <?= nl2br(h($m['message'])) ?>
                                 </div>
                                 <div class="text-muted mt-1 px-1" style="font-size:0.69rem;">
-                                    <?= $isClient ? 'You' : h($reseller['business_name']) ?> Â· <?= !empty($m['created_at']) ? date('d M, h:i A', strtotime($m['created_at'])) : '' ?>
+                                    <?= $isClient ? 'You' : h($reseller['business_name']) ?> · <?= !empty($m['created_at']) ? date('d M, h:i A', strtotime($m['created_at'])) : '' ?>
                                 </div>
                             </div>
                         <?php endforeach; ?>
