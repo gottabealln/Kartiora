@@ -53,7 +53,7 @@ class PartnerPortalController extends Controller
     {
         $ctx = $this->buildContext($slug);
         if (!$ctx) {
-            return redirect('/reseller/login');
+            return redirect('/cptr/login');
         }
 
         $selectedPlan  = (string) $request->query('plan', '');
@@ -74,7 +74,7 @@ class PartnerPortalController extends Controller
     {
         $ctx = $this->buildContext($slug);
         if (!$ctx) {
-            return redirect('/reseller/login');
+            return redirect('/cptr/login');
         }
 
         return view('reseller.pricing', array_merge($ctx, [
@@ -86,7 +86,7 @@ class PartnerPortalController extends Controller
     {
         $ctx = $this->buildContext($slug);
         if (!$ctx) {
-            return redirect('/reseller/login');
+            return redirect('/cptr/login');
         }
 
         return view('reseller.benefits', array_merge($ctx, [
@@ -100,7 +100,7 @@ class PartnerPortalController extends Controller
             ?? Reseller::where('status', 'active')->orderBy('id')->first();
 
         if (!$resellerModel) {
-            return redirect('/reseller/login');
+            return redirect('/cptr/login');
         }
 
         $action = (string) $request->input('action', 'login');
@@ -113,7 +113,7 @@ class PartnerPortalController extends Controller
                 $request->session()->regenerate();
                 Auth::guard('reseller_staff')->logout();
                 Auth::guard('reseller')->login($resellerModel);
-                return redirect('/reseller/overview');
+                return redirect('/cptr/overview');
             }
 
             // 2. Enrolled Store Seller login

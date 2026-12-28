@@ -86,8 +86,14 @@ class CustomDomainRoutingTest extends TestCase
 
         // Platform admin/partner/superadmin paths are strictly 404 on seller custom domains
         $this->get('http://' . $testDomain . '/admin/store')->assertStatus(404);
-        $this->get('http://' . $testDomain . '/superadmin/login')->assertStatus(404);
-        $this->get('http://' . $testDomain . '/reseller/login')->assertStatus(404);
+        $this->get('http://' . $testDomain . '/sadm012/login')->assertStatus(404);
+        $this->get('http://' . $testDomain . '/cptr/login')->assertStatus(404);
+
+        // Old slugs (/superadmin, /reseller) are 404 everywhere, while /sadm012 and /cptr work on main host
+        $this->get('http://localhost/superadmin/login')->assertStatus(404);
+        $this->get('http://localhost/reseller/login')->assertStatus(404);
+        $this->get('http://localhost/sadm012/login')->assertStatus(200);
+        $this->get('http://localhost/cptr/login')->assertStatus(200);
 
         // Unclaimed custom domains return 404
         $this->get('http://unclaimed-unknown-store-9999.com/')->assertStatus(404);

@@ -81,8 +81,8 @@
             <strong>Super Admin View:</strong> Viewing <strong>{{ $me->name }}</strong> ({{ $me->reseller_code }})
         </div>
         <div class="d-flex gap-2">
-            <a href="/reseller/overview" class="btn btn-sm btn-outline-light rounded-pill py-0 px-3">Console</a>
-            <a href="/superadmin/hierarchy/stop-impersonate" class="btn btn-sm btn-warning text-dark fw-bold rounded-pill py-0 px-3">← Back to Super Admin</a>
+            <a href="/cptr/overview" class="btn btn-sm btn-outline-light rounded-pill py-0 px-3">Console</a>
+            <a href="/sadm012/hierarchy/stop-impersonate" class="btn btn-sm btn-warning text-dark fw-bold rounded-pill py-0 px-3">← Back to Super Admin</a>
         </div>
     </div>
 </div>
@@ -91,12 +91,12 @@
 <header class="bg-white border-bottom py-2 px-3 sticky-top">
     <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div class="d-flex align-items-center gap-2 flex-wrap">
-            <a href="/reseller/overview" class="btn btn-sm btn-light border rounded-pill">← Console</a>
-            <a href="/reseller/targets" class="btn btn-sm btn-primary rounded-pill fw-semibold"><i class="bi bi-bullseye me-1"></i>Targets &amp; Analytics</a>
+            <a href="/cptr/overview" class="btn btn-sm btn-light border rounded-pill">← Console</a>
+            <a href="/cptr/targets" class="btn btn-sm btn-primary rounded-pill fw-semibold"><i class="bi bi-bullseye me-1"></i>Targets &amp; Analytics</a>
             @if($canSetDownline)
-                <a href="/reseller/set-targets" class="btn btn-sm btn-outline-primary rounded-pill fw-semibold"><i class="bi bi-sliders2-vertical me-1"></i>Set Targets</a>
+                <a href="/cptr/set-targets" class="btn btn-sm btn-outline-primary rounded-pill fw-semibold"><i class="bi bi-sliders2-vertical me-1"></i>Set Targets</a>
             @endif
-            <a href="/reseller/network" class="btn btn-sm btn-outline-secondary rounded-pill"><i class="bi bi-diagram-3 me-1"></i>Hierarchy</a>
+            <a href="/cptr/network" class="btn btn-sm btn-outline-secondary rounded-pill"><i class="bi bi-diagram-3 me-1"></i>Hierarchy</a>
         </div>
         <div class="d-flex align-items-center gap-2">
             <span class="badge rounded-pill bg-primary-subtle text-primary font-monospace px-3 py-2">{{ $me->reseller_code }}</span>
@@ -317,7 +317,7 @@
             </div>
         @endif
 
-        <form method="POST" action="/reseller/targets/seller-invites/generate" class="row g-2 align-items-end mb-4">
+        <form method="POST" action="/cptr/targets/seller-invites/generate" class="row g-2 align-items-end mb-4">
             @csrf
             <div class="col-md-5">
                 <label class="form-label small fw-semibold mb-1">Campaign / Market Label (Optional)</label>
@@ -364,7 +364,7 @@
                                     <button type="button" class="btn btn-xs btn-outline-success py-0 px-2 rounded-pill open-qr-btn me-1" data-code="{{ $si->code }}" data-url="{{ $link }}" style="font-size:0.72rem;"><i class="bi bi-qr-code me-1"></i>QR</button>
                                     <button type="button" class="btn btn-xs btn-outline-dark py-0 px-2 rounded-pill copy-btn me-1" data-copy="{{ $si->code }}" style="font-size:0.72rem;">Copy Code</button>
                                     <button type="button" class="btn btn-xs btn-outline-primary py-0 px-2 rounded-pill copy-btn me-1" data-copy="{{ $link }}" style="font-size:0.72rem;">Copy Link</button>
-                                    <form method="POST" action="/reseller/targets/seller-invites/{{ $si->id }}/revoke" class="d-inline">
+                                    <form method="POST" action="/cptr/targets/seller-invites/{{ $si->id }}/revoke" class="d-inline">
                                         @csrf
                                         <button type="submit" class="btn btn-xs btn-outline-danger py-0 px-2 rounded-pill" style="font-size:0.72rem;">Revoke</button>
                                     </form>

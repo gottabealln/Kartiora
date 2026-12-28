@@ -24,8 +24,8 @@
             <strong>Super Admin View:</strong> Viewing <strong>{{ $me->name }}</strong> ({{ $me->reseller_code }})
         </div>
         <div class="d-flex gap-2">
-            <a href="/reseller/overview" class="btn btn-sm btn-outline-light rounded-pill py-0 px-3">Console</a>
-            <a href="/superadmin/hierarchy/stop-impersonate" class="btn btn-sm btn-warning text-dark fw-bold rounded-pill py-0 px-3">← Back to Super Admin</a>
+            <a href="/cptr/overview" class="btn btn-sm btn-outline-light rounded-pill py-0 px-3">Console</a>
+            <a href="/sadm012/hierarchy/stop-impersonate" class="btn btn-sm btn-warning text-dark fw-bold rounded-pill py-0 px-3">← Back to Super Admin</a>
         </div>
     </div>
 </div>
@@ -34,10 +34,10 @@
 <header class="bg-white border-bottom py-2 px-3 sticky-top">
     <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div class="d-flex align-items-center gap-2 flex-wrap">
-            <a href="/reseller/overview" class="btn btn-sm btn-light border rounded-pill">← Console</a>
-            <a href="/reseller/targets" class="btn btn-sm btn-outline-primary rounded-pill fw-semibold"><i class="bi bi-bullseye me-1"></i>Targets &amp; Analytics</a>
-            <a href="/reseller/set-targets" class="btn btn-sm btn-primary rounded-pill fw-semibold"><i class="bi bi-sliders2-vertical me-1"></i>Set Targets</a>
-            <a href="/reseller/network" class="btn btn-sm btn-outline-secondary rounded-pill"><i class="bi bi-diagram-3 me-1"></i>Hierarchy</a>
+            <a href="/cptr/overview" class="btn btn-sm btn-light border rounded-pill">← Console</a>
+            <a href="/cptr/targets" class="btn btn-sm btn-outline-primary rounded-pill fw-semibold"><i class="bi bi-bullseye me-1"></i>Targets &amp; Analytics</a>
+            <a href="/cptr/set-targets" class="btn btn-sm btn-primary rounded-pill fw-semibold"><i class="bi bi-sliders2-vertical me-1"></i>Set Targets</a>
+            <a href="/cptr/network" class="btn btn-sm btn-outline-secondary rounded-pill"><i class="bi bi-diagram-3 me-1"></i>Hierarchy</a>
         </div>
         <span class="badge rounded-pill bg-primary-subtle text-primary font-monospace px-3 py-2">{{ $me->reseller_code }}</span>
     </div>
@@ -77,7 +77,7 @@
         </p>
 
         @if($directChildren->isNotEmpty())
-            <form method="POST" action="/reseller/targets/assign" class="row g-3 align-items-end p-3 rounded-4 bg-light border">
+            <form method="POST" action="/cptr/targets/assign" class="row g-3 align-items-end p-3 rounded-4 bg-light border">
                 @csrf
                 <div class="col-md-4">
                     <label class="form-label small fw-semibold mb-1">Assign To *</label>
@@ -115,7 +115,7 @@
             </form>
         @else
             <div class="alert alert-light border rounded-4 small text-muted mb-0">
-                <i class="bi bi-people me-1"></i>You don't have any direct downline partners yet. Invite partners from <a href="/reseller/network" class="fw-semibold">My Network &amp; Invites</a> to set their targets here.
+                <i class="bi bi-people me-1"></i>You don't have any direct downline partners yet. Invite partners from <a href="/cptr/network" class="fw-semibold">My Network &amp; Invites</a> to set their targets here.
             </div>
         @endif
     </div>

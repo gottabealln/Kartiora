@@ -42,7 +42,7 @@ class ResellerController extends Controller
         $minWallet  = (float) ($resellerModel->min_wallet_balance ?: ($settings['min_wallet_balance'] ?? 1000));
 
         if ($tab === 'wallet') {
-            return redirect('/reseller/overview');
+            return redirect('/cptr/overview');
         }
 
         if ($request->isMethod('post')) {
@@ -227,7 +227,7 @@ class ResellerController extends Controller
             $isTrial = $request->filled('is_trial');
 
             if ($cName === '' || $bizName === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                return redirect('/reseller/customers')->with('rs_flash', ['type' => 'danger', 'msg' => 'Please enter customer name, business name, and a valid email.']);
+                return redirect('/cptr/customers')->with('rs_flash', ['type' => 'danger', 'msg' => 'Please enter customer name, business name, and a valid email.']);
             }
 
             $basePrice    = $cycle === 'yearly' ? $basePlans[$planKey]['base_yearly'] : $basePlans[$planKey]['base_monthly'];
@@ -270,7 +270,7 @@ class ResellerController extends Controller
 
             $storeSlug = ResellerHelperService::ensureCustomerStore($cust->toArray(), $resellerModel->toArray());
 
-            return redirect('/reseller/customers')->with('rs_flash', [
+            return redirect('/cptr/customers')->with('rs_flash', [
                 'type' => 'success',
                 'msg'  => 'Enrolled "' . $bizName . '" & provisioned storefront /store/' . $storeSlug . '! Your net earning: ' . formatINR($isTrial ? 0 : $math['reseller_total_earning']) . '.',
             ]);
@@ -289,7 +289,7 @@ class ResellerController extends Controller
                     $c->update(['status' => 'active', 'expires_at' => date('Y-m-d', strtotime($ext))]);
                 }
             }
-            return redirect('/reseller/customers')->with('rs_flash', ['type' => 'success', 'msg' => 'Customer updated.']);
+            return redirect('/cptr/customers')->with('rs_flash', ['type' => 'success', 'msg' => 'Customer updated.']);
         }
 
         // 3. SAVE CUSTOM SELLING PRICES
@@ -302,7 +302,7 @@ class ResellerController extends Controller
                     ['selling_monthly' => $sellMo, 'selling_yearly' => $sellYr]
                 );
             }
-            return redirect('/reseller/pricing')->with('rs_flash', ['type' => 'success', 'msg' => 'Your custom customer-facing plan prices have been saved!']);
+            return redirect('/cptr/pricing')->with('rs_flash', ['type' => 'success', 'msg' => 'Your custom customer-facing plan prices have been saved!']);
         }
 
         // 4. SAVE WHITE-LABEL BRAND, LOGO, FAVICON & COLORS
@@ -315,7 +315,7 @@ class ResellerController extends Controller
             if ($request->hasFile('logo_file')) {
                 $err = null;
                 $uploaded = UploadService::handleImageUpload($request->file('logo_file'), 'store', $err);
-                if ($err) return redirect('/reseller/brand')->with('rs_flash', ['type' => 'danger', 'msg' => 'Logo error: ' . $err]);
+                if ($err) return redirect('/cptr/brand')->with('rs_flash', ['type' => 'danger', 'msg' => 'Logo error: ' . $err]);
                 if ($uploaded) {
                     UploadService::deleteLocalUpload($logoPath);
                     $logoPath = $uploaded;
@@ -337,7 +337,7 @@ class ResellerController extends Controller
             if ($request->hasFile('favicon_file')) {
                 $favErr = null;
                 $uploadedFav = UploadService::handleFaviconUpload($request->file('favicon_file'), 'favicons', $favErr);
-                if ($favErr) return redirect('/reseller/brand')->with('rs_flash', ['type' => 'danger', 'msg' => 'Favicon error: ' . $favErr]);
+                if ($favErr) return redirect('/cptr/brand')->with('rs_flash', ['type' => 'danger', 'msg' => 'Favicon error: ' . $favErr]);
                 if ($uploadedFav) {
                     UploadService::deleteLocalUpload($faviconPath);
                     $faviconPath = $uploadedFav;
@@ -355,7 +355,7 @@ class ResellerController extends Controller
                 'logo_path'           => $logoPath,
                 'favicon_path'        => $faviconPath,
             ]);
-            return redirect('/reseller/brand')->with('rs_flash', ['type' => 'success', 'msg' => 'Brand identity, logo, favicon & dynamic UI colors updated!']);
+            return redirect('/cptr/brand')->with('rs_flash', ['type' => 'success', 'msg' => 'Brand identity, logo, favicon & dynamic UI colors updated!']);
         }
 
         // 5. SEND SUPPORT MESSAGE TO CLIENT
@@ -370,9 +370,9 @@ class ResellerController extends Controller
                     'message'     => $msg,
                     'is_read'     => 1,
                 ]);
-                return redirect('/reseller/support?client_id=' . $cid)->with('rs_flash', ['type' => 'success', 'msg' => 'Message sent to client.']);
+                return redirect('/cptr/support?client_id=' . $cid)->with('rs_flash', ['type' => 'success', 'msg' => 'Message sent to client.']);
             }
-            return redirect('/reseller/support');
+            return redirect('/cptr/support');
         }
 
         // 5b. SEND SUPPORT MESSAGE TO KARTIORA SUPER ADMIN
@@ -385,9 +385,9 @@ class ResellerController extends Controller
                     'message'     => $msg,
                     'is_read'     => 0,
                 ]);
-                return redirect('/reseller/support?channel=platform')->with('rs_flash', ['type' => 'success', 'msg' => 'Message sent to Kartiora Support.']);
+                return redirect('/cptr/support?channel=platform')->with('rs_flash', ['type' => 'success', 'msg' => 'Message sent to Kartiora Support.']);
             }
-            return redirect('/reseller/support?channel=platform');
+            return redirect('/cptr/support?channel=platform');
         }
 
         // 6. STAFF ACCOUNTS
@@ -397,10 +397,10 @@ class ResellerController extends Controller
             $sPass  = (string) $request->input('staff_password', '');
             $sRole  = trim((string) $request->input('role_label', 'Sales Executive')) ?: 'Sales Executive';
             if ($sName === '' || !filter_var($sEmail, FILTER_VALIDATE_EMAIL) || strlen($sPass) < 6) {
-                return redirect('/reseller/staff')->with('rs_flash', ['type' => 'danger', 'msg' => 'Please enter staff name, valid email, and password (6+ chars).']);
+                return redirect('/cptr/staff')->with('rs_flash', ['type' => 'danger', 'msg' => 'Please enter staff name, valid email, and password (6+ chars).']);
             }
             if (ResellerStaff::whereRaw('LOWER(email) = ?', [$sEmail])->exists()) {
-                return redirect('/reseller/staff')->with('rs_flash', ['type' => 'danger', 'msg' => 'That email is already registered as a staff account.']);
+                return redirect('/cptr/staff')->with('rs_flash', ['type' => 'danger', 'msg' => 'That email is already registered as a staff account.']);
             }
             ResellerStaff::create([
                 'reseller_id'    => $resellerId,
@@ -415,21 +415,21 @@ class ResellerController extends Controller
                 'perm_reports'   => $request->filled('perm_reports') ? 1 : 0,
                 'status'         => 'active',
             ]);
-            return redirect('/reseller/staff')->with('rs_flash', ['type' => 'success', 'msg' => 'Staff member "' . $sName . '" created.']);
+            return redirect('/cptr/staff')->with('rs_flash', ['type' => 'success', 'msg' => 'Staff member "' . $sName . '" created.']);
         }
 
         if ($action === 'toggle_staff' && !$isStaff) {
             $sid = (int) $request->input('staff_id', 0);
             $ns  = $request->input('new_status') === 'inactive' ? 'inactive' : 'active';
             ResellerStaff::where('id', $sid)->where('reseller_id', $resellerId)->update(['status' => $ns]);
-            return redirect('/reseller/staff')->with('rs_flash', ['type' => 'success', 'msg' => 'Staff status updated.']);
+            return redirect('/cptr/staff')->with('rs_flash', ['type' => 'success', 'msg' => 'Staff status updated.']);
         }
 
-        return redirect('/reseller/' . urlencode($tab));
+        return redirect('/cptr/' . urlencode($tab));
     }
 
     /**
-     * Dedicated Customer Analytics page (/reseller/customer/{id}), strictly scoped to logged-in reseller.
+     * Dedicated Customer Analytics page (/cptr/customer/{id}), strictly scoped to logged-in reseller.
      */
     public function showCustomerAnalytics(Request $request, int $id)
     {

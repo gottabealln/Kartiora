@@ -40,7 +40,7 @@ class PartnerAccountingController extends Controller
             $sharePct = str_starts_with((string) $partner->reseller_code, 'KBA') ? 25.0 : 15.0;
         }
 
-        $basePath = str_starts_with('/' . ltrim($request->path(), '/'), '/accounting') ? '/accounting' : '/reseller/accounting';
+        $basePath = str_starts_with('/' . ltrim($request->path(), '/'), '/accounting') ? '/accounting' : '/cptr/accounting';
 
         return [
             'partner'   => $partner,

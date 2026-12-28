@@ -75,7 +75,7 @@ class HierarchyController extends Controller
         if ($request->expectsJson()) {
             return response()->json(['ok' => true, 'status' => 'active', 'reseller_id' => $reseller->id]);
         }
-        return redirect('/reseller/overview')->with('rs_flash', ['type' => 'success', 'msg' => 'Welcome! Your reseller account is active.']);
+        return redirect('/cptr/overview')->with('rs_flash', ['type' => 'success', 'msg' => 'Welcome! Your reseller account is active.']);
     }
 
     // =========================================================================
@@ -351,14 +351,14 @@ class HierarchyController extends Controller
     {
         $reseller = Reseller::findOrFail($id);
         session(['superadmin_impersonating_reseller_id' => (int) $reseller->id]);
-        $target = $request->query('tab') === 'network' ? '/reseller/network' : '/reseller/overview';
+        $target = $request->query('tab') === 'network' ? '/cptr/network' : '/cptr/overview';
         return redirect($target);
     }
 
     public function adminStopImpersonate()
     {
         session()->forget('superadmin_impersonating_reseller_id');
-        return redirect('/superadmin/hierarchy')->with('sa_flash', ['type' => 'info', 'msg' => 'Returned to Super Admin Hierarchy console.']);
+        return redirect('/sadm012/hierarchy')->with('sa_flash', ['type' => 'info', 'msg' => 'Returned to Super Admin Hierarchy console.']);
     }
 
     public function adminGenerateInvite(Request $request)
@@ -419,7 +419,7 @@ class HierarchyController extends Controller
     }
 
     // =========================================================================
-    // 3. RESELLER SUBTREE-SCOPED DASHBOARD & INVITE CODES (/reseller/network)
+    // 3. RESELLER SUBTREE-SCOPED DASHBOARD & INVITE CODES (/cptr/network)
     // =========================================================================
 
     private function resolveCurrentReseller(Request $request): Reseller
@@ -435,7 +435,7 @@ class HierarchyController extends Controller
     {
         $me = $this->resolveCurrentReseller($request);
         if (empty($me->tier_id)) {
-            return redirect('/reseller/overview');
+            return redirect('/cptr/overview');
         }
         $myTier = Tier::find((int) $me->tier_id);
         $childTier = $myTier ? TierService::nextChildTier($myTier) : null;

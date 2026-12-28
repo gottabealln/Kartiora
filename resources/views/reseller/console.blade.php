@@ -12,7 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="/superadmin/assets/superadmin.css?v=20261207b" rel="stylesheet">
+    <link href="/assets/css/sadm.css?v=20261207b" rel="stylesheet">
     <link href="/assets/css/mobile-responsive.css?v=1" rel="stylesheet">
     <style id="resellerDynamicPalette">
         :root {
@@ -53,7 +53,7 @@
         'subDaysLeft'   => $__rDaysLeft,
         'subExpiresAt'  => $__rExpRaw ? \Carbon\Carbon::parse($__rExpRaw)->format('M j, Y') : null,
         'subPlanLabel'  => 'Channel Partner Subscription',
-        'subRenewUrl'   => '/reseller/payment-gateway?recharge=1',
+        'subRenewUrl'   => '/cptr/payment-gateway?recharge=1',
         'subStorageKey' => 'krt_renewal_reseller_' . ($reseller['id'] ?? 0),
     ])
     <?php if (!empty($isImpersonatingReseller)): ?>
@@ -63,7 +63,7 @@
                     <span class="badge rounded-pill me-2" style="background:var(--sa-accent);color:#fff;">Super Admin Support Mode</span>
                     Impersonating Channel Partner: <strong><?= h($reseller['business_name']) ?></strong> (<?= h($reseller['reseller_code']) ?>)
                 </div>
-                <a href="/superadmin/resellers?exit_impersonate_reseller=1" class="btn btn-sm btn-light rounded-pill px-3 fw-semibold">
+                <a href="/sadm012/resellers?exit_impersonate_reseller=1" class="btn btn-sm btn-light rounded-pill px-3 fw-semibold">
                     <i class="bi bi-arrow-left me-1"></i>Back to Super Admin
                 </a>
             </div>
@@ -76,7 +76,7 @@
     <!-- LEFT SIDEBAR NAVIGATION (Identical Architecture to Super Admin Panel) -->
     <aside class="sa-sidebar" id="saSidebar">
         <div class="sa-sidebar-header gap-2 justify-content-between">
-            <a href="/reseller/overview" class="sa-brand text-decoration-none flex-shrink-0" style="overflow:visible;">
+            <a href="/cptr/overview" class="sa-brand text-decoration-none flex-shrink-0" style="overflow:visible;">
                 <img src="/assets/images/kartiora-logo.png" alt="Kartiora" style="height:26px;width:auto;max-width:128px;object-fit:contain;display:block;">
             </a>
             <span class="sa-role-badge flex-shrink-0 font-monospace" style="font-size:0.7rem;padding:0.22rem 0.6rem;letter-spacing:0.03em;"><?= h($reseller['reseller_code'] ?: 'PARTNER') ?></span>
@@ -87,10 +87,10 @@
 
         <nav class="sa-sidebar-nav">
             <div class="sa-nav-section-label">Workspace</div>
-            <a href="/reseller/overview" class="sa-nav-link <?= $tab === 'overview' ? 'active' : '' ?>">
+            <a href="/cptr/overview" class="sa-nav-link <?= $tab === 'overview' ? 'active' : '' ?>">
                 <span class="sa-nav-left"><i class="bi bi-grid-1x2-fill"></i> Overview &amp; Earnings</span>
             </a>
-            <a href="/reseller/targets" class="sa-nav-link">
+            <a href="/cptr/targets" class="sa-nav-link">
                 <span class="sa-nav-left"><i class="bi bi-bullseye"></i> Targets &amp; Analytics</span>
             </a>
             <?php
@@ -100,35 +100,35 @@
                 );
             ?>
             <?php if ($canSetDownlineTargets): ?>
-            <a href="/reseller/set-targets" class="sa-nav-link">
+            <a href="/cptr/set-targets" class="sa-nav-link">
                 <span class="sa-nav-left"><i class="bi bi-sliders2-vertical"></i> Set Targets</span>
             </a>
             <?php endif; ?>
             <?php if (!empty($reseller['tier_id'])): ?>
-            <a href="/reseller/network" class="sa-nav-link">
+            <a href="/cptr/network" class="sa-nav-link">
                 <span class="sa-nav-left"><i class="bi bi-diagram-3-fill"></i> My Network &amp; Invites</span>
             </a>
             <?php endif; ?>
-            <a href="/reseller/customers" class="sa-nav-link <?= in_array($tab, ['customers', 'enroll'], true) ? 'active' : '' ?>">
+            <a href="/cptr/customers" class="sa-nav-link <?= in_array($tab, ['customers', 'enroll'], true) ? 'active' : '' ?>">
                 <span class="sa-nav-left"><i class="bi bi-people-fill"></i> My Customers</span>
                 <span class="sa-nav-badge"><?= $totalCustomers ?></span>
             </a>
-            <a href="/reseller/accounting" class="sa-nav-link">
+            <a href="/cptr/accounting" class="sa-nav-link">
                 <span class="sa-nav-left"><i class="bi bi-journal-bookmark-fill"></i> Accounting Portal</span>
             </a>
-            <a href="/reseller/tickets" class="sa-nav-link">
+            <a href="/cptr/tickets" class="sa-nav-link">
                 <span class="sa-nav-left"><i class="bi bi-headset"></i> Kartiora Helpdesk</span>
                 <?php $totalRsUnread = (int) ($unreadPlatformMsgs ?? 0); if ($totalRsUnread > 0): ?>
                     <span class="sa-nav-badge is-alert"><?= $totalRsUnread ?></span>
                 <?php endif; ?>
             </a>
-            <a href="/reseller/tickets/new?type=bug" class="sa-nav-link">
+            <a href="/cptr/tickets/new?type=bug" class="sa-nav-link">
                 <span class="sa-nav-left"><i class="bi bi-bug text-danger"></i> Report a Bug</span>
             </a>
 
             <?php if (!$isStaff): ?>
                 <div class="sa-nav-section-label mt-2">Team</div>
-                <a href="/reseller/staff" class="sa-nav-link <?= $tab === 'staff' ? 'active' : '' ?>">
+                <a href="/cptr/staff" class="sa-nav-link <?= $tab === 'staff' ? 'active' : '' ?>">
                     <span class="sa-nav-left"><i class="bi bi-person-badge-fill"></i> Staff &amp; Permissions</span>
                     <span class="sa-nav-badge"><?= count($staffList) ?></span>
                 </a>
@@ -148,7 +148,7 @@
                         <?= h($reseller['reseller_code']) ?> · <?= h($isStaff ? ($staffPerms['name'] ?? 'Staff') : $reseller['name']) ?>
                     </div>
                 </div>
-                <a href="/reseller/logout" class="btn btn-sm btn-outline-danger rounded-pill px-2.5" title="Sign Out">
+                <a href="/cptr/logout" class="btn btn-sm btn-outline-danger rounded-pill px-2.5" title="Sign Out">
                     <i class="bi bi-box-arrow-right"></i>
                 </a>
             </div>
@@ -169,7 +169,7 @@
                     <span class="fw-bold small text-truncate" style="color:var(--sa-primary);"><?= h($reseller['business_name']) ?></span>
                 <?php endif; ?>
             </div>
-            <a href="/reseller/customers" class="sa-btn-primary py-1 px-3" style="font-size:0.78rem;">
+            <a href="/cptr/customers" class="sa-btn-primary py-1 px-3" style="font-size:0.78rem;">
                 <i class="bi bi-plus-lg"></i> Enroll
             </a>
         </div>
@@ -208,8 +208,8 @@
                             <p class="sa-page-sub">Real-time revenue, subdomain growth, and seller activity for <strong><?= h($reseller['business_name']) ?></strong>.</p>
                         </div>
                         <div class="d-flex flex-wrap gap-2">
-                            <a href="/reseller/targets" class="sa-btn-primary"><i class="bi bi-bullseye"></i> Targets &amp; Analytics</a>
-                            <a href="/reseller/enroll" class="sa-btn-primary" style="background:#F97316;border-color:#F97316;"><i class="bi bi-person-plus-fill"></i> Onboard Seller</a>
+                            <a href="/cptr/targets" class="sa-btn-primary"><i class="bi bi-bullseye"></i> Targets &amp; Analytics</a>
+                            <a href="/cptr/enroll" class="sa-btn-primary" style="background:#F97316;border-color:#F97316;"><i class="bi bi-person-plus-fill"></i> Onboard Seller</a>
                         </div>
                     </div>
 
@@ -331,7 +331,7 @@
                                     <span class="d-inline-flex align-items-center justify-content-center rounded-3" style="width:32px;height:32px;background:#FEF2F2;color:#DC2626;"><i class="bi bi-chat-dots-fill"></i></span>
                                 </div>
                                 <div class="h3 fw-bold mb-1" style="color:var(--sa-ink);"><?= $totalRsUnreadOverview ?></div>
-                                <a href="/reseller/support" class="small fw-semibold text-decoration-none" style="font-size:0.76rem;color:#1D4ED8;">Open Support Inbox →</a>
+                                <a href="/cptr/support" class="small fw-semibold text-decoration-none" style="font-size:0.76rem;color:#1D4ED8;">Open Support Inbox →</a>
                             </div>
                         </div>
                     </div>
@@ -368,7 +368,7 @@
                     <!-- Confirm Regenerate Permanent Invite Modal -->
                     <div class="modal fade" id="ovRegenInviteModal" tabindex="-1" aria-hidden="true">
                         <div class="modal-dialog modal-dialog-centered">
-                            <form method="POST" action="/reseller/network/permanent-invite/regenerate" class="modal-content rounded-4 border-0 shadow">
+                            <form method="POST" action="/cptr/network/permanent-invite/regenerate" class="modal-content rounded-4 border-0 shadow">
                                 <input type="hidden" name="_token" value="<?= csrf_token() ?>">
                                 <div class="modal-header border-0 pb-1">
                                     <h5 class="modal-title h6 fw-bold text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>Regenerate Permanent Invite Link?</h5>
@@ -435,13 +435,13 @@
                             <div class="sa-card p-4 h-100">
                                 <div class="d-flex justify-content-between align-items-center mb-3">
                                     <h2 class="h6 fw-bold mb-0"><i class="bi bi-rocket-takeoff-fill text-warning me-2"></i>Newest Subdomain Buyers</h2>
-                                    <a href="/reseller/customers" class="small fw-semibold text-decoration-none" style="color:#1D4ED8;">View All →</a>
+                                    <a href="/cptr/customers" class="small fw-semibold text-decoration-none" style="color:#1D4ED8;">View All →</a>
                                 </div>
                                 <?php if (empty($customers)): ?>
                                     <div class="text-center text-muted small py-5">
                                         <i class="bi bi-shop fs-2 d-block mb-2 opacity-50"></i>
                                         No subdomain buyers enrolled yet.<br>
-                                        <a href="/reseller/customers" class="btn btn-sm btn-primary rounded-pill mt-2 px-3">Onboard First Seller</a>
+                                        <a href="/cptr/customers" class="btn btn-sm btn-primary rounded-pill mt-2 px-3">Onboard First Seller</a>
                                     </div>
                                 <?php else: ?>
                                     <div class="d-flex flex-column gap-3">
@@ -505,13 +505,13 @@
                             <h1 class="sa-page-title">Enroll New Customer</h1>
                             <p class="sa-page-sub">Launch a new eCommerce store under your brand. Plan activation is auto-deducted from your channel partner wallet.</p>
                         </div>
-                        <a href="/reseller/customers" class="sa-btn-ghost"><i class="bi bi-arrow-left"></i> Back to My Customers</a>
+                        <a href="/cptr/customers" class="sa-btn-ghost"><i class="bi bi-arrow-left"></i> Back to My Customers</a>
                     </div>
 
                     <div class="row justify-content-center">
                         <div class="col-lg-7">
                             <div class="sa-card p-4">
-                                <form method="POST" action="/reseller/customers" id="enrollCustForm">
+                                <form method="POST" action="/cptr/customers" id="enrollCustForm">
                                     <input type="hidden" name="_token" value="<?= csrf_token() ?>">
                                     <input type="hidden" name="action" value="enroll_customer">
 
@@ -591,7 +591,7 @@
                             <h1 class="sa-page-title">My Customers</h1>
                             <p class="sa-page-sub">Click any customer to view their store analytics, revenue trends, and subscription details.</p>
                         </div>
-                        <a href="/reseller/enroll" class="sa-btn-primary" style="background:#F97316;border-color:#F97316;">
+                        <a href="/cptr/enroll" class="sa-btn-primary" style="background:#F97316;border-color:#F97316;">
                             <i class="bi bi-person-plus-fill"></i> Enroll New Customer
                         </a>
                     </div>
@@ -645,7 +645,7 @@
                                                 <tr class="rs-cust-row"
                                                     data-search="<?= h(strtolower($c['customer_name'] . ' ' . $c['business_name'] . ' ' . $c['email'] . ' ' . $c['domain_name'])) ?>"
                                                     data-profile='<?= h(json_encode($sellerProfPayload, JSON_UNESCAPED_SLASHES)) ?>'>
-                                                    <td class="ps-3 py-3" style="cursor:pointer;" onclick="window.location='/reseller/customer/<?= (int)$c['id'] ?>'">
+                                                    <td class="ps-3 py-3" style="cursor:pointer;" onclick="window.location='/cptr/customer/<?= (int)$c['id'] ?>'">
                                                         <div class="fw-bold small text-primary"><?= h($c['business_name']) ?> <i class="bi bi-bar-chart-line ms-1" style="font-size:0.72rem;"></i></div>
                                                         <div class="text-muted" style="font-size:0.74rem;"><?= h($c['customer_name']) ?> · <?= h($c['email']) ?></div>
                                                         <?php if (!empty($c['domain_name'])): ?>
@@ -669,7 +669,7 @@
                                                             <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-2.5 view-seller-profile-btn" style="font-size:0.72rem;">
                                                                 <i class="bi bi-person-vcard me-1"></i>Profile
                                                             </button>
-                                                            <form method="POST" action="/reseller/customers" class="d-inline-flex gap-1">
+                                                            <form method="POST" action="/cptr/customers" class="d-inline-flex gap-1">
                                                                 <input type="hidden" name="_token" value="<?= csrf_token() ?>">
                                                                 <input type="hidden" name="action" value="customer_action">
                                                                 <input type="hidden" name="customer_id" value="<?= (int)$c['id'] ?>">
@@ -835,7 +835,7 @@
                         </div>
                     </div>
                     <div class="sa-card p-4">
-                        <form method="POST" action="/reseller/pricing">
+                        <form method="POST" action="/cptr/pricing">
                             <input type="hidden" name="_token" value="<?= csrf_token() ?>">
                             <input type="hidden" name="action" value="save_pricing">
                             <div class="row g-3 mb-4">
@@ -877,7 +877,7 @@
                             <p class="sa-page-sub">Immutable record of Super Admin wallet credits and automatic Kartiora <?= $sharePct ?>% enrolment deductions.</p>
                         </div>
                         <div class="d-flex flex-wrap gap-2">
-                            <a href="/reseller/payment-gateway?recharge=1" class="sa-btn-primary"><i class="bi bi-plus-circle-fill"></i> Recharge Wallet</a>
+                            <a href="/cptr/payment-gateway?recharge=1" class="sa-btn-primary"><i class="bi bi-plus-circle-fill"></i> Recharge Wallet</a>
                             <button type="button" class="sa-btn-ghost" id="dlWalletCsvBtn"><i class="bi bi-download"></i> Download CSV Statement</button>
                         </div>
                     </div>
@@ -962,7 +962,7 @@
                             <?php endif; ?>
                         </div>
 
-                        <form method="POST" action="/reseller/support" class="p-3 border-top bg-white d-flex gap-2 align-items-center">
+                        <form method="POST" action="/cptr/support" class="p-3 border-top bg-white d-flex gap-2 align-items-center">
                             <input type="hidden" name="_token" value="<?= csrf_token() ?>">
                             <input type="hidden" name="action" value="send_platform_message">
                             <input type="text" name="message" class="form-control rounded-pill px-3" required
@@ -987,7 +987,7 @@
                     </div>
 
                     <div class="sa-card p-4">
-                        <form method="POST" action="/reseller/brand" enctype="multipart/form-data">
+                        <form method="POST" action="/cptr/brand" enctype="multipart/form-data">
                             <input type="hidden" name="_token" value="<?= csrf_token() ?>">
                             <input type="hidden" name="action" value="save_brand">
                             <input type="hidden" name="remove_logo" id="rsRemoveLogoFlag" value="">
@@ -1331,7 +1331,7 @@ function extractColorsFromLogo(imgEl) {
                         <div class="col-lg-5">
                             <div class="sa-card p-4">
                                 <h2 class="h6 fw-bold mb-3">Add Channel Partner Staff Account</h2>
-                                <form method="POST" action="/reseller/staff">
+                                <form method="POST" action="/cptr/staff">
                                     <input type="hidden" name="_token" value="<?= csrf_token() ?>">
                                     <input type="hidden" name="action" value="add_staff">
                                     <div class="mb-2"><label class="form-label small fw-semibold mb-1">Full Name *</label><input type="text" name="staff_name" class="form-control form-control-sm rounded-3" required></div>
@@ -1363,7 +1363,7 @@ function extractColorsFromLogo(imgEl) {
                                                     <div class="fw-bold small"><?= h($st['name']) ?> <span class="badge bg-light text-dark border ms-1"><?= h($st['role_label']) ?></span></div>
                                                     <div class="text-muted" style="font-size:0.74rem;"><?= h($st['email']) ?></div>
                                                 </div>
-                                                <form method="POST" action="/reseller/staff">
+                                                <form method="POST" action="/cptr/staff">
                                                     <input type="hidden" name="_token" value="<?= csrf_token() ?>">
                                                     <input type="hidden" name="action" value="toggle_staff">
                                                     <input type="hidden" name="staff_id" value="<?= (int)$st['id'] ?>">
@@ -1386,11 +1386,11 @@ function extractColorsFromLogo(imgEl) {
     </div>
 
     <nav class="sa-mobile-bottom-nav" aria-label="Channel Partner Mobile Navigation">
-        <a href="/reseller/overview" class="<?= $tab === 'overview' ? 'active' : '' ?>"><i class="bi bi-grid-1x2-fill"></i><span>Overview</span></a>
-        <a href="/reseller/targets"><i class="bi bi-bullseye"></i><span>Targets</span></a>
-        <a href="/reseller/network"><i class="bi bi-diagram-3-fill"></i><span>Network</span></a>
-        <a href="/reseller/accounting"><i class="bi bi-journal-bookmark-fill"></i><span>Accounting</span></a>
-        <a href="/reseller/tickets"><i class="bi bi-headset"></i><span>Helpdesk</span></a>
+        <a href="/cptr/overview" class="<?= $tab === 'overview' ? 'active' : '' ?>"><i class="bi bi-grid-1x2-fill"></i><span>Overview</span></a>
+        <a href="/cptr/targets"><i class="bi bi-bullseye"></i><span>Targets</span></a>
+        <a href="/cptr/network"><i class="bi bi-diagram-3-fill"></i><span>Network</span></a>
+        <a href="/cptr/accounting"><i class="bi bi-journal-bookmark-fill"></i><span>Accounting</span></a>
+        <a href="/cptr/tickets"><i class="bi bi-headset"></i><span>Helpdesk</span></a>
     </nav>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

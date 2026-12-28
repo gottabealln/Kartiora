@@ -15,9 +15,9 @@ class ResellerPaymentController extends Controller
     {
         // Channel partners join strictly via invite code — no payment gateway or wallet
         if (Auth::guard('reseller')->check()) {
-            return redirect('/reseller/overview');
+            return redirect('/cptr/overview');
         }
-        return redirect('/reseller/login?mode=register');
+        return redirect('/cptr/login?mode=register');
     }
 
     private function legacyHandleUnused(Request $request)
@@ -31,7 +31,7 @@ class ResellerPaymentController extends Controller
         $pending   = session('pending_reseller');
 
         if (!$isRenewal && empty($pending)) {
-            return redirect('/reseller/login?mode=register');
+            return redirect('/cptr/login?mode=register');
         }
 
         $subscriptionPlans = [
@@ -73,7 +73,7 @@ class ResellerPaymentController extends Controller
                     Auth::guard('reseller')->login($loggedIn);
                 }
 
-                return redirect('/reseller/overview')->with('rs_flash', [
+                return redirect('/cptr/overview')->with('rs_flash', [
                     'type' => 'success',
                     'msg'  => $plan['label'] . ' (' . formatINR($plan['price']) . ') renewed via ' . strtoupper($payMethod) . ' (' . $payRef . '). Active until ' . $newExpiry->format('M j, Y') . '!',
                 ]);
@@ -140,7 +140,7 @@ class ResellerPaymentController extends Controller
                     $request->session()->regenerate();
                     Auth::guard('reseller')->login($created);
 
-                    return redirect('/reseller/overview')->with('rs_flash', [
+                    return redirect('/cptr/overview')->with('rs_flash', [
                         'type' => 'success',
                         'msg'  => 'Welcome to Kartiora Channel Partner Network (' . $resCode . ')! Your ' . $plan['label'] . ' is active until ' . $newExpiry->format('M j, Y') . '.',
                     ]);

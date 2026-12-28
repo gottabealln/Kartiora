@@ -10,7 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="/superadmin/assets/superadmin.css?v=20261207b" rel="stylesheet">
+    <link href="/assets/css/sadm.css?v=20261207b" rel="stylesheet">
     <link href="/assets/css/mobile-responsive.css?v=1" rel="stylesheet">
     <style>
         :root {
@@ -70,8 +70,8 @@
             <strong>Super Admin View:</strong> Viewing Accounting Portal for <strong>{{ $partner->name }}</strong> ({{ $partner->reseller_code }})
         </div>
         <div class="d-flex gap-2">
-            <a href="/reseller/overview" class="btn btn-sm btn-outline-light rounded-pill py-0 px-3">Partner Console</a>
-            <a href="/superadmin/hierarchy/stop-impersonate" class="btn btn-sm btn-warning text-dark fw-bold rounded-pill py-0 px-3">← Back to Super Admin</a>
+            <a href="/cptr/overview" class="btn btn-sm btn-outline-light rounded-pill py-0 px-3">Partner Console</a>
+            <a href="/sadm012/hierarchy/stop-impersonate" class="btn btn-sm btn-warning text-dark fw-bold rounded-pill py-0 px-3">← Back to Super Admin</a>
         </div>
     </div>
 </div>
@@ -111,10 +111,10 @@
             </a>
 
             <div class="sa-nav-section-label mt-3">Partner Workspace</div>
-            <a href="/reseller/overview" class="sa-nav-link">
+            <a href="/cptr/overview" class="sa-nav-link">
                 <span class="sa-nav-left"><i class="bi bi-arrow-left-circle"></i> Back to Partner Console</span>
             </a>
-            <a href="/reseller/targets" class="sa-nav-link">
+            <a href="/cptr/targets" class="sa-nav-link">
                 <span class="sa-nav-left"><i class="bi bi-bullseye"></i> Targets &amp; Analytics</span>
             </a>
         </nav>
@@ -124,7 +124,7 @@
                 <div class="fw-bold small text-truncate">{{ $partner->business_name ?: $partner->name }}</div>
                 <div class="text-muted text-truncate font-monospace" style="font-size:0.72rem;">{{ $partner->reseller_code }} · {{ $share_pct }}% Share</div>
             </div>
-            <a href="/reseller/logout" class="btn btn-sm btn-outline-danger rounded-circle d-inline-flex align-items-center justify-content-center" style="width:32px;height:32px;" title="Sign Out">
+            <a href="/cptr/logout" class="btn btn-sm btn-outline-danger rounded-circle d-inline-flex align-items-center justify-content-center" style="width:32px;height:32px;" title="Sign Out">
                 <i class="bi bi-box-arrow-right"></i>
             </a>
         </div>

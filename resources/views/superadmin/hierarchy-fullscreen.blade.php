@@ -203,7 +203,7 @@
     <!-- Compact Full-Screen Toolbar -->
     <header class="fs-topbar">
         <div class="d-flex align-items-center gap-2 flex-wrap">
-            <a href="/superadmin/hierarchy" class="btn btn-sm btn-light border rounded-pill fw-semibold">
+            <a href="/sadm012/hierarchy" class="btn btn-sm btn-light border rounded-pill fw-semibold">
                 <i class="bi bi-arrow-left me-1"></i>Back to Hierarchy
             </a>
             <div class="fw-bold d-flex align-items-center gap-2">
@@ -373,10 +373,10 @@ function inspectNode(n, pillEl) {
                     </div>
                 </div>
             </div>
-            <a href="/superadmin/hierarchy/reseller/${n.id}/impersonate" class="btn btn-sm btn-warning w-100 rounded-pill fw-bold text-dark mb-2">
+            <a href="/sadm012/hierarchy/reseller/${n.id}/impersonate" class="btn btn-sm btn-warning w-100 rounded-pill fw-bold text-dark mb-2">
                 <i class="bi bi-speedometer2 me-1"></i>Open ${n.tier_name} Dashboard
             </a>
-            <a href="/superadmin/hierarchy/reseller/${n.id}" class="btn btn-sm btn-primary w-100 rounded-pill fw-semibold mb-2">
+            <a href="/sadm012/hierarchy/reseller/${n.id}" class="btn btn-sm btn-primary w-100 rounded-pill fw-semibold mb-2">
                 <i class="bi bi-box-arrow-up-right me-1"></i>Open Full Profile, Ledger &amp; Move
             </a>
         </div>
@@ -385,7 +385,7 @@ function inspectNode(n, pillEl) {
 
 async function loadChildren(parentId, container) {
     container.innerHTML = '<div class="text-muted small py-2"><span class="spinner-border spinner-border-sm me-2"></span>Loading…</div>';
-    const res = await fetch('/superadmin/hierarchy/children/' + (parentId || 0), { credentials: 'same-origin' });
+    const res = await fetch('/sadm012/hierarchy/children/' + (parentId || 0), { credentials: 'same-origin' });
     const data = await res.json();
     if (!data.ok || !data.nodes.length) {
         container.innerHTML = '<div class="text-muted small py-1">No child channel partners.</div>';
@@ -469,7 +469,7 @@ btnModeList.addEventListener('click', () => {
 
 async function renderOrgForANode(aNode) {
     orgWrap.innerHTML = '<div class="text-center text-secondary small py-5"><span class="spinner-border spinner-border-sm me-2"></span>Loading hierarchy branch…</div>';
-    const bRes   = await fetch('/superadmin/hierarchy/children/' + aNode.id, { credentials: 'same-origin' });
+    const bRes   = await fetch('/sadm012/hierarchy/children/' + aNode.id, { credentials: 'same-origin' });
     const bData  = await bRes.json();
     const bNodes = (bData.ok && bData.nodes) ? bData.nodes : [];
 
@@ -504,7 +504,7 @@ async function renderOrgForANode(aNode) {
         cPanel.classList.remove('d-none');
         cPanel.innerHTML = `<div class="text-center text-secondary small py-2"><span class="spinner-border spinner-border-sm me-2"></span>Loading ${bLabel} C-Tier channel partners…</div>`;
 
-        const cRes   = await fetch('/superadmin/hierarchy/children/' + bNode.id, { credentials: 'same-origin' });
+        const cRes   = await fetch('/sadm012/hierarchy/children/' + bNode.id, { credentials: 'same-origin' });
         const cData  = await cRes.json();
         const cNodes = (cData.ok && cData.nodes) ? cData.nodes : [];
 
@@ -564,7 +564,7 @@ async function renderOrgForANode(aNode) {
 
 async function buildOrgChart() {
     orgWrap.innerHTML = '<div class="text-center text-secondary small py-5"><span class="spinner-border spinner-border-sm me-2"></span>Loading hierarchy diagram…</div>';
-    const rootRes  = await fetch('/superadmin/hierarchy/children/0', { credentials: 'same-origin' });
+    const rootRes  = await fetch('/sadm012/hierarchy/children/0', { credentials: 'same-origin' });
     const rootData = await rootRes.json();
     const aNodes   = (rootData.ok && rootData.nodes) ? rootData.nodes : [];
 

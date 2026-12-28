@@ -18,6 +18,7 @@ class PartnerAuthSeparationTest extends TestCase
         'upline',
         'partner.kartiora.com',
         '/reseller/login',
+        '/cptr/login',
         'become a channel partner',
         'partner login',
     ];

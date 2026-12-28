@@ -21,7 +21,7 @@
                     <a href="/partner/{{ $slug }}/benefits" class="btn-hero-secondary">
                         <i class="bi bi-stars me-1"></i>See Benefits
                     </a>
-                    <a href="/reseller/client-support?code={{ urlencode($reseller['reseller_code']) }}" class="btn-hero-secondary">
+                    <a href="/cptr/client-support?code={{ urlencode($reseller['reseller_code']) }}" class="btn-hero-secondary">
                         <i class="bi bi-chat-dots-fill me-1"></i>Client Support
                     </a>
                 </div>

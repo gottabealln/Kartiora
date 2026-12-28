@@ -138,7 +138,7 @@ class SupportMaintenanceCommand extends Command
             . "Tickets Resolved: {$resolved}\n"
             . "Current Open Backlog: {$open}\n"
             . "SLA Breaches (7d): {$breached}\n\n"
-            . "View full reports at: " . rtrim((string) config('app.url'), '/') . "/superadmin/tickets/reports";
+            . "View full reports at: " . rtrim((string) config('app.url'), '/') . "/sadm012/tickets/reports";
 
         Mail::raw($body, function ($m) use ($cfg) {
             $m->to((string) $cfg['to'])->subject('Kartiora Support — Weekly Summary Report');

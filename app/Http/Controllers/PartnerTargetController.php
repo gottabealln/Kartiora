@@ -34,7 +34,7 @@ class PartnerTargetController extends Controller
     {
         $me = $this->currentReseller();
         if (!$me) {
-            return redirect('/reseller/login');
+            return redirect('/cptr/login');
         }
 
         $myTier   = $me->tier_id ? Tier::find((int) $me->tier_id) : null;
@@ -91,7 +91,7 @@ class PartnerTargetController extends Controller
     {
         $me = $this->currentReseller();
         if (!$me) {
-            return redirect('/reseller/login');
+            return redirect('/cptr/login');
         }
 
         $myTier   = $me->tier_id ? Tier::find((int) $me->tier_id) : null;
@@ -127,7 +127,7 @@ class PartnerTargetController extends Controller
     {
         $me = $this->currentReseller();
         if (!$me) {
-            return redirect('/reseller/login');
+            return redirect('/cptr/login');
         }
 
         $label      = trim((string) $request->input('label', ''));
@@ -136,7 +136,7 @@ class PartnerTargetController extends Controller
 
         $res = PartnerTargetService::generateSellerInviteCode($me, $label ?: null, $maxUses, $expiryDays);
 
-        return redirect('/reseller/targets')
+        return redirect('/cptr/targets')
             ->with('new_seller_code', $res['code'])
             ->with('rs_flash', ['type' => 'success', 'msg' => 'Seller invite code ' . $res['code'] . ' generated! Share it with storekeepers to credit sales to your target.']);
     }
@@ -145,7 +145,7 @@ class PartnerTargetController extends Controller
     {
         $me = $this->currentReseller();
         if (!$me) {
-            return redirect('/reseller/login');
+            return redirect('/cptr/login');
         }
 
         DB::table('seller_invite_codes')
@@ -153,7 +153,7 @@ class PartnerTargetController extends Controller
             ->where('reseller_id', $me->id)
             ->update(['status' => 'revoked', 'updated_at' => now()]);
 
-        return redirect('/reseller/targets')
+        return redirect('/cptr/targets')
             ->with('rs_flash', ['type' => 'info', 'msg' => 'Seller invite code revoked.']);
     }
 
@@ -161,7 +161,7 @@ class PartnerTargetController extends Controller
     {
         $me = $this->currentReseller();
         if (!$me) {
-            return redirect('/reseller/login');
+            return redirect('/cptr/login');
         }
 
         $targetScope   = (string) $request->input('target_reseller_id', '');
@@ -190,7 +190,7 @@ class PartnerTargetController extends Controller
                     $count++;
                 }
             }
-            return redirect('/reseller/set-targets')->with('rs_flash', ['type' => 'success', 'msg' => "Target applied to all {$count} direct partners under your hierarchy."]);
+            return redirect('/cptr/set-targets')->with('rs_flash', ['type' => 'success', 'msg' => "Target applied to all {$count} direct partners under your hierarchy."]);
         }
 
         $res = PartnerTargetService::setTarget((int) $targetScope, 'reseller', (int) $me->id, $targetSales, $targetRevenue, $periodType, $periodStart, $periodEnd, $notes);
@@ -198,7 +198,7 @@ class PartnerTargetController extends Controller
             return back()->with('rs_flash', ['type' => 'danger', 'msg' => $res['error']]);
         }
 
-        return redirect('/reseller/set-targets')->with('rs_flash', ['type' => 'success', 'msg' => 'Target updated for your direct partner.']);
+        return redirect('/cptr/set-targets')->with('rs_flash', ['type' => 'success', 'msg' => 'Target updated for your direct partner.']);
     }
 
     public function adminAssignTarget(Request $request)
@@ -227,7 +227,7 @@ class PartnerTargetController extends Controller
                     $count++;
                 }
             }
-            return redirect('/superadmin/hierarchy')->with('hc_flash', ['type' => 'success', 'msg' => "Target applied to all {$count} A-Tier partners."]);
+            return redirect('/sadm012/hierarchy')->with('hc_flash', ['type' => 'success', 'msg' => "Target applied to all {$count} A-Tier partners."]);
         }
 
         $res = PartnerTargetService::setTarget((int) $targetScope, 'superadmin', null, $targetSales, $targetRevenue, $periodType, $periodStart, $periodEnd, $notes);
@@ -235,6 +235,6 @@ class PartnerTargetController extends Controller
             return back()->with('hc_flash', ['type' => 'danger', 'msg' => $res['error']]);
         }
 
-        return redirect('/superadmin/hierarchy')->with('hc_flash', ['type' => 'success', 'msg' => 'Target assigned successfully.']);
+        return redirect('/sadm012/hierarchy')->with('hc_flash', ['type' => 'success', 'msg' => 'Target assigned successfully.']);
     }
 }

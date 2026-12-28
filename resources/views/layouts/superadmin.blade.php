@@ -12,7 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="/superadmin/assets/superadmin.css" rel="stylesheet">
+    <link href="/assets/css/sadm.css" rel="stylesheet">
     @stack('head')
     <link href="/assets/css/mobile-responsive.css?v=1" rel="stylesheet">
 </head>
@@ -25,7 +25,7 @@
     <!-- DEDICATED SIDEBAR NAVIGATION -->
     <aside class="sa-sidebar" id="saSidebar">
         <div class="sa-sidebar-header">
-            <a href="/superadmin/overview" class="sa-brand">
+            <a href="/sadm012/overview" class="sa-brand">
                 <img src="/assets/images/kartiora-logo.png" alt="Kartiora" style="height:26px;width:auto;display:block;">
                 <span class="sa-role-badge">Owner</span>
             </a>
@@ -36,43 +36,43 @@
 
         <nav class="sa-sidebar-nav">
             <div class="sa-nav-section-label">Platform</div>
-            <a href="/superadmin/overview" class="sa-nav-link {{ $section === 'overview' ? 'active' : '' }}">
+            <a href="/sadm012/overview" class="sa-nav-link {{ $section === 'overview' ? 'active' : '' }}">
                 <span class="sa-nav-left"><i class="bi bi-grid-1x2-fill"></i> Overview &amp; Analytics</span>
             </a>
-            <a href="/superadmin/sellers" class="sa-nav-link {{ $section === 'sellers' ? 'active' : '' }}">
+            <a href="/sadm012/sellers" class="sa-nav-link {{ $section === 'sellers' ? 'active' : '' }}">
                 <span class="sa-nav-left"><i class="bi bi-shop-window"></i> All Sellers</span>
                 <span class="sa-nav-badge">{{ $totalSellers }}</span>
             </a>
-            <a href="/superadmin/onboard" class="sa-nav-link {{ $section === 'onboard' ? 'active' : '' }}">
+            <a href="/sadm012/onboard" class="sa-nav-link {{ $section === 'onboard' ? 'active' : '' }}">
                 <span class="sa-nav-left"><i class="bi bi-person-plus-fill"></i> Onboard Seller</span>
             </a>
 
             <div class="sa-nav-section-label mt-2">Channel Partner Network</div>
-            <a href="/superadmin/resellers" class="sa-nav-link {{ $section === 'resellers' ? 'active' : '' }}">
+            <a href="/sadm012/resellers" class="sa-nav-link {{ $section === 'resellers' ? 'active' : '' }}">
                 <span class="sa-nav-left"><i class="bi bi-diagram-3-fill"></i> Channel Partners &amp; Hierarchy</span>
                 <span class="sa-nav-badge">{{ $resellerCountSA }}</span>
             </a>
-            <a href="/superadmin/wallets" class="sa-nav-link {{ $section === 'wallets' ? 'active' : '' }}">
+            <a href="/sadm012/wallets" class="sa-nav-link {{ $section === 'wallets' ? 'active' : '' }}">
                 <span class="sa-nav-left"><i class="bi bi-cash-coin"></i> Wallets &amp; Rules</span>
             </a>
 
             <div class="sa-nav-section-label mt-2">Monetization</div>
-            <a href="/superadmin/payments" class="sa-nav-link {{ $section === 'payments' ? 'active' : '' }}">
+            <a href="/sadm012/payments" class="sa-nav-link {{ $section === 'payments' ? 'active' : '' }}">
                 <span class="sa-nav-left"><i class="bi bi-wallet2"></i> Payments &amp; Reviews</span>
                 <span class="sa-nav-badge">{{ $platformPaymentsCount }}</span>
             </a>
-            <a href="/superadmin/pricing" class="sa-nav-link {{ $section === 'pricing' ? 'active' : '' }}">
+            <a href="/sadm012/pricing" class="sa-nav-link {{ $section === 'pricing' ? 'active' : '' }}">
                 <span class="sa-nav-left"><i class="bi bi-tags-fill"></i> Pricing &amp; Offers</span>
             </a>
 
             <div class="sa-nav-section-label mt-2">Operations</div>
-            <a href="/superadmin/messages" class="sa-nav-link {{ $section === 'messages' ? 'active' : '' }}">
+            <a href="/sadm012/messages" class="sa-nav-link {{ $section === 'messages' ? 'active' : '' }}">
                 <span class="sa-nav-left"><i class="bi bi-chat-left-text-fill"></i> Support Messages</span>
                 @if($totalUnreadMsgs > 0)
                     <span class="sa-nav-badge is-alert">{{ $totalUnreadMsgs }}</span>
                 @endif
             </a>
-            <a href="/superadmin/activity" class="sa-nav-link {{ $section === 'activity' ? 'active' : '' }}">
+            <a href="/sadm012/activity" class="sa-nav-link {{ $section === 'activity' ? 'active' : '' }}">
                 <span class="sa-nav-left"><i class="bi bi-clock-history"></i> Seller Activity</span>
             </a>
 
@@ -80,7 +80,7 @@
             <a href="/pricing" target="_blank" class="sa-nav-link">
                 <span class="sa-nav-left"><i class="bi bi-box-arrow-up-right"></i> Public Pricing Page</span>
             </a>
-            <a href="/reseller/login" target="_blank" class="sa-nav-link">
+            <a href="/cptr/login" target="_blank" class="sa-nav-link">
                 <span class="sa-nav-left"><i class="bi bi-diagram-3"></i> Channel Partner Portal</span>
             </a>
             <a href="/login" target="_blank" class="sa-nav-link">
@@ -94,7 +94,7 @@
                     <div class="fw-bold small text-dark text-truncate">Super Admin</div>
                     <div class="text-muted text-truncate" style="font-size:0.74rem;">{{ $superAdminEmail }}</div>
                 </div>
-                <a href="/superadmin/logout" class="btn btn-sm btn-outline-danger rounded-pill px-2.5" title="Sign Out">
+                <a href="/sadm012/logout" class="btn btn-sm btn-outline-danger rounded-pill px-2.5" title="Sign Out">
                     <i class="bi bi-box-arrow-right"></i>
                 </a>
             </div>
@@ -109,7 +109,7 @@
                 <i class="bi bi-list fs-5"></i>
             </button>
             <img src="/assets/images/kartiora-logo.png" alt="Kartiora" style="height:26px;width:auto;display:block;">
-            <a href="/superadmin/onboard" class="sa-btn-primary py-1 px-3" style="font-size:0.78rem;">
+            <a href="/sadm012/onboard" class="sa-btn-primary py-1 px-3" style="font-size:0.78rem;">
                 <i class="bi bi-plus-lg"></i> Onboard
             </a>
         </div>

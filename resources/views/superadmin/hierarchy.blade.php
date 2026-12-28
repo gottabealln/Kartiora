@@ -80,10 +80,10 @@
 <header class="bg-white border-bottom py-2 px-3 sticky-top">
     <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div class="d-flex align-items-center gap-2">
-            <a href="/superadmin/overview" class="btn btn-sm btn-light border rounded-pill"><i class="bi bi-arrow-left me-1"></i>Super Admin</a>
+            <a href="/sadm012/overview" class="btn btn-sm btn-light border rounded-pill"><i class="bi bi-arrow-left me-1"></i>Super Admin</a>
             <span class="fw-bold">Channel Partner Hierarchy &amp; Commissions</span>
         </div>
-        <a href="/superadmin/hierarchy/export-csv" class="btn btn-sm btn-outline-primary rounded-pill fw-semibold">
+        <a href="/sadm012/hierarchy/export-csv" class="btn btn-sm btn-outline-primary rounded-pill fw-semibold">
             <i class="bi bi-download me-1"></i>Export Commissions CSV
         </a>
     </div>
@@ -123,7 +123,7 @@
         <div class="d-flex flex-wrap gap-2">
             @foreach($tierSamples as $ts)
                 @if($ts['reseller'])
-                    <a href="/superadmin/hierarchy/reseller/{{ $ts['reseller']->id }}/impersonate" class="btn btn-sm btn-outline-primary rounded-pill fw-semibold">
+                    <a href="/sadm012/hierarchy/reseller/{{ $ts['reseller']->id }}/impersonate" class="btn btn-sm btn-outline-primary rounded-pill fw-semibold">
                         <i class="bi bi-box-arrow-up-right me-1"></i>{{ $ts['tier']->name }} Dashboard
                     </a>
                 @endif
@@ -148,7 +148,7 @@
                         <input type="search" id="treeQuickSearch" class="form-control form-control-sm rounded-pill" style="width:160px;" placeholder="Filter nodes…">
                         <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" id="btnCollapseTree">Collapse</button>
                         <button type="button" class="btn btn-sm btn-outline-primary rounded-pill" id="btnLoadRootTree">Refresh</button>
-                        <a href="/superadmin/hierarchy/tree" class="btn btn-sm btn-dark rounded-pill fw-semibold" title="Open Full-Screen Hierarchy Tree">
+                        <a href="/sadm012/hierarchy/tree" class="btn btn-sm btn-dark rounded-pill fw-semibold" title="Open Full-Screen Hierarchy Tree">
                             <i class="bi bi-arrows-fullscreen me-1"></i>Full Screen
                         </a>
                     </div>
@@ -179,7 +179,7 @@
     <!-- Tier Settings & 100% Validation -->
     <div class="hc-card p-4 mb-4">
         <h2 class="h6 fw-bold mb-3"><i class="bi bi-sliders me-2 text-primary"></i>Tier Commission Settings (Active Tiers Must Sum to 100%)</h2>
-        <form method="POST" action="/superadmin/hierarchy/tiers">
+        <form method="POST" action="/sadm012/hierarchy/tiers">
             @csrf
             <div class="table-responsive mb-3">
                 <table class="table table-sm align-middle">
@@ -223,7 +223,7 @@
     <div class="hc-card p-4 mb-4">
         <h2 class="h6 fw-bold mb-1"><i class="bi bi-bullseye me-2 text-primary"></i>Set Sales &amp; Revenue Targets (Super Admin → A-Tier / Partners)</h2>
         <div class="small text-muted mb-3">Assign storekeeper sales or revenue targets to A-Tier (or any partner). Each tier can then set targets for their own downline from their Targets dashboard.</div>
-        <form method="POST" action="/superadmin/hierarchy/targets/assign" class="row g-2 align-items-end mb-3">
+        <form method="POST" action="/sadm012/hierarchy/targets/assign" class="row g-2 align-items-end mb-3">
             @csrf
             <div class="col-md-3">
                 <label class="form-label small fw-semibold mb-1">Partner / Group</label>
@@ -279,7 +279,7 @@
     <!-- Invite Code Generator & List -->
     <div class="hc-card p-4 mb-4">
         <h2 class="h6 fw-bold mb-3"><i class="bi bi-ticket-perforated me-2 text-primary"></i>Generate Invite Code</h2>
-        <form method="POST" action="/superadmin/hierarchy/invites/generate" class="row g-2 align-items-end mb-3">
+        <form method="POST" action="/sadm012/hierarchy/invites/generate" class="row g-2 align-items-end mb-3">
             @csrf
             <div class="col-md-2">
                 <label class="form-label small fw-semibold mb-1">Tier</label>
@@ -328,7 +328,7 @@
                             <td>{{ $inv->expires_at }}</td>
                             <td>
                                 @if($inv->status === 'active')
-                                    <form method="POST" action="/superadmin/hierarchy/invites/{{ $inv->id }}/revoke" class="d-inline">@csrf<button class="btn btn-xs btn-outline-danger py-0 px-2" style="font-size:0.7rem;">Revoke</button></form>
+                                    <form method="POST" action="/sadm012/hierarchy/invites/{{ $inv->id }}/revoke" class="d-inline">@csrf<button class="btn btn-xs btn-outline-danger py-0 px-2" style="font-size:0.7rem;">Revoke</button></form>
                                 @endif
                             </td>
                         </tr>
@@ -340,7 +340,7 @@
 
     <!-- Paginated Reseller Directory -->
     <div class="hc-card p-4 mb-4">
-        <form method="GET" action="/superadmin/hierarchy" class="row g-2 mb-3">
+        <form method="GET" action="/sadm012/hierarchy" class="row g-2 mb-3">
             <div class="col-md-5"><input type="search" name="q" class="form-control form-control-sm" value="{{ $search }}" placeholder="Search channel partner name, email, code…"></div>
             <div class="col-md-3">
                 <select name="tier_id" class="form-select form-select-sm">
@@ -371,8 +371,8 @@
                             <td>{{ $r->tier_name ?: 'Unassigned' }}</td>
                             <td><span class="badge bg-{{ $r->status === 'active' ? 'success' : ($r->status === 'pending' ? 'warning text-dark' : 'danger') }}">{{ $r->status }}</span></td>
                             <td class="text-end text-nowrap">
-                                <a href="/superadmin/hierarchy/reseller/{{ $r->id }}/impersonate" class="btn btn-sm btn-outline-success rounded-pill py-0 px-2 me-1" title="Open {{ $r->tier_name ?: 'Channel Partner' }} Dashboard"><i class="bi bi-box-arrow-up-right me-1"></i>Dashboard</a>
-                                <a href="/superadmin/hierarchy/reseller/{{ $r->id }}" class="btn btn-sm btn-outline-primary rounded-pill py-0 px-3">Details</a>
+                                <a href="/sadm012/hierarchy/reseller/{{ $r->id }}/impersonate" class="btn btn-sm btn-outline-success rounded-pill py-0 px-2 me-1" title="Open {{ $r->tier_name ?: 'Channel Partner' }} Dashboard"><i class="bi bi-box-arrow-up-right me-1"></i>Dashboard</a>
+                                <a href="/sadm012/hierarchy/reseller/{{ $r->id }}" class="btn btn-sm btn-outline-primary rounded-pill py-0 px-3">Details</a>
                             </td>
                         </tr>
                     @endforeach
@@ -438,10 +438,10 @@ function inspectNode(n, pillEl) {
                     </div>
                 </div>
             </div>
-            <a href="/superadmin/hierarchy/reseller/${n.id}/impersonate" class="btn btn-sm btn-warning w-100 rounded-pill fw-bold text-dark mb-2">
+            <a href="/sadm012/hierarchy/reseller/${n.id}/impersonate" class="btn btn-sm btn-warning w-100 rounded-pill fw-bold text-dark mb-2">
                 <i class="bi bi-speedometer2 me-1"></i>Open ${n.tier_name} Dashboard
             </a>
-            <a href="/superadmin/hierarchy/reseller/${n.id}" class="btn btn-sm btn-primary w-100 rounded-pill fw-semibold mb-2">
+            <a href="/sadm012/hierarchy/reseller/${n.id}" class="btn btn-sm btn-primary w-100 rounded-pill fw-semibold mb-2">
                 <i class="bi bi-box-arrow-up-right me-1"></i>Open Full Profile, Ledger &amp; Move
             </a>
         </div>
@@ -450,7 +450,7 @@ function inspectNode(n, pillEl) {
 
 async function loadChildren(parentId, container) {
     container.innerHTML = '<div class="text-muted small py-2"><span class="spinner-border spinner-border-sm me-2"></span>Loading…</div>';
-    const res = await fetch('/superadmin/hierarchy/children/' + (parentId || 0), { credentials: 'same-origin' });
+    const res = await fetch('/sadm012/hierarchy/children/' + (parentId || 0), { credentials: 'same-origin' });
     const data = await res.json();
     if (!data.ok || !data.nodes.length) {
         container.innerHTML = '<div class="text-muted small py-1">No child resellers.</div>';
@@ -533,7 +533,7 @@ btnModeList.addEventListener('click', () => {
 // Build Visual Org-Chart (Kartiora -> A -> B1..Bn -> C1..Cn)
 async function buildOrgChart() {
     orgWrap.innerHTML = '<div class="text-center text-secondary small py-4"><span class="spinner-border spinner-border-sm me-2"></span>Loading hierarchy diagram…</div>';
-    const rootRes = await fetch('/superadmin/hierarchy/children/0', { credentials: 'same-origin' });
+    const rootRes = await fetch('/sadm012/hierarchy/children/0', { credentials: 'same-origin' });
     const rootData = await rootRes.json();
     const aNodes = (rootData.ok && rootData.nodes) ? rootData.nodes : [];
 
@@ -545,7 +545,7 @@ async function buildOrgChart() {
     const aNode = aNodes.find(n => n.tier_level === 1 && n.direct_count > 0)
         || aNodes.find(n => n.tier_level === 1)
         || aNodes[0];
-    const bRes  = await fetch('/superadmin/hierarchy/children/' + aNode.id, { credentials: 'same-origin' });
+    const bRes  = await fetch('/sadm012/hierarchy/children/' + aNode.id, { credentials: 'same-origin' });
     const bData = await bRes.json();
     const bNodes = (bData.ok && bData.nodes) ? bData.nodes : [];
 
@@ -577,7 +577,7 @@ async function buildOrgChart() {
         cPanel.classList.remove('d-none');
         cPanel.innerHTML = `<div class="text-center text-secondary small py-2"><span class="spinner-border spinner-border-sm me-2"></span>Loading ${bLabel} C-Tier resellers…</div>`;
 
-        const cRes  = await fetch('/superadmin/hierarchy/children/' + bNode.id, { credentials: 'same-origin' });
+        const cRes  = await fetch('/sadm012/hierarchy/children/' + bNode.id, { credentials: 'same-origin' });
         const cData = await cRes.json();
         const cNodes = (cData.ok && cData.nodes) ? cData.nodes : [];
 

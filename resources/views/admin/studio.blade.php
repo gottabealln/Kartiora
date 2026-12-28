@@ -243,7 +243,7 @@
                     <span class="badge rounded-pill me-2" style="background:#FF7A00;color:#fff;">Super Admin Mode</span>
                     <span>Editing seller store: <strong><?= h($vendor['name']) ?></strong> (<?= h($vendor['subdomain']) ?>.com)</span>
                 </div>
-                <a href="/superadmin/overview?exit_impersonate=1" class="btn btn-sm btn-light rounded-pill px-3 fw-semibold">
+                <a href="/sadm012/overview?exit_impersonate=1" class="btn btn-sm btn-light rounded-pill px-3 fw-semibold">
                     <i class="bi bi-arrow-left me-1"></i>Back to Super Admin
                 </a>
             </div>

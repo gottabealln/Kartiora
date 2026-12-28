@@ -71,7 +71,7 @@ class RequesterSupportController extends Controller
         }
         abort_unless($partner, 403, 'Partner authentication required.');
 
-        $basePath = str_starts_with('/' . ltrim($request->path(), '/'), '/support') ? '/support' : '/reseller/tickets';
+        $basePath = str_starts_with('/' . ltrim($request->path(), '/'), '/support') ? '/support' : '/cptr/tickets';
 
         return [
             'group'       => 'partner',
@@ -82,7 +82,7 @@ class RequesterSupportController extends Controller
             'org_name'    => $partner->business_name ?: $partner->name,
             'role_label'  => $partner->reseller_code ?: 'Partner',
             'base_path'   => $basePath,
-            'back_url'    => '/reseller/overview',
+            'back_url'    => '/cptr/overview',
             'back_label'  => 'Partner Console',
             'brand_title' => 'Kartiora Partner Support',
             'entity'      => $partner,

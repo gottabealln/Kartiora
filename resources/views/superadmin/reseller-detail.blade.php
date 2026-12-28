@@ -41,7 +41,7 @@
 <body>
 <div class="container py-4" style="max-width:1080px;">
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <a href="/superadmin/hierarchy" class="btn btn-sm btn-white bg-white border rounded-pill px-3 fw-semibold shadow-sm">
+        <a href="/sadm012/hierarchy" class="btn btn-sm btn-white bg-white border rounded-pill px-3 fw-semibold shadow-sm">
             <i class="bi bi-arrow-left me-1"></i>Back to Hierarchy
         </a>
         <span class="small text-muted font-monospace">ID #{{ $reseller->id }} · {{ $reseller->reseller_code }}</span>
@@ -69,7 +69,7 @@
                     <div class="small mt-1" style="color:rgba(255,255,255,0.72);">
                         <i class="bi bi-diagram-3 me-1"></i>Upline Parent:
                         @if($parent)
-                            <a href="/superadmin/hierarchy/reseller/{{ $parent->id }}" class="text-white fw-semibold">{{ $parent->name }} ({{ $parent->reseller_code }})</a>
+                            <a href="/sadm012/hierarchy/reseller/{{ $parent->id }}" class="text-white fw-semibold">{{ $parent->name }} ({{ $parent->reseller_code }})</a>
                         @else
                             <span class="text-white fw-semibold">Kartiora (Platform Root)</span>
                         @endif
@@ -78,10 +78,10 @@
             </div>
 
             <div class="d-flex flex-wrap align-items-center gap-2">
-                <a href="/superadmin/hierarchy/reseller/{{ $reseller->id }}/impersonate" class="btn btn-sm btn-warning rounded-pill px-3 fw-bold text-dark shadow-sm">
+                <a href="/sadm012/hierarchy/reseller/{{ $reseller->id }}/impersonate" class="btn btn-sm btn-warning rounded-pill px-3 fw-bold text-dark shadow-sm">
                     <i class="bi bi-box-arrow-up-right me-1"></i>Open {{ $tier?->name ?? 'Reseller' }} Dashboard
                 </a>
-                <form method="POST" action="/superadmin/hierarchy/reseller/{{ $reseller->id }}/status" class="d-flex gap-2 bg-white bg-opacity-10 p-2 rounded-pill">
+                <form method="POST" action="/sadm012/hierarchy/reseller/{{ $reseller->id }}/status" class="d-flex gap-2 bg-white bg-opacity-10 p-2 rounded-pill">
                     @csrf
                     <select name="status" class="form-select form-select-sm rounded-pill border-0" style="min-width:120px;">
                         <option value="active" {{ $reseller->status === 'active' ? 'selected' : '' }}>Active</option>
@@ -229,7 +229,7 @@
                         <tbody>
                             @foreach($topDownline as $td)
                                 <tr>
-                                    <td><a href="/superadmin/hierarchy/reseller/{{ $td->id }}" class="fw-semibold text-decoration-none">{{ $td->name }}</a></td>
+                                    <td><a href="/sadm012/hierarchy/reseller/{{ $td->id }}" class="fw-semibold text-decoration-none">{{ $td->name }}</a></td>
                                     <td><span class="badge bg-light text-dark border">{{ $td->tier_name }}</span></td>
                                     <td>{{ $td->orders_cnt }}</td>
                                     <td class="fw-bold text-primary">₹{{ number_format(((int) $td->earned_paise) / 100, 2) }}</td>
@@ -247,7 +247,7 @@
             <div class="rd-card h-100">
                 <h2 class="h6 fw-bold mb-2"><i class="bi bi-arrow-left-right me-2 text-primary"></i>Move to Different Parent</h2>
                 <p class="small text-muted mb-3">Reassigning a channel partner updates their future upline chain while keeping all past ledger entries intact.</p>
-                <form method="POST" action="/superadmin/hierarchy/reseller/{{ $reseller->id }}/move" class="d-flex flex-column gap-2">
+                <form method="POST" action="/sadm012/hierarchy/reseller/{{ $reseller->id }}/move" class="d-flex flex-column gap-2">
                     @csrf
                     <select name="new_parent_id" class="form-select form-select-sm rounded-3">
                         @foreach($eligibleParents as $ep)

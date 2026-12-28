@@ -18,7 +18,9 @@ class ResolveSellerCustomDomain
     private const BLOCKED_PREFIXES = [
         'admin',
         'superadmin',
+        'sadm012',
         'reseller',
+        'cptr',
         'accounting',
         'support-staff',
         'demo-builder',

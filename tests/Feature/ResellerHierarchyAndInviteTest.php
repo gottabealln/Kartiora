@@ -128,16 +128,16 @@ class ResellerHierarchyAndInviteTest extends TestCase
         Auth::guard('reseller')->login($b1);
 
         // B1 CAN view own downline C1
-        $this->getJson('/reseller/network/reseller/' . $c1->id)->assertOk();
+        $this->getJson('/cptr/network/reseller/' . $c1->id)->assertOk();
         // B1 CANNOT view upline A (403)
-        $this->getJson('/reseller/network/reseller/' . $a->id)->assertStatus(403);
+        $this->getJson('/cptr/network/reseller/' . $a->id)->assertStatus(403);
         // B1 CANNOT view sibling B2 (403)
-        $this->getJson('/reseller/network/reseller/' . $b2->id)->assertStatus(403);
+        $this->getJson('/cptr/network/reseller/' . $b2->id)->assertStatus(403);
 
         // C1 CANNOT view B1 (403) and CANNOT generate invite codes (403)
         Auth::guard('reseller')->login($c1);
-        $this->getJson('/reseller/network/reseller/' . $b1->id)->assertStatus(403);
-        $this->postJson('/reseller/network/invites/generate')->assertStatus(403);
+        $this->getJson('/cptr/network/reseller/' . $b1->id)->assertStatus(403);
+        $this->postJson('/cptr/network/invites/generate')->assertStatus(403);
     }
 
     public function test_invite_code_security_lifecycle(): void

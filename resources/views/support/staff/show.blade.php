@@ -20,7 +20,7 @@
 <header class="bg-white border-bottom py-2 px-3 sticky-top">
     <div class="container-fluid d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div class="d-flex align-items-center gap-2">
-            <a href="/superadmin/tickets" class="btn btn-sm btn-light border rounded-pill">← Inbox</a>
+            <a href="/sadm012/tickets" class="btn btn-sm btn-light border rounded-pill">← Inbox</a>
             <span class="font-monospace fw-bold text-primary">{{ $ticket->ticket_number }}</span>
             <span class="badge rounded-pill {{ $ticket->requester_group === 'partner' ? 'bg-info text-dark' : 'bg-light text-dark border' }}">
                 {{ $ticket->requester_group === 'partner' ? 'Channel Partner' : 'Seller' }}
@@ -74,7 +74,7 @@
                                 <div class="d-flex align-items-center gap-2">
                                     <span class="text-muted">{{ $m->created_at->format('M j, H:i') }}</span>
                                     @if($staff['can_edit'] && !$m->is_internal_note)
-                                        <form method="POST" action="/superadmin/tickets/{{ $ticket->public_uid }}/split/{{ $m->id }}" class="d-inline" onsubmit="return confirm('Split this message into a new linked ticket?')">
+                                        <form method="POST" action="/sadm012/tickets/{{ $ticket->public_uid }}/split/{{ $m->id }}" class="d-inline" onsubmit="return confirm('Split this message into a new linked ticket?')">
                                             @csrf
                                             <button class="btn btn-link btn-sm p-0 text-muted text-decoration-none" title="Split into new ticket"><i class="bi bi-scissors"></i></button>
                                         </form>
@@ -91,7 +91,7 @@
                         <div class="small fw-bold mb-2"><i class="bi bi-paperclip me-1"></i>Attachments ({{ $attachments->count() }})</div>
                         <div class="d-flex flex-wrap gap-2">
                             @foreach($attachments as $att)
-                                <a href="/superadmin/tickets/{{ $ticket->public_uid }}/attachments/{{ $att->id }}" class="btn btn-sm btn-light border rounded-pill">
+                                <a href="/sadm012/tickets/{{ $ticket->public_uid }}/attachments/{{ $att->id }}" class="btn btn-sm btn-light border rounded-pill">
                                     <i class="bi bi-download me-1"></i>{{ $att->original_name }} ({{ round($att->size_bytes / 1024) }} KB)
                                 </a>
                             @endforeach
@@ -100,7 +100,7 @@
                 @endif
 
                 @if($staff['can_edit'])
-                <form method="POST" action="/superadmin/tickets/{{ $ticket->public_uid }}/reply" enctype="multipart/form-data" class="border-top pt-3">
+                <form method="POST" action="/sadm012/tickets/{{ $ticket->public_uid }}/reply" enctype="multipart/form-data" class="border-top pt-3">
                     @csrf
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                         <div class="btn-group btn-group-sm" role="group">
@@ -176,7 +176,7 @@
             @if($staff['can_edit'])
             <div class="sd-card p-3 small">
                 <h2 class="h6 fw-bold mb-2"><i class="bi bi-sliders me-1 text-primary"></i>Ticket Properties</h2>
-                <form method="POST" action="/superadmin/tickets/{{ $ticket->public_uid }}/meta" class="d-flex flex-column gap-2">
+                <form method="POST" action="/sadm012/tickets/{{ $ticket->public_uid }}/meta" class="d-flex flex-column gap-2">
                     @csrf
                     <div>
                         <label class="form-label mb-1 fw-semibold">Status</label>
@@ -233,7 +233,7 @@
 
             <div class="sd-card p-3 small">
                 <h2 class="h6 fw-bold mb-2"><i class="bi bi-wrench-adjustable me-1 text-danger"></i>Engineering Escalation &amp; Links</h2>
-                <form method="POST" action="/superadmin/tickets/{{ $ticket->public_uid }}/escalate" class="mb-3">
+                <form method="POST" action="/sadm012/tickets/{{ $ticket->public_uid }}/escalate" class="mb-3">
                     @csrf
                     <input type="text" name="summary" class="form-control form-control-sm mb-2" placeholder="Optional engineering summary…">
                     <button type="submit" class="btn btn-sm btn-outline-danger w-100 rounded-pill fw-semibold">
@@ -241,13 +241,13 @@
                     </button>
                 </form>
 
-                <form method="POST" action="/superadmin/tickets/{{ $ticket->public_uid }}/merge" class="input-group input-group-sm mb-2">
+                <form method="POST" action="/sadm012/tickets/{{ $ticket->public_uid }}/merge" class="input-group input-group-sm mb-2">
                     @csrf
                     <input type="text" name="target_ticket_number" class="form-control" placeholder="Merge into KT-000001">
                     <button class="btn btn-outline-secondary" type="submit">Merge</button>
                 </form>
 
-                <form method="POST" action="/superadmin/tickets/{{ $ticket->public_uid }}/link" class="row g-1">
+                <form method="POST" action="/sadm012/tickets/{{ $ticket->public_uid }}/link" class="row g-1">
                     @csrf
                     <div class="col-6"><input type="text" name="related_ticket_number" class="form-control form-control-sm" placeholder="Link KT-..."></div>
                     <div class="col-4">
@@ -264,7 +264,7 @@
                 @if($linkedTickets->isNotEmpty())
                     <div class="mt-2 pt-2 border-top">
                         @foreach($linkedTickets as $lt)
-                            <div><span class="badge bg-light text-dark border me-1">{{ $lt->link_type }}</span><a href="/superadmin/tickets/{{ $lt->public_uid }}">{{ $lt->ticket_number }}</a> — {{ \Illuminate\Support\Str::limit($lt->subject, 30) }}</div>
+                            <div><span class="badge bg-light text-dark border me-1">{{ $lt->link_type }}</span><a href="/sadm012/tickets/{{ $lt->public_uid }}">{{ $lt->ticket_number }}</a> — {{ \Illuminate\Support\Str::limit($lt->subject, 30) }}</div>
                         @endforeach
                     </div>
                 @endif
@@ -304,7 +304,7 @@ let isTyping = false;
 document.getElementById('replyBody')?.addEventListener('input', () => { isTyping = true; });
 async function pingPresence() {
     try {
-        const res = await fetch('/superadmin/tickets/{{ $ticket->public_uid }}/presence', {
+        const res = await fetch('/sadm012/tickets/{{ $ticket->public_uid }}/presence', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
             body: JSON.stringify({ is_typing: isTyping })

@@ -155,7 +155,7 @@
                     <a href="/partner/{{ $slug }}?mode=signup" class="btn btn-smartb-navy px-4 py-2">
                         <i class="bi bi-rocket-takeoff-fill me-1"></i>Create Your Store Now
                     </a>
-                    <a href="/reseller/client-support?code={{ urlencode($reseller['reseller_code']) }}" class="btn-hero-secondary">
+                    <a href="/cptr/client-support?code={{ urlencode($reseller['reseller_code']) }}" class="btn-hero-secondary">
                         <i class="bi bi-chat-dots-fill me-1"></i>Talk to {{ $reseller['business_name'] }}
                     </a>
                 </div>

@@ -8,13 +8,13 @@ class SuperAdminAndPublicTest extends TestCase
 {
     public function test_all_9_superadmin_sections_render_200(): void
     {
-        $this->post('/superadmin/login', [
+        $this->post('/sadm012/login', [
             'email'    => 'admin@smartb.com',
             'password' => 'superadmin123',
-        ])->assertRedirect('/superadmin/overview');
+        ])->assertRedirect('/sadm012/overview');
 
         foreach (['overview', 'sellers', 'onboard', 'resellers', 'wallets', 'payments', 'pricing', 'messages', 'activity'] as $section) {
-            $this->get('/superadmin/' . $section)
+            $this->get('/sadm012/' . $section)
                 ->assertStatus(200)
                 ->assertSee('Super Admin');
         }

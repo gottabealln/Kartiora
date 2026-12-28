@@ -34,7 +34,7 @@ class AuthenticateReseller
                 $reseller = $candidate;
             } else {
                 Auth::guard('reseller')->logout();
-                return redirect('/reseller/login')->with('error', 'Your channel partner account is currently ' . $candidate->status . '.');
+                return redirect('/cptr/login')->with('error', 'Your channel partner account is currently ' . $candidate->status . '.');
             }
         }
 
@@ -57,20 +57,21 @@ class AuthenticateReseller
                 ];
             } else {
                 Auth::guard('reseller_staff')->logout();
-                return redirect('/reseller/login')->with('error', 'This staff account or parent reseller account is inactive.');
+                return redirect('/cptr/login')->with('error', 'This staff account or parent reseller account is inactive.');
             }
         }
 
         if (!$reseller) {
-            return redirect('/reseller/login');
+            return redirect('/cptr/login');
         }
 
         // Require Channel Partner Owner to complete KYC & Bank Details right after initial login
         if (
             !$isImpersonating
             && !$isStaff
-            && !$request->is('reseller/kyc')
-            && !$request->is('reseller/logout')
+            && !$request->is('cptr/kyc')
+            && !$request->is('cptr/logout')
+            && !$request->is('logout')
             && \Illuminate\Support\Facades\Schema::hasColumn('resellers', 'pan_number')
         ) {
             $kycMissing = empty($reseller->pan_number)
@@ -78,7 +79,7 @@ class AuthenticateReseller
                 || empty($reseller->passport_photo_path)
                 || empty($reseller->bank_account_number);
             if ($kycMissing) {
-                return redirect('/reseller/kyc');
+                return redirect('/cptr/kyc');
             }
         }
 
@@ -91,7 +92,7 @@ class AuthenticateReseller
                 || ($tab === 'marketing' && empty($staffPerms['marketing']));
 
             if ($denied) {
-                return redirect('/reseller/overview')->with('rs_flash', [
+                return redirect('/cptr/overview')->with('rs_flash', [
                     'type' => 'danger',
                     'msg'  => 'You do not have permission to access that section.',
                 ]);

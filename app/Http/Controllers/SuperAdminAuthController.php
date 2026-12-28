@@ -9,7 +9,7 @@ class SuperAdminAuthController extends Controller
     public function showLogin()
     {
         if (session('superadmin_auth') === true) {
-            return redirect('/superadmin/overview');
+            return redirect('/sadm012/overview');
         }
 
         return view('superadmin.login', [
@@ -40,7 +40,7 @@ class SuperAdminAuthController extends Controller
                 'superadmin_auth'  => true,
                 'superadmin_email' => $expectedEmail,
             ]);
-            return redirect('/superadmin/overview');
+            return redirect('/sadm012/overview');
         }
 
         return back()->withInput(['email' => $email])->with('error', 'Invalid Super Admin credentials. Use the platform owner login below.');
@@ -56,6 +56,6 @@ class SuperAdminAuthController extends Controller
         ]);
         $request->session()->regenerateToken();
 
-        return redirect('/superadmin/login');
+        return redirect('/sadm012/login');
     }
 }

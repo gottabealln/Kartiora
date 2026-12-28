@@ -123,7 +123,7 @@ class LandingController extends Controller
         }
 
         if ($action === 'signup') {
-            $reservedSubdomains = ['partner', 'partners', 'reseller', 'resellers', 'admin', 'superadmin', 'app', 'api', 'www', 'mail', 'smtp', 'billing', 'support', 'store', 'static', 'cdn', 'kartiora'];
+            $reservedSubdomains = ['partner', 'partners', 'reseller', 'resellers', 'cptr', 'admin', 'superadmin', 'sadm012', 'app', 'api', 'www', 'mail', 'smtp', 'billing', 'support', 'store', 'static', 'cdn', 'kartiora'];
             $businessName = trim((string) $request->input('business_name', ''));
             $subdomain    = preg_replace('/[^a-z0-9\-]/', '', strtolower(trim((string) $request->input('subdomain', ''))));
             $email        = strtolower(trim((string) $request->input('email', '')));

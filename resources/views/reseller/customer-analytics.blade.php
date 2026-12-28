@@ -40,7 +40,7 @@
 <body>
 <div class="container py-4" style="max-width:1160px;">
     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-        <a href="/reseller/customers" class="btn btn-sm btn-white bg-white border rounded-pill px-3 shadow-sm fw-semibold">
+        <a href="/cptr/customers" class="btn btn-sm btn-white bg-white border rounded-pill px-3 shadow-sm fw-semibold">
             <i class="bi bi-arrow-left me-1"></i>Back to My Customers
         </a>
         <div class="d-flex gap-2">
@@ -49,7 +49,7 @@
                     <i class="bi bi-shop me-1"></i>Visit Live Store
                 </a>
             @endif
-            <a href="/reseller/enroll" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold">
+            <a href="/cptr/enroll" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold">
                 <i class="bi bi-person-plus-fill me-1"></i>Enroll Another Customer
             </a>
         </div>

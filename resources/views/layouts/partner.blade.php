@@ -96,7 +96,7 @@
                 <div class="d-none d-lg-flex align-items-center gap-2">
                     <a href="/partner/{{ $slug }}/pricing" class="smartb-nav-link text-nowrap {{ ($activePage ?? '') === 'pricing' ? 'active' : '' }}">Plans &amp; Pricing</a>
                     <a href="/partner/{{ $slug }}/benefits" class="smartb-nav-link text-nowrap {{ ($activePage ?? '') === 'benefits' ? 'active' : '' }}">Benefits</a>
-                    <a href="/reseller/client-support?code={{ urlencode($reseller['reseller_code']) }}" class="smartb-nav-link text-nowrap">Support</a>
+                    <a href="/cptr/client-support?code={{ urlencode($reseller['reseller_code']) }}" class="smartb-nav-link text-nowrap">Support</a>
                     @if(!empty($reseller['phone']))
                         <a href="tel:{{ $reseller['phone'] }}" class="smartb-nav-link text-nowrap"><i class="bi bi-telephone me-1"></i>{{ $reseller['phone'] }}</a>
                     @endif
@@ -147,7 +147,7 @@
                         <a href="/partner/{{ $slug }}" class="text-decoration-none text-muted">Home</a>
                         <a href="/partner/{{ $slug }}/pricing" class="text-decoration-none text-muted">Plans &amp; Pricing</a>
                         <a href="/partner/{{ $slug }}/benefits" class="text-decoration-none text-muted">Benefits</a>
-                        <a href="/reseller/client-support?code={{ urlencode($reseller['reseller_code']) }}" class="text-decoration-none text-muted">Client Support</a>
+                        <a href="/cptr/client-support?code={{ urlencode($reseller['reseller_code']) }}" class="text-decoration-none text-muted">Client Support</a>
                     </div>
                 </div>
                 @if(!empty($allDemoResellers))

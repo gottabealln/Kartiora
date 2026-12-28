@@ -12,7 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="/superadmin/assets/superadmin.css?v=20261210" rel="stylesheet">
+    <link href="/assets/css/sadm.css?v=20261210" rel="stylesheet">
     <link href="/assets/css/mobile-responsive.css?v=1" rel="stylesheet">
 </head>
 <body>
@@ -24,7 +24,7 @@
     <!-- DEDICATED SIDEBAR NAVIGATION -->
     <aside class="sa-sidebar" id="saSidebar">
         <div class="sa-sidebar-header">
-            <a href="/superadmin/overview" class="sa-brand">
+            <a href="/sadm012/overview" class="sa-brand">
                 <img src="/assets/images/kartiora-logo.png" alt="Kartiora" style="height:26px;width:auto;display:block;">
                 <span class="sa-role-badge">Owner</span>
             </a>
@@ -35,12 +35,12 @@
 
         <!-- WORKSPACE TOGGLE: Sellers ↔ Resellers -->
         <div class="sa-workspace-toggle" role="tablist" aria-label="Switch workspace">
-            <a href="/superadmin/overview" role="tab" aria-selected="<?= $workspace === 'sellers' ? 'true' : 'false' ?>"
+            <a href="/sadm012/overview" role="tab" aria-selected="<?= $workspace === 'sellers' ? 'true' : 'false' ?>"
                class="sa-workspace-opt <?= $workspace === 'sellers' ? 'active' : '' ?>">
                 <i class="bi bi-shop-window"></i> Sellers
                 <?php if ($totalUnreadMsgs > 0 && $workspace !== 'sellers'): ?><span class="sa-workspace-dot"></span><?php endif; ?>
             </a>
-            <a href="/superadmin/reseller-overview" role="tab" aria-selected="<?= $workspace === 'resellers' ? 'true' : 'false' ?>"
+            <a href="/sadm012/reseller-overview" role="tab" aria-selected="<?= $workspace === 'resellers' ? 'true' : 'false' ?>"
                class="sa-workspace-opt <?= $workspace === 'resellers' ? 'active' : '' ?>">
                 <i class="bi bi-diagram-3-fill"></i> Channel Partners
                 <?php if (($rsUnreadMsgs + $rsPendingCount) > 0 && $workspace !== 'resellers'): ?><span class="sa-workspace-dot"></span><?php endif; ?>
@@ -51,14 +51,14 @@
         <?php if ($workspace === 'resellers'): ?>
             <!-- ================= RESELLER WORKSPACE NAV ================= -->
             <div class="sa-nav-section-label">Channel Partner Network</div>
-            <a href="/superadmin/reseller-overview" class="sa-nav-link <?= $section === 'reseller-overview' ? 'active' : '' ?>">
+            <a href="/sadm012/reseller-overview" class="sa-nav-link <?= $section === 'reseller-overview' ? 'active' : '' ?>">
                 <span class="sa-nav-left"><i class="bi bi-grid-1x2-fill"></i> Channel Partner Overview</span>
             </a>
-            <a href="/superadmin/hierarchy" class="sa-nav-link">
+            <a href="/sadm012/hierarchy" class="sa-nav-link">
                 <span class="sa-nav-left"><i class="bi bi-diagram-3"></i> Hierarchy Tree &amp; Tiers</span>
                 <span class="sa-nav-badge">Tree</span>
             </a>
-            <a href="/superadmin/resellers" class="sa-nav-link <?= $section === 'resellers' ? 'active' : '' ?>">
+            <a href="/sadm012/resellers" class="sa-nav-link <?= $section === 'resellers' ? 'active' : '' ?>">
                 <span class="sa-nav-left"><i class="bi bi-diagram-3-fill"></i> Channel Partners &amp; Hierarchy</span>
                 <?php if ($rsPendingCount > 0): ?>
                     <span class="sa-nav-badge is-alert" title="Pending approval"><?= $rsPendingCount ?></span>
@@ -68,22 +68,22 @@
             </a>
 
             <div class="sa-nav-section-label mt-2">Clients &amp; Billing</div>
-            <a href="/superadmin/subscriptions" class="sa-nav-link <?= $section === 'subscriptions' ? 'active' : '' ?>">
+            <a href="/sadm012/subscriptions" class="sa-nav-link <?= $section === 'subscriptions' ? 'active' : '' ?>">
                 <span class="sa-nav-left"><i class="bi bi-arrow-repeat"></i> Client Subscriptions</span>
                 <span class="sa-nav-badge"><?= $rsSubsCount ?></span>
             </a>
-            <a href="/superadmin/subscriptions?status=expiring" class="sa-nav-link <?= $section === 'subscriptions' && $rsSubsFilterStatus === 'expiring' ? 'active' : '' ?>">
+            <a href="/sadm012/subscriptions?status=expiring" class="sa-nav-link <?= $section === 'subscriptions' && $rsSubsFilterStatus === 'expiring' ? 'active' : '' ?>">
                 <span class="sa-nav-left"><i class="bi bi-hourglass-split"></i> Renewals Due</span>
                 <?php if ($rsExpiringCount > 0): ?>
                     <span class="sa-nav-badge is-alert"><?= $rsExpiringCount ?></span>
                 <?php endif; ?>
             </a>
-            <a href="/superadmin/wallets" class="sa-nav-link <?= $section === 'wallets' ? 'active' : '' ?>">
+            <a href="/sadm012/wallets" class="sa-nav-link <?= $section === 'wallets' ? 'active' : '' ?>">
                 <span class="sa-nav-left"><i class="bi bi-cash-coin"></i> Wallets &amp; Rules</span>
             </a>
 
             <div class="sa-nav-section-label mt-2">Operations</div>
-            <a href="/superadmin/reseller-messages" class="sa-nav-link <?= $section === 'reseller-messages' ? 'active' : '' ?>">
+            <a href="/sadm012/reseller-messages" class="sa-nav-link <?= $section === 'reseller-messages' ? 'active' : '' ?>">
                 <span class="sa-nav-left"><i class="bi bi-chat-left-text-fill"></i> Channel Partner Support</span>
                 <?php if ($rsUnreadMsgs > 0): ?>
                     <span class="sa-nav-badge is-alert"><?= $rsUnreadMsgs ?></span>
@@ -91,49 +91,49 @@
             </a>
 
             <div class="sa-nav-section-label mt-3">Quick Links</div>
-            <a href="/reseller/login" target="_blank" class="sa-nav-link">
+            <a href="/cptr/login" target="_blank" class="sa-nav-link">
                 <span class="sa-nav-left"><i class="bi bi-box-arrow-up-right"></i> Channel Partner Login Page</span>
             </a>
-            <a href="/reseller/login?mode=register" target="_blank" class="sa-nav-link">
+            <a href="/cptr/login?mode=register" target="_blank" class="sa-nav-link">
                 <span class="sa-nav-left"><i class="bi bi-person-plus"></i> Channel Partner Sign-up Page</span>
             </a>
         <?php else: ?>
             <!-- ================= SELLER WORKSPACE NAV ================= -->
             <div class="sa-nav-section-label">Platform</div>
-            <a href="/superadmin/overview" class="sa-nav-link <?= $section === 'overview' ? 'active' : '' ?>">
+            <a href="/sadm012/overview" class="sa-nav-link <?= $section === 'overview' ? 'active' : '' ?>">
                 <span class="sa-nav-left"><i class="bi bi-grid-1x2-fill"></i> Overview &amp; Analytics</span>
             </a>
-            <a href="/superadmin/sellers" class="sa-nav-link <?= $section === 'sellers' ? 'active' : '' ?>">
+            <a href="/sadm012/sellers" class="sa-nav-link <?= $section === 'sellers' ? 'active' : '' ?>">
                 <span class="sa-nav-left"><i class="bi bi-shop-window"></i> All Sellers</span>
                 <span class="sa-nav-badge"><?= $totalSellers ?></span>
             </a>
-            <a href="/superadmin/onboard" class="sa-nav-link <?= $section === 'onboard' ? 'active' : '' ?>">
+            <a href="/sadm012/onboard" class="sa-nav-link <?= $section === 'onboard' ? 'active' : '' ?>">
                 <span class="sa-nav-left"><i class="bi bi-person-plus-fill"></i> Onboard Seller</span>
             </a>
 
             <div class="sa-nav-section-label mt-2">Monetization</div>
-            <a href="/superadmin/payments" class="sa-nav-link <?= $section === 'payments' ? 'active' : '' ?>">
+            <a href="/sadm012/payments" class="sa-nav-link <?= $section === 'payments' ? 'active' : '' ?>">
                 <span class="sa-nav-left"><i class="bi bi-wallet2"></i> Payments &amp; Reviews</span>
                 <span class="sa-nav-badge"><?= $platformPaymentsCount ?></span>
             </a>
-            <a href="/superadmin/pricing" class="sa-nav-link <?= $section === 'pricing' ? 'active' : '' ?>">
+            <a href="/sadm012/pricing" class="sa-nav-link <?= $section === 'pricing' ? 'active' : '' ?>">
                 <span class="sa-nav-left"><i class="bi bi-tags-fill"></i> Pricing &amp; Offers</span>
             </a>
 
             <div class="sa-nav-section-label mt-2">Operations</div>
-            <a href="/superadmin/tickets" class="sa-nav-link">
+            <a href="/sadm012/tickets" class="sa-nav-link">
                 <span class="sa-nav-left"><i class="bi bi-life-preserver"></i> Support Tickets</span>
             </a>
-            <a href="/superadmin/messages" class="sa-nav-link <?= $section === 'messages' ? 'active' : '' ?>">
+            <a href="/sadm012/messages" class="sa-nav-link <?= $section === 'messages' ? 'active' : '' ?>">
                 <span class="sa-nav-left"><i class="bi bi-chat-left-text-fill"></i> Support Messages</span>
                 <?php if ($totalUnreadMsgs > 0): ?>
                     <span class="sa-nav-badge is-alert"><?= $totalUnreadMsgs ?></span>
                 <?php endif; ?>
             </a>
-            <a href="/superadmin/activity" class="sa-nav-link <?= $section === 'activity' ? 'active' : '' ?>">
+            <a href="/sadm012/activity" class="sa-nav-link <?= $section === 'activity' ? 'active' : '' ?>">
                 <span class="sa-nav-left"><i class="bi bi-clock-history"></i> Seller Activity</span>
             </a>
-            <a href="/superadmin/users" class="sa-nav-link">
+            <a href="/sadm012/users" class="sa-nav-link">
                 <span class="sa-nav-left"><i class="bi bi-people-fill"></i> Users &amp; Passwords</span>
             </a>
             <a href="/accounting/dashboard" class="sa-nav-link">
@@ -144,7 +144,7 @@
             <a href="/pricing" target="_blank" class="sa-nav-link">
                 <span class="sa-nav-left"><i class="bi bi-box-arrow-up-right"></i> Public Pricing Page</span>
             </a>
-            <a href="/reseller/login" target="_blank" class="sa-nav-link">
+            <a href="/cptr/login" target="_blank" class="sa-nav-link">
                 <span class="sa-nav-left"><i class="bi bi-diagram-3"></i> Channel Partner Portal</span>
             </a>
             <a href="/login" target="_blank" class="sa-nav-link">
@@ -159,7 +159,7 @@
                     <div class="fw-bold small text-dark text-truncate">Super Admin</div>
                     <div class="text-muted text-truncate" style="font-size:0.74rem;"><?= h(session('superadmin_email') ?? 'connect@kartiora.com') ?></div>
                 </div>
-                <a href="/superadmin/logout" class="btn btn-sm btn-outline-danger rounded-pill px-2.5" title="Sign Out">
+                <a href="/sadm012/logout" class="btn btn-sm btn-outline-danger rounded-pill px-2.5" title="Sign Out">
                     <i class="bi bi-box-arrow-right"></i>
                 </a>
             </div>
@@ -177,8 +177,8 @@
                 <img src="/assets/images/kartiora-logo.png" alt="Kartiora" style="height:22px;width:auto;display:block;">
             </div>
             <div class="sa-mobile-ws-pill" role="tablist" aria-label="Switch workspace">
-                <a href="/superadmin/overview" class="<?= $workspace === 'sellers' ? 'active' : '' ?>">Sellers</a>
-                <a href="/superadmin/reseller-overview" class="<?= $workspace === 'resellers' ? 'active' : '' ?>">Channel Partners</a>
+                <a href="/sadm012/overview" class="<?= $workspace === 'sellers' ? 'active' : '' ?>">Sellers</a>
+                <a href="/sadm012/reseller-overview" class="<?= $workspace === 'resellers' ? 'active' : '' ?>">Channel Partners</a>
             </div>
         </div>
 
@@ -203,10 +203,10 @@
                             <p class="sa-page-sub">Real-time revenue, subdomain growth, and seller activity across Kartiora.</p>
                         </div>
                         <div class="d-flex align-items-center gap-2 flex-wrap">
-                            <a href="/superadmin/onboard" class="sa-btn-primary">
+                            <a href="/sadm012/onboard" class="sa-btn-primary">
                                 <i class="bi bi-person-plus-fill"></i> Onboard Seller
                             </a>
-                            <a href="/superadmin/pricing" class="sa-btn-ghost">
+                            <a href="/sadm012/pricing" class="sa-btn-ghost">
                                 <i class="bi bi-tags"></i> Edit Pricing &amp; Offers
                             </a>
                         </div>
@@ -263,7 +263,7 @@
                                 </div>
                                 <div class="sa-kpi-value"><?= $totalUnreadMsgs ?></div>
                                 <div class="sa-kpi-meta">
-                                    <a href="/superadmin/messages" class="text-decoration-none fw-semibold">Open Support Inbox →</a>
+                                    <a href="/sadm012/messages" class="text-decoration-none fw-semibold">Open Support Inbox →</a>
                                 </div>
                             </div>
                         </div>
@@ -285,7 +285,7 @@
                             <div class="sa-card h-100">
                                 <div class="sa-card-header">
                                     <h2 class="sa-card-title"><i class="bi bi-pie-chart-fill text-primary"></i> Revenue &amp; Sellers by Pricing Plan</h2>
-                                    <a href="/superadmin/pricing" class="small fw-semibold text-decoration-none">Edit Plans →</a>
+                                    <a href="/sadm012/pricing" class="small fw-semibold text-decoration-none">Edit Plans →</a>
                                 </div>
                                 <div class="sa-card-body">
                                     <div class="row align-items-center g-4">
@@ -328,7 +328,7 @@
                             <div class="sa-card h-100">
                                 <div class="sa-card-header">
                                     <h2 class="sa-card-title"><i class="bi bi-rocket-takeoff-fill" style="color: var(--sa-accent);"></i> Newest Subdomain Buyers</h2>
-                                    <a href="/superadmin/sellers" class="small fw-semibold text-decoration-none">View All →</a>
+                                    <a href="/sadm012/sellers" class="small fw-semibold text-decoration-none">View All →</a>
                                 </div>
                                 <div class="sa-card-body">
                                     <?php foreach ($newestSellers as $ns):
@@ -371,7 +371,7 @@
                     <div class="sa-card">
                         <div class="sa-card-header">
                             <h2 class="sa-card-title"><i class="bi bi-clock-history text-primary"></i> Recent Seller Activity</h2>
-                            <a href="/superadmin/activity" class="small fw-semibold text-decoration-none">Full History →</a>
+                            <a href="/sadm012/activity" class="small fw-semibold text-decoration-none">Full History →</a>
                         </div>
                         <div class="table-responsive">
                             <table class="sa-table">
@@ -418,7 +418,7 @@
                             <h1 class="sa-page-title">All Sellers &amp; Access Control</h1>
                             <p class="sa-page-sub">Manage every seller's subscription tier, billing rate, Analytics access, and permissions.</p>
                         </div>
-                        <a href="/superadmin/onboard" class="sa-btn-primary">
+                        <a href="/sadm012/onboard" class="sa-btn-primary">
                             <i class="bi bi-person-plus-fill"></i> Onboard New Seller
                         </a>
                     </div>
@@ -522,7 +522,7 @@
                                             </td>
                                             <td>
                                                 <div class="sa-feature-pills">
-                                                    <form method="POST" action="/superadmin/sellers" class="d-inline">
+                                                    <form method="POST" action="/sadm012/sellers" class="d-inline">
                                                         <input type="hidden" name="_token" value="<?= csrf_token() ?>">
                                                         <input type="hidden" name="action" value="toggle_feature">
                                                         <input type="hidden" name="return_section" value="sellers">
@@ -549,10 +549,10 @@
                                                     <a href="index.php?impersonate_vendor=<?= (int)$s['id'] ?>&tab=products" class="sa-btn-cobalt py-1 px-2.5" style="font-size:0.78rem;" title="Open Seller Store Studio (Edit profile, products, orders)">
                                                         <i class="bi bi-pencil-square"></i> Edit Store
                                                     </a>
-                                                    <a href="/superadmin/messages?vendor_id=<?= (int)$s['id'] ?>" class="sa-btn-ghost px-2.5" title="Message Seller">
+                                                    <a href="/sadm012/messages?vendor_id=<?= (int)$s['id'] ?>" class="sa-btn-ghost px-2.5" title="Message Seller">
                                                         <i class="bi bi-chat-dots"></i>
                                                     </a>
-                                                    <a href="/superadmin/activity?vendor_id=<?= (int)$s['id'] ?>" class="sa-btn-ghost px-2.5" title="View Activity History">
+                                                    <a href="/sadm012/activity?vendor_id=<?= (int)$s['id'] ?>" class="sa-btn-ghost px-2.5" title="View Activity History">
                                                         <i class="bi bi-clock-history"></i>
                                                     </a>
                                                     <button type="button"
@@ -580,12 +580,12 @@
                             <h1 class="sa-page-title">Onboard New Seller</h1>
                             <p class="sa-page-sub">Provision a custom domain storefront, assign a pricing plan, and configure feature permissions in one step.</p>
                         </div>
-                        <a href="/superadmin/sellers" class="sa-btn-ghost">
+                        <a href="/sadm012/sellers" class="sa-btn-ghost">
                             <i class="bi bi-arrow-left"></i> Back to All Sellers
                         </a>
                     </div>
 
-                    <form method="POST" action="/superadmin/onboard" id="onboardPageForm">
+                    <form method="POST" action="/sadm012/onboard" id="onboardPageForm">
                         <input type="hidden" name="_token" value="<?= csrf_token() ?>">
                         <input type="hidden" name="action" value="create_vendor">
 
@@ -735,10 +735,10 @@
                             <p class="sa-page-sub">Live performance, client subscriptions, wallet pool, and partner support across all channel partners.</p>
                         </div>
                         <div class="d-flex align-items-center gap-2 flex-wrap">
-                            <a href="/superadmin/resellers" class="sa-btn-primary">
+                            <a href="/sadm012/resellers" class="sa-btn-primary">
                                 <i class="bi bi-diagram-3-fill"></i> Manage Channel Partners
                             </a>
-                            <a href="/superadmin/wallets" class="sa-btn-ghost">
+                            <a href="/sadm012/wallets" class="sa-btn-ghost">
                                 <i class="bi bi-cash-coin"></i> Wallets &amp; Rules
                             </a>
                         </div>
@@ -795,7 +795,7 @@
                                 </div>
                                 <div class="sa-kpi-value"><?= $rsUnreadMsgs ?></div>
                                 <div class="sa-kpi-meta">
-                                    <a href="/superadmin/reseller-messages" class="text-decoration-none fw-semibold">Open Channel Partner Inbox →</a>
+                                    <a href="/sadm012/reseller-messages" class="text-decoration-none fw-semibold">Open Channel Partner Inbox →</a>
                                 </div>
                             </div>
                         </div>
@@ -807,7 +807,7 @@
                             <div class="sa-card overflow-hidden h-100">
                                 <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
                                     <span class="fw-bold small"><i class="bi bi-hourglass-split text-warning me-1"></i>Renewals Due (Next 15 Days)</span>
-                                    <a href="/superadmin/subscriptions?status=expiring" class="small fw-semibold text-decoration-none">View All →</a>
+                                    <a href="/sadm012/subscriptions?status=expiring" class="small fw-semibold text-decoration-none">View All →</a>
                                 </div>
                                 <?php if (empty($rsExpiringSubs)): ?>
                                     <div class="p-4 text-center text-muted small">No client subscriptions expiring in the next 15 days.</div>
@@ -839,7 +839,7 @@
                             <div class="sa-card overflow-hidden h-100">
                                 <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
                                     <span class="fw-bold small"><i class="bi bi-cash-coin text-primary me-1"></i>Recent Wallet Activity</span>
-                                    <a href="/superadmin/wallets" class="small fw-semibold text-decoration-none">Full Ledger →</a>
+                                    <a href="/sadm012/wallets" class="small fw-semibold text-decoration-none">Full Ledger →</a>
                                 </div>
                                 <?php if (empty($rsRecentTxns)): ?>
                                     <div class="p-4 text-center text-muted small">No wallet transactions recorded yet.</div>
@@ -873,7 +873,7 @@
                             <div class="sa-card overflow-hidden">
                                 <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
                                     <span class="fw-bold small"><i class="bi bi-people-fill text-primary me-1"></i>Newest Channel Partner Client Subscriptions</span>
-                                    <a href="/superadmin/subscriptions" class="small fw-semibold text-decoration-none">Manage Subscriptions →</a>
+                                    <a href="/sadm012/subscriptions" class="small fw-semibold text-decoration-none">Manage Subscriptions →</a>
                                 </div>
                                 <?php if (empty($rsRecentSubs)): ?>
                                     <div class="p-4 text-center text-muted small">No channel partner clients enrolled yet.</div>
@@ -915,8 +915,8 @@
                             <p class="sa-page-sub">Track active plans, upcoming renewals, trials, and suspensions across all channel partner-managed storefronts.</p>
                         </div>
                         <div class="d-flex gap-2 flex-wrap">
-                            <a href="/superadmin/resellers" class="sa-btn-ghost"><i class="bi bi-diagram-3-fill"></i> All Channel Partners</a>
-                            <a href="/superadmin/wallets" class="sa-btn-ghost"><i class="bi bi-cash-coin"></i> Wallets &amp; Rules</a>
+                            <a href="/sadm012/resellers" class="sa-btn-ghost"><i class="bi bi-diagram-3-fill"></i> All Channel Partners</a>
+                            <a href="/sadm012/wallets" class="sa-btn-ghost"><i class="bi bi-cash-coin"></i> Wallets &amp; Rules</a>
                         </div>
                     </div>
 
@@ -928,7 +928,7 @@
                     </div>
 
                     <div class="sa-card overflow-hidden">
-                        <form method="GET" action="/superadmin/subscriptions" class="p-3 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2 bg-light">
+                        <form method="GET" action="/sadm012/subscriptions" class="p-3 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2 bg-light">
                             <div class="d-flex flex-wrap gap-1">
                                 <?php
                                     $statusTabs = [
@@ -943,7 +943,7 @@
                                         $qs = array_filter(['status' => $stKey ?: null, 'reseller_id' => $rsSubsFilterReseller ?: null]);
                                         $isAct = ($rsSubsFilterStatus === $stKey);
                                 ?>
-                                    <a href="/superadmin/subscriptions<?= $qs ? '?' . http_build_query($qs) : '' ?>"
+                                    <a href="/sadm012/subscriptions<?= $qs ? '?' . http_build_query($qs) : '' ?>"
                                        class="btn btn-sm rounded-pill px-3 fw-semibold <?= $isAct ? 'btn-primary' : 'btn-white border bg-white text-dark' ?>" style="font-size:0.76rem;">
                                         <?= h($stLbl) ?>
                                     </a>
@@ -1001,7 +1001,7 @@
                                                     <div class="text-muted mt-1" style="font-size:0.72rem;">Exp: <?= !empty($sub['expires_at']) ? date('d M Y', strtotime($sub['expires_at'])) : '—' ?></div>
                                                 </td>
                                                 <td class="pe-3 text-end">
-                                                    <form method="POST" action="/superadmin/subscriptions" class="d-inline-flex gap-1">
+                                                    <form method="POST" action="/sadm012/subscriptions" class="d-inline-flex gap-1">
                                                         <input type="hidden" name="_token" value="<?= csrf_token() ?>">
                                                         <input type="hidden" name="action" value="sa_subscription_action">
                                                         <input type="hidden" name="customer_id" value="<?= (int)$sub['id'] ?>">
@@ -1045,7 +1045,7 @@
                                         $rItem = $th['reseller'];
                                         $isSel = ((int)$rItem['id'] === $rsActiveChatId);
                                     ?>
-                                        <a href="/superadmin/reseller-messages?reseller_id=<?= (int)$rItem['id'] ?>"
+                                        <a href="/sadm012/reseller-messages?reseller_id=<?= (int)$rItem['id'] ?>"
                                            class="sa-chat-thread-item <?= $isSel ? 'active' : '' ?>">
                                             <div class="sa-avatar" style="width:38px;height:38px;font-size:0.8rem;background: <?= h($rItem['theme_primary'] ?: '#003B95') ?>;">
                                                 <?= h(makeInitials($rItem['business_name'])) ?>
@@ -1078,10 +1078,10 @@
                                             <span class="small text-muted">Wallet: <strong><?= formatINR((float)$chatRs['wallet_balance']) ?></strong></span>
                                         </div>
                                         <div class="d-flex align-items-center gap-2">
-                                            <a href="/superadmin/subscriptions?reseller_id=<?= (int)$chatRs['id'] ?>" class="sa-btn-ghost py-1 px-2.5" style="font-size:0.78rem;">
+                                            <a href="/sadm012/subscriptions?reseller_id=<?= (int)$chatRs['id'] ?>" class="sa-btn-ghost py-1 px-2.5" style="font-size:0.78rem;">
                                                 <i class="bi bi-arrow-repeat"></i> Subscriptions
                                             </a>
-                                            <a href="/superadmin/resellers?impersonate_reseller=<?= (int)$chatRs['id'] ?>" class="sa-btn-ghost py-1 px-2.5" style="font-size:0.78rem;">
+                                            <a href="/sadm012/resellers?impersonate_reseller=<?= (int)$chatRs['id'] ?>" class="sa-btn-ghost py-1 px-2.5" style="font-size:0.78rem;">
                                                 <i class="bi bi-speedometer2"></i> Open Console
                                             </a>
                                         </div>
@@ -1108,7 +1108,7 @@
                                         <?php endif; ?>
                                     </div>
 
-                                    <form method="POST" action="/superadmin/reseller-messages?reseller_id=<?= $rsActiveChatId ?>" class="sa-chat-composer">
+                                    <form method="POST" action="/sadm012/reseller-messages?reseller_id=<?= $rsActiveChatId ?>" class="sa-chat-composer">
                                         <input type="hidden" name="_token" value="<?= csrf_token() ?>">
                                         <input type="hidden" name="action" value="sa_rs_reply">
                                         <input type="hidden" name="reseller_id" value="<?= $rsActiveChatId ?>">
@@ -1148,8 +1148,8 @@
                             <p class="sa-page-sub">Approve free channel partner applications, manage Master/Sub-Channel Partner hierarchy, inspect channel partner-wise customers, and impersonate accounts for support.</p>
                         </div>
                         <div class="d-flex gap-2">
-                            <a href="/superadmin/wallets" class="sa-btn-ghost"><i class="bi bi-cash-coin"></i> Wallets &amp; Rules</a>
-                            <a href="/reseller/login" target="_blank" class="sa-btn-primary"><i class="bi bi-box-arrow-up-right"></i> Open Channel Partner Portal</a>
+                            <a href="/sadm012/wallets" class="sa-btn-ghost"><i class="bi bi-cash-coin"></i> Wallets &amp; Rules</a>
+                            <a href="/cptr/login" target="_blank" class="sa-btn-primary"><i class="bi bi-box-arrow-up-right"></i> Open Channel Partner Portal</a>
                         </div>
                     </div>
 
@@ -1186,8 +1186,8 @@
                                                     <td class="pe-3 text-end">
                                                         <div class="d-inline-flex gap-1">
                                                             <a href="/partner/<?= h(getResellerSlug($r)) ?>" target="_blank" class="btn btn-sm btn-outline-secondary rounded-pill px-2.5" style="font-size:0.72rem;" title="Open Channel Partner Branded Login Page"><i class="bi bi-box-arrow-up-right"></i> Portal</a>
-                                                            <a href="/superadmin/resellers?impersonate_reseller=<?= (int)$r['id'] ?>" class="btn btn-sm btn-primary rounded-pill px-2.5" style="font-size:0.72rem;" title="Impersonate Channel Partner"><i class="bi bi-speedometer2"></i> Open</a>
-                                                            <form method="POST" action="/superadmin/resellers" class="d-inline">
+                                                            <a href="/sadm012/resellers?impersonate_reseller=<?= (int)$r['id'] ?>" class="btn btn-sm btn-primary rounded-pill px-2.5" style="font-size:0.72rem;" title="Impersonate Channel Partner"><i class="bi bi-speedometer2"></i> Open</a>
+                                                            <form method="POST" action="/sadm012/resellers" class="d-inline">
                                                                 <input type="hidden" name="_token" value="<?= csrf_token() ?>">
                                                                 <input type="hidden" name="action" value="sa_reseller_status">
                                                                 <input type="hidden" name="reseller_id" value="<?= (int)$r['id'] ?>">
@@ -1210,7 +1210,7 @@
                         <div class="col-lg-4">
                             <div class="sa-card p-4">
                                 <h2 class="h6 fw-bold mb-3"><i class="bi bi-person-plus-fill text-primary me-1"></i>Add Channel Partner Manually</h2>
-                                <form method="POST" action="/superadmin/resellers">
+                                <form method="POST" action="/sadm012/resellers">
                                     <input type="hidden" name="_token" value="<?= csrf_token() ?>">
                                     <input type="hidden" name="action" value="sa_add_reseller">
                                     <div class="mb-2"><label class="form-label small fw-semibold mb-1">Owner Name *</label><input type="text" name="name" class="form-control form-control-sm rounded-3" required></div>
@@ -1275,14 +1275,14 @@
                             <h1 class="sa-page-title">Channel Partner Wallets &amp; Commercial Rules</h1>
                             <p class="sa-page-sub">Credit or adjust channel partner wallets, monitor automated Kartiora 60% deductions, and configure base plan prices and revenue splits.</p>
                         </div>
-                        <a href="/superadmin/resellers" class="sa-btn-ghost"><i class="bi bi-arrow-left"></i> Back to Channel Partners</a>
+                        <a href="/sadm012/resellers" class="sa-btn-ghost"><i class="bi bi-arrow-left"></i> Back to Channel Partners</a>
                     </div>
 
                     <div class="row g-4 mb-4">
                         <div class="col-lg-5">
                             <div class="sa-card p-4 h-100">
                                 <h2 class="h6 fw-bold mb-3"><i class="bi bi-plus-circle-fill text-success me-1"></i>Credit / Adjust Channel Partner Wallet</h2>
-                                <form method="POST" action="/superadmin/wallets">
+                                <form method="POST" action="/sadm012/wallets">
                                     <input type="hidden" name="_token" value="<?= csrf_token() ?>">
                                     <input type="hidden" name="action" value="sa_wallet_credit">
                                     <div class="mb-2">
@@ -1313,7 +1313,7 @@
                         <div class="col-lg-7">
                             <div class="sa-card p-4 h-100">
                                 <h2 class="h6 fw-bold mb-3"><i class="bi bi-sliders text-primary me-1"></i>Global Commission, Plan &amp; Wallet Settings</h2>
-                                <form method="POST" action="/superadmin/wallets">
+                                <form method="POST" action="/sadm012/wallets">
                                     <input type="hidden" name="_token" value="<?= csrf_token() ?>">
                                     <input type="hidden" name="action" value="sa_save_reseller_settings">
                                     <div class="row g-2 mb-2">
@@ -1373,7 +1373,7 @@
                             <button type="button" class="sa-btn-ghost" id="saExportPaymentsCsv">
                                 <i class="bi bi-download"></i> Export Payments CSV
                             </button>
-                            <a href="/superadmin/onboard" class="sa-btn-primary">
+                            <a href="/sadm012/onboard" class="sa-btn-primary">
                                 <i class="bi bi-plus-lg"></i> Onboard Seller
                             </a>
                         </div>
@@ -1400,7 +1400,7 @@
                                 <p class="small text-muted mb-0">Add your Razorpay API Key ID and Secret Key to collect seller subscription upgrade payments. Secrets are encrypted at rest and never exposed in browser code.</p>
                             </div>
                             <?php if (!empty($rzp['key_id']) && !empty($rzp['has_secret'])): ?>
-                                <form method="POST" action="/superadmin/payments" class="m-0">
+                                <form method="POST" action="/sadm012/payments" class="m-0">
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="action" value="sa_test_razorpay">
                                     <button type="submit" class="sa-btn-ghost">
@@ -1409,7 +1409,7 @@
                                 </form>
                             <?php endif; ?>
                         </div>
-                        <form method="POST" action="/superadmin/payments" class="row g-3 align-items-end">
+                        <form method="POST" action="/sadm012/payments" class="row g-3 align-items-end">
                             <?= csrf_field() ?>
                             <input type="hidden" name="action" value="sa_save_razorpay">
                             <div class="col-12 col-md-4">
@@ -1981,7 +1981,7 @@
                                         <?php endif; ?>
                                     </div>
                                     <div class="sa-card-body">
-                                        <form method="POST" action="/superadmin/pricing">
+                                        <form method="POST" action="/sadm012/pricing">
                                             <input type="hidden" name="_token" value="<?= csrf_token() ?>">
                                             <input type="hidden" name="action" value="update_platform_plan">
                                             <input type="hidden" name="tier_key" value="<?= h($tierKey) ?>">
@@ -2026,7 +2026,7 @@
                                     <h2 class="sa-card-title"><i class="bi bi-gift-fill" style="color: var(--sa-accent);"></i> Create Promotional Offer</h2>
                                 </div>
                                 <div class="sa-card-body">
-                                    <form method="POST" action="/superadmin/pricing">
+                                    <form method="POST" action="/sadm012/pricing">
                                         <input type="hidden" name="_token" value="<?= csrf_token() ?>">
                                         <input type="hidden" name="action" value="create_offer">
 
@@ -2112,7 +2112,7 @@
                                                             <?= $of['discount_type'] === 'flat' ? formatINR((float)$of['discount_value']) . ' OFF' : (int)$of['discount_value'] . '% OFF' ?>
                                                         </td>
                                                         <td>
-                                                            <form method="POST" action="/superadmin/pricing">
+                                                            <form method="POST" action="/sadm012/pricing">
                                                                 <input type="hidden" name="_token" value="<?= csrf_token() ?>">
                                                                 <input type="hidden" name="action" value="toggle_offer">
                                                                 <input type="hidden" name="offer_id" value="<?= (int)$of['id'] ?>">
@@ -2124,7 +2124,7 @@
                                                             </form>
                                                         </td>
                                                         <td>
-                                                            <form method="POST" action="/superadmin/pricing">
+                                                            <form method="POST" action="/sadm012/pricing">
                                                                 <input type="hidden" name="_token" value="<?= csrf_token() ?>">
                                                                 <input type="hidden" name="action" value="toggle_offer">
                                                                 <input type="hidden" name="offer_id" value="<?= (int)$of['id'] ?>">
@@ -2136,7 +2136,7 @@
                                                             </form>
                                                         </td>
                                                         <td class="text-end">
-                                                            <form method="POST" action="/superadmin/pricing" onsubmit="return confirm('Delete this offer?');">
+                                                            <form method="POST" action="/sadm012/pricing" onsubmit="return confirm('Delete this offer?');">
                                                                 <input type="hidden" name="_token" value="<?= csrf_token() ?>">
                                                                 <input type="hidden" name="action" value="delete_offer">
                                                                 <input type="hidden" name="offer_id" value="<?= (int)$of['id'] ?>">
@@ -2174,7 +2174,7 @@
                                     $v = $th['vendor'];
                                     $isSel = ((int)$v['id'] === $activeChatVendorId);
                                 ?>
-                                    <a href="/superadmin/messages?vendor_id=<?= (int)$v['id'] ?>"
+                                    <a href="/sadm012/messages?vendor_id=<?= (int)$v['id'] ?>"
                                        class="sa-chat-thread-item <?= $isSel ? 'active' : '' ?>">
                                         <div class="sa-avatar" style="width:38px;height:38px;font-size:0.8rem;background: <?= h($v['theme_primary'] ?: '#003B95') ?>;">
                                             <?php if (!empty($v['logo_path'])): ?>
@@ -2212,7 +2212,7 @@
                                             </span>
                                         </div>
                                         <div class="d-flex align-items-center gap-2">
-                                            <a href="/superadmin/activity?vendor_id=<?= $activeChatVendorId ?>" class="sa-btn-ghost py-1 px-2.5" style="font-size:0.78rem;">
+                                            <a href="/sadm012/activity?vendor_id=<?= $activeChatVendorId ?>" class="sa-btn-ghost py-1 px-2.5" style="font-size:0.78rem;">
                                                 <i class="bi bi-clock-history"></i> Activity
                                             </a>
                                             <a href="/store/<?= urlencode($chatVendor['subdomain']) ?>" target="_blank" class="sa-btn-ghost py-1 px-2.5" style="font-size:0.78rem;">
@@ -2289,7 +2289,7 @@
                                     <?php endforeach; ?>
                                 </select>
                                 <?php if ($filterActVendor > 0 || $filterActType !== ''): ?>
-                                    <a href="/superadmin/activity" class="sa-btn-ghost py-1 px-3" style="font-size:0.78rem;">Clear Filters</a>
+                                    <a href="/sadm012/activity" class="sa-btn-ghost py-1 px-3" style="font-size:0.78rem;">Clear Filters</a>
                                 <?php endif; ?>
                             </div>
                             <span class="small text-muted fw-semibold"><?= count($activityLogs) ?> events shown</span>
@@ -2366,7 +2366,7 @@
                                                                 title="Edit Log Entry">
                                                             <i class="bi bi-pencil"></i>
                                                         </button>
-                                                        <form method="POST" action="/superadmin/activity" class="d-inline" onsubmit="return confirm('Delete this activity log entry?');">
+                                                        <form method="POST" action="/sadm012/activity" class="d-inline" onsubmit="return confirm('Delete this activity log entry?');">
                                                             <input type="hidden" name="_token" value="<?= csrf_token() ?>">
                                                             <input type="hidden" name="action" value="delete_activity_log">
                                                             <input type="hidden" name="log_id" value="<?= (int)$log['id'] ?>">
@@ -2400,7 +2400,7 @@
         <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
     </div>
     <div class="offcanvas-body">
-        <form method="POST" action="/superadmin/sellers" id="managePlanForm">
+        <form method="POST" action="/sadm012/sellers" id="managePlanForm">
             <input type="hidden" name="_token" value="<?= csrf_token() ?>">
             <input type="hidden" name="action" value="update_vendor_plan">
             <input type="hidden" name="vendor_id" id="mpVendorId" value="">
@@ -2645,7 +2645,7 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <form method="POST" action="/superadmin/activity">
+                <form method="POST" action="/sadm012/activity">
                     <input type="hidden" name="_token" value="<?= csrf_token() ?>">
                     <input type="hidden" name="action" value="edit_activity_log">
                     <input type="hidden" name="log_id" id="editActLogId" value="">
@@ -2677,47 +2677,47 @@
 <!-- Mobile Bottom Navigation Bar (workspace-aware, thumb-accessible) -->
 <nav class="sa-mobile-bottom-nav" aria-label="Mobile navigation">
     <?php if ($workspace === 'resellers'): ?>
-        <a href="/superadmin/reseller-overview" class="<?= $section === 'reseller-overview' ? 'active' : '' ?>">
+        <a href="/sadm012/reseller-overview" class="<?= $section === 'reseller-overview' ? 'active' : '' ?>">
             <i class="bi bi-grid-1x2-fill"></i>
             <span>Overview</span>
         </a>
-        <a href="/superadmin/resellers" class="<?= $section === 'resellers' ? 'active' : '' ?>">
+        <a href="/sadm012/resellers" class="<?= $section === 'resellers' ? 'active' : '' ?>">
             <i class="bi bi-diagram-3-fill"></i>
             <span>Channel Partners</span>
             <?php if ($rsPendingCount > 0): ?><span class="sa-mbn-dot"></span><?php endif; ?>
         </a>
-        <a href="/superadmin/subscriptions" class="<?= $section === 'subscriptions' ? 'active' : '' ?>">
+        <a href="/sadm012/subscriptions" class="<?= $section === 'subscriptions' ? 'active' : '' ?>">
             <i class="bi bi-arrow-repeat"></i>
             <span>Subs</span>
             <?php if ($rsExpiringCount > 0): ?><span class="sa-mbn-dot"></span><?php endif; ?>
         </a>
-        <a href="/superadmin/wallets" class="<?= $section === 'wallets' ? 'active' : '' ?>">
+        <a href="/sadm012/wallets" class="<?= $section === 'wallets' ? 'active' : '' ?>">
             <i class="bi bi-cash-coin"></i>
             <span>Wallets</span>
         </a>
-        <a href="/superadmin/reseller-messages" class="<?= $section === 'reseller-messages' ? 'active' : '' ?>">
+        <a href="/sadm012/reseller-messages" class="<?= $section === 'reseller-messages' ? 'active' : '' ?>">
             <i class="bi bi-chat-left-text-fill"></i>
             <span>Support</span>
             <?php if ($rsUnreadMsgs > 0): ?><span class="sa-mbn-dot"></span><?php endif; ?>
         </a>
     <?php else: ?>
-        <a href="/superadmin/overview" class="<?= $section === 'overview' ? 'active' : '' ?>">
+        <a href="/sadm012/overview" class="<?= $section === 'overview' ? 'active' : '' ?>">
             <i class="bi bi-grid-1x2-fill"></i>
             <span>Overview</span>
         </a>
-        <a href="/superadmin/sellers" class="<?= $section === 'sellers' ? 'active' : '' ?>">
+        <a href="/sadm012/sellers" class="<?= $section === 'sellers' ? 'active' : '' ?>">
             <i class="bi bi-shop-window"></i>
             <span>Sellers</span>
         </a>
-        <a href="/superadmin/payments" class="<?= $section === 'payments' ? 'active' : '' ?>">
+        <a href="/sadm012/payments" class="<?= $section === 'payments' ? 'active' : '' ?>">
             <i class="bi bi-wallet2"></i>
             <span>Payments</span>
         </a>
-        <a href="/superadmin/pricing" class="<?= $section === 'pricing' ? 'active' : '' ?>">
+        <a href="/sadm012/pricing" class="<?= $section === 'pricing' ? 'active' : '' ?>">
             <i class="bi bi-tags-fill"></i>
             <span>Pricing</span>
         </a>
-        <a href="/superadmin/messages" class="<?= $section === 'messages' ? 'active' : '' ?>">
+        <a href="/sadm012/messages" class="<?= $section === 'messages' ? 'active' : '' ?>">
             <i class="bi bi-chat-left-text-fill"></i>
             <span>Inbox</span>
             <?php if ($totalUnreadMsgs > 0): ?><span class="sa-mbn-dot"></span><?php endif; ?>

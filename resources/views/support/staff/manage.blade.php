@@ -14,12 +14,12 @@
 <header class="bg-white border-bottom py-2 px-3 sticky-top">
     <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div class="d-flex align-items-center gap-2">
-            <a href="/superadmin/tickets" class="btn btn-sm btn-light border rounded-pill">← Inbox</a>
+            <a href="/sadm012/tickets" class="btn btn-sm btn-light border rounded-pill">← Inbox</a>
             <span class="fw-bold">Support Desk Management</span>
         </div>
         <div class="d-flex gap-1 flex-wrap">
             @foreach(['kb' => 'Knowledge Base', 'announcements' => 'Banners', 'known_issues' => 'Known Issues', 'macros' => 'Macros', 'rules' => 'Automation Rules', 'settings' => 'Agents & Settings'] as $k => $lbl)
-                <a href="/superadmin/tickets/manage?tab={{ $k }}" class="btn btn-sm {{ $section === $k ? 'btn-primary' : 'btn-outline-secondary' }} rounded-pill">{{ $lbl }}</a>
+                <a href="/sadm012/tickets/manage?tab={{ $k }}" class="btn btn-sm {{ $section === $k ? 'btn-primary' : 'btn-outline-secondary' }} rounded-pill">{{ $lbl }}</a>
             @endforeach
         </div>
     </div>
@@ -33,7 +33,7 @@
     @if($section === 'kb')
         <div class="sd-card p-4 mb-4">
             <h2 class="h6 fw-bold mb-3">Publish / Edit Knowledge Base Article</h2>
-            <form method="POST" action="/superadmin/tickets/manage/kb" class="row g-2">
+            <form method="POST" action="/sadm012/tickets/manage/kb" class="row g-2">
                 @csrf
                 <div class="col-md-6"><input type="text" name="title" class="form-control form-control-sm" required placeholder="Article title"></div>
                 <div class="col-md-3">
@@ -56,7 +56,7 @@
     @elseif($section === 'announcements')
         <div class="sd-card p-4 mb-4">
             <h2 class="h6 fw-bold mb-3">Post Status / Announcement Banner</h2>
-            <form method="POST" action="/superadmin/tickets/manage/announcements" class="row g-2">
+            <form method="POST" action="/sadm012/tickets/manage/announcements" class="row g-2">
                 @csrf
                 <div class="col-md-5"><input type="text" name="title" class="form-control form-control-sm" required placeholder="e.g. UPI verification delayed by 10 mins"></div>
                 <div class="col-md-3"><select name="audience" class="form-select form-select-sm"><option value="both">Both</option><option value="seller">Sellers Only</option><option value="partner">Channel Partners Only</option></select></div>
@@ -69,14 +69,14 @@
             @foreach($announcements as $an)
                 <div class="d-flex justify-content-between align-items-center py-2 border-bottom small">
                     <div><strong>{{ $an->title }}</strong> ({{ $an->audience }} · {{ $an->severity }}) — {{ $an->body }}</div>
-                    <form method="POST" action="/superadmin/tickets/manage/announcements/{{ $an->id }}/toggle">@csrf<button class="btn btn-sm btn-outline-secondary rounded-pill">{{ $an->active ? 'Disable' : 'Enable' }}</button></form>
+                    <form method="POST" action="/sadm012/tickets/manage/announcements/{{ $an->id }}/toggle">@csrf<button class="btn btn-sm btn-outline-secondary rounded-pill">{{ $an->active ? 'Disable' : 'Enable' }}</button></form>
                 </div>
             @endforeach
         </div>
     @elseif($section === 'known_issues')
         <div class="sd-card p-4 mb-4">
             <h2 class="h6 fw-bold mb-3">Publish Known Issue</h2>
-            <form method="POST" action="/superadmin/tickets/manage/known-issues" class="row g-2">
+            <form method="POST" action="/sadm012/tickets/manage/known-issues" class="row g-2">
                 @csrf
                 <div class="col-md-5"><input type="text" name="title" class="form-control form-control-sm" required placeholder="Known issue title"></div>
                 <div class="col-md-3"><select name="audience" class="form-select form-select-sm"><option value="both">Both</option><option value="seller">Sellers</option><option value="partner">Partners</option></select></div>
@@ -89,7 +89,7 @@
     @elseif($section === 'macros')
         <div class="sd-card p-4 mb-4">
             <h2 class="h6 fw-bold mb-3">Create Canned Response (Macro)</h2>
-            <form method="POST" action="/superadmin/tickets/manage/macros" class="row g-2">
+            <form method="POST" action="/sadm012/tickets/manage/macros" class="row g-2">
                 @csrf
                 <div class="col-md-4"><input type="text" name="title" class="form-control form-control-sm" required placeholder="Macro title"></div>
                 <div class="col-md-3"><select name="audience" class="form-select form-select-sm"><option value="both">Both</option><option value="seller">Sellers</option><option value="partner">Partners</option></select></div>
@@ -103,7 +103,7 @@
     @elseif($section === 'rules')
         <div class="sd-card p-4 mb-4">
             <h2 class="h6 fw-bold mb-3">Create Automation Trigger Rule</h2>
-            <form method="POST" action="/superadmin/tickets/manage/rules" class="row g-2">
+            <form method="POST" action="/sadm012/tickets/manage/rules" class="row g-2">
                 @csrf
                 <div class="col-md-4"><input type="text" name="name" class="form-control form-control-sm" required placeholder="Rule name (e.g. Escalate S1 Bugs)"></div>
                 <div class="col-md-2"><select name="cond_type" class="form-select form-select-sm"><option value="">Any Type</option><option value="bug">Bug</option><option value="billing">Billing</option><option value="account">Account</option></select></div>
@@ -121,7 +121,7 @@
         @if($staff['is_super_admin'])
         <div class="sd-card p-4 mb-4">
             <h2 class="h6 fw-bold mb-3">Create Support Agent / Lead / Auditor</h2>
-            <form method="POST" action="/superadmin/tickets/manage/agents" class="row g-2">
+            <form method="POST" action="/sadm012/tickets/manage/agents" class="row g-2">
                 @csrf
                 <div class="col-md-3"><input type="text" name="name" class="form-control form-control-sm" required placeholder="Full Name"></div>
                 <div class="col-md-3"><input type="email" name="email" class="form-control form-control-sm" required placeholder="agent@kartiora.com"></div>
@@ -132,7 +132,7 @@
         </div>
         <div class="sd-card p-4">
             <h2 class="h6 fw-bold mb-3">Lifecycle, Webhook, Inbound Email &amp; Engineering Adapter Settings</h2>
-            <form method="POST" action="/superadmin/tickets/manage/settings" class="row g-3 small">
+            <form method="POST" action="/sadm012/tickets/manage/settings" class="row g-3 small">
                 @csrf
                 <div class="col-md-4"><label class="form-label fw-semibold">Reopen Window (Days)</label><input type="number" name="reopen_window_days" class="form-control form-control-sm" value="{{ $settings['reopen_window_days']['days'] ?? 7 }}"></div>
                 <div class="col-md-4"><label class="form-label fw-semibold">Auto-Close Resolved After (Days)</label><input type="number" name="auto_close_days" class="form-control form-control-sm" value="{{ $settings['auto_close_days']['days'] ?? 5 }}"></div>

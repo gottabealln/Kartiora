@@ -13,7 +13,7 @@
 <header class="bg-white border-bottom py-2 px-3 sticky-top">
     <div class="container-xl d-flex justify-content-between align-items-center">
         <div class="d-flex align-items-center gap-2">
-            <a href="/superadmin/overview" class="btn btn-sm btn-light border rounded-pill px-3">← Super Admin</a>
+            <a href="/sadm012/overview" class="btn btn-sm btn-light border rounded-pill px-3">← Super Admin</a>
             <span class="fw-bold">Dynamic Storefront Themes</span>
         </div>
         <span class="badge rounded-pill bg-primary bg-opacity-10 text-primary">Contract v1</span>
@@ -29,7 +29,7 @@
     <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
         <h2 class="h6 fw-bold mb-2"><i class="bi bi-cloud-arrow-up-fill text-primary me-2"></i>Upload Theme Package (.zip)</h2>
         <p class="small text-muted mb-3">Zip must contain <code>theme.json</code> at top level. Every upload is scanned for zip-slip, forbidden Blade/PHP directives, SVG scripts, reserved names, and test-rendered before installing as <strong>Draft</strong>.</p>
-        <form method="POST" action="/superadmin/themes/upload" enctype="multipart/form-data" class="d-flex flex-wrap gap-2 align-items-center">
+        <form method="POST" action="/sadm012/themes/upload" enctype="multipart/form-data" class="d-flex flex-wrap gap-2 align-items-center">
             @csrf
             <input type="file" name="theme_zip" accept=".zip" class="form-control form-control-sm" style="max-width:340px;" required>
             <button class="btn btn-sm btn-primary rounded-pill px-4 fw-semibold">Validate &amp; Install Theme</button>
@@ -55,14 +55,14 @@
                             <td><span class="badge bg-{{ $t->status === 'active' ? 'success' : ($t->status === 'draft' ? 'warning text-dark' : 'secondary') }}">{{ ucfirst($t->status) }}</span></td>
                             <td>{{ (int) ($usage[$t->id] ?? 0) }}</td>
                             <td class="text-nowrap">
-                                <a href="/superadmin/themes/{{ $t->id }}/preview" target="_blank" class="btn btn-sm btn-outline-secondary rounded-pill py-0 px-2 me-1">Preview</a>
+                                <a href="/sadm012/themes/{{ $t->id }}/preview" target="_blank" class="btn btn-sm btn-outline-secondary rounded-pill py-0 px-2 me-1">Preview</a>
                                 @if($t->status !== 'active')
-                                    <form method="POST" action="/superadmin/themes/{{ $t->id }}/activate" class="d-inline">
+                                    <form method="POST" action="/sadm012/themes/{{ $t->id }}/activate" class="d-inline">
                                         @csrf
                                         <button class="btn btn-sm btn-success rounded-pill py-0 px-2 me-1">Activate</button>
                                     </form>
                                 @else
-                                    <form method="POST" action="/superadmin/themes/{{ $t->id }}/disable" class="d-inline" onsubmit="return confirm('Disable this theme? Affected stores will move to the default theme.');">
+                                    <form method="POST" action="/sadm012/themes/{{ $t->id }}/disable" class="d-inline" onsubmit="return confirm('Disable this theme? Affected stores will move to the default theme.');">
                                         @csrf
                                         <button class="btn btn-sm btn-outline-danger rounded-pill py-0 px-2">Disable</button>
                                     </form>

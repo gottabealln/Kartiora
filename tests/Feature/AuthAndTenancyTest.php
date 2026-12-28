@@ -9,8 +9,8 @@ class AuthAndTenancyTest extends TestCase
     public function test_protected_consoles_redirect_guests_to_respective_logins(): void
     {
         $this->get('/admin/store')->assertRedirect('/login');
-        $this->get('/reseller/overview')->assertRedirect('/reseller/login');
-        $this->get('/superadmin/overview')->assertRedirect('/superadmin/login');
+        $this->get('/cptr/overview')->assertRedirect('/cptr/login');
+        $this->get('/sadm012/overview')->assertRedirect('/sadm012/login');
     }
 
     public function test_admin_demo_preview_is_accessible_without_login(): void
@@ -34,8 +34,8 @@ class AuthAndTenancyTest extends TestCase
             ->assertSee('Nordic Craft Studio');
 
         // Seller cannot access Super Admin or Reseller consoles
-        $this->get('/superadmin/overview')->assertRedirect('/superadmin/login');
-        $this->get('/reseller/overview')->assertRedirect('/reseller/login');
+        $this->get('/sadm012/overview')->assertRedirect('/sadm012/login');
+        $this->get('/cptr/overview')->assertRedirect('/cptr/login');
 
         $this->get('/logout')->assertRedirect('/login');
         $this->get('/admin/store')->assertRedirect('/login');
@@ -43,37 +43,37 @@ class AuthAndTenancyTest extends TestCase
 
     public function test_reseller_guard_login_and_tenant_scoping(): void
     {
-        $this->post('/reseller/login', [
+        $this->post('/cptr/login', [
             'action'   => 'login',
             'email'    => 'reseller@apexdigital.in',
             'password' => 'reseller123',
-        ])->assertRedirect('/reseller/overview');
+        ])->assertRedirect('/cptr/overview');
 
-        $this->get('/reseller/overview')
+        $this->get('/cptr/overview')
             ->assertStatus(200)
             ->assertSee('Apex Digital Commerce')
             ->assertSee('KRT-RS-1001');
 
         // Reseller cannot access Super Admin
-        $this->get('/superadmin/overview')->assertRedirect('/superadmin/login');
+        $this->get('/sadm012/overview')->assertRedirect('/sadm012/login');
 
-        $this->get('/reseller/logout')->assertRedirect('/reseller/login');
-        $this->get('/reseller/overview')->assertRedirect('/reseller/login');
+        $this->get('/cptr/logout')->assertRedirect('/cptr/login');
+        $this->get('/cptr/overview')->assertRedirect('/cptr/login');
     }
 
     public function test_superadmin_login_and_impersonation_roundtrips(): void
     {
-        $this->post('/superadmin/login', [
+        $this->post('/sadm012/login', [
             'email'    => 'admin@smartb.com',
             'password' => 'superadmin123',
-        ])->assertRedirect('/superadmin/overview');
+        ])->assertRedirect('/sadm012/overview');
 
-        $this->get('/superadmin/overview')
+        $this->get('/sadm012/overview')
             ->assertStatus(200)
             ->assertSee('Monthly Recurring Revenue');
 
         // 1. Impersonate Seller #1 & Exit
-        $this->get('/superadmin/sellers?impersonate_vendor=1')
+        $this->get('/sadm012/sellers?impersonate_vendor=1')
             ->assertRedirect('/admin/store');
 
         $this->get('/admin/store')
@@ -81,22 +81,22 @@ class AuthAndTenancyTest extends TestCase
             ->assertSee('Super Admin Mode')
             ->assertSee('Back to Super Admin');
 
-        $this->get('/superadmin/overview?exit_impersonate=1')
-            ->assertRedirect('/superadmin/sellers');
+        $this->get('/sadm012/overview?exit_impersonate=1')
+            ->assertRedirect('/sadm012/sellers');
 
         // 2. Impersonate Reseller #1 & Exit
-        $this->get('/superadmin/resellers?impersonate_reseller=1')
-            ->assertRedirect('/reseller/overview');
+        $this->get('/sadm012/resellers?impersonate_reseller=1')
+            ->assertRedirect('/cptr/overview');
 
-        $this->get('/reseller/overview')
+        $this->get('/cptr/overview')
             ->assertStatus(200)
             ->assertSee('Super Admin Support Mode')
             ->assertSee('Back to Super Admin');
 
-        $this->get('/superadmin/resellers?exit_impersonate_reseller=1')
-            ->assertRedirect('/superadmin/resellers');
+        $this->get('/sadm012/resellers?exit_impersonate_reseller=1')
+            ->assertRedirect('/sadm012/resellers');
 
-        $this->get('/superadmin/logout')->assertRedirect('/superadmin/login');
+        $this->get('/sadm012/logout')->assertRedirect('/sadm012/login');
     }
 
     public function test_partner_white_label_portal_renders_dynamic_palette_and_logs_in(): void
@@ -110,6 +110,6 @@ class AuthAndTenancyTest extends TestCase
             'action'   => 'login',
             'email'    => 'reseller@apexdigital.in',
             'password' => 'reseller123',
-        ])->assertRedirect('/reseller/overview');
+        ])->assertRedirect('/cptr/overview');
     }
 }

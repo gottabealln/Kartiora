@@ -24,7 +24,7 @@ class SupportNotificationService
 
     public static function ticketUrlForStaff(SupportTicket $ticket): string
     {
-        return '/superadmin/tickets/' . $ticket->public_uid;
+        return '/sadm012/tickets/' . $ticket->public_uid;
     }
 
     public static function notifyRequester(
@@ -42,7 +42,7 @@ class SupportNotificationService
         $inAppAllowed = !$pref || (bool) $pref->in_app_enabled;
         $emailAllowed = !$pref || (bool) $pref->email_enabled;
         $url = $ticket->requester_group === 'partner'
-            ? '/reseller/tickets/' . $ticket->public_uid
+            ? '/cptr/tickets/' . $ticket->public_uid
             : '/admin/support/tickets/' . $ticket->public_uid;
 
         if ($inAppAllowed) {

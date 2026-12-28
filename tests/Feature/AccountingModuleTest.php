@@ -149,7 +149,7 @@ class AccountingModuleTest extends TestCase
         $this->actingAs($accountant, 'accounting')->post('/accounting/periods/close', ['period_ym' => '2025-01'])->assertStatus(403);
 
         // Accounting staff CANNOT access Super Admin hierarchy/tier settings (redirected to superadmin login)
-        $this->actingAs($accountant, 'accounting')->get('/superadmin/hierarchy')->assertRedirect('/superadmin/login');
+        $this->actingAs($accountant, 'accounting')->get('/sadm012/hierarchy')->assertRedirect('/sadm012/login');
     }
 
     public function test_gst_invoice_splits_cgst_sgst_vs_igst(): void

@@ -86,7 +86,7 @@ class SuperAdminUsersController extends Controller
                 'role'          => $role,
                 'status'        => 'active',
             ]);
-            return redirect('/superadmin/users?cat=accounting')->with('sa_flash', ['type' => 'success', 'msg' => "Accounting user {$name} ({$role}) added."]);
+            return redirect('/sadm012/users?cat=accounting')->with('sa_flash', ['type' => 'success', 'msg' => "Accounting user {$name} ({$role}) added."]);
         }
 
         if ($cat === 'sellers') {
@@ -108,7 +108,7 @@ class SuperAdminUsersController extends Controller
                 'billing_cycle' => 'monthly',
                 'plan_price'    => 999,
             ]);
-            return redirect('/superadmin/users?cat=sellers')->with('sa_flash', ['type' => 'success', 'msg' => "Seller {$name} ({$slug}) added."]);
+            return redirect('/sadm012/users?cat=sellers')->with('sa_flash', ['type' => 'success', 'msg' => "Seller {$name} ({$slug}) added."]);
         }
 
         if ($cat === 'resellers') {
@@ -128,7 +128,7 @@ class SuperAdminUsersController extends Controller
                 'tier_id'       => $tierId,
                 'status'        => 'active',
             ]);
-            return redirect('/superadmin/users?cat=resellers')->with('sa_flash', ['type' => 'success', 'msg' => "Reseller {$name} ({$code}) added."]);
+            return redirect('/sadm012/users?cat=resellers')->with('sa_flash', ['type' => 'success', 'msg' => "Reseller {$name} ({$code}) added."]);
         }
 
         if ($cat === 'buyers') {
@@ -141,7 +141,7 @@ class SuperAdminUsersController extends Controller
                 'phone'         => $phone,
                 'password_hash' => Hash::make($pass),
             ]);
-            return redirect('/superadmin/users?cat=buyers')->with('sa_flash', ['type' => 'success', 'msg' => "Buyer {$name} added."]);
+            return redirect('/sadm012/users?cat=buyers')->with('sa_flash', ['type' => 'success', 'msg' => "Buyer {$name} added."]);
         }
 
         return back()->with('sa_flash', ['type' => 'danger', 'msg' => 'Invalid user category.']);

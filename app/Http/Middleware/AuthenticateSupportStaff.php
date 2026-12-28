@@ -51,6 +51,6 @@ class AuthenticateSupportStaff
             return response()->json(['ok' => false, 'error' => 'Support staff authentication required.'], 401);
         }
 
-        return redirect('/superadmin/login')->with('error', 'Please sign in as Super Admin or Support Staff.');
+        return redirect('/sadm012/login')->with('error', 'Please sign in as Super Admin or Support Staff.');
     }
 }

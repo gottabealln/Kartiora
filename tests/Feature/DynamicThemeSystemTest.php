@@ -127,7 +127,7 @@ class DynamicThemeSystemTest extends TestCase
         // Non-admin (seller) cannot upload themes to Super Admin route
         $seller = Vendor::first();
         if ($seller) {
-            $this->actingAs($seller, 'seller')->post('/superadmin/themes/upload')->assertRedirect('/superadmin/login');
+            $this->actingAs($seller, 'seller')->post('/sadm012/themes/upload')->assertRedirect('/sadm012/login');
         }
 
         // Cleanup test artifacts

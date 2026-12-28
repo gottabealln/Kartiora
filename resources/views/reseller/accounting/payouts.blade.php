@@ -22,7 +22,7 @@
         @if($partner->bank_account_number) · A/C: <code>{{ substr($partner->bank_account_number, 0, 2) . '••••' . substr($partner->bank_account_number, -4) }}</code>@endif
         @if($partner->bank_ifsc) · IFSC: <code>{{ $partner->bank_ifsc }}</code>@endif
     </div>
-    <a href="/reseller/kyc" class="btn btn-sm btn-outline-primary rounded-pill">View KYC Details</a>
+    <a href="/cptr/kyc" class="btn btn-sm btn-outline-primary rounded-pill">View KYC Details</a>
 </div>
 
 <div class="acc-card p-4">

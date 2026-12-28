@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\File;
 class ThemeController extends Controller
 {
     // =========================================================================
-    // 1. SUPER ADMIN THEMES (/superadmin/themes)
+    // 1. SUPER ADMIN THEMES (/sadm012/themes)
     // =========================================================================
 
     public function adminIndex()

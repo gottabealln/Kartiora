@@ -307,15 +307,15 @@ Route::prefix('partner/{slug}')->where(['slug' => '[a-zA-Z0-9\-]+'])->group(func
     Route::any('/{any?}', fn () => redirect('/login', 302))->where('any', '.*');
 });
 
-// Reseller Console & Auth (/reseller/*)
-Route::prefix('reseller')->group(function () {
-    Route::get('/', fn () => redirect('/reseller/overview'))->name('reseller.home');
+// Channel Partner Console & Auth (/cptr/*)
+Route::prefix('cptr')->group(function () {
+    Route::get('/', fn () => redirect('/cptr/overview'))->name('reseller.home');
     Route::get('/login', [ResellerAuthController::class, 'showLogin'])->name('reseller.login');
     Route::post('/login', [ResellerAuthController::class, 'handleAuth'])->middleware('throttle:10,1')->name('reseller.login.post');
     Route::get('/logout', [ResellerAuthController::class, 'logout'])->name('reseller.logout');
     Route::get('/kyc', [ResellerAuthController::class, 'showKyc'])->middleware('auth.reseller')->name('reseller.kyc');
     Route::post('/kyc', [ResellerAuthController::class, 'saveKyc'])->middleware('auth.reseller')->name('reseller.kyc.save');
-    Route::get('/invite/{code}', fn (string $code) => redirect('/reseller/login?mode=register&code=' . urlencode(strtoupper(trim($code))) . '&locked=1'))->where(['code' => '[A-Za-z0-9\-]+'])->name('reseller.invite.redirect');
+    Route::get('/invite/{code}', fn (string $code) => redirect('/cptr/login?mode=register&code=' . urlencode(strtoupper(trim($code))) . '&locked=1'))->where(['code' => '[A-Za-z0-9\-]+'])->name('reseller.invite.redirect');
     Route::match(['get', 'post'], '/payment-gateway', [ResellerPaymentController::class, 'handle'])->name('reseller.payment-gateway');
     Route::match(['get', 'post'], '/client-support', [ResellerClientSupportController::class, 'handle'])->name('reseller.client-support');
     Route::middleware('auth.reseller')->group(function () {
@@ -357,9 +357,9 @@ Route::prefix('reseller')->group(function () {
             Route::post('/expenses/{id}/delete', [\App\Http\Controllers\PartnerAccountingController::class, 'deleteExpense'])->whereNumber('id');
             Route::get('/statement', [\App\Http\Controllers\PartnerAccountingController::class, 'statement'])->name('reseller.accounting.statement');
         });
-        Route::get('/statement', fn (Request $r) => redirect('/reseller/accounting/statement' . ($r->getQueryString() ? '?' . $r->getQueryString() : '')))->name('reseller.statement');
+        Route::get('/statement', fn (Request $r) => redirect('/cptr/accounting/statement' . ($r->getQueryString() ? '?' . $r->getQueryString() : '')))->name('reseller.statement');
     });
-    Route::get('/{disabledTab}', fn () => redirect('/reseller/overview'))
+    Route::get('/{disabledTab}', fn () => redirect('/cptr/overview'))
         ->whereIn('disabledTab', ['brand', 'pricing', 'marketing']);
     Route::match(['get', 'post'], '/{tab}', [ResellerController::class, 'showTab'])
         ->middleware('auth.reseller')
@@ -367,14 +367,14 @@ Route::prefix('reseller')->group(function () {
         ->name('reseller.tab');
 });
 
-// Super Admin Console & Auth (/superadmin/*)
-Route::prefix('superadmin')->group(function () {
-    Route::get('/', fn () => redirect('/superadmin/overview'))->name('superadmin.home');
+// Super Admin Console & Auth (/sadm012/*)
+Route::prefix('sadm012')->group(function () {
+    Route::get('/', fn () => redirect('/sadm012/overview'))->name('superadmin.home');
     Route::get('/login', [SuperAdminAuthController::class, 'showLogin'])->name('superadmin.login');
     Route::post('/login', [SuperAdminAuthController::class, 'login'])->middleware('throttle:10,1')->name('superadmin.login.post');
     Route::get('/logout', [SuperAdminAuthController::class, 'logout'])->name('superadmin.logout');
 
-    // Support Staff & Super Admin Unified Ticket Workspace (/superadmin/tickets/*)
+    // Support Staff & Super Admin Unified Ticket Workspace (/sadm012/tickets/*)
     Route::prefix('tickets')->middleware('auth.support_staff')->group(function () {
         Route::get('/', [\App\Http\Controllers\Support\StaffSupportController::class, 'inbox'])->name('support.staff.inbox');
         Route::post('/bulk', [\App\Http\Controllers\Support\StaffSupportController::class, 'bulkAction'])->name('support.staff.bulk');
@@ -514,7 +514,7 @@ Route::get('/index.php', function (Request $r) {
     return redirect('/login', 301);
 });
 Route::get('/admin/index.php', fn (Request $r) => redirect('/admin/' . urlencode((string) $r->query('tab', 'store')) . ($r->filled('preview') ? '?preview=' . urlencode((string) $r->query('preview')) : ''), 301));
-Route::get('/reseller/index.php', fn (Request $r) => redirect('/reseller/' . urlencode((string) $r->query('tab', 'overview')), 301));
-Route::get('/reseller/login.php', fn (Request $r) => redirect('/reseller/login' . ($r->getQueryString() ? '?' . $r->getQueryString() : ''), 301));
-Route::get('/superadmin/index.php', fn (Request $r) => redirect('/superadmin/' . urlencode((string) $r->query('section', 'overview')), 301));
-Route::get('/superadmin/login.php', fn () => redirect('/superadmin/login', 301));
+Route::get('/cptr/index.php', fn (Request $r) => redirect('/cptr/' . urlencode((string) $r->query('tab', 'overview')), 301));
+Route::get('/cptr/login.php', fn (Request $r) => redirect('/cptr/login' . ($r->getQueryString() ? '?' . $r->getQueryString() : ''), 301));
+Route::get('/sadm012/index.php', fn (Request $r) => redirect('/sadm012/' . urlencode((string) $r->query('section', 'overview')), 301));
+Route::get('/sadm012/login.php', fn () => redirect('/sadm012/login', 301));

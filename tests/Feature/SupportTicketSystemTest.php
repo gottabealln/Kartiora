@@ -105,7 +105,7 @@ class SupportTicketSystemTest extends TestCase
 
         // 4. Partner CANNOT access Seller's ticket (strict isolation -> 404)
         $this->actingAs($partner, 'reseller');
-        $partnerAttempt = $this->get('/reseller/tickets/tickets/' . $ticket->public_uid);
+        $partnerAttempt = $this->get('/cptr/tickets/tickets/' . $ticket->public_uid);
         $partnerAttempt->assertStatus(404);
 
         // Cleanup
@@ -178,9 +178,9 @@ class SupportTicketSystemTest extends TestCase
         $t = $res['ticket'];
 
         $this->actingAs($auditor, 'support_agent');
-        $this->get('/superadmin/tickets')->assertStatus(200);
-        $this->get('/superadmin/tickets/' . $t->public_uid)->assertStatus(200);
-        $this->post('/superadmin/tickets/' . $t->public_uid . '/reply', ['body' => 'Should be blocked'])->assertStatus(403);
+        $this->get('/sadm012/tickets')->assertStatus(200);
+        $this->get('/sadm012/tickets/' . $t->public_uid)->assertStatus(200);
+        $this->post('/sadm012/tickets/' . $t->public_uid . '/reply', ['body' => 'Should be blocked'])->assertStatus(403);
 
         $t->delete();
     }

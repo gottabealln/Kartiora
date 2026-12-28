@@ -71,7 +71,7 @@ class StaffSupportController extends Controller
         $request->session()->regenerate();
         Auth::guard('support_agent')->login($agent);
 
-        return redirect('/superadmin/tickets');
+        return redirect('/sadm012/tickets');
     }
 
     public function logout(Request $request)
@@ -305,7 +305,7 @@ class StaffSupportController extends Controller
             }
         }
 
-        return redirect('/superadmin/tickets/' . $ticket->public_uid)
+        return redirect('/sadm012/tickets/' . $ticket->public_uid)
             ->with('support_flash', ['type' => 'success', 'msg' => $isInternal ? 'Internal note added.' : 'Public reply sent to requester.']);
     }
 
@@ -359,7 +359,7 @@ class StaffSupportController extends Controller
         }
         $ticket->save();
 
-        return redirect('/superadmin/tickets/' . $ticket->public_uid)
+        return redirect('/sadm012/tickets/' . $ticket->public_uid)
             ->with('support_flash', ['type' => 'success', 'msg' => 'Ticket properties updated.']);
     }
 
@@ -380,7 +380,7 @@ class StaffSupportController extends Controller
             return back()->with('support_flash', ['type' => 'danger', 'msg' => $res['error']]);
         }
 
-        return redirect('/superadmin/tickets/' . $target->public_uid)
+        return redirect('/sadm012/tickets/' . $target->public_uid)
             ->with('support_flash', ['type' => 'success', 'msg' => "Merged {$source->ticket_number} into {$target->ticket_number}."]);
     }
 
@@ -393,7 +393,7 @@ class StaffSupportController extends Controller
         $msg    = SupportTicketMessage::where('id', $messageId)->where('ticket_id', $parent->id)->firstOrFail();
 
         $res = SupportTicketService::splitMessageToTicket($parent, $msg, $staff['type'], $staff['id'], $staff['name']);
-        return redirect('/superadmin/tickets/' . $res['ticket']->public_uid)
+        return redirect('/sadm012/tickets/' . $res['ticket']->public_uid)
             ->with('support_flash', ['type' => 'success', 'msg' => "Split message into new ticket {$res['ticket']->ticket_number}."]);
     }
 
@@ -429,7 +429,7 @@ class StaffSupportController extends Controller
         $ticket = SupportTicket::where('public_uid', $uid)->firstOrFail();
         $res = EngineeringIssueAdapter::escalate($ticket, $staff['type'], $staff['id'], $staff['name'], (string) $request->input('summary', ''));
 
-        return redirect('/superadmin/tickets/' . $ticket->public_uid)
+        return redirect('/sadm012/tickets/' . $ticket->public_uid)
             ->with('support_flash', ['type' => 'success', 'msg' => "Escalated to engineering: {$res['ref']} ({$res['provider']})."]);
     }
 
@@ -629,7 +629,7 @@ class StaffSupportController extends Controller
             'created_at'    => now(),
         ]);
 
-        return redirect('/superadmin/tickets/manage?tab=kb')->with('support_flash', ['type' => 'success', 'msg' => "Article saved (v{$art->version})."]);
+        return redirect('/sadm012/tickets/manage?tab=kb')->with('support_flash', ['type' => 'success', 'msg' => "Article saved (v{$art->version})."]);
     }
 
     public function saveAnnouncement(Request $request)
@@ -645,7 +645,7 @@ class StaffSupportController extends Controller
             'active'   => true,
         ]);
 
-        return redirect('/superadmin/tickets/manage?tab=announcements')->with('support_flash', ['type' => 'success', 'msg' => 'Announcement banner published.']);
+        return redirect('/sadm012/tickets/manage?tab=announcements')->with('support_flash', ['type' => 'success', 'msg' => 'Announcement banner published.']);
     }
 
     public function toggleAnnouncement(Request $request, int $id)
@@ -672,7 +672,7 @@ class StaffSupportController extends Controller
             'engineering_ref' => $request->input('engineering_ref'),
         ]);
 
-        return redirect('/superadmin/tickets/manage?tab=known_issues')->with('support_flash', ['type' => 'success', 'msg' => 'Known issue published.']);
+        return redirect('/sadm012/tickets/manage?tab=known_issues')->with('support_flash', ['type' => 'success', 'msg' => 'Known issue published.']);
     }
 
     public function saveMacro(Request $request)
@@ -695,7 +695,7 @@ class StaffSupportController extends Controller
             'active'         => true,
         ]);
 
-        return redirect('/superadmin/tickets/manage?tab=macros')->with('support_flash', ['type' => 'success', 'msg' => 'Canned response macro saved.']);
+        return redirect('/sadm012/tickets/manage?tab=macros')->with('support_flash', ['type' => 'success', 'msg' => 'Canned response macro saved.']);
     }
 
     public function saveRule(Request $request)
@@ -725,7 +725,7 @@ class StaffSupportController extends Controller
             'active'         => true,
         ]);
 
-        return redirect('/superadmin/tickets/manage?tab=rules')->with('support_flash', ['type' => 'success', 'msg' => 'Automation rule created.']);
+        return redirect('/sadm012/tickets/manage?tab=rules')->with('support_flash', ['type' => 'success', 'msg' => 'Automation rule created.']);
     }
 
     public function saveAgent(Request $request)
@@ -750,7 +750,7 @@ class StaffSupportController extends Controller
             'active'        => true,
         ]);
 
-        return redirect('/superadmin/tickets/manage?tab=settings')->with('support_flash', ['type' => 'success', 'msg' => 'Support agent account created.']);
+        return redirect('/sadm012/tickets/manage?tab=settings')->with('support_flash', ['type' => 'success', 'msg' => 'Support agent account created.']);
     }
 
     public function saveSettings(Request $request)
@@ -787,6 +787,6 @@ class StaffSupportController extends Controller
             );
         }
 
-        return redirect('/superadmin/tickets/manage?tab=settings')->with('support_flash', ['type' => 'success', 'msg' => 'Support system settings saved.']);
+        return redirect('/sadm012/tickets/manage?tab=settings')->with('support_flash', ['type' => 'success', 'msg' => 'Support system settings saved.']);
     }
 }

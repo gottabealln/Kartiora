@@ -76,17 +76,17 @@
     <div class="container" style="max-width: 960px;">
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div class="d-flex align-items-center gap-2">
-                <a href="/reseller/login"><img src="/assets/images/kartiora-logo.png" alt="Kartiora" style="height:30px;width:auto;display:block;"></a>
+                <a href="/cptr/login"><img src="/assets/images/kartiora-logo.png" alt="Kartiora" style="height:30px;width:auto;display:block;"></a>
                 <span class="badge rounded-pill bg-success-subtle text-success fw-semibold">
                     <i class="bi bi-shield-lock-fill me-1"></i>Secure Channel Partner Billing
                 </span>
             </div>
             @if(!$isSusp)
-                <a href="{{ $isRenewal ? '/reseller/overview' : '/reseller/login?mode=register' }}" class="btn btn-sm btn-light border rounded-pill px-3 fw-semibold">
+                <a href="{{ $isRenewal ? '/cptr/overview' : '/cptr/login?mode=register' }}" class="btn btn-sm btn-light border rounded-pill px-3 fw-semibold">
                     <i class="bi bi-arrow-left me-1"></i>Back
                 </a>
             @else
-                <a href="/reseller/logout" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-semibold">
+                <a href="/cptr/logout" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-semibold">
                     <i class="bi bi-box-arrow-right me-1"></i>Sign Out
                 </a>
             @endif

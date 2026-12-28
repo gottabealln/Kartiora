@@ -7,10 +7,10 @@
             <p class="sa-page-sub">Real-time revenue, subdomain growth, and seller activity across Kartiora.</p>
         </div>
         <div class="d-flex align-items-center gap-2 flex-wrap">
-            <a href="/superadmin/onboard" class="sa-btn-primary">
+            <a href="/sadm012/onboard" class="sa-btn-primary">
                 <i class="bi bi-person-plus-fill"></i> Onboard Seller
             </a>
-            <a href="/superadmin/pricing" class="sa-btn-ghost">
+            <a href="/sadm012/pricing" class="sa-btn-ghost">
                 <i class="bi bi-tags"></i> Edit Pricing &amp; Offers
             </a>
         </div>
@@ -67,7 +67,7 @@
                 </div>
                 <div class="sa-kpi-value">{{ $totalUnreadMsgs }}</div>
                 <div class="sa-kpi-meta">
-                    <a href="/superadmin/messages" class="text-decoration-none fw-semibold">Open Support Inbox →</a>
+                    <a href="/sadm012/messages" class="text-decoration-none fw-semibold">Open Support Inbox →</a>
                 </div>
             </div>
         </div>
@@ -79,7 +79,7 @@
             <div class="sa-card h-100">
                 <div class="sa-card-header">
                     <h2 class="sa-card-title"><i class="bi bi-pie-chart-fill text-primary"></i> Revenue &amp; Sellers by Pricing Plan</h2>
-                    <a href="/superadmin/pricing" class="small fw-semibold text-decoration-none">Edit Plans →</a>
+                    <a href="/sadm012/pricing" class="small fw-semibold text-decoration-none">Edit Plans →</a>
                 </div>
                 <div class="sa-card-body">
                     <div class="row align-items-center g-4">
@@ -122,7 +122,7 @@
             <div class="sa-card h-100">
                 <div class="sa-card-header">
                     <h2 class="sa-card-title"><i class="bi bi-rocket-takeoff-fill" style="color: var(--sa-accent);"></i> Newest Subdomain Buyers</h2>
-                    <a href="/superadmin/sellers" class="small fw-semibold text-decoration-none">View All →</a>
+                    <a href="/sadm012/sellers" class="small fw-semibold text-decoration-none">View All →</a>
                 </div>
                 <div class="sa-card-body">
                     @foreach($newestSellers as $ns)
@@ -166,7 +166,7 @@
     <div class="sa-card">
         <div class="sa-card-header">
             <h2 class="sa-card-title"><i class="bi bi-clock-history text-primary"></i> Recent Seller Activity</h2>
-            <a href="/superadmin/activity" class="small fw-semibold text-decoration-none">Full History →</a>
+            <a href="/sadm012/activity" class="small fw-semibold text-decoration-none">Full History →</a>
         </div>
         <div class="table-responsive">
             <table class="sa-table">

@@ -90,7 +90,7 @@
     'subDaysLeft'   => $__rnDaysLeft,
     'subExpiresAt'  => $__rnExpRaw ? \Carbon\Carbon::parse($__rnExpRaw)->format('M j, Y') : null,
     'subPlanLabel'  => 'Channel Partner Subscription',
-    'subRenewUrl'   => '/reseller/payment-gateway?recharge=1',
+    'subRenewUrl'   => '/cptr/payment-gateway?recharge=1',
     'subStorageKey' => 'krt_renewal_reseller_' . ($me->id ?? 0),
 ])
 @if(session('superadmin_auth') && session('superadmin_impersonating_reseller_id'))
@@ -101,8 +101,8 @@
             <strong>Super Admin View:</strong> Viewing <strong>{{ $me->name }}</strong> ({{ $myTier?->name ?? 'Reseller' }} · {{ $me->reseller_code }})
         </div>
         <div class="d-flex gap-2">
-            <a href="/reseller/overview" class="btn btn-sm btn-outline-light rounded-pill py-0 px-3">Full Channel Partner Console</a>
-            <a href="/superadmin/hierarchy/stop-impersonate" class="btn btn-sm btn-warning text-dark fw-bold rounded-pill py-0 px-3">← Back to Super Admin Hierarchy</a>
+            <a href="/cptr/overview" class="btn btn-sm btn-outline-light rounded-pill py-0 px-3">Full Channel Partner Console</a>
+            <a href="/sadm012/hierarchy/stop-impersonate" class="btn btn-sm btn-warning text-dark fw-bold rounded-pill py-0 px-3">← Back to Super Admin Hierarchy</a>
         </div>
     </div>
 </div>
@@ -111,10 +111,10 @@
 <header class="bg-white border-bottom py-2 px-3 sticky-top">
     <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div class="d-flex align-items-center gap-2 flex-wrap">
-            <a href="/reseller/overview" class="btn btn-sm btn-light border rounded-pill">← Console</a>
-            <a href="/reseller/targets" class="btn btn-sm btn-outline-primary rounded-pill fw-semibold"><i class="bi bi-bullseye me-1"></i>Targets &amp; Analytics</a>
+            <a href="/cptr/overview" class="btn btn-sm btn-light border rounded-pill">← Console</a>
+            <a href="/cptr/targets" class="btn btn-sm btn-outline-primary rounded-pill fw-semibold"><i class="bi bi-bullseye me-1"></i>Targets &amp; Analytics</a>
             @if($myTier && (int) $myTier->level < 3)
-                <a href="/reseller/set-targets" class="btn btn-sm btn-outline-success rounded-pill fw-semibold"><i class="bi bi-sliders2-vertical me-1"></i>Set Targets</a>
+                <a href="/cptr/set-targets" class="btn btn-sm btn-outline-success rounded-pill fw-semibold"><i class="bi bi-sliders2-vertical me-1"></i>Set Targets</a>
             @endif
             <span class="fw-bold">{{ $me->name }}</span>
         </div>
@@ -130,7 +130,7 @@
         <div class="alert alert-warning rounded-4 border shadow-sm">
             <div class="fw-bold small mb-1"><i class="bi bi-key-fill me-1"></i>New Invite Code (shown once — copy now!):</div>
             <div class="font-monospace fs-5 fw-bold">{{ $newPlainCode }}</div>
-            <div class="small text-muted">Share signup link: <code>{{ url('/reseller/login?mode=register&code=' . $newPlainCode) }}</code></div>
+            <div class="small text-muted">Share signup link: <code>{{ url('/cptr/login?mode=register&code=' . $newPlainCode) }}</code></div>
         </div>
     @endif
 
@@ -232,7 +232,7 @@
         <!-- Confirm Regenerate Permanent Invite Modal -->
         <div class="modal fade" id="netRegenInviteModal" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
-                <form method="POST" action="/reseller/network/permanent-invite/regenerate" class="modal-content rounded-4 border-0 shadow">
+                <form method="POST" action="/cptr/network/permanent-invite/regenerate" class="modal-content rounded-4 border-0 shadow">
                     @csrf
                     <div class="modal-header border-0 pb-1">
                         <h5 class="modal-title h6 fw-bold text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>Regenerate Permanent Invite Link?</h5>
@@ -266,7 +266,7 @@
     @if($childTier)
         <div class="hc-card p-4 mb-4">
             <h2 class="h6 fw-bold mb-3"><i class="bi bi-ticket-perforated me-2 text-primary"></i>Generate {{ $childTier->name }} Invite Code</h2>
-            <form method="POST" action="/reseller/network/invites/generate" class="row g-2 align-items-end mb-3">
+            <form method="POST" action="/cptr/network/invites/generate" class="row g-2 align-items-end mb-3">
                 @csrf
                 <div class="col-md-5">
                     <label class="form-label small fw-semibold mb-1">Lock to Email (optional)</label>
@@ -297,7 +297,7 @@
                                 <td>{{ $inv->expires_at?->format('M j, Y') }}</td>
                                 <td>
                                     @if($inv->status === 'active')
-                                        <form method="POST" action="/reseller/network/invites/{{ $inv->id }}/revoke" class="d-inline">
+                                        <form method="POST" action="/cptr/network/invites/{{ $inv->id }}/revoke" class="d-inline">
                                             @csrf
                                             <button class="btn btn-sm btn-outline-danger rounded-pill py-0 px-2">Revoke</button>
                                         </form>
@@ -318,7 +318,7 @@
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <h2 class="h6 fw-bold mb-0"><i class="bi bi-people me-2 text-primary"></i>Your Downline Network</h2>
         </div>
-        <form method="GET" action="/reseller/network" class="row g-2 mb-3">
+        <form method="GET" action="/cptr/network" class="row g-2 mb-3">
             <div class="col-md-7"><input type="search" name="q" class="form-control form-control-sm" value="{{ $search ?? '' }}" placeholder="Search downline name, email, code…"></div>
             <div class="col-md-3">
                 <select name="status" class="form-select form-select-sm">
@@ -389,7 +389,7 @@ async function inspectNode(n, pillEl) {
     document.getElementById('treeInspectorBody').innerHTML = renderInspectorHtml(n, statusClr, earnedHtml);
 
     try {
-        const res = await fetch('/reseller/network/reseller/' + n.id);
+        const res = await fetch('/cptr/network/reseller/' + n.id);
         if (res.ok) {
             const d = await res.json();
             earnedHtml = '₹' + ((d.earned_paise || 0) / 100).toFixed(2);
@@ -435,7 +435,7 @@ function renderInspectorHtml(n, statusClr, earnedHtml) {
 
 async function loadTreeChildren(parentId, container) {
     container.innerHTML = '<div class="text-muted py-1 ps-2"><span class="spinner-border spinner-border-sm me-1"></span>Loading…</div>';
-    const res = await fetch('/reseller/network/children/' + (parentId || 0));
+    const res = await fetch('/cptr/network/children/' + (parentId || 0));
     const data = await res.json();
     if (!data.nodes || data.nodes.length === 0) {
         container.innerHTML = '<div class="text-muted py-1 ps-2 fst-italic">No downline resellers yet.</div>';
@@ -506,7 +506,7 @@ async function loadTreeChildren(parentId, container) {
 }
 
 async function fetchChildrenJson(parentId) {
-    const res = await fetch('/reseller/network/children/' + (parentId || 0));
+    const res = await fetch('/cptr/network/children/' + (parentId || 0));
     const data = await res.json();
     return data.nodes || [];
 }

@@ -11,7 +11,7 @@ class AuthenticateSuperAdmin
     public function handle(Request $request, Closure $next): Response
     {
         if (session('superadmin_auth') !== true) {
-            return redirect('/superadmin/login');
+            return redirect('/sadm012/login');
         }
 
         return $next($request);

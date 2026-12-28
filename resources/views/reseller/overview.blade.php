@@ -7,8 +7,8 @@
             <p class="sa-page-sub">Isolated partner console for <strong>{{ $reseller['business_name'] }}</strong> · {{ ucfirst(str_replace('_', ' ', $reseller['level_type'])) }} Channel Partner · Split: {{ (float)(100 - $sharePct) }}% base + 100% markup.</p>
         </div>
         <div class="d-flex flex-wrap gap-2">
-            <a href="/reseller/brand" class="sa-btn-ghost"><i class="bi bi-palette-fill"></i> Logo &amp; Colors</a>
-            <a href="/reseller/customers" class="sa-btn-primary"><i class="bi bi-person-plus-fill"></i> Enroll Customer</a>
+            <a href="/cptr/brand" class="sa-btn-ghost"><i class="bi bi-palette-fill"></i> Logo &amp; Colors</a>
+            <a href="/cptr/customers" class="sa-btn-primary"><i class="bi bi-person-plus-fill"></i> Enroll Customer</a>
         </div>
     </div>
 
@@ -60,7 +60,7 @@
             <div class="sa-card p-4 h-100">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h2 class="h6 fw-bold mb-0">Recent Enrolled Customers</h2>
-                    <a href="/reseller/customers" class="small fw-semibold text-decoration-none" style="color:var(--sa-primary);">Manage All</a>
+                    <a href="/cptr/customers" class="small fw-semibold text-decoration-none" style="color:var(--sa-primary);">Manage All</a>
                 </div>
                 @if(empty($customers))
                     <p class="text-muted small mb-0">No customers enrolled yet. Click "Enroll Customer" to start earning!</p>
@@ -92,7 +92,7 @@
             <div class="sa-card p-4 h-100">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h2 class="h6 fw-bold mb-0">Latest Wallet Transactions</h2>
-                    <a href="/reseller/wallet" class="small fw-semibold text-decoration-none" style="color:var(--sa-primary);">Full Ledger</a>
+                    <a href="/cptr/wallet" class="small fw-semibold text-decoration-none" style="color:var(--sa-primary);">Full Ledger</a>
                 </div>
                 <div class="d-flex flex-column gap-2">
                     @foreach(array_slice($walletTxns, 0, 5) as $wt)

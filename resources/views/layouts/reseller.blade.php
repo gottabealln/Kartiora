@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="/superadmin/assets/superadmin.css?v=20261207b" rel="stylesheet">
+    <link href="/assets/css/sadm.css?v=20261207b" rel="stylesheet">
     <link href="/assets/css/mobile-responsive.css?v=1" rel="stylesheet">
     <style id="resellerDynamicPalette">
         :root {
@@ -58,7 +58,7 @@
                     <span class="badge rounded-pill me-2" style="background:var(--sa-accent);color:#fff;">Super Admin Support Mode</span>
                     Impersonating Channel Partner: <strong>{{ $reseller['business_name'] }}</strong> ({{ $reseller['reseller_code'] }})
                 </div>
-                <a href="/superadmin/resellers?exit_impersonate_reseller=1" class="btn btn-sm btn-light rounded-pill px-3 fw-semibold">
+                <a href="/sadm012/resellers?exit_impersonate_reseller=1" class="btn btn-sm btn-light rounded-pill px-3 fw-semibold">
                     <i class="bi bi-arrow-left me-1"></i>Back to Super Admin
                 </a>
             </div>
@@ -71,7 +71,7 @@
     <!-- LEFT SIDEBAR NAVIGATION (Identical Architecture to Super Admin Panel) -->
     <aside class="sa-sidebar" id="saSidebar">
         <div class="sa-sidebar-header gap-2 justify-content-between">
-            <a href="/reseller/overview" class="sa-brand text-decoration-none flex-shrink-0" style="overflow:visible;">
+            <a href="/cptr/overview" class="sa-brand text-decoration-none flex-shrink-0" style="overflow:visible;">
                 @if($currLogoUrl)
                     <img src="{{ $currLogoUrl }}" alt="{{ $reseller['business_name'] }}" id="sidebarBrandLogo" style="height:26px;max-width:128px;object-fit:contain;display:block;">
                 @else
@@ -86,29 +86,29 @@
 
         <nav class="sa-sidebar-nav">
             <div class="sa-nav-section-label">Workspace</div>
-            <a href="/reseller/overview" class="sa-nav-link {{ $tab === 'overview' ? 'active' : '' }}">
+            <a href="/cptr/overview" class="sa-nav-link {{ $tab === 'overview' ? 'active' : '' }}">
                 <span class="sa-nav-left"><i class="bi bi-grid-1x2-fill"></i> Overview &amp; Earnings</span>
             </a>
-            <a href="/reseller/targets" class="sa-nav-link">
+            <a href="/cptr/targets" class="sa-nav-link">
                 <span class="sa-nav-left"><i class="bi bi-bullseye"></i> Targets &amp; Analytics</span>
             </a>
-            <a href="/reseller/set-targets" class="sa-nav-link">
+            <a href="/cptr/set-targets" class="sa-nav-link">
                 <span class="sa-nav-left"><i class="bi bi-sliders2-vertical"></i> Set Targets</span>
             </a>
-            <a href="/reseller/network" class="sa-nav-link">
+            <a href="/cptr/network" class="sa-nav-link">
                 <span class="sa-nav-left"><i class="bi bi-diagram-3-fill"></i> My Network &amp; Invites</span>
             </a>
-            <a href="/reseller/customers" class="sa-nav-link {{ $tab === 'customers' ? 'active' : '' }}">
+            <a href="/cptr/customers" class="sa-nav-link {{ $tab === 'customers' ? 'active' : '' }}">
                 <span class="sa-nav-left"><i class="bi bi-people-fill"></i> My Customers</span>
                 <span class="sa-nav-badge">{{ $totalCustomers }}</span>
             </a>
-            <a href="/reseller/accounting" class="sa-nav-link">
+            <a href="/cptr/accounting" class="sa-nav-link">
                 <span class="sa-nav-left"><i class="bi bi-journal-bookmark-fill"></i> Accounting Portal</span>
             </a>
-            <a href="/reseller/pricing" class="sa-nav-link {{ $tab === 'pricing' ? 'active' : '' }}">
+            <a href="/cptr/pricing" class="sa-nav-link {{ $tab === 'pricing' ? 'active' : '' }}">
                 <span class="sa-nav-left"><i class="bi bi-tags-fill"></i> Pricing Plans</span>
             </a>
-            <a href="/reseller/support" class="sa-nav-link {{ $tab === 'support' ? 'active' : '' }}">
+            <a href="/cptr/support" class="sa-nav-link {{ $tab === 'support' ? 'active' : '' }}">
                 <span class="sa-nav-left"><i class="bi bi-chat-left-text-fill"></i> Support Messages</span>
                 @if($unreadClientTotal > 0)
                     <span class="sa-nav-badge is-alert">{{ $unreadClientTotal }}</span>
@@ -116,14 +116,14 @@
             </a>
 
             <div class="sa-nav-section-label mt-2">Brand &amp; Growth</div>
-            <a href="/reseller/brand" class="sa-nav-link {{ $tab === 'brand' ? 'active' : '' }}">
+            <a href="/cptr/brand" class="sa-nav-link {{ $tab === 'brand' ? 'active' : '' }}">
                 <span class="sa-nav-left"><i class="bi bi-palette-fill"></i> Brand, Logo &amp; Domain</span>
             </a>
-            <a href="/reseller/marketing" class="sa-nav-link {{ $tab === 'marketing' ? 'active' : '' }}">
+            <a href="/cptr/marketing" class="sa-nav-link {{ $tab === 'marketing' ? 'active' : '' }}">
                 <span class="sa-nav-left"><i class="bi bi-megaphone-fill"></i> Marketing Tools</span>
             </a>
             @if(!$isStaff)
-                <a href="/reseller/staff" class="sa-nav-link {{ $tab === 'staff' ? 'active' : '' }}">
+                <a href="/cptr/staff" class="sa-nav-link {{ $tab === 'staff' ? 'active' : '' }}">
                     <span class="sa-nav-left"><i class="bi bi-person-badge-fill"></i> Staff &amp; Permissions</span>
                     <span class="sa-nav-badge">{{ count($staffList) }}</span>
                 </a>
@@ -149,7 +149,7 @@
                         {{ $reseller['reseller_code'] }} · {{ $isStaff ? ($staffPerms['name'] ?? 'Staff') : $reseller['name'] }}
                     </div>
                 </div>
-                <a href="/reseller/logout" class="btn btn-sm btn-outline-danger rounded-pill px-2.5" title="Sign Out">
+                <a href="/cptr/logout" class="btn btn-sm btn-outline-danger rounded-pill px-2.5" title="Sign Out">
                     <i class="bi bi-box-arrow-right"></i>
                 </a>
             </div>
@@ -170,7 +170,7 @@
                     <span class="fw-bold small text-truncate" style="color:var(--sa-primary);">{{ $reseller['business_name'] }}</span>
                 @endif
             </div>
-            <a href="/reseller/customers" class="sa-btn-primary py-1 px-3" style="font-size:0.78rem;">
+            <a href="/cptr/customers" class="sa-btn-primary py-1 px-3" style="font-size:0.78rem;">
                 <i class="bi bi-plus-lg"></i> Enroll
             </a>
         </div>

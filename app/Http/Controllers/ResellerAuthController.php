@@ -65,7 +65,7 @@ class ResellerAuthController extends Controller
                 Auth::guard('reseller')->login($reseller);
                 $request->session()->forget('superadmin_impersonating_reseller_id');
 
-                return redirect('/reseller/overview');
+                return redirect('/cptr/overview');
             }
 
             // Check Reseller Staff login
@@ -81,7 +81,7 @@ class ResellerAuthController extends Controller
                 Auth::guard('reseller_staff')->login($staff);
                 $request->session()->forget('superadmin_impersonating_reseller_id');
 
-                return redirect('/reseller/overview');
+                return redirect('/cptr/overview');
             }
 
             return back()->with('error', 'Invalid email or password. Try the demo account below.');
@@ -96,20 +96,20 @@ class ResellerAuthController extends Controller
             $inviteCode   = strtoupper(trim((string) $request->input('invite_code', $request->input('referral_code', ''))));
 
             if ($name === '' || $businessName === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($pass) < 6) {
-                return redirect('/reseller/login?mode=register')->withInput()->with('error', 'Please fill your name, business name, valid email, and a password (6+ chars).');
+                return redirect('/cptr/login?mode=register')->withInput()->with('error', 'Please fill your name, business name, valid email, and a password (6+ chars).');
             }
 
             if (Reseller::whereRaw('LOWER(email) = ?', [$email])->exists()) {
-                return redirect('/reseller/login?mode=register')->withInput()->with('error', 'A channel partner account with this email already exists.');
+                return redirect('/cptr/login?mode=register')->withInput()->with('error', 'A channel partner account with this email already exists.');
             }
 
             if ($inviteCode === '') {
-                return redirect('/reseller/login?mode=register')->withInput()->with('error', 'A valid Invite Code is required to register as a Channel Partner.');
+                return redirect('/cptr/login?mode=register')->withInput()->with('error', 'A valid Invite Code is required to register as a Channel Partner.');
             }
 
             $preview = InviteCodeService::preview($inviteCode);
             if (!$preview['ok']) {
-                return redirect('/reseller/login?mode=register')->withInput()->with('error', $preview['error'] ?? 'Invalid or expired invite code.');
+                return redirect('/cptr/login?mode=register')->withInput()->with('error', $preview['error'] ?? 'Invalid or expired invite code.');
             }
 
             // Invite-code registration (KYC & Bank Details are collected right after initial login)
@@ -122,27 +122,27 @@ class ResellerAuthController extends Controller
             ], $request->ip());
 
             if (!$redeem['ok']) {
-                return redirect('/reseller/login?mode=register')->withInput()->with('error', $redeem['error']);
+                return redirect('/cptr/login?mode=register')->withInput()->with('error', $redeem['error']);
             }
 
             $created = $redeem['reseller'];
             if ($created->status === 'active') {
                 $request->session()->regenerate();
                 Auth::guard('reseller')->login($created);
-                return redirect('/reseller/kyc');
+                return redirect('/cptr/kyc');
             }
 
-            return redirect('/reseller/login')->with('info', 'Application submitted under your invite hierarchy (' . $created->reseller_code . ')! Pending approval.');
+            return redirect('/cptr/login')->with('info', 'Application submitted under your invite hierarchy (' . $created->reseller_code . ')! Pending approval.');
         }
 
-        return redirect('/reseller/login');
+        return redirect('/cptr/login');
     }
 
     public function showKyc(Request $request)
     {
         $reseller = $request->attributes->get('active_reseller') ?: Auth::guard('reseller')->user();
         if (!$reseller) {
-            return redirect('/reseller/login');
+            return redirect('/cptr/login');
         }
         return view('reseller.kyc', ['reseller' => $reseller]);
     }
@@ -151,7 +151,7 @@ class ResellerAuthController extends Controller
     {
         $reseller = $request->attributes->get('active_reseller') ?: Auth::guard('reseller')->user();
         if (!$reseller) {
-            return redirect('/reseller/login');
+            return redirect('/cptr/login');
         }
 
         $panNumber     = strtoupper(preg_replace('/\s+/', '', trim((string) $request->input('pan_number', ''))));
@@ -196,7 +196,7 @@ class ResellerAuthController extends Controller
             'bank_ifsc'           => substr($bankIfsc, 0, 20),
         ]);
 
-        return redirect('/reseller/overview')->with('rs_flash', [
+        return redirect('/cptr/overview')->with('rs_flash', [
             'type' => 'success',
             'msg'  => 'KYC & Bank Details saved! Welcome to your Kartiora Channel Partner Dashboard.',
         ]);
@@ -209,6 +209,6 @@ class ResellerAuthController extends Controller
         $request->session()->forget('superadmin_impersonating_reseller_id');
         $request->session()->regenerateToken();
 
-        return redirect('/reseller/login');
+        return redirect('/cptr/login');
     }
 }

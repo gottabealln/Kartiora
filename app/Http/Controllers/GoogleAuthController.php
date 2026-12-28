@@ -23,7 +23,7 @@ class GoogleAuthController extends Controller
         $store    = trim((string) $request->query('store', ''));
 
         $fallbackUrl = match ($intent) {
-            'reseller' => '/reseller/login',
+            'reseller' => '/cptr/login',
             'buyer'    => $store !== '' ? ('/store/' . urlencode($store) . '/login') : '/buyer-profile',
             default    => '/login',
         };
@@ -61,7 +61,7 @@ class GoogleAuthController extends Controller
         session()->forget(['google_oauth_state', 'google_oauth_intent', 'google_oauth_store']);
 
         $fallbackUrl = match ($intent) {
-            'reseller' => '/reseller/login',
+            'reseller' => '/cptr/login',
             'buyer'    => $store !== '' ? ('/store/' . urlencode($store) . '/login') : '/buyer-profile',
             default    => '/login',
         };
@@ -157,13 +157,13 @@ class GoogleAuthController extends Controller
         if ($intent === 'reseller') {
             $reseller = Reseller::whereRaw('LOWER(email) = ?', [$email])->first();
             if (!$reseller) {
-                return redirect('/reseller/login?mode=register')
+                return redirect('/cptr/login?mode=register')
                     ->with('auth_error', "Signed in with Google as {$email}. Complete the partner registration details below to create your account!")
                     ->withInput(['email' => $email, 'full_name' => $name, 'name' => $name]);
             }
             Auth::guard('reseller')->login($reseller);
             $request->session()->regenerate();
-            return redirect('/reseller/overview');
+            return redirect('/cptr/overview');
         }
 
         if ($intent === 'buyer') {

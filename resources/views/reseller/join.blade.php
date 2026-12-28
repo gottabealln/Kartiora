@@ -63,7 +63,7 @@
             </button>
         </form>
         <div class="text-center small text-muted mt-3">
-            Already registered? <a href="/reseller/login" class="fw-semibold text-decoration-none">Log in here</a>
+            Already registered? <a href="/cptr/login" class="fw-semibold text-decoration-none">Log in here</a>
         </div>
     </div>
 </div>

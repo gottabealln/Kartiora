@@ -49,7 +49,7 @@ class SuperAdminController extends Controller
         }
         if ($request->query('exit_impersonate') === '1') {
             $request->session()->forget('superadmin_impersonating_vendor_id');
-            return redirect('/superadmin/sellers')->with('sa_flash', ['type' => 'success', 'msg' => 'Exited Seller Store Studio impersonation.']);
+            return redirect('/sadm012/sellers')->with('sa_flash', ['type' => 'success', 'msg' => 'Exited Seller Store Studio impersonation.']);
         }
 
         // Impersonation: Enter / Exit Reseller Console
@@ -57,12 +57,12 @@ class SuperAdminController extends Controller
             $rid = (int) $request->query('impersonate_reseller');
             if (Reseller::where('id', $rid)->exists()) {
                 session(['superadmin_impersonating_reseller_id' => $rid]);
-                return redirect('/reseller/overview');
+                return redirect('/cptr/overview');
             }
         }
         if ($request->query('exit_impersonate_reseller') === '1') {
             $request->session()->forget('superadmin_impersonating_reseller_id');
-            return redirect('/superadmin/resellers')->with('sa_flash', ['type' => 'success', 'msg' => 'Exited Reseller Console impersonation.']);
+            return redirect('/sadm012/resellers')->with('sa_flash', ['type' => 'success', 'msg' => 'Exited Reseller Console impersonation.']);
         }
 
         $plans    = PlanCatalogService::getPlanCatalog();
@@ -479,10 +479,10 @@ class SuperAdminController extends Controller
             $email = strtolower(trim((string) $request->input('email', '')));
             $pass  = (string) $request->input('password', 'reseller123');
             if ($name === '' || $biz === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                return redirect('/superadmin/resellers')->with('sa_flash', ['type' => 'danger', 'msg' => 'Name, business name, and valid email are required.']);
+                return redirect('/sadm012/resellers')->with('sa_flash', ['type' => 'danger', 'msg' => 'Name, business name, and valid email are required.']);
             }
             if (Reseller::whereRaw('LOWER(email) = ?', [$email])->exists()) {
-                return redirect('/superadmin/resellers')->with('sa_flash', ['type' => 'danger', 'msg' => 'Reseller email already exists.']);
+                return redirect('/sadm012/resellers')->with('sa_flash', ['type' => 'danger', 'msg' => 'Reseller email already exists.']);
             }
             $levelType = in_array($request->input('level_type'), ['master', 'sub', 'individual'], true) ? $request->input('level_type') : 'individual';
             $tierLevel = $levelType === 'master' ? 1 : ($levelType === 'sub' ? 2 : 3);
@@ -505,7 +505,7 @@ class SuperAdminController extends Controller
             if ($initCredit > 0) {
                 ResellerWalletService::recordTransaction($created->id, 'credit', $initCredit, 'Initial wallet credit by Super Admin', null, 'superadmin');
             }
-            return redirect('/superadmin/resellers')->with('sa_flash', ['type' => 'success', 'msg' => 'Reseller "' . $biz . '" (' . $code . ') created.']);
+            return redirect('/sadm012/resellers')->with('sa_flash', ['type' => 'success', 'msg' => 'Reseller "' . $biz . '" (' . $code . ') created.']);
         }
 
         if ($action === 'sa_reseller_status') {
@@ -514,7 +514,7 @@ class SuperAdminController extends Controller
             $st     = in_array($wanted, ['active', 'pending', 'suspended', 'inactive'], true) ? $wanted : 'active';
             Reseller::where('id', $rid)->update(['status' => $st]);
             $back = in_array($request->input('return_to'), self::RESELLER_SECTIONS, true) ? $request->input('return_to') : 'resellers';
-            return redirect('/superadmin/' . $back)->with('sa_flash', ['type' => 'success', 'msg' => 'Reseller status updated to ' . $st . '.']);
+            return redirect('/sadm012/' . $back)->with('sa_flash', ['type' => 'success', 'msg' => 'Reseller status updated to ' . $st . '.']);
         }
 
         // Reseller workspace: reply to a reseller in the Kartiora helpdesk
@@ -529,7 +529,7 @@ class SuperAdminController extends Controller
                     'is_read'     => 0,
                 ]);
             }
-            return redirect('/superadmin/reseller-messages?reseller_id=' . $rid)->with('sa_flash', ['type' => 'success', 'msg' => 'Reply sent to reseller.']);
+            return redirect('/sadm012/reseller-messages?reseller_id=' . $rid)->with('sa_flash', ['type' => 'success', 'msg' => 'Reply sent to reseller.']);
         }
 
         // Reseller workspace: manage a reseller client subscription
@@ -559,7 +559,7 @@ class SuperAdminController extends Controller
                 'status'      => (string) $request->input('f_status', ''),
                 'reseller_id' => (int) $request->input('f_reseller', 0) ?: null,
             ]);
-            return redirect('/superadmin/subscriptions' . ($qs ? '?' . http_build_query($qs) : ''))->with('sa_flash', ['type' => 'success', 'msg' => $msg]);
+            return redirect('/sadm012/subscriptions' . ($qs ? '?' . http_build_query($qs) : ''))->with('sa_flash', ['type' => 'success', 'msg' => $msg]);
         }
 
         if ($action === 'sa_wallet_credit') {
@@ -568,7 +568,7 @@ class SuperAdminController extends Controller
             $amt  = (float) $request->input('amount', 0);
             $desc = trim((string) $request->input('description', '')) ?: 'Super Admin wallet adjustment';
             $res  = ResellerWalletService::recordTransaction($rid, $type, $amt, $desc, null, 'superadmin', false);
-            return redirect('/superadmin/wallets')->with('sa_flash', [
+            return redirect('/sadm012/wallets')->with('sa_flash', [
                 'type' => $res['ok'] ? 'success' : 'danger',
                 'msg'  => $res['ok'] ? ('Wallet ' . $type . ' of ' . formatINR($amt) . ' recorded (' . $res['txn_code'] . ').') : $res['error'],
             ]);
@@ -581,19 +581,19 @@ class SuperAdminController extends Controller
             $keySecret = trim((string) $request->input('razorpay_key_secret', ''));
 
             if ($enabled && $keyId === '') {
-                return redirect('/superadmin/payments')->with('sa_flash', ['type' => 'danger', 'msg' => 'Razorpay Key ID is required when enabling Razorpay.']);
+                return redirect('/sadm012/payments')->with('sa_flash', ['type' => 'danger', 'msg' => 'Razorpay Key ID is required when enabling Razorpay.']);
             }
             RazorpayService::saveConfig($enabled, $mode, $keyId, $keySecret);
             $cfg = RazorpayService::getPublicConfig();
             $note = $cfg['is_configured']
                 ? 'Razorpay settings saved & active (' . strtoupper($mode) . ' mode).'
                 : 'Razorpay settings saved. Enter both Key ID and Secret Key and enable to accept subscription payments.';
-            return redirect('/superadmin/payments')->with('sa_flash', ['type' => 'success', 'msg' => $note]);
+            return redirect('/sadm012/payments')->with('sa_flash', ['type' => 'success', 'msg' => $note]);
         }
 
         if ($action === 'sa_test_razorpay') {
             $res = RazorpayService::testConnection();
-            return redirect('/superadmin/payments')->with('sa_flash', [
+            return redirect('/sadm012/payments')->with('sa_flash', [
                 'type' => $res['ok'] ? 'success' : 'danger',
                 'msg'  => $res['ok'] ? $res['msg'] : $res['error'],
             ]);
@@ -605,7 +605,7 @@ class SuperAdminController extends Controller
                     PlatformSetting::updateOrCreate(['setting_key' => $dbKey], ['setting_value' => (string) $request->input($inKey)]);
                 }
             }
-            return redirect('/superadmin/wallets')->with('sa_flash', ['type' => 'success', 'msg' => 'Platform reseller rules saved.']);
+            return redirect('/sadm012/wallets')->with('sa_flash', ['type' => 'success', 'msg' => 'Platform reseller rules saved.']);
         }
 
         if ($action === 'update_vendor_plan') {
@@ -628,7 +628,7 @@ class SuperAdminController extends Controller
                 $v->update($data);
                 SellerActivityLog::create(['vendor_id' => $v->id, 'action_type' => 'plan_updated', 'summary' => 'Super Admin updated plan to ' . $plans[$tier]['label']]);
             }
-            return redirect('/superadmin/sellers')->with('sa_flash', ['type' => 'success', 'msg' => 'Seller subscription & permissions updated.']);
+            return redirect('/sadm012/sellers')->with('sa_flash', ['type' => 'success', 'msg' => 'Seller subscription & permissions updated.']);
         }
 
         if ($action === 'toggle_feature') {
@@ -641,7 +641,7 @@ class SuperAdminController extends Controller
                     $v->save();
                 }
             }
-            return redirect('/superadmin/sellers')->with('sa_flash', ['type' => 'success', 'msg' => 'Feature toggle updated.']);
+            return redirect('/sadm012/sellers')->with('sa_flash', ['type' => 'success', 'msg' => 'Feature toggle updated.']);
         }
 
         if ($action === 'create_vendor') {
@@ -650,10 +650,10 @@ class SuperAdminController extends Controller
             $email = strtolower(trim((string) $request->input('owner_email', '')));
             $pass  = (string) $request->input('password', 'password123');
             if ($name === '' || $sub === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                return redirect('/superadmin/onboard')->with('sa_flash', ['type' => 'danger', 'msg' => 'Store name, subdomain, and valid owner email are required.']);
+                return redirect('/sadm012/onboard')->with('sa_flash', ['type' => 'danger', 'msg' => 'Store name, subdomain, and valid owner email are required.']);
             }
             if (Vendor::where('subdomain', $sub)->orWhereRaw('LOWER(owner_email) = ?', [$email])->exists()) {
-                return redirect('/superadmin/onboard')->with('sa_flash', ['type' => 'danger', 'msg' => 'Subdomain or owner email already exists.']);
+                return redirect('/sadm012/onboard')->with('sa_flash', ['type' => 'danger', 'msg' => 'Subdomain or owner email already exists.']);
             }
             $tier  = isset($plans[$request->input('plan_tier')]) ? $request->input('plan_tier') : 'growth';
             $cycle = $request->input('billing_cycle') === 'yearly' ? 'yearly' : 'monthly';
@@ -676,7 +676,7 @@ class SuperAdminController extends Controller
                 'can_zero_fees' => $request->filled('can_zero_fees') ? 1 : 0,
             ]);
             SellerActivityLog::create(['vendor_id' => $v->id, 'action_type' => 'signup', 'summary' => 'Manually onboarded by Super Admin']);
-            return redirect('/superadmin/sellers')->with('sa_flash', ['type' => 'success', 'msg' => 'Store "' . $name . '" onboarded!']);
+            return redirect('/sadm012/sellers')->with('sa_flash', ['type' => 'success', 'msg' => 'Store "' . $name . '" onboarded!']);
         }
 
         if ($action === 'update_platform_plan') {
@@ -690,7 +690,7 @@ class SuperAdminController extends Controller
                     'is_popular'    => $request->filled('is_popular') ? 1 : 0,
                 ]);
             }
-            return redirect('/superadmin/pricing')->with('sa_flash', ['type' => 'success', 'msg' => 'Plan pricing updated.']);
+            return redirect('/sadm012/pricing')->with('sa_flash', ['type' => 'success', 'msg' => 'Plan pricing updated.']);
         }
 
         if ($action === 'create_offer') {
@@ -703,7 +703,7 @@ class SuperAdminController extends Controller
                 'is_active'     => 1,
                 'show_banner'   => $request->filled('show_banner') ? 1 : 0,
             ]);
-            return redirect('/superadmin/pricing')->with('sa_flash', ['type' => 'success', 'msg' => 'Promotional offer created.']);
+            return redirect('/sadm012/pricing')->with('sa_flash', ['type' => 'success', 'msg' => 'Promotional offer created.']);
         }
 
         if ($action === 'toggle_offer') {
@@ -713,12 +713,12 @@ class SuperAdminController extends Controller
                 $o->is_active = $o->is_active ? 0 : 1;
                 $o->save();
             }
-            return redirect('/superadmin/pricing')->with('sa_flash', ['type' => 'success', 'msg' => 'Offer status toggled.']);
+            return redirect('/sadm012/pricing')->with('sa_flash', ['type' => 'success', 'msg' => 'Offer status toggled.']);
         }
 
         if ($action === 'delete_offer') {
             PlatformOffer::where('id', (int) $request->input('offer_id', 0))->delete();
-            return redirect('/superadmin/pricing')->with('sa_flash', ['type' => 'success', 'msg' => 'Offer deleted.']);
+            return redirect('/sadm012/pricing')->with('sa_flash', ['type' => 'success', 'msg' => 'Offer deleted.']);
         }
 
         if ($action === 'send_support_reply') {
@@ -732,7 +732,7 @@ class SuperAdminController extends Controller
                     'is_read'     => 0,
                 ]);
             }
-            return redirect('/superadmin/messages?vendor_id=' . $vid)->with('sa_flash', ['type' => 'success', 'msg' => 'Reply sent to seller.']);
+            return redirect('/sadm012/messages?vendor_id=' . $vid)->with('sa_flash', ['type' => 'success', 'msg' => 'Reply sent to seller.']);
         }
 
         if ($action === 'edit_activity_log') {
@@ -742,14 +742,14 @@ class SuperAdminController extends Controller
                 'summary'     => trim((string) $request->input('summary', '')),
                 'details'     => trim((string) $request->input('details', '')),
             ]);
-            return redirect('/superadmin/activity')->with('sa_flash', ['type' => 'success', 'msg' => 'Activity log entry updated.']);
+            return redirect('/sadm012/activity')->with('sa_flash', ['type' => 'success', 'msg' => 'Activity log entry updated.']);
         }
 
         if ($action === 'delete_activity_log') {
             SellerActivityLog::where('id', (int) $request->input('log_id', 0))->delete();
-            return redirect('/superadmin/activity')->with('sa_flash', ['type' => 'success', 'msg' => 'Activity log entry deleted.']);
+            return redirect('/sadm012/activity')->with('sa_flash', ['type' => 'success', 'msg' => 'Activity log entry deleted.']);
         }
 
-        return redirect('/superadmin/' . urlencode($section));
+        return redirect('/sadm012/' . urlencode($section));
     }
 }

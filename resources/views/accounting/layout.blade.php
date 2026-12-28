@@ -10,7 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="/superadmin/assets/superadmin.css?v=20261207b" rel="stylesheet">
+    <link href="/assets/css/sadm.css?v=20261207b" rel="stylesheet">
     <link href="/assets/css/mobile-responsive.css?v=1" rel="stylesheet">
     <style>
         :root {
@@ -158,8 +158,8 @@
 
             @if(session('superadmin_auth'))
                 <div class="sa-nav-section-label mt-3">Platform</div>
-                <a href="/superadmin/overview" class="sa-nav-link"><span class="sa-nav-left"><i class="bi bi-shield-lock-fill"></i> Super Admin</span></a>
-                <a href="/superadmin/users" class="sa-nav-link"><span class="sa-nav-left"><i class="bi bi-people-fill"></i> Users &amp; Passwords</span></a>
+                <a href="/sadm012/overview" class="sa-nav-link"><span class="sa-nav-left"><i class="bi bi-shield-lock-fill"></i> Super Admin</span></a>
+                <a href="/sadm012/users" class="sa-nav-link"><span class="sa-nav-left"><i class="bi bi-people-fill"></i> Users &amp; Passwords</span></a>
             @endif
         </nav>
 

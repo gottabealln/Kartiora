@@ -11,8 +11,8 @@ class CustomDomainService
     public const PROVISION_SCRIPT = '/usr/local/bin/kartiora-provision-domain.sh';
 
     public const RESERVED_SUBDOMAINS = [
-        'partner', 'partners', 'reseller', 'resellers',
-        'admin', 'superadmin', 'app', 'api', 'www',
+        'partner', 'partners', 'reseller', 'resellers', 'cptr',
+        'admin', 'superadmin', 'sadm012', 'app', 'api', 'www',
         'mail', 'smtp', 'billing', 'support', 'store',
         'static', 'cdn', 'kartiora',
     ];

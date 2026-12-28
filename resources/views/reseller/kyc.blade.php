@@ -45,7 +45,7 @@
                 <img src="/assets/images/kartiora-logo.png" alt="Kartiora" style="height:30px;width:auto;display:block;">
                 <span class="badge rounded-pill" style="background:#EEF4FF;color:#003B95;font-weight:700;">Channel Partner Onboarding</span>
             </div>
-            <a href="/reseller/logout" class="btn btn-sm btn-light border rounded-pill px-3 fw-semibold">
+            <a href="/cptr/logout" class="btn btn-sm btn-light border rounded-pill px-3 fw-semibold">
                 <i class="bi bi-box-arrow-right me-1"></i>Sign Out
             </a>
         </div>
@@ -67,7 +67,7 @@
                 </div>
             @endif
 
-            <form method="POST" action="/reseller/kyc" enctype="multipart/form-data">
+            <form method="POST" action="/cptr/kyc" enctype="multipart/form-data">
                 @csrf
 
                 <!-- KYC & Identity Verification -->

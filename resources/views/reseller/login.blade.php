@@ -25,10 +25,10 @@
 
                 <div class="d-flex align-items-center gap-1 gap-sm-2 flex-shrink-0">
                     @if($loggedInReseller)
-                        <a href="/reseller/overview" class="btn btn-smartb-navy btn-sm px-3 px-sm-4 py-2 text-nowrap">
+                        <a href="/cptr/overview" class="btn btn-smartb-navy btn-sm px-3 px-sm-4 py-2 text-nowrap">
                             <i class="bi bi-speedometer2 me-1"></i>Dashboard ({{ $loggedInReseller['reseller_code'] }})
                         </a>
-                        <a href="/reseller/logout" class="smartb-nav-link text-danger fw-semibold text-nowrap">Sign Out</a>
+                        <a href="/cptr/logout" class="smartb-nav-link text-danger fw-semibold text-nowrap">Sign Out</a>
                     @else
                         <button type="button" class="smartb-nav-link border-0 bg-transparent fw-semibold text-nowrap" id="navLoginBtn">Partner Login</button>
                         <button type="button" class="btn btn-smartb-navy btn-sm px-3 px-sm-4 py-2 text-nowrap" id="navSignupBtn">Join with Code</button>
@@ -105,7 +105,7 @@
                         @endif
 
                         <!-- LOGIN FORM -->
-                        <form method="POST" action="/reseller/login" id="rsLoginForm" class="{{ $mode === 'login' ? '' : 'd-none' }}">
+                        <form method="POST" action="/cptr/login" id="rsLoginForm" class="{{ $mode === 'login' ? '' : 'd-none' }}">
                             @csrf
                             <input type="hidden" name="action" value="login">
 
@@ -136,7 +136,7 @@
                         </form>
 
                         <!-- INVITE-CODE REGISTRATION FORM -->
-                        <form method="POST" action="/reseller/login" id="rsRegForm" class="{{ $mode === 'register' ? '' : 'd-none' }}">
+                        <form method="POST" action="/cptr/login" id="rsRegForm" class="{{ $mode === 'register' ? '' : 'd-none' }}">
                             @csrf
                             <input type="hidden" name="action" value="register">
 

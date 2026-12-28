@@ -306,7 +306,7 @@ class InviteCodeService
             if ($existing && $existing->status === 'active') {
                 return [
                     'code'      => $reseller->permanent_invite_code,
-                    'url'       => url('/reseller/invite/' . $reseller->permanent_invite_code),
+                    'url'       => url('/cptr/invite/' . $reseller->permanent_invite_code),
                     'tier_name' => $childTier->name,
                     'uses'      => (int) $existing->used_count,
                 ];
@@ -356,7 +356,7 @@ class InviteCodeService
 
         return [
             'code'      => $plain,
-            'url'       => url('/reseller/invite/' . $plain),
+            'url'       => url('/cptr/invite/' . $plain),
             'tier_name' => $childTier->name,
             'uses'      => 0,
         ];

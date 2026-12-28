@@ -504,7 +504,7 @@ class AdminController extends Controller
             if ($name === '' || $subdomain === '') {
                 return redirect('/admin/store')->with('admin_flash', ['type' => 'danger', 'msg' => 'Business name and subdomain are required.']);
             }
-            $reservedSubdomains = ['partner', 'partners', 'reseller', 'resellers', 'admin', 'superadmin', 'app', 'api', 'www', 'mail', 'smtp', 'billing', 'support', 'store', 'static', 'cdn', 'kartiora'];
+            $reservedSubdomains = ['partner', 'partners', 'reseller', 'resellers', 'cptr', 'admin', 'superadmin', 'sadm012', 'app', 'api', 'www', 'mail', 'smtp', 'billing', 'support', 'store', 'static', 'cdn', 'kartiora'];
             if (in_array($subdomain, $reservedSubdomains, true)) {
                 return redirect('/admin/store')->with('admin_flash', [
                     'type' => 'danger',

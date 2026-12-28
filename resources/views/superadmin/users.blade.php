@@ -8,7 +8,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="/superadmin/assets/superadmin.css?v=20261207b" rel="stylesheet">
+    <link href="/assets/css/sadm.css?v=20261207b" rel="stylesheet">
     <style>
         body { background: #F4F7FC; color: #0F172A; font-family: 'Inter', sans-serif; }
         .u-card { background: #fff; border: 1px solid #E2E8F0; border-radius: 18px; box-shadow: 0 2px 10px rgba(15,23,42,.03); }
@@ -28,7 +28,7 @@
 <header class="bg-white border-bottom py-2 px-3 sticky-top">
     <div class="container-xl d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div class="d-flex align-items-center gap-2">
-            <a href="/superadmin/overview" class="btn btn-sm btn-light border rounded-pill px-3">← Super Admin</a>
+            <a href="/sadm012/overview" class="btn btn-sm btn-light border rounded-pill px-3">← Super Admin</a>
             <span class="fw-bold">Users &amp; Password Management</span>
         </div>
         <div class="d-flex gap-2">
@@ -60,7 +60,7 @@
             ];
         @endphp
         @foreach($cats as $key => $meta)
-            <a href="/superadmin/users?cat={{ $key }}" class="u-cat-pill {{ $cat === $key ? 'active' : '' }}">
+            <a href="/sadm012/users?cat={{ $key }}" class="u-cat-pill {{ $cat === $key ? 'active' : '' }}">
                 <i class="bi {{ $meta['icon'] }}"></i>
                 <span>{{ $meta['label'] }}</span>
                 <span class="badge rounded-pill bg-light text-dark border">{{ $counts[$key] }}</span>
@@ -72,7 +72,7 @@
     <div class="u-card p-4">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <h1 class="h6 fw-bold mb-0">{{ $cats[$cat]['label'] }} ({{ $counts[$cat] }})</h1>
-            <form method="GET" action="/superadmin/users" class="d-flex gap-2">
+            <form method="GET" action="/sadm012/users" class="d-flex gap-2">
                 <input type="hidden" name="cat" value="{{ $cat }}">
                 <input type="search" name="q" value="{{ $q }}" class="form-control form-control-sm rounded-pill px-3" placeholder="Search name, email, code…">
                 <button class="btn btn-sm btn-outline-primary rounded-pill px-3">Search</button>
@@ -116,7 +116,7 @@
                                         onclick="openPassModal('{{ $cat }}', {{ $u->id }}, @json($u->name))">
                                     <i class="bi bi-key me-1"></i>Password
                                 </button>
-                                <form method="POST" action="/superadmin/users/{{ $cat }}/{{ $u->id }}/delete" class="d-inline" onsubmit="return confirm('Permanently remove {{ addslashes($u->name) }}?');">
+                                <form method="POST" action="/sadm012/users/{{ $cat }}/{{ $u->id }}/delete" class="d-inline" onsubmit="return confirm('Permanently remove {{ addslashes($u->name) }}?');">
                                     @csrf
                                     <button class="btn btn-sm btn-outline-danger rounded-pill py-0 px-2"><i class="bi bi-trash"></i></button>
                                 </form>
@@ -135,7 +135,7 @@
 <!-- Add User Modal -->
 <div class="modal fade" id="addUserModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <form method="POST" action="/superadmin/users/create" class="modal-content rounded-4 border-0 shadow">
+        <form method="POST" action="/sadm012/users/create" class="modal-content rounded-4 border-0 shadow">
             @csrf
             <div class="modal-header border-0 pb-1">
                 <h5 class="modal-title h6 fw-bold"><i class="bi bi-person-plus-fill text-primary me-2"></i>Add New User</h5>
@@ -211,7 +211,7 @@ toggleAddFields();
 
 function openPassModal(cat, id, name) {
     document.getElementById('cpUserName').textContent = name;
-    document.getElementById('changePassForm').action = `/superadmin/users/${cat}/${id}/password`;
+    document.getElementById('changePassForm').action = `/sadm012/users/${cat}/${id}/password`;
     new bootstrap.Modal(document.getElementById('changePassModal')).show();
 }
 </script>

@@ -20,19 +20,19 @@
     <div class="container-fluid d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div class="d-flex align-items-center gap-2 flex-wrap">
             @if($staff['is_super_admin'])
-                <a href="/superadmin/overview" class="btn btn-sm btn-light border rounded-pill">← Super Admin</a>
+                <a href="/sadm012/overview" class="btn btn-sm btn-light border rounded-pill">← Super Admin</a>
             @endif
             <img src="/assets/images/kartiora-logo.png" alt="Kartiora" style="height:24px;">
             <span class="fw-bold">Support Desk</span>
             <span class="badge rounded-pill bg-primary-subtle text-primary">{{ ucfirst(str_replace('_', ' ', $staff['role'])) }}</span>
         </div>
         <div class="d-flex align-items-center gap-2 flex-wrap">
-            <a href="/superadmin/tickets" class="btn btn-sm btn-primary rounded-pill fw-semibold"><i class="bi bi-inbox me-1"></i>Inbox</a>
-            <a href="/superadmin/tickets/reports" class="btn btn-sm btn-outline-primary rounded-pill fw-semibold"><i class="bi bi-bar-chart me-1"></i>Reports</a>
+            <a href="/sadm012/tickets" class="btn btn-sm btn-primary rounded-pill fw-semibold"><i class="bi bi-inbox me-1"></i>Inbox</a>
+            <a href="/sadm012/tickets/reports" class="btn btn-sm btn-outline-primary rounded-pill fw-semibold"><i class="bi bi-bar-chart me-1"></i>Reports</a>
             @if($staff['can_manage'])
-                <a href="/superadmin/tickets/manage" class="btn btn-sm btn-outline-dark rounded-pill fw-semibold"><i class="bi bi-sliders me-1"></i>KB, Macros &amp; Rules</a>
+                <a href="/sadm012/tickets/manage" class="btn btn-sm btn-outline-dark rounded-pill fw-semibold"><i class="bi bi-sliders me-1"></i>KB, Macros &amp; Rules</a>
             @endif
-            <a href="/superadmin/tickets/export-csv" class="btn btn-sm btn-outline-secondary rounded-pill"><i class="bi bi-download me-1"></i>CSV</a>
+            <a href="/sadm012/tickets/export-csv" class="btn btn-sm btn-outline-secondary rounded-pill"><i class="bi bi-download me-1"></i>CSV</a>
             @if($staff['type'] === 'agent')
                 <a href="/support-staff/logout" class="btn btn-sm btn-outline-danger rounded-pill">Sign Out</a>
             @endif
@@ -51,17 +51,17 @@
             <div class="sd-card p-3">
                 <div class="small text-uppercase fw-bold text-muted mb-2" style="font-size:0.7rem;">Saved Views</div>
                 <div class="d-flex flex-column gap-1 sd-views-nav">
-                    <a href="/superadmin/tickets?view=all" class="sd-view-link {{ $view === 'all' ? 'active' : '' }}"><span>All Tickets</span><span class="badge bg-light text-dark border">{{ $counts['all'] }}</span></a>
-                    <a href="/superadmin/tickets?view=unassigned" class="sd-view-link {{ $view === 'unassigned' ? 'active' : '' }}"><span>Unassigned</span><span class="badge bg-warning text-dark">{{ $counts['unassigned'] }}</span></a>
+                    <a href="/sadm012/tickets?view=all" class="sd-view-link {{ $view === 'all' ? 'active' : '' }}"><span>All Tickets</span><span class="badge bg-light text-dark border">{{ $counts['all'] }}</span></a>
+                    <a href="/sadm012/tickets?view=unassigned" class="sd-view-link {{ $view === 'unassigned' ? 'active' : '' }}"><span>Unassigned</span><span class="badge bg-warning text-dark">{{ $counts['unassigned'] }}</span></a>
                     @if($staff['type'] === 'agent')
-                        <a href="/superadmin/tickets?view=mine" class="sd-view-link {{ $view === 'mine' ? 'active' : '' }}"><span>My Tickets</span></a>
+                        <a href="/sadm012/tickets?view=mine" class="sd-view-link {{ $view === 'mine' ? 'active' : '' }}"><span>My Tickets</span></a>
                     @endif
-                    <a href="/superadmin/tickets?view=waiting_on_me" class="sd-view-link {{ $view === 'waiting_on_me' ? 'active' : '' }}"><span>Waiting on Staff</span><span class="badge bg-primary">{{ $counts['waiting_on_me'] }}</span></a>
-                    <a href="/superadmin/tickets?view=sla_breached" class="sd-view-link {{ $view === 'sla_breached' ? 'active' : '' }}"><span>SLA Breached</span><span class="badge bg-danger">{{ $counts['sla_breached'] }}</span></a>
-                    <a href="/superadmin/tickets?view=bugs" class="sd-view-link {{ $view === 'bugs' ? 'active' : '' }}"><span>Bug Reports</span><span class="badge bg-danger-subtle text-danger">{{ $counts['bugs'] }}</span></a>
+                    <a href="/sadm012/tickets?view=waiting_on_me" class="sd-view-link {{ $view === 'waiting_on_me' ? 'active' : '' }}"><span>Waiting on Staff</span><span class="badge bg-primary">{{ $counts['waiting_on_me'] }}</span></a>
+                    <a href="/sadm012/tickets?view=sla_breached" class="sd-view-link {{ $view === 'sla_breached' ? 'active' : '' }}"><span>SLA Breached</span><span class="badge bg-danger">{{ $counts['sla_breached'] }}</span></a>
+                    <a href="/sadm012/tickets?view=bugs" class="sd-view-link {{ $view === 'bugs' ? 'active' : '' }}"><span>Bug Reports</span><span class="badge bg-danger-subtle text-danger">{{ $counts['bugs'] }}</span></a>
                     <hr class="my-1">
-                    <a href="/superadmin/tickets?view=sellers" class="sd-view-link {{ $view === 'sellers' ? 'active' : '' }}"><span>Sellers</span><span class="badge bg-light text-dark border">{{ $counts['sellers'] }}</span></a>
-                    <a href="/superadmin/tickets?view=partners" class="sd-view-link {{ $view === 'partners' ? 'active' : '' }}"><span>Channel Partners</span><span class="badge bg-light text-dark border">{{ $counts['partners'] }}</span></a>
+                    <a href="/sadm012/tickets?view=sellers" class="sd-view-link {{ $view === 'sellers' ? 'active' : '' }}"><span>Sellers</span><span class="badge bg-light text-dark border">{{ $counts['sellers'] }}</span></a>
+                    <a href="/sadm012/tickets?view=partners" class="sd-view-link {{ $view === 'partners' ? 'active' : '' }}"><span>Channel Partners</span><span class="badge bg-light text-dark border">{{ $counts['partners'] }}</span></a>
                 </div>
             </div>
         </div>
@@ -69,7 +69,7 @@
         <!-- Unified Inbox Table -->
         <div class="col-lg-10">
             <div class="sd-card p-3 mb-3">
-                <form method="GET" action="/superadmin/tickets" class="row g-2 align-items-center">
+                <form method="GET" action="/sadm012/tickets" class="row g-2 align-items-center">
                     <input type="hidden" name="view" value="{{ $view }}">
                     <div class="col-md-3">
                         <input type="search" name="q" value="{{ request('q') }}" class="form-control form-control-sm rounded-pill" placeholder="Search KT-#, subject, text, email…">
@@ -111,7 +111,7 @@
                 </form>
             </div>
 
-            <form method="POST" action="/superadmin/tickets/bulk">
+            <form method="POST" action="/sadm012/tickets/bulk">
                 @csrf
                 <div class="sd-card p-3">
                     @if($staff['can_edit'])
@@ -163,13 +163,13 @@
                                     <tr>
                                         <td><input type="checkbox" name="ticket_ids[]" value="{{ $t->id }}" class="tk-chk"></td>
                                         <td class="font-monospace fw-bold text-nowrap">
-                                            <a href="/superadmin/tickets/{{ $t->public_uid }}" class="text-decoration-none">
+                                            <a href="/sadm012/tickets/{{ $t->public_uid }}" class="text-decoration-none">
                                                 @if($t->staff_unread)<span class="badge bg-warning rounded-circle p-1 me-1"> </span>@endif
                                                 {{ $t->ticket_number }}
                                             </a>
                                         </td>
                                         <td>
-                                            <a href="/superadmin/tickets/{{ $t->public_uid }}" class="fw-semibold text-dark text-decoration-none d-block">{{ $t->subject }}</a>
+                                            <a href="/sadm012/tickets/{{ $t->public_uid }}" class="fw-semibold text-dark text-decoration-none d-block">{{ $t->subject }}</a>
                                             <span class="text-muted" style="font-size:0.74rem;">{{ $t->requester_name }} ({{ $t->requester_email }}) · {{ ucfirst($t->type) }}</span>
                                         </td>
                                         <td>

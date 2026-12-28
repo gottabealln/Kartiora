@@ -39,7 +39,7 @@ class ResellerClientSupportController extends Controller
                     'message'     => $body,
                     'is_read'     => 0,
                 ]);
-                return redirect('/reseller/client-support?code=' . urlencode($code) . '&email=' . urlencode($email) . '&sent=1');
+                return redirect('/cptr/client-support?code=' . urlencode($code) . '&email=' . urlencode($email) . '&sent=1');
             }
         }
 

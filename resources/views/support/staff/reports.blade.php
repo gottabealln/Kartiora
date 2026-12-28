@@ -14,14 +14,14 @@
 <header class="bg-white border-bottom py-2 px-3 sticky-top">
     <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div class="d-flex align-items-center gap-2">
-            <a href="/superadmin/tickets" class="btn btn-sm btn-light border rounded-pill">← Inbox</a>
+            <a href="/sadm012/tickets" class="btn btn-sm btn-light border rounded-pill">← Inbox</a>
             <span class="fw-bold">Support Reports &amp; SLA Analytics</span>
         </div>
         <div class="d-flex gap-2">
             @foreach([7, 30, 90] as $d)
-                <a href="/superadmin/tickets/reports?days={{ $d }}" class="btn btn-sm {{ $days === $d ? 'btn-primary' : 'btn-outline-secondary' }} rounded-pill">{{ $d }}d</a>
+                <a href="/sadm012/tickets/reports?days={{ $d }}" class="btn btn-sm {{ $days === $d ? 'btn-primary' : 'btn-outline-secondary' }} rounded-pill">{{ $d }}d</a>
             @endforeach
-            <a href="/superadmin/tickets/export-csv" class="btn btn-sm btn-dark rounded-pill"><i class="bi bi-download me-1"></i>Export CSV</a>
+            <a href="/sadm012/tickets/export-csv" class="btn btn-sm btn-dark rounded-pill"><i class="bi bi-download me-1"></i>Export CSV</a>
         </div>
     </div>
 </header>
