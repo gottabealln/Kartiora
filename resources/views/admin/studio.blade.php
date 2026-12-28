@@ -274,8 +274,18 @@
                         </a>
                     <?php endif; ?>
                 </div>
-                <div class="small text-muted studio-subdomain-text text-truncate" title="<?= h($vendor['subdomain'] ?? '') ?>.com">
-                    <?= h($vendor['subdomain'] ?? '') ?>.com
+                <?php
+                    $__topCustomDom = trim((string) ($vendor['custom_domain'] ?? ''));
+                    $__topCustomSt  = trim((string) ($vendor['custom_domain_status'] ?? 'none'));
+                    $__topHasCustom = !$isAdminDemo && $__topCustomDom !== '' && in_array($__topCustomSt, ['ssl_active', 'dns_verified'], true);
+                    $__topLiveHref  = $liveStoreUrl ?? ('/store/' . urlencode($vendor['subdomain'] ?? '') . ($isAdminDemo ? '?preview=demo' : ''));
+                ?>
+                <div class="small text-muted studio-subdomain-text text-truncate" title="<?= h($__topHasCustom ? $__topCustomDom : (($vendor['subdomain'] ?? '') . '.kartiora.com')) ?>">
+                    <?php if ($__topHasCustom): ?>
+                        <i class="bi <?= $__topCustomSt === 'ssl_active' ? 'bi-lock-fill text-success' : 'bi-globe2 text-primary' ?> me-1"></i><?= h($__topCustomDom) ?>
+                    <?php else: ?>
+                        <?= h($vendor['subdomain'] ?? '') ?>.kartiora.com
+                    <?php endif; ?>
                 </div>
             </div>
 
@@ -298,7 +308,7 @@
                     <i class="bi bi-bug"></i><span>Report Bug</span>
                 </a>
                 <?php endif; ?>
-                <a href="/store/<?= urlencode($vendor['subdomain'] ?? '') ?><?= $isAdminDemo ? '?preview=demo' : '' ?>"
+                <a href="<?= h($__topLiveHref) ?>"
                    target="_blank" class="studio-action-btn" title="<?= $isAdminDemo ? 'Store Preview' : 'Live Store' ?>">
                     <i class="bi bi-box-arrow-up-right"></i><span><?= $isAdminDemo ? 'Store Preview' : 'Live Store' ?></span>
                 </a>
@@ -766,6 +776,148 @@
                     <button type="submit" class="btn btn-gv-primary btn-sm px-3">Save Now</button>
                 </div>
             </form>
+
+            <!-- Custom Domain & Free SSL Connection Card -->
+            <?php
+                $__cdDomain = trim((string) ($vendor['custom_domain'] ?? ''));
+                $__cdStatus = trim((string) ($vendor['custom_domain_status'] ?? 'none'));
+                $__cdError  = trim((string) ($vendor['custom_domain_error'] ?? ''));
+                $__cdIp     = $serverPublicIp ?? '13.201.187.136';
+                $__cdMeta   = match ($__cdStatus) {
+                    'ssl_active'   => ['label' => 'SSL Active & Live', 'bg' => '#DCFCE7', 'fg' => '#166534', 'border' => '#86EFAC', 'icon' => 'bi-lock-fill'],
+                    'dns_verified' => ['label' => 'DNS Verified',      'bg' => '#DBEAFE', 'fg' => '#1E40AF', 'border' => '#93C5FD', 'icon' => 'bi-check-circle-fill'],
+                    'pending_dns'  => ['label' => 'Waiting for DNS',   'bg' => '#FEF3C7', 'fg' => '#92400E', 'border' => '#FCD34D', 'icon' => 'bi-hourglass-split'],
+                    'failed'       => ['label' => 'Action Required',   'bg' => '#FEE2E2', 'fg' => '#991B1B', 'border' => '#FCA5A5', 'icon' => 'bi-exclamation-triangle-fill'],
+                    default        => ['label' => 'Not Connected',     'bg' => '#F1F5F9', 'fg' => '#475569', 'border' => '#CBD5E1', 'icon' => 'bi-globe2'],
+                };
+            ?>
+            <div class="studio-card p-4 p-lg-5 mt-4" id="customDomainCard" style="border: 1.5px solid #D8E4F8;">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3 mb-4">
+                    <div>
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                            <h3 class="h5 fw-bold mb-0"><i class="bi bi-globe2 me-2" style="color:var(--gv-blue);"></i>Custom Domain &amp; Free HTTPS SSL</h3>
+                            <span class="badge rounded-pill px-3 py-1" style="background:<?= h($__cdMeta['bg']) ?>;color:<?= h($__cdMeta['fg']) ?>;border:1px solid <?= h($__cdMeta['border']) ?>;font-size:0.74rem;">
+                                <i class="bi <?= h($__cdMeta['icon']) ?> me-1"></i><?= h($__cdMeta['label']) ?>
+                            </span>
+                        </div>
+                        <p class="text-muted small mb-0">
+                            Connect your own registered domain (e.g. <strong>yourbrand.com</strong>) so customers shop directly on your brand URL with automatic Let&rsquo;s Encrypt SSL.
+                        </p>
+                    </div>
+                    <?php if ($__cdDomain !== '' && in_array($__cdStatus, ['ssl_active', 'dns_verified'], true)): ?>
+                        <a href="<?= $__cdStatus === 'ssl_active' ? 'https://' : 'http://' ?><?= h($__cdDomain) ?>" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary rounded-pill px-3 flex-shrink-0">
+                            <i class="bi bi-box-arrow-up-right me-1"></i>Visit <?= h($__cdDomain) ?>
+                        </a>
+                    <?php endif; ?>
+                </div>
+
+                <?php if ($__cdStatus === 'ssl_active' && $__cdDomain !== ''): ?>
+                    <div class="p-3 rounded-3 mb-4 d-flex align-items-start gap-2" style="background:#F0FDF4;border:1px solid #BBF7D0;color:#14532D;">
+                        <i class="bi bi-shield-lock-fill fs-5 mt-1 text-success"></i>
+                        <div class="small">
+                            <div class="fw-bold">Your custom domain is live with HTTPS!</div>
+                            <div>Customers visiting <a href="https://<?= h($__cdDomain) ?>" target="_blank" rel="noopener" class="fw-semibold text-success">https://<?= h($__cdDomain) ?></a> or <strong>www.<?= h($__cdDomain) ?></strong> now see your storefront directly, and SSL renews automatically every 60 days.</div>
+                        </div>
+                    </div>
+                <?php elseif ($__cdError !== ''): ?>
+                    <div class="p-3 rounded-3 mb-4 d-flex align-items-start gap-2" style="background:#FFFBEB;border:1px solid #FDE68A;color:#78350F;">
+                        <i class="bi bi-info-circle-fill fs-5 mt-1 text-warning"></i>
+                        <div class="small">
+                            <div class="fw-bold">DNS / SSL Check Details</div>
+                            <div><?= h($__cdError) ?></div>
+                        </div>
+                    </div>
+                <?php endif; ?>
+
+                <form method="post" action="/admin/store<?= $adminDemoParam ?>" class="mb-4">
+                    <input type="hidden" name="_token" value="<?= h($token) ?>">
+                    <label class="form-label small fw-semibold text-secondary">Your Custom Domain Name</label>
+                    <div class="row g-2 align-items-center">
+                        <div class="col-12 col-lg-6">
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-muted small fw-semibold">https://</span>
+                                <input type="text"
+                                       name="custom_domain"
+                                       class="form-control"
+                                       placeholder="yourbrand.com"
+                                       value="<?= h($__cdDomain) ?>"
+                                       autocomplete="off"
+                                       spellcheck="false">
+                            </div>
+                        </div>
+                        <div class="col-12 col-lg-6 d-flex flex-wrap gap-2">
+                            <button type="submit" name="action" value="save_custom_domain" class="btn btn-outline-primary rounded-pill px-3 fw-semibold">
+                                <i class="bi bi-floppy me-1"></i>Save Domain
+                            </button>
+                            <button type="submit" name="action" value="verify_custom_domain" class="btn btn-gv-primary rounded-pill px-3 fw-semibold">
+                                <i class="bi bi-shield-check me-1"></i>Verify DNS &amp; Activate SSL
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-text small mt-1">Enter your root domain without <code>http://</code> or paths (for example: <code>aurelialiving.com</code> or <code>shop.yourbrand.in</code>).</div>
+                </form>
+
+                <!-- Step-by-step DNS Instructions -->
+                <div class="p-3 p-md-4 rounded-4" style="background:#F8FAFC;border:1px solid #E2E8F0;">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div class="fw-bold small text-dark">
+                            <i class="bi bi-hdd-network me-1" style="color:var(--gv-blue);"></i>Step-by-Step DNS Records (GoDaddy, Hostinger, Namecheap, Cloudflare, BigRock)
+                        </div>
+                        <button type="button"
+                                class="btn btn-sm btn-white border rounded-pill px-3 py-1 small fw-semibold"
+                                style="background:#fff;"
+                                onclick="navigator.clipboard.writeText('<?= h($__cdIp) ?>').then(()=>{this.innerHTML='<i class=\'bi bi-check2 text-success me-1\'></i>Copied <?= h($__cdIp) ?>';setTimeout(()=>{this.innerHTML='<i class=\'bi bi-clipboard me-1\'></i>Copy Server IP';},2200);})">
+                            <i class="bi bi-clipboard me-1"></i>Copy Server IP
+                        </button>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-2 bg-white rounded-3 overflow-hidden" style="border:1px solid #E2E8F0;">
+                            <thead style="background:#EEF4FF;">
+                                <tr class="small text-secondary">
+                                    <th class="ps-3 py-2">Type</th>
+                                    <th class="py-2">Host / Name</th>
+                                    <th class="py-2">Points To / Value</th>
+                                    <th class="pe-3 py-2">TTL</th>
+                                </tr>
+                            </thead>
+                            <tbody class="small">
+                                <tr>
+                                    <td class="ps-3 py-2"><span class="badge bg-primary-subtle text-primary border border-primary-subtle">A</span></td>
+                                    <td class="py-2"><code>@</code> <span class="text-muted">(root domain)</span></td>
+                                    <td class="py-2"><code class="fw-bold text-dark"><?= h($__cdIp) ?></code></td>
+                                    <td class="pe-3 py-2 text-muted">Auto / 600s</td>
+                                </tr>
+                                <tr>
+                                    <td class="ps-3 py-2"><span class="badge bg-primary-subtle text-primary border border-primary-subtle">A</span></td>
+                                    <td class="py-2"><code>www</code></td>
+                                    <td class="py-2"><code class="fw-bold text-dark"><?= h($__cdIp) ?></code></td>
+                                    <td class="pe-3 py-2 text-muted">Auto / 600s</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <ol class="small text-muted mb-0 ps-3" style="line-height:1.65;">
+                        <li>Log in to your domain provider&rsquo;s <strong>DNS Management</strong> page and remove any old parked <code>A</code> records for <code>@</code> and <code>www</code>.</li>
+                        <li>Add the two <code>A</code> records above pointing to <strong><?= h($__cdIp) ?></strong>. (If you use Cloudflare, set Proxy Status to <strong>DNS Only / Grey Cloud</strong> during verification.)</li>
+                        <li>Wait 2&ndash;10 minutes for DNS propagation, then click <strong>Verify DNS &amp; Activate SSL</strong> above.</li>
+                    </ol>
+                </div>
+
+                <?php if ($__cdDomain !== ''): ?>
+                    <div class="mt-3 pt-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <span class="small text-muted">Default store link: <a href="/store/<?= urlencode($vendor['subdomain'] ?? '') ?>" target="_blank" class="text-decoration-none">/store/<?= h($vendor['subdomain'] ?? '') ?></a> (always stays active as backup)</span>
+                        <form method="post" action="/admin/store<?= $adminDemoParam ?>" onsubmit="return confirm('Disconnect <?= h($__cdDomain) ?> from your store?');">
+                            <input type="hidden" name="_token" value="<?= h($token) ?>">
+                            <input type="hidden" name="action" value="remove_custom_domain">
+                            <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+                                <i class="bi bi-trash3 me-1"></i>Disconnect Domain
+                            </button>
+                        </form>
+                    </div>
+                <?php endif; ?>
+            </div>
 
         <?php elseif ($tab === 'products'): ?>
             <!-- VISUAL PRODUCTS STUDIO -->

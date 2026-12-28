@@ -15,6 +15,7 @@ use App\Models\StoreNotification;
 use App\Models\SupportMessage;
 use App\Models\Vendor;
 use App\Models\VendorCategory;
+use App\Services\CustomDomainService;
 use App\Services\LoyaltyService;
 use App\Services\OrderService;
 use App\Services\PlanCatalogService;
@@ -259,9 +260,19 @@ class AdminController extends Controller
         $canAnalytics     = !empty($vendor['can_analytics']) || ($vendorTier !== 'starter');
         $showAnalyticsTab = ($vendorTier !== 'starter') || !empty($vendor['can_analytics']);
         $adminDemoParam   = $isAdminDemo ? '?preview=demo' : '';
-        $currLogo         = assetUrl($vendor['logo_path'] ?? null, '/');
-        $currCover        = assetUrl($vendor['banner_path'] ?? null, '/');
-        $shareStoreUrl    = url('/store/' . urlencode($vendor['subdomain'] ?? '') . ($isAdminDemo ? '?preview=demo' : ''));
+        $currLogo           = assetUrl($vendor['logo_path'] ?? null, '/');
+        $currCover          = assetUrl($vendor['banner_path'] ?? null, '/');
+        $serverPublicIp     = CustomDomainService::serverPublicIp();
+        $customDomainVal    = trim((string) ($vendor['custom_domain'] ?? ''));
+        $customDomainStatus = trim((string) ($vendor['custom_domain_status'] ?? 'none'));
+        $customDomainActive = !$isAdminDemo && $customDomainVal !== '' && in_array($customDomainStatus, ['ssl_active', 'dns_verified'], true);
+        $customDomainScheme = $customDomainStatus === 'ssl_active' ? 'https://' : 'http://';
+        $liveStoreUrl       = $customDomainActive
+            ? ($customDomainScheme . $customDomainVal)
+            : ('/store/' . urlencode($vendor['subdomain'] ?? '') . ($isAdminDemo ? '?preview=demo' : ''));
+        $shareStoreUrl      = $customDomainActive
+            ? ($customDomainScheme . $customDomainVal)
+            : url('/store/' . urlencode($vendor['subdomain'] ?? '') . ($isAdminDemo ? '?preview=demo' : ''));
 
         $sellerRzpCfg            = RazorpayService::getVendorPublicConfig($vendor);
         $sellerRazorpayEnabled   = !empty($sellerRzpCfg['is_configured']);
@@ -347,6 +358,8 @@ class AdminController extends Controller
             'currLogo'                  => $currLogo,
             'currCover'                 => $currCover,
             'shareStoreUrl'             => $shareStoreUrl,
+            'liveStoreUrl'              => $liveStoreUrl,
+            'serverPublicIp'            => $serverPublicIp,
             'isSellerStaff'             => (bool) $request->attributes->get('is_seller_staff', false),
             'sellerStaff'               => $request->attributes->get('seller_staff'),
             'staffAllowedTabs'          => $request->attributes->get('seller_staff') ? $request->attributes->get('seller_staff')->allowedTabs() : null,
@@ -577,6 +590,95 @@ class AdminController extends Controller
 
             SellerActivityLog::create(['vendor_id' => $activeVendorId, 'action_type' => 'store_update', 'summary' => 'Updated Business Profile & Theme']);
             return redirect('/admin/store')->with('admin_flash', ['type' => 'success', 'msg' => 'Business profile saved! Your storefront is updated live.']);
+        }
+
+        if (in_array($action, ['save_custom_domain', 'verify_custom_domain', 'remove_custom_domain'], true)) {
+            if ($request->attributes->get('is_seller_staff', false)) {
+                $staffObj = $request->attributes->get('seller_staff');
+                $allowed  = $staffObj ? (array) $staffObj->allowedTabs() : [];
+                if (!in_array('store', $allowed, true)) {
+                    return redirect('/admin/store')->with('admin_flash', [
+                        'type' => 'danger',
+                        'msg'  => 'Only the store owner or authorized store managers can update custom domain settings.',
+                    ]);
+                }
+            }
+
+            if (!$isSuperAdmin && empty($entitlements['can_custom_domain'])) {
+                return redirect('/admin/store')->with('admin_flash', [
+                    'type' => 'warning',
+                    'msg'  => 'Upgrade your store subscription to connect a custom domain.',
+                ]);
+            }
+
+            if ($action === 'remove_custom_domain') {
+                $oldDomain = (string) ($vendorModel->custom_domain ?? '');
+                CustomDomainService::disconnectDomain($vendorModel);
+                if ($oldDomain !== '') {
+                    SellerActivityLog::create([
+                        'vendor_id'   => $activeVendorId,
+                        'action_type' => 'store_update',
+                        'summary'     => "Disconnected custom domain: {$oldDomain}",
+                    ]);
+                }
+                return redirect('/admin/store#customDomainCard')->with('admin_flash', [
+                    'type' => 'info',
+                    'msg'  => 'Custom domain disconnected. Your store remains accessible at your default store link.',
+                ]);
+            }
+
+            if ($action === 'save_custom_domain' || ($action === 'verify_custom_domain' && $request->filled('custom_domain'))) {
+                $rawInput   = (string) $request->input('custom_domain', '');
+                $validation = CustomDomainService::validateDomain($rawInput, $activeVendorId);
+                if (!$validation['ok']) {
+                    return redirect('/admin/store#customDomainCard')->with('admin_flash', [
+                        'type' => 'danger',
+                        'msg'  => $validation['error'],
+                    ]);
+                }
+
+                $newDomain = $validation['domain'];
+                $oldDomain = CustomDomainService::normalizeDomain((string) ($vendorModel->custom_domain ?? ''));
+                if ($oldDomain !== '' && $oldDomain !== $newDomain) {
+                    CustomDomainService::disconnectDomain($vendorModel);
+                }
+
+                if ($oldDomain !== $newDomain) {
+                    $vendorModel->custom_domain             = $newDomain;
+                    $vendorModel->custom_domain_status      = 'pending_dns';
+                    $vendorModel->custom_domain_verified_at = null;
+                    $vendorModel->custom_domain_error       = null;
+                    $vendorModel->save();
+
+                    SellerActivityLog::create([
+                        'vendor_id'   => $activeVendorId,
+                        'action_type' => 'store_update',
+                        'summary'     => "Saved custom domain: {$newDomain}",
+                    ]);
+                }
+
+                if ($action === 'save_custom_domain') {
+                    return redirect('/admin/store#customDomainCard')->with('admin_flash', [
+                        'type' => 'success',
+                        'msg'  => "Domain {$newDomain} saved! Add the DNS A records shown below, then click \"Verify DNS & Activate SSL\".",
+                    ]);
+                }
+            }
+
+            if ($action === 'verify_custom_domain') {
+                $result = CustomDomainService::verifyAndProvisionSsl($vendorModel);
+                if ($result['ok']) {
+                    SellerActivityLog::create([
+                        'vendor_id'   => $activeVendorId,
+                        'action_type' => 'store_update',
+                        'summary'     => "Verified custom domain ({$result['status']}): {$vendorModel->custom_domain}",
+                    ]);
+                }
+                return redirect('/admin/store#customDomainCard')->with('admin_flash', [
+                    'type' => $result['ok'] ? 'success' : 'warning',
+                    'msg'  => $result['message'],
+                ]);
+            }
         }
 
         if ($action === 'save_upi_settings') {
