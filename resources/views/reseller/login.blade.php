@@ -418,14 +418,14 @@
                                     <div class="bg-white rounded-4 p-3 border h-100">
                                         <div class="small text-muted fw-semibold">Monthly / Associate</div>
                                         <div class="h2 fw-bold mb-0" style="color:#FF7A00;">50</div>
-                                        <div class="text-muted" style="font-size:0.75rem;">180 subscriptions / yr</div>
+                                        <div class="text-muted" style="font-size:0.75rem;">600 subscriptions / yr</div>
                                     </div>
                                 </div>
                                 <div class="col-6">
                                     <div class="bg-white rounded-4 p-3 border h-100">
                                         <div class="small text-muted fw-semibold">District Monthly</div>
                                         <div class="h2 fw-bold mb-0" style="color:#FF7A00;">1250</div>
-                                        <div class="text-muted" style="font-size:0.75rem;">25 associates × 15 / mo</div>
+                                        <div class="text-muted" style="font-size:0.75rem;">25 associates × 50 / mo</div>
                                     </div>
                                 </div>
                             </div>
@@ -434,7 +434,7 @@
                                 style="background:#003B95;">
                                 <div>
                                     <div class="small opacity-75 fw-semibold">District Annual Target</div>
-                                    <div class="small opacity-75">375 monthly subscriptions × 12 months</div>
+                                    <div class="small opacity-75">1,250 monthly subscriptions × 12 months</div>
                                 </div>
                                 <div class="h2 fw-bold mb-0" style="color:#F4A878;">15,000</div>
                             </div>
