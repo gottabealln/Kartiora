@@ -45,9 +45,20 @@
                 <img src="/assets/images/kartiora-logo.png" alt="Kartiora" style="height:30px;width:auto;display:block;">
                 <span class="badge rounded-pill" style="background:#EEF4FF;color:#003B95;font-weight:700;">Channel Partner Onboarding</span>
             </div>
-            <a href="/cptr/logout" class="btn btn-sm btn-light border rounded-pill px-3 fw-semibold">
-                <i class="bi bi-box-arrow-right me-1"></i>Sign Out
-            </a>
+            <div class="d-flex align-items-center gap-2">
+                @php
+                    $__canGoDash = \App\Http\Controllers\ResellerAuthController::canSkipKyc($reseller)
+                        || (!empty($reseller->pan_number) && !empty($reseller->id_proof_number) && !empty($reseller->bank_account_number));
+                @endphp
+                @if($__canGoDash)
+                    <a href="/cptr/overview" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold">
+                        <i class="bi bi-arrow-left me-1"></i>Skip for Now
+                    </a>
+                @endif
+                <a href="/cptr/logout" class="btn btn-sm btn-light border rounded-pill px-3 fw-semibold">
+                    <i class="bi bi-box-arrow-right me-1"></i>Sign Out
+                </a>
+            </div>
         </div>
 
         <div class="kyc-card p-4 p-md-5">

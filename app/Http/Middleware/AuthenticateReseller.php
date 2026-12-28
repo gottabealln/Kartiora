@@ -68,9 +68,11 @@ class AuthenticateReseller
         }
 
         // Require Channel Partner Owner to complete KYC & Bank Details right after initial login
+        // (Bizora account is allowed to skip KYC at onboarding and complete it later from the dashboard)
         if (
             !$isImpersonating
             && !$isStaff
+            && !\App\Http\Controllers\ResellerAuthController::canSkipKyc($reseller)
             && !$request->is('cptr/kyc')
             && !$request->is('cptr/logout')
             && !$request->is('logout')

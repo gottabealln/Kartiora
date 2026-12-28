@@ -105,6 +105,9 @@
             <a href="/cptr/accounting" class="sa-nav-link">
                 <span class="sa-nav-left"><i class="bi bi-journal-bookmark-fill"></i> Accounting Portal</span>
             </a>
+            <a href="/cptr/kyc" class="sa-nav-link">
+                <span class="sa-nav-left"><i class="bi bi-person-vcard-fill"></i> KYC &amp; Bank Details</span>
+            </a>
             <a href="/cptr/pricing" class="sa-nav-link {{ $tab === 'pricing' ? 'active' : '' }}">
                 <span class="sa-nav-left"><i class="bi bi-tags-fill"></i> Pricing Plans</span>
             </a>

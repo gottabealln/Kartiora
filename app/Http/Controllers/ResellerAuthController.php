@@ -18,6 +18,19 @@ class ResellerAuthController extends Controller
         return strtolower($request->getHost()) === $partnerHost ? '/' : '/cptr/login';
     }
 
+    public static function canSkipKyc($reseller): bool
+    {
+        if (!$reseller) {
+            return false;
+        }
+        $haystack = strtolower(trim(
+            (string) ($reseller->business_name ?? '') . ' ' .
+            (string) ($reseller->name ?? '') . ' ' .
+            (string) ($reseller->email ?? '')
+        ));
+        return str_contains($haystack, 'bizora');
+    }
+
     public function showLogin(Request $request)
     {
         $loggedInReseller = null;
@@ -138,6 +151,12 @@ class ResellerAuthController extends Controller
             if ($created->status === 'active') {
                 $request->session()->regenerate();
                 Auth::guard('reseller')->login($created);
+                if (self::canSkipKyc($created)) {
+                    return redirect('/cptr/overview')->with('rs_flash', [
+                        'type' => 'success',
+                        'msg'  => 'Welcome! Your Bizora account is active. You can complete KYC & Bank Details anytime from the sidebar.',
+                    ]);
+                }
                 return redirect('/cptr/kyc');
             }
 

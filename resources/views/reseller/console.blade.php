@@ -127,10 +127,19 @@
             </a>
 
             <?php if (!$isStaff): ?>
-                <div class="sa-nav-section-label mt-2">Team</div>
+                <div class="sa-nav-section-label mt-2">Team &amp; Account</div>
                 <a href="/cptr/staff" class="sa-nav-link <?= $tab === 'staff' ? 'active' : '' ?>">
                     <span class="sa-nav-left"><i class="bi bi-person-badge-fill"></i> Staff &amp; Permissions</span>
                     <span class="sa-nav-badge"><?= count($staffList) ?></span>
+                </a>
+                <?php
+                    $__kycIncomplete = empty($reseller['pan_number']) || empty($reseller['id_proof_number']) || empty($reseller['bank_account_number']);
+                ?>
+                <a href="/cptr/kyc" class="sa-nav-link">
+                    <span class="sa-nav-left"><i class="bi bi-person-vcard-fill"></i> KYC &amp; Bank Details</span>
+                    <?php if ($__kycIncomplete): ?>
+                        <span class="sa-nav-badge is-alert">Pending</span>
+                    <?php endif; ?>
                 </a>
             <?php endif; ?>
 
