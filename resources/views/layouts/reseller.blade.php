@@ -108,6 +108,9 @@
             <a href="/cptr/kyc" class="sa-nav-link">
                 <span class="sa-nav-left"><i class="bi bi-person-vcard-fill"></i> KYC &amp; Bank Details</span>
             </a>
+            <a href="#" class="sa-nav-link" data-bs-toggle="modal" data-bs-target="#partnerChangePwdModal">
+                <span class="sa-nav-left"><i class="bi bi-key-fill"></i> Change Password (OTP)</span>
+            </a>
             <a href="/cptr/pricing" class="sa-nav-link {{ $tab === 'pricing' ? 'active' : '' }}">
                 <span class="sa-nav-left"><i class="bi bi-tags-fill"></i> Pricing Plans</span>
             </a>
@@ -212,6 +215,12 @@
         closeBtn?.addEventListener('click', closeSidebar);
         backdrop?.addEventListener('click', closeSidebar);
     </script>
+    @include('partials.change-password-otp-modal', [
+        'modalId'      => 'partnerChangePwdModal',
+        'sendUrl'      => '/cptr/security/password-otp/send',
+        'verifyUrl'    => '/cptr/security/password-otp/verify-change',
+        'accountEmail' => $reseller['email'] ?? '',
+    ])
     @stack('scripts')
 </body>
 </html>

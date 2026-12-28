@@ -142,6 +142,9 @@
                     <?php endif; ?>
                 </a>
             <?php endif; ?>
+            <a href="#" class="sa-nav-link" data-bs-toggle="modal" data-bs-target="#partnerChangePwdModal">
+                <span class="sa-nav-left"><i class="bi bi-key-fill"></i> Change Password (OTP)</span>
+            </a>
 
             <div class="sa-nav-section-label mt-3">Quick Links</div>
             <a href="/login" target="_blank" class="sa-nav-link">
@@ -1420,6 +1423,12 @@ function extractColorsFromLogo(imgEl) {
         closeBtn?.addEventListener('click', closeSidebar);
         backdrop?.addEventListener('click', closeSidebar);
     </script>
+    @include('partials.change-password-otp-modal', [
+        'modalId'      => 'partnerChangePwdModal',
+        'sendUrl'      => '/cptr/security/password-otp/send',
+        'verifyUrl'    => '/cptr/security/password-otp/verify-change',
+        'accountEmail' => (!empty($isStaff) && !empty($staffPerms['email'])) ? $staffPerms['email'] : ($reseller['email'] ?? ''),
+    ])
     <script src="/assets/js/live-sync.js?v=1" data-live-sync="reseller"></script>
 </body>
 </html>

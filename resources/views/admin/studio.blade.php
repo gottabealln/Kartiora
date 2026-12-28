@@ -304,6 +304,9 @@
                     <i class="bi bi-qr-code"></i><span>Store QR</span>
                 </button>
                 <?php if (!$isAdminDemo): ?>
+                <button type="button" class="studio-action-btn" data-bs-toggle="modal" data-bs-target="#sellerChangePwdModal" title="Change Password via OTP">
+                    <i class="bi bi-key-fill"></i><span>Password</span>
+                </button>
                 <a href="/admin/support/new?type=bug" class="studio-action-btn d-none d-md-inline-flex" id="studioReportBugBtn" title="Report a Bug" onclick="this.href='/admin/support/new?type=bug&from='+encodeURIComponent(window.location.href)">
                     <i class="bi bi-bug"></i><span>Report Bug</span>
                 </a>
@@ -5056,6 +5059,12 @@ function brandSafe(hex, maxL) {
     </script>
 
     <?php if (empty($isAdminDemo)): ?>
+        @include('partials.change-password-otp-modal', [
+            'modalId'      => 'sellerChangePwdModal',
+            'sendUrl'      => '/admin/security/password-otp/send',
+            'verifyUrl'    => '/admin/security/password-otp/verify-change',
+            'accountEmail' => (!empty($isSellerStaff) && !empty($sellerStaff->email)) ? $sellerStaff->email : ($vendor['owner_email'] ?? $vendor['contact_email'] ?? ''),
+        ])
         <script src="/assets/js/live-sync.js?v=1" data-live-sync="seller"></script>
     <?php endif; ?>
 </body>

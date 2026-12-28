@@ -272,6 +272,8 @@ Route::prefix('admin/invoices')->middleware('auth.seller')->group(function () {
 Route::get('/admin/upgrade', [AdminController::class, 'showUpgrade'])->middleware('auth.seller')->name('admin.upgrade');
 Route::post('/admin/upgrade', [AdminController::class, 'handleUpgrade'])->middleware('auth.seller')->name('admin.upgrade.post');
 Route::post('/admin/upgrade/verify', [AdminController::class, 'verifyUpgradePayment'])->middleware('auth.seller')->name('admin.upgrade.verify');
+Route::post('/admin/security/password-otp/send', [\App\Http\Controllers\PasswordOtpController::class, 'sendSellerOtp'])->middleware(['auth.seller', 'throttle:10,1'])->name('admin.password_otp.send');
+Route::post('/admin/security/password-otp/verify-change', [\App\Http\Controllers\PasswordOtpController::class, 'verifySellerOtpAndChange'])->middleware(['auth.seller', 'throttle:10,1'])->name('admin.password_otp.verify');
 
 // Seller Support Tickets & Help Center (/admin/support/*) — strictly isolated from partners
 Route::prefix('admin/support')->middleware('auth.seller')->group(function () {
@@ -315,6 +317,8 @@ Route::prefix('cptr')->group(function () {
     Route::middleware('auth.reseller')->group(function () {
         Route::get('/network', [HierarchyController::class, 'resellerNetwork'])->name('reseller.network');
         Route::get('/targets', [\App\Http\Controllers\PartnerTargetController::class, 'index'])->name('reseller.targets');
+        Route::post('/security/password-otp/send', [\App\Http\Controllers\PasswordOtpController::class, 'sendPartnerOtp'])->middleware('throttle:10,1')->name('reseller.password_otp.send');
+        Route::post('/security/password-otp/verify-change', [\App\Http\Controllers\PasswordOtpController::class, 'verifyPartnerOtpAndChange'])->middleware('throttle:10,1')->name('reseller.password_otp.verify');
         Route::get('/set-targets', [\App\Http\Controllers\PartnerTargetController::class, 'setTargets'])->name('reseller.set_targets');
         Route::post('/targets/seller-invites/generate', [\App\Http\Controllers\PartnerTargetController::class, 'generateSellerInvite'])->name('reseller.targets.seller_invites.generate');
         Route::post('/targets/seller-invites/{id}/revoke', [\App\Http\Controllers\PartnerTargetController::class, 'revokeSellerInvite'])->whereNumber('id')->name('reseller.targets.seller_invites.revoke');
