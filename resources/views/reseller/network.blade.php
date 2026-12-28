@@ -268,17 +268,13 @@
             <h2 class="h6 fw-bold mb-3"><i class="bi bi-ticket-perforated me-2 text-primary"></i>Generate {{ $childTier->name }} Invite Code</h2>
             <form method="POST" action="/cptr/network/invites/generate" class="row g-2 align-items-end mb-3">
                 @csrf
-                <div class="col-md-5">
+                <div class="col-md-6">
                     <label class="form-label small fw-semibold mb-1">Lock to Email (optional)</label>
                     <input type="email" name="bound_email" class="form-control form-control-sm" placeholder="invitee@email.com">
                 </div>
-                <div class="col-md-2">
+                <div class="col-md-3">
                     <label class="form-label small fw-semibold mb-1">Max Uses</label>
                     <input type="number" name="max_uses" class="form-control form-control-sm" value="1" min="1" max="50">
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label small fw-semibold mb-1">Expiry (Days)</label>
-                    <input type="number" name="expiry_days" class="form-control form-control-sm" value="7" min="1" max="90">
                 </div>
                 <div class="col-md-3">
                     <button class="btn btn-sm btn-primary rounded-pill w-100 fw-semibold">Generate Code</button>
@@ -287,14 +283,13 @@
 
             <div class="table-responsive">
                 <table class="table table-sm small align-middle mb-0">
-                    <thead><tr><th>Prefix</th><th>Uses</th><th>Status</th><th>Expires</th><th>Action</th></tr></thead>
+                    <thead><tr><th>Prefix</th><th>Uses</th><th>Status</th><th>Action</th></tr></thead>
                     <tbody>
                         @forelse($myInvites as $inv)
                             <tr>
                                 <td class="font-monospace">{{ $inv->code_prefix }}•••••</td>
                                 <td>{{ $inv->used_count }} / {{ $inv->max_uses }}</td>
                                 <td><span class="badge bg-{{ $inv->status === 'active' ? 'success' : 'secondary' }}">{{ $inv->status }}</span></td>
-                                <td>{{ $inv->expires_at?->format('M j, Y') }}</td>
                                 <td>
                                     @if($inv->status === 'active')
                                         <form method="POST" action="/cptr/network/invites/{{ $inv->id }}/revoke" class="d-inline">
@@ -305,7 +300,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="5" class="text-muted text-center py-2">No invite codes generated yet.</td></tr>
+                            <tr><td colspan="4" class="text-muted text-center py-2">No invite codes generated yet.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

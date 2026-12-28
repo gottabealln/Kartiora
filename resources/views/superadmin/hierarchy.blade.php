@@ -302,37 +302,34 @@
                 <label class="form-label small fw-semibold mb-1">Lock to Email (optional)</label>
                 <input type="email" name="bound_email" class="form-control form-control-sm" placeholder="optional@email.com">
             </div>
-            <div class="col-6 col-md-1">
+            <div class="col-6 col-md-2">
                 <label class="form-label small fw-semibold mb-1">Max Uses</label>
                 <input type="number" name="max_uses" class="form-control form-control-sm" value="1" min="1">
             </div>
-            <div class="col-6 col-md-1">
-                <label class="form-label small fw-semibold mb-1">Days</label>
-                <input type="number" name="expiry_days" class="form-control form-control-sm" value="7" min="1">
-            </div>
-            <div class="col-md-2">
+            <div class="col-6 col-md-2">
                 <button type="submit" class="btn btn-sm btn-primary w-100 rounded-pill fw-semibold">Generate</button>
             </div>
         </form>
         <div class="table-responsive">
             <table class="table table-sm small mb-0">
-                <thead><tr><th>Prefix</th><th>Tier</th><th>Parent</th><th>Uses</th><th>Status</th><th>Expires</th><th>Action</th></tr></thead>
+                <thead><tr><th>Prefix</th><th>Tier</th><th>Parent</th><th>Uses</th><th>Status</th><th>Action</th></tr></thead>
                 <tbody>
-                    @foreach($invites as $inv)
+                    @forelse($invites as $inv)
                         <tr>
                             <td class="font-monospace">{{ $inv->code_prefix }}*****</td>
                             <td>{{ $inv->tier_name }}</td>
                             <td>{{ $inv->parent_name ?: 'Kartiora' }}</td>
                             <td>{{ $inv->used_count }}/{{ $inv->max_uses }}</td>
                             <td><span class="badge bg-secondary">{{ $inv->status }}</span></td>
-                            <td>{{ $inv->expires_at }}</td>
                             <td>
                                 @if($inv->status === 'active')
                                     <form method="POST" action="/sadm012/hierarchy/invites/{{ $inv->id }}/revoke" class="d-inline">@csrf<button class="btn btn-xs btn-outline-danger py-0 px-2" style="font-size:0.7rem;">Revoke</button></form>
                                 @endif
                             </td>
                         </tr>
-                    @endforeach
+                    @empty
+                        <tr><td colspan="6" class="text-muted text-center py-2">No invite codes generated yet.</td></tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>

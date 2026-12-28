@@ -96,7 +96,7 @@ class InviteCodeService
             'tier_id'     => $tierId,
             'max_uses'    => max(1, min(500, $maxUses)),
             'used_count'  => 0,
-            'expires_at'  => now()->addDays(max(1, min(365, $expiryDays))),
+            'expires_at'  => null,
             'status'      => 'active',
             'bound_email' => $email,
             'created_at'  => now(),

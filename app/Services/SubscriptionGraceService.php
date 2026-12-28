@@ -88,21 +88,20 @@ class SubscriptionGraceService
     }
 
     /**
-     * Enforce 3-day grace period on a Channel Partner (Reseller) and suspend if past grace.
+     * Channel partners have no subscription expiry date — accounts are only revoked if targets are not met.
      */
     public static function enforceForReseller(Reseller $reseller): array
     {
-        $eval = self::evaluate(
-            $reseller->subscription_expires_at ? (string) $reseller->subscription_expires_at : null,
-            (string) ($reseller->status ?? 'active')
-        );
-
-        if ($eval['is_suspended'] && $reseller->status !== 'suspended') {
-            $reseller->status = 'suspended';
-            $reseller->save();
-        }
-
-        return $eval;
+        $isSusp = ((string) ($reseller->status ?? 'active')) === 'suspended';
+        return [
+            'state'           => $isSusp ? 'suspended' : 'active',
+            'days_left'       => null,
+            'grace_days_left' => 0,
+            'grace_ends_at'   => null,
+            'expires_label'   => null,
+            'is_in_grace'     => false,
+            'is_suspended'    => $isSusp,
+        ];
     }
 
     /**
@@ -110,24 +109,15 @@ class SubscriptionGraceService
      */
     public static function renewReseller(Reseller $reseller, string $cycle = 'monthly'): Carbon
     {
-        $base = now();
-        if (!empty($reseller->subscription_expires_at)) {
-            $existing = Carbon::parse($reseller->subscription_expires_at);
-            if ($existing->isFuture()) {
-                $base = $existing;
-            }
-        }
-
-        $newExpiry = $cycle === 'yearly' ? $base->copy()->addYear() : $base->copy()->addMonth();
-        $reseller->subscription_expires_at = $newExpiry;
+        $reseller->subscription_expires_at = null;
         $reseller->status = 'active';
         $reseller->save();
 
-        return $newExpiry;
+        return now();
     }
 
     /**
-     * Daily batch enforcement: suspend all vendors and channel partners past the 3-day grace period.
+     * Daily batch enforcement: suspend sellers past the 3-day grace period (channel partners have no expiry date).
      */
     public static function enforceAll(): array
     {
@@ -138,14 +128,9 @@ class SubscriptionGraceService
             ->where('subscription_expires_at', '<', $cutoff)
             ->update(['status' => 'suspended']);
 
-        $resellersSuspended = Reseller::whereNotNull('subscription_expires_at')
-            ->where('status', '!=', 'suspended')
-            ->where('subscription_expires_at', '<', $cutoff)
-            ->update(['status' => 'suspended']);
-
         return [
             'vendors_suspended'   => $vendorsSuspended,
-            'resellers_suspended' => $resellersSuspended,
+            'resellers_suspended' => 0,
             'cutoff'              => $cutoff->toDateTimeString(),
         ];
     }
