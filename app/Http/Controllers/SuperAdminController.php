@@ -92,7 +92,10 @@ class SuperAdminController extends Controller
             $totalUnreadMsgs++;
         }
 
-        $totalSellers     = count($sellers);
+        $demoVendorIds = Vendor::demoIds();
+        $realSellers   = array_values(array_filter($sellers, fn ($s) => !Vendor::isDemoArray($s)));
+
+        $totalSellers     = count($realSellers);
         $activeSellers    = 0;
         $trialSellers     = 0;
         $suspendedSellers = 0;
@@ -109,7 +112,7 @@ class SuperAdminController extends Controller
             'pro'     => ['count' => 0, 'revenue' => 0.0],
         ];
 
-        foreach ($sellers as $s) {
+        foreach ($realSellers as $s) {
             $tier   = isset($plans[$s['plan_tier'] ?? 'starter']) ? $s['plan_tier'] : 'starter';
             $status = $s['status'] ?? ($s['subscription_status'] ?? 'active');
             $price  = (float) ($s['plan_price'] ?? getPlanPrice($tier, $s['billing_cycle'] ?? 'monthly'));
@@ -132,7 +135,7 @@ class SuperAdminController extends Controller
             if ($createdTs !== false && $createdTs >= $sevenDaysAgo) $newLast7Days++;
         }
 
-        $newestSellers      = array_slice($sellers, 0, 5);
+        $newestSellers      = array_slice($realSellers, 0, 5);
         $resellerCountSA    = Reseller::count();
         $saResellers        = [];
         $saResellerCusts    = [];
@@ -299,6 +302,7 @@ class SuperAdminController extends Controller
         if ($section === 'payments') {
             $platformPayments = PlatformPayment::query()
                 ->leftJoin('vendors as v', 'v.id', '=', 'platform_payments.vendor_id')
+                ->when(!empty($demoVendorIds), fn ($q) => $q->whereNotIn('platform_payments.vendor_id', $demoVendorIds))
                 ->select(
                     'platform_payments.*',
                     'v.business_type', 'v.location', 'v.address', 'v.registered_address',
@@ -323,6 +327,7 @@ class SuperAdminController extends Controller
 
             $allBuyerOrders = Order::query()
                 ->leftJoin('vendors as v', 'v.id', '=', 'orders.vendor_id')
+                ->when(!empty($demoVendorIds), fn ($q) => $q->whereNotIn('orders.vendor_id', $demoVendorIds))
                 ->select('orders.*', 'v.name as store_name', 'v.subdomain as store_subdomain', 'v.owner_name as store_owner')
                 ->orderByDesc('orders.id')
                 ->limit(150)
@@ -387,6 +392,7 @@ class SuperAdminController extends Controller
         if ($section === 'activity' || $section === 'overview') {
             $q = SellerActivityLog::query()
                 ->join('vendors as v', 'v.id', '=', 'seller_activity_logs.vendor_id')
+                ->when(!empty($demoVendorIds), fn ($q2) => $q2->whereNotIn('seller_activity_logs.vendor_id', $demoVendorIds))
                 ->select('seller_activity_logs.*', 'v.name as vendor_name', 'v.subdomain as vendor_subdomain', 'v.theme_primary', 'v.logo_initials', 'v.logo_path');
             if ($section === 'activity' && $filterActVendor > 0) $q->where('seller_activity_logs.vendor_id', $filterActVendor);
             if ($section === 'activity' && $filterActType !== '') $q->where('seller_activity_logs.action_type', $filterActType);
