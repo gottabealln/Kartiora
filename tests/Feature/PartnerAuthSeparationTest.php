@@ -123,10 +123,16 @@ class PartnerAuthSeparationTest extends TestCase
         }
     }
 
-    public function test_partner_host_serves_landing_and_noindex_login(): void
+    public function test_partner_host_serves_login_page_directly_with_updated_footer(): void
     {
-        $landing = $this->get('http://partner.kartiora.com/');
-        $landing->assertStatus(200)->assertSee('Become a Kartiora Channel Partner');
+        $root = $this->get('http://partner.kartiora.com/');
+        $root->assertStatus(200)
+            ->assertSee('Partner Sign In', false)
+            ->assertSee('Join with Invite Code', false)
+            ->assertSee('Owned by Medowa Global Ventures Pvt Ltd', false)
+            ->assertDontSee('Operated by Medowa Global Ventures Pvt Ltd', false)
+            ->assertDontSee('Seller Portal', false);
+        $this->assertStringContainsString('noindex', (string) $root->headers->get('X-Robots-Tag'));
 
         $login = $this->get('http://partner.kartiora.com/login');
         $login->assertStatus(200);

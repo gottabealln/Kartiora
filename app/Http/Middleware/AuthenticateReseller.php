@@ -27,6 +27,8 @@ class AuthenticateReseller
             }
         }
 
+        $loginRedirect = \App\Http\Controllers\ResellerAuthController::loginPath($request);
+
         // 2. Reseller Owner Guard (no payment/wallet required — invite-code based access)
         if (!$reseller && Auth::guard('reseller')->check()) {
             $candidate = Auth::guard('reseller')->user();
@@ -34,7 +36,7 @@ class AuthenticateReseller
                 $reseller = $candidate;
             } else {
                 Auth::guard('reseller')->logout();
-                return redirect('/cptr/login')->with('error', 'Your channel partner account is currently ' . $candidate->status . '.');
+                return redirect($loginRedirect)->with('error', 'Your channel partner account is currently ' . $candidate->status . '.');
             }
         }
 
@@ -57,12 +59,12 @@ class AuthenticateReseller
                 ];
             } else {
                 Auth::guard('reseller_staff')->logout();
-                return redirect('/cptr/login')->with('error', 'This staff account or parent reseller account is inactive.');
+                return redirect($loginRedirect)->with('error', 'This staff account or parent reseller account is inactive.');
             }
         }
 
         if (!$reseller) {
-            return redirect('/cptr/login');
+            return redirect($loginRedirect);
         }
 
         // Require Channel Partner Owner to complete KYC & Bank Details right after initial login

@@ -3,6 +3,13 @@
 @section('title', 'Channel Partner Portal — Kartiora')
 
 @section('content')
+    @php
+        $__isPartnerHost   = strtolower(request()->getHost()) === strtolower(trim((string) env('PARTNER_HOST', 'partner.kartiora.com')));
+        $__partnerAuthUrl  = $__isPartnerHost ? '/' : '/cptr/login';
+        $__sellerLoginHref = $__isPartnerHost
+            ? (rtrim((string) config('app.url', 'https://kartiora.com'), '/') . '/login')
+            : '/login';
+    @endphp
     <!-- FULL-HERO INTERACTIVE FRACTAL GLASS SECTION (MATCHES MAIN LOGIN PAGE) -->
     <div class="hero-scroll-stage">
     <section class="fractal-hero-page" id="heroSection">
@@ -11,7 +18,7 @@
         <!-- Floating White Pill Navbar -->
         <div class="container pt-3 pt-md-4 fractal-hero-layer">
             <nav class="smartb-pill-nav mx-auto d-flex justify-content-between align-items-center gap-2">
-                <a href="/login" class="smartb-logo flex-shrink-0">
+                <a href="{{ $__partnerAuthUrl }}" class="smartb-logo flex-shrink-0">
                     <img src="/assets/images/kartiora-logo.png" alt="Kartiora" style="height:32px;width:auto;display:block;">
                 </a>
 
@@ -105,7 +112,7 @@
                         @endif
 
                         <!-- LOGIN FORM -->
-                        <form method="POST" action="/cptr/login" id="rsLoginForm" class="{{ $mode === 'login' ? '' : 'd-none' }}">
+                        <form method="POST" action="{{ $__partnerAuthUrl }}" id="rsLoginForm" class="{{ $mode === 'login' ? '' : 'd-none' }}">
                             @csrf
                             <input type="hidden" name="action" value="login">
 
@@ -136,7 +143,7 @@
                         </form>
 
                         <!-- INVITE-CODE REGISTRATION FORM -->
-                        <form method="POST" action="/cptr/login" id="rsRegForm" class="{{ $mode === 'register' ? '' : 'd-none' }}">
+                        <form method="POST" action="{{ $__partnerAuthUrl }}" id="rsRegForm" class="{{ $mode === 'register' ? '' : 'd-none' }}">
                             @csrf
                             <input type="hidden" name="action" value="register">
 
@@ -204,13 +211,13 @@
                             </div>
                         </form>
 
-                        <!-- Seller Portal Callout -->
+                        <!-- Store Owner Login Link -->
                         <div class="mt-3 pt-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
                             <div class="small">
                                 <div class="fw-bold text-dark"><i class="bi bi-shop-window me-1" style="color:#FF7A00;"></i>Looking for your own store?</div>
                                 <div class="text-muted" style="font-size:0.75rem;">Sign in or launch a seller store</div>
                             </div>
-                            <a href="/login" class="btn btn-sm rounded-pill fw-bold px-3" style="background:#EEF4FF;color:#003B95;border:1px solid #C7DAFF;">
+                            <a href="{{ $__sellerLoginHref }}" class="btn btn-sm rounded-pill fw-bold px-3" style="background:#EEF4FF;color:#003B95;border:1px solid #C7DAFF;">
                                 Seller Login
                             </a>
                         </div>
@@ -585,16 +592,11 @@
 
     <!-- FOOTER -->
     <footer class="landing-footer py-4">
-        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3" style="max-width: 1140px;">
+        <div class="container d-flex flex-wrap justify-content-center justify-content-sm-start align-items-center gap-3" style="max-width: 1140px;">
             <div class="d-flex align-items-center gap-2 flex-wrap">
                 <img src="/assets/images/kartiora-logo.png" alt="Kartiora" style="height:22px;width:auto;vertical-align:middle;">
                 <span class="opacity-50">•</span>
-                <span>Operated by Medowa Global Ventures Pvt Ltd</span>
-            </div>
-            <div class="d-flex gap-3 flex-wrap align-items-center">
-                <a href="tel:+919497541474" class="text-decoration-none text-muted"><i class="bi bi-telephone me-1"></i>949 754 1474</a>
-                <a href="mailto:partner@kartiora.com" class="text-decoration-none text-muted"><i class="bi bi-envelope me-1"></i>partner@kartiora.com</a>
-                <a href="/login" class="text-decoration-none text-muted">Seller Portal</a>
+                <span>Owned by Medowa Global Ventures Pvt Ltd</span>
             </div>
         </div>
     </footer>

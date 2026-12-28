@@ -37,23 +37,17 @@ use Illuminate\Support\Facades\Route;
 | Controllers will be progressively wired in Phases 2–4.
 */
 
-// Dedicated Channel Partner Host (partner.kartiora.com) — isolated from seller auth on kartiora.com
+// Dedicated Channel Partner Host (partner.kartiora.com) — serves the Channel Partner Login page directly
 Route::domain(env('PARTNER_HOST', 'partner.kartiora.com'))->group(function () {
-    Route::get('/', function () {
-        $htmlPath = base_path('partner-site/index.html');
-        return is_file($htmlPath)
-            ? response(file_get_contents($htmlPath), 200, ['Content-Type' => 'text/html; charset=UTF-8'])
-            : redirect('/login');
+    Route::get('/', function (Request $request) {
+        $resp = app(ResellerAuthController::class)->showLogin($request);
+        $httpResp = $resp instanceof \Symfony\Component\HttpFoundation\Response ? $resp : response($resp);
+        return $httpResp->withHeaders(['X-Robots-Tag' => 'noindex, nofollow', 'Cache-Control' => 'no-store, private']);
     })->name('partner.landing');
 
-    Route::get('/styles.css', fn () => response()->file(base_path('partner-site/styles.css'), ['Content-Type' => 'text/css; charset=UTF-8']));
-    Route::get('/app.js', fn () => response()->file(base_path('partner-site/app.js'), ['Content-Type' => 'application/javascript; charset=UTF-8']));
-    Route::get('/partner-assets/{file}', function (string $file) {
-        $safe = basename($file);
-        $path = base_path('partner-site/assets/' . $safe);
-        abort_unless(is_file($path), 404);
-        return response()->file($path);
-    })->where('file', '[A-Za-z0-9._\-]+');
+    Route::post('/', [ResellerAuthController::class, 'handleAuth'])
+        ->middleware('throttle:10,1')
+        ->name('partner.landing.post');
 
     Route::get('/login', function (Request $request) {
         $resp = app(ResellerAuthController::class)->showLogin($request);
@@ -77,8 +71,8 @@ Route::domain(env('PARTNER_HOST', 'partner.kartiora.com'))->group(function () {
         ->name('partner.register.post');
 
     Route::get('/join', function (Request $request) {
-        $qs = $request->filled('code') ? ('?code=' . urlencode((string) $request->query('code'))) : '';
-        return redirect('/register' . $qs, 301);
+        $qs = $request->filled('code') ? ('?mode=register&code=' . urlencode((string) $request->query('code'))) : '?mode=register';
+        return redirect('/' . $qs, 301);
     })->name('partner.join');
 
     Route::get('/logout', [ResellerAuthController::class, 'logout'])->name('partner.logout');
