@@ -113,9 +113,11 @@
                 <span class="sa-nav-left"><i class="bi bi-people-fill"></i> My Customers</span>
                 <span class="sa-nav-badge"><?= $totalCustomers ?></span>
             </a>
+            <?php if (!$isStaff || !empty($staffPerms['wallet'])): ?>
             <a href="/cptr/accounting" class="sa-nav-link">
                 <span class="sa-nav-left"><i class="bi bi-journal-bookmark-fill"></i> Accounting Portal</span>
             </a>
+            <?php endif; ?>
             <a href="/cptr/tickets" class="sa-nav-link">
                 <span class="sa-nav-left"><i class="bi bi-headset"></i> Kartiora Helpdesk</span>
                 <?php $totalRsUnread = (int) ($unreadPlatformMsgs ?? 0); if ($totalRsUnread > 0): ?>
@@ -1355,7 +1357,7 @@ function extractColorsFromLogo(imgEl) {
                                         <label><input type="checkbox" name="perm_customers" value="1" checked> Customers</label>
                                         <label><input type="checkbox" name="perm_sales" value="1" checked> Sales</label>
                                         <label><input type="checkbox" name="perm_marketing" value="1" checked> Marketing</label>
-                                        <label><input type="checkbox" name="perm_wallet" value="1"> View Wallet</label>
+                                        <label><input type="checkbox" name="perm_wallet" value="1"> Accounting Portal</label>
                                         <label><input type="checkbox" name="perm_reports" value="1"> Reports</label>
                                     </div>
                                     <button type="submit" class="sa-btn-cobalt w-100 justify-content-center py-2">Create Staff Login</button>
@@ -1374,6 +1376,13 @@ function extractColorsFromLogo(imgEl) {
                                                 <div>
                                                     <div class="fw-bold small"><?= h($st['name']) ?> <span class="badge bg-light text-dark border ms-1"><?= h($st['role_label']) ?></span></div>
                                                     <div class="text-muted" style="font-size:0.74rem;"><?= h($st['email']) ?></div>
+                                                    <div class="d-flex flex-wrap gap-1 mt-1">
+                                                        <?php if (!empty($st['perm_customers'])): ?><span class="badge bg-light text-secondary border" style="font-size:0.65rem;">Customers</span><?php endif; ?>
+                                                        <?php if (!empty($st['perm_sales'])): ?><span class="badge bg-light text-secondary border" style="font-size:0.65rem;">Sales</span><?php endif; ?>
+                                                        <?php if (!empty($st['perm_marketing'])): ?><span class="badge bg-light text-secondary border" style="font-size:0.65rem;">Marketing</span><?php endif; ?>
+                                                        <?php if (!empty($st['perm_wallet'])): ?><span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size:0.65rem;">Accounting Portal</span><?php endif; ?>
+                                                        <?php if (!empty($st['perm_reports'])): ?><span class="badge bg-light text-secondary border" style="font-size:0.65rem;">Reports</span><?php endif; ?>
+                                                    </div>
                                                 </div>
                                                 <form method="POST" action="/cptr/staff">
                                                     <input type="hidden" name="_token" value="<?= csrf_token() ?>">

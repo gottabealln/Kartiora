@@ -28,6 +28,7 @@ class PartnerAccountingController extends Controller
         }
         if (!$partner && Auth::guard('reseller_staff')->check()) {
             $staff = Auth::guard('reseller_staff')->user();
+            abort_unless(!empty($staff->perm_wallet), 403, 'You do not have permission to access the Accounting Portal.');
             $partner = Reseller::find((int) $staff->reseller_id);
             $isStaff = true;
         }
