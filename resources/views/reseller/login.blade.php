@@ -22,14 +22,6 @@
                     <img src="/assets/images/kartiora-logo.png" alt="Kartiora" style="height:32px;width:auto;display:block;">
                 </a>
 
-                <div class="d-none d-lg-flex align-items-center gap-2">
-                    <a href="#opportunity" class="smartb-nav-link text-nowrap">Opportunity</a>
-                    <a href="#structure" class="smartb-nav-link text-nowrap">Structure</a>
-                    <a href="#revenue" class="smartb-nav-link text-nowrap">Revenue Share</a>
-                    <a href="#roadmap" class="smartb-nav-link text-nowrap">90-Day Plan</a>
-                    <a href="#faq" class="smartb-nav-link text-nowrap">FAQ</a>
-                </div>
-
                 <div class="d-flex align-items-center gap-1 gap-sm-2 flex-shrink-0">
                     @if($loggedInReseller)
                         <a href="/cptr/overview" class="btn btn-smartb-navy btn-sm px-3 px-sm-4 py-2 text-nowrap">
