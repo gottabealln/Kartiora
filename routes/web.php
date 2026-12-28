@@ -303,8 +303,8 @@ Route::prefix('partner/{slug}')->where(['slug' => '[a-zA-Z0-9\-]+'])->group(func
     Route::any('/{any?}', fn () => redirect('/login', 302))->where('any', '.*');
 });
 
-// Channel Partner Console & Auth (/cptr/*)
-Route::prefix('cptr')->group(function () {
+// Channel Partner Console & Auth (/cptr/*) — enforced onto partner.kartiora.com in production
+Route::prefix('cptr')->middleware('partner.host')->group(function () {
     Route::get('/', fn () => redirect('/cptr/overview'))->name('reseller.home');
     Route::get('/login', [ResellerAuthController::class, 'showLogin'])->name('reseller.login');
     Route::post('/login', [ResellerAuthController::class, 'handleAuth'])->middleware('throttle:10,1')->name('reseller.login.post');

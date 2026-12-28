@@ -29,7 +29,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'auth.superadmin'    => \App\Http\Middleware\AuthenticateSuperAdmin::class,
             'auth.support_staff' => \App\Http\Middleware\AuthenticateSupportStaff::class,
             'auth.accounting'    => \App\Http\Middleware\AuthenticateAccounting::class,
-            'theme.resolve'   => \App\Http\Middleware\ResolveStorefrontTheme::class,
+            'partner.host'       => \App\Http\Middleware\EnforcePartnerHost::class,
+            'theme.resolve'      => \App\Http\Middleware\ResolveStorefrontTheme::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

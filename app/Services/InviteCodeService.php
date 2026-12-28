@@ -304,9 +304,11 @@ class InviteCodeService
         if (!$forceRegenerate && !empty($reseller->permanent_invite_code) && !empty($reseller->permanent_invite_id)) {
             $existing = InviteCode::find((int) $reseller->permanent_invite_id);
             if ($existing && $existing->status === 'active') {
+                $partnerHost = strtolower(trim((string) env('PARTNER_HOST', 'partner.kartiora.com')));
+                $partnerBase = app()->environment('local', 'testing') ? rtrim(url('/'), '/') : ('https://' . $partnerHost);
                 return [
                     'code'      => $reseller->permanent_invite_code,
-                    'url'       => url('/cptr/invite/' . $reseller->permanent_invite_code),
+                    'url'       => $partnerBase . '/cptr/invite/' . $reseller->permanent_invite_code,
                     'tier_name' => $childTier->name,
                     'uses'      => (int) $existing->used_count,
                 ];
@@ -354,9 +356,12 @@ class InviteCodeService
             'ip'          => $ip,
         ]);
 
+        $partnerHost = strtolower(trim((string) env('PARTNER_HOST', 'partner.kartiora.com')));
+        $partnerBase = app()->environment('local', 'testing') ? rtrim(url('/'), '/') : ('https://' . $partnerHost);
+
         return [
             'code'      => $plain,
-            'url'       => url('/cptr/invite/' . $plain),
+            'url'       => $partnerBase . '/cptr/invite/' . $plain,
             'tier_name' => $childTier->name,
             'uses'      => 0,
         ];
