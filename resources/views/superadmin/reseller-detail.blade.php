@@ -94,10 +94,19 @@
         </div>
     </div>
 
-    <!-- KYC & Payout Bank Details -->
-    @if(!empty($reseller->pan_number) || !empty($reseller->id_proof_number) || !empty($reseller->bank_account_number) || !empty($reseller->passport_photo_path))
+    <!-- KYC & Payout Bank Details (Always Visible to Super Admin) -->
+    @php
+        $hasKyc = !empty($reseller->pan_number) || !empty($reseller->id_proof_number) || !empty($reseller->bank_account_number) || !empty($reseller->passport_photo_path);
+    @endphp
     <div class="rd-card p-4 mb-4">
-        <h2 class="h6 fw-bold mb-3"><i class="bi bi-person-vcard-fill text-primary me-2"></i>KYC &amp; Payout Bank Details</h2>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h6 fw-bold mb-0"><i class="bi bi-person-vcard-fill text-primary me-2"></i>KYC &amp; Payout Bank Details</h2>
+            @if($hasKyc)
+                <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check-circle-fill me-1"></i>Submitted</span>
+            @else
+                <span class="badge rounded-pill bg-warning-subtle text-warning border border-warning-subtle"><i class="bi bi-hourglass-split me-1"></i>KYC Not Yet Submitted</span>
+            @endif
+        </div>
         <div class="row g-3 align-items-center small">
             @if(!empty($reseller->passport_photo_path))
                 <div class="col-auto">
@@ -125,7 +134,6 @@
             </div>
         </div>
     </div>
-    @endif
 
     <!-- 6 KPI Analytics Cards -->
     <div class="row g-3 mb-4">

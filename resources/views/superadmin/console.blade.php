@@ -1167,10 +1167,30 @@
                                 <div class="table-responsive">
                                     <table class="table table-hover align-middle mb-0">
                                         <thead style="background:#F8FAFC;font-size:0.72rem;text-transform:uppercase;color:#64748B;">
-                                            <tr><th class="ps-3 py-3">Channel Partner / ID</th><th>Level &amp; Status</th><th class="text-center">Customers</th><th class="text-end">Wallet</th><th class="pe-3 text-end">Actions</th></tr>
+                                            <tr><th class="ps-3 py-3">Channel Partner / ID</th><th>Level &amp; Status</th><th>KYC</th><th class="text-center">Customers</th><th class="pe-3 text-end">Actions</th></tr>
                                         </thead>
                                         <tbody>
                                             <?php foreach ($saResellers as $r): ?>
+                                                <?php
+                                                    $__rHasKyc = !empty($r['pan_number']) || !empty($r['id_proof_number']) || !empty($r['bank_account_number']) || !empty($r['passport_photo_path']);
+                                                    $__rKycPayload = json_encode([
+                                                        'id'                  => (int) ($r['id'] ?? 0),
+                                                        'business_name'       => (string) ($r['business_name'] ?? ''),
+                                                        'name'                => (string) ($r['name'] ?? ''),
+                                                        'email'               => (string) ($r['email'] ?? ''),
+                                                        'phone'               => (string) ($r['phone'] ?? ''),
+                                                        'reseller_code'       => (string) ($r['reseller_code'] ?? ''),
+                                                        'pan_number'          => (string) ($r['pan_number'] ?? ''),
+                                                        'id_proof_type'       => strtoupper(str_replace('_', ' ', (string) ($r['id_proof_type'] ?? ''))),
+                                                        'id_proof_number'     => (string) ($r['id_proof_number'] ?? ''),
+                                                        'passport_photo_url'  => !empty($r['passport_photo_path']) ? assetUrl($r['passport_photo_path']) : '',
+                                                        'bank_account_holder' => (string) ($r['bank_account_holder'] ?? ''),
+                                                        'bank_name'           => (string) ($r['bank_name'] ?? ''),
+                                                        'bank_account_number' => (string) ($r['bank_account_number'] ?? ''),
+                                                        'bank_ifsc'           => (string) ($r['bank_ifsc'] ?? ''),
+                                                        'has_kyc'             => $__rHasKyc,
+                                                    ], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+                                                ?>
                                                 <tr>
                                                     <td class="ps-3 py-3">
                                                         <div class="fw-bold small"><?= h($r['business_name']) ?></div>
@@ -1181,11 +1201,26 @@
                                                         <span class="badge rounded-pill bg-light text-dark border"><?= h(ucfirst(str_replace('_', ' ', $r['level_type']))) ?></span>
                                                         <span class="badge rounded-pill ms-1 <?= $r['status'] === 'active' ? 'bg-success-subtle text-success' : ($r['status'] === 'pending' ? 'bg-warning-subtle text-warning' : 'bg-danger-subtle text-danger') ?>"><?= h(ucfirst($r['status'])) ?></span>
                                                     </td>
+                                                    <td class="small">
+                                                        <?php if ($__rHasKyc): ?>
+                                                            <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check-circle-fill me-1"></i>Submitted</span>
+                                                        <?php else: ?>
+                                                            <span class="badge rounded-pill bg-warning-subtle text-warning border border-warning-subtle">Pending</span>
+                                                        <?php endif; ?>
+                                                    </td>
                                                     <td class="text-center small fw-semibold"><?= (int)$r['cust_count'] ?></td>
-                                                    <td class="text-end small fw-bold <?= (float)$r['wallet_balance'] < (float)$r['min_wallet_balance'] ? 'text-danger' : 'text-success' ?>"><?= formatINR((float)$r['wallet_balance']) ?></td>
                                                     <td class="pe-3 text-end">
-                                                        <div class="d-inline-flex gap-1">
-                                                            <a href="/partner/<?= h(getResellerSlug($r)) ?>" target="_blank" class="btn btn-sm btn-outline-secondary rounded-pill px-2.5" style="font-size:0.72rem;" title="Open Channel Partner Branded Login Page"><i class="bi bi-box-arrow-up-right"></i> Portal</a>
+                                                        <div class="d-inline-flex gap-1 flex-wrap justify-content-end">
+                                                            <button type="button"
+                                                                    class="btn btn-sm btn-outline-primary rounded-pill px-2.5 js-sa-view-kyc"
+                                                                    style="font-size:0.72rem;"
+                                                                    data-kyc='<?= $__rKycPayload ?>'
+                                                                    data-bs-toggle="modal"
+                                                                    data-bs-target="#saPartnerKycModal"
+                                                                    title="View Channel Partner KYC &amp; Bank Details">
+                                                                <i class="bi bi-person-vcard"></i> KYC
+                                                            </button>
+                                                            <a href="/sadm012/hierarchy/reseller/<?= (int)$r['id'] ?>" class="btn btn-sm btn-outline-secondary rounded-pill px-2.5" style="font-size:0.72rem;" title="Full Profile &amp; Hierarchy"><i class="bi bi-person-lines-fill"></i> Profile</a>
                                                             <a href="/sadm012/resellers?impersonate_reseller=<?= (int)$r['id'] ?>" class="btn btn-sm btn-primary rounded-pill px-2.5" style="font-size:0.72rem;" title="Impersonate Channel Partner"><i class="bi bi-speedometer2"></i> Open</a>
                                                             <form method="POST" action="/sadm012/resellers" class="d-inline">
                                                                 <input type="hidden" name="_token" value="<?= csrf_token() ?>">
@@ -1205,6 +1240,65 @@
                                     </table>
                                 </div>
                             </div>
+
+                            <!-- Super Admin Channel Partner KYC Details Modal -->
+                            <div class="modal fade" id="saPartnerKycModal" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered modal-lg">
+                                    <div class="modal-content rounded-4 border-0 shadow-lg">
+                                        <div class="modal-header border-0 pb-1">
+                                            <div>
+                                                <h5 class="modal-title fw-bold mb-0"><i class="bi bi-person-vcard-fill text-primary me-2"></i>Channel Partner KYC &amp; Bank Details</h5>
+                                                <div class="small text-muted" id="saKycModalSub">Loading…</div>
+                                            </div>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        <div class="modal-body pt-3" id="saKycModalBody"></div>
+                                        <div class="modal-footer border-0 pt-0">
+                                            <a href="#" id="saKycFullProfileLink" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold">Open Full Partner Profile</a>
+                                            <button type="button" class="btn btn-sm btn-light border rounded-pill px-3" data-bs-dismiss="modal">Close</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <script>
+                            document.querySelectorAll('.js-sa-view-kyc').forEach(function (btn) {
+                                btn.addEventListener('click', function () {
+                                    var d = {};
+                                    try { d = JSON.parse(btn.getAttribute('data-kyc') || '{}'); } catch (e) {}
+                                    var esc = function (s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); };
+                                    document.getElementById('saKycModalSub').textContent = (d.business_name || d.name || 'Partner') + ' (' + (d.reseller_code || '') + ') · ' + (d.email || '');
+                                    document.getElementById('saKycFullProfileLink').href = '/sadm012/hierarchy/reseller/' + (d.id || 0);
+                                    var photoHtml = d.passport_photo_url
+                                        ? '<a href="' + esc(d.passport_photo_url) + '" target="_blank" title="Open full photo"><img src="' + esc(d.passport_photo_url) + '" alt="Passport Photo" class="rounded-3 border shadow-sm" style="width:96px;height:116px;object-fit:cover;"></a>'
+                                        : '<div class="rounded-3 border bg-light d-flex align-items-center justify-content-center text-muted small" style="width:96px;height:116px;">No Photo</div>';
+                                    var statusBadge = d.has_kyc
+                                        ? '<span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle mb-3"><i class="bi bi-check-circle-fill me-1"></i>KYC Details Submitted</span>'
+                                        : '<span class="badge rounded-pill bg-warning-subtle text-warning border border-warning-subtle mb-3"><i class="bi bi-hourglass-split me-1"></i>KYC Pending — Not Yet Submitted</span>';
+                                    document.getElementById('saKycModalBody').innerHTML =
+                                        statusBadge +
+                                        '<div class="row g-3 align-items-start small">' +
+                                            '<div class="col-auto">' + photoHtml + '</div>' +
+                                            '<div class="col-md-5">' +
+                                                '<div class="p-3 rounded-3 bg-light border h-100">' +
+                                                    '<div class="fw-bold text-dark mb-2">Identity Verification</div>' +
+                                                    '<div class="text-muted">PAN Card Number</div><div class="fw-bold font-monospace mb-2">' + esc(d.pan_number || '—') + '</div>' +
+                                                    '<div class="text-muted">Personal ID (' + esc(d.id_proof_type || 'ID') + ')</div><div class="fw-bold font-monospace mb-2">' + esc(d.id_proof_number || '—') + '</div>' +
+                                                    '<div class="text-muted">Phone</div><div class="fw-semibold">' + esc(d.phone || '—') + '</div>' +
+                                                '</div>' +
+                                            '</div>' +
+                                            '<div class="col-md-5">' +
+                                                '<div class="p-3 rounded-3 bg-light border h-100">' +
+                                                    '<div class="fw-bold text-dark mb-2">Bank Payout Details</div>' +
+                                                    '<div class="text-muted">Account Holder</div><div class="fw-bold mb-2">' + esc(d.bank_account_holder || '—') + '</div>' +
+                                                    '<div class="text-muted">Bank Name</div><div class="fw-semibold mb-2">' + esc(d.bank_name || '—') + '</div>' +
+                                                    '<div class="text-muted">Account Number</div><div class="fw-bold font-monospace mb-2">' + esc(d.bank_account_number || '—') + '</div>' +
+                                                    '<div class="text-muted">IFSC Code</div><div class="fw-bold font-monospace">' + esc(d.bank_ifsc || '—') + '</div>' +
+                                                '</div>' +
+                                            '</div>' +
+                                        '</div>';
+                                });
+                            });
+                            </script>
                         </div>
 
                         <div class="col-lg-4">
