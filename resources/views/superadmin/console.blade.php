@@ -58,6 +58,9 @@
                 <span class="sa-nav-left"><i class="bi bi-diagram-3"></i> Hierarchy Tree &amp; Tiers</span>
                 <span class="sa-nav-badge">Tree</span>
             </a>
+            <a href="/sadm012/performance" class="sa-nav-link">
+                <span class="sa-nav-left"><i class="bi bi-trophy-fill"></i> Performance</span>
+            </a>
             <a href="/sadm012/resellers" class="sa-nav-link <?= $section === 'resellers' ? 'active' : '' ?>">
                 <span class="sa-nav-left"><i class="bi bi-diagram-3-fill"></i> Channel Partners &amp; Hierarchy</span>
                 <?php if ($rsPendingCount > 0): ?>

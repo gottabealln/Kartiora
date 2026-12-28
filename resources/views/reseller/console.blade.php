@@ -103,6 +103,9 @@
             <a href="/cptr/set-targets" class="sa-nav-link">
                 <span class="sa-nav-left"><i class="bi bi-sliders2-vertical"></i> Set Targets</span>
             </a>
+            <a href="/cptr/performance" class="sa-nav-link">
+                <span class="sa-nav-left"><i class="bi bi-trophy-fill"></i> Performance</span>
+            </a>
             <?php endif; ?>
             <?php if (!empty($reseller['tier_id'])): ?>
             <a href="/cptr/network" class="sa-nav-link">

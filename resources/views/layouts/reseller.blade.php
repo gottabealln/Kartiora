@@ -95,6 +95,9 @@
             <a href="/cptr/set-targets" class="sa-nav-link">
                 <span class="sa-nav-left"><i class="bi bi-sliders2-vertical"></i> Set Targets</span>
             </a>
+            <a href="/cptr/performance" class="sa-nav-link">
+                <span class="sa-nav-left"><i class="bi bi-trophy-fill"></i> Performance</span>
+            </a>
             <a href="/cptr/network" class="sa-nav-link">
                 <span class="sa-nav-left"><i class="bi bi-diagram-3-fill"></i> My Network &amp; Invites</span>
             </a>

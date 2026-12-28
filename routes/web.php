@@ -317,6 +317,9 @@ Route::prefix('cptr')->middleware('partner.host')->group(function () {
     Route::middleware('auth.reseller')->group(function () {
         Route::get('/network', [HierarchyController::class, 'resellerNetwork'])->name('reseller.network');
         Route::get('/targets', [\App\Http\Controllers\PartnerTargetController::class, 'index'])->name('reseller.targets');
+        Route::get('/performance', [\App\Http\Controllers\PartnerPerformanceController::class, 'resellerIndex'])->name('reseller.performance');
+        Route::post('/performance/{id}/revoke', [\App\Http\Controllers\PartnerPerformanceController::class, 'resellerRevoke'])->whereNumber('id')->name('reseller.performance.revoke');
+        Route::post('/performance/{id}/reactivate', [\App\Http\Controllers\PartnerPerformanceController::class, 'resellerReactivate'])->whereNumber('id')->name('reseller.performance.reactivate');
         Route::post('/security/password-otp/send', [\App\Http\Controllers\PasswordOtpController::class, 'sendPartnerOtp'])->middleware('throttle:10,1')->name('reseller.password_otp.send');
         Route::post('/security/password-otp/verify-change', [\App\Http\Controllers\PasswordOtpController::class, 'verifyPartnerOtpAndChange'])->middleware('throttle:10,1')->name('reseller.password_otp.verify');
         Route::get('/set-targets', [\App\Http\Controllers\PartnerTargetController::class, 'setTargets'])->name('reseller.set_targets');
@@ -396,6 +399,11 @@ Route::prefix('sadm012')->group(function () {
         Route::post('/{uid}/escalate', [\App\Http\Controllers\Support\StaffSupportController::class, 'escalateEngineering']);
         Route::post('/{uid}/presence', [\App\Http\Controllers\Support\StaffSupportController::class, 'presenceHeartbeat']);
         Route::get('/{uid}/attachments/{attachmentId}', [\App\Http\Controllers\Support\StaffSupportController::class, 'downloadAttachment'])->whereNumber('attachmentId');
+    });
+    Route::prefix('performance')->middleware('auth.superadmin')->group(function () {
+        Route::get('/', [\App\Http\Controllers\PartnerPerformanceController::class, 'adminIndex'])->name('superadmin.performance');
+        Route::post('/{id}/revoke', [\App\Http\Controllers\PartnerPerformanceController::class, 'adminRevoke'])->whereNumber('id')->name('superadmin.performance.revoke');
+        Route::post('/{id}/reactivate', [\App\Http\Controllers\PartnerPerformanceController::class, 'adminReactivate'])->whereNumber('id')->name('superadmin.performance.reactivate');
     });
     Route::prefix('hierarchy')->middleware('auth.superadmin')->group(function () {
         Route::get('/', [HierarchyController::class, 'adminIndex'])->name('superadmin.hierarchy');
