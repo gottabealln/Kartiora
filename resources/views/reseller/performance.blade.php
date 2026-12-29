@@ -16,7 +16,9 @@
         .perf-kpi { background: #fff; border: 1px solid #E2E8F0; border-radius: 16px; padding: 1rem 1.15rem; }
         .perf-bar-bg { height: 7px; border-radius: 999px; background: #E2E8F0; overflow: hidden; }
         .perf-bar-fill { height: 100%; border-radius: 999px; }
+        .perf-chart-wrap { position: relative; height: 260px; width: 100%; }
     </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
 <body class="py-4">
 <div class="container-xl" style="max-width: 1280px;">
@@ -98,6 +100,42 @@
             <p class="small mb-0">Once partners join under your hierarchy tree, their performance rankings will appear here automatically.</p>
         </div>
     @else
+        <!-- Visual Performance Graphs -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-5">
+                <div class="perf-card p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h6 fw-bold mb-0"><i class="bi bi-bar-chart-fill text-primary me-2"></i>Partner Score Comparison (%)</h2>
+                        <span class="small text-muted">Top &amp; Lowest</span>
+                    </div>
+                    <div class="perf-chart-wrap">
+                        <canvas id="perfRankingChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="perf-card p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h6 fw-bold mb-0"><i class="bi bi-diagram-3-fill text-primary me-2"></i>Tree-Wise Sales &amp; Revenue</h2>
+                        <span class="small text-muted">By Tier</span>
+                    </div>
+                    <div class="perf-chart-wrap">
+                        <canvas id="perfTierChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3">
+                <div class="perf-card p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h6 fw-bold mb-0"><i class="bi bi-pie-chart-fill text-primary me-2"></i>Network Health</h2>
+                    </div>
+                    <div class="perf-chart-wrap">
+                        <canvas id="perfHealthChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Top Performers vs Needs Attention Side-by-Side -->
         <div class="row g-4 mb-4">
             <!-- Top Performers -->
@@ -261,6 +299,103 @@
                 </div>
             </div>
         @endforeach
+
+        @php
+            $__chartRankRows = array_slice($rows, 0, 10);
+            $__rankLabels = array_map(fn ($r) => $r['business_name'] . ' (' . $r['code'] . ')', $__chartRankRows);
+            $__rankScores = array_map(fn ($r) => (float) $r['score'], $__chartRankRows);
+            $__rankColors = array_map(fn ($r) => $r['score'] >= 75 ? '#16A34A' : ($r['score'] >= 40 ? '#F59E0B' : '#DC2626'), $__chartRankRows);
+
+            $__tierLabels = array_map(fn ($g) => 'L' . $g['tier_level'] . ' ' . $g['tier_name'], $treeGroups);
+            $__tierSales  = array_map(fn ($g) => array_sum(array_column($g['members'], 'team_sales')), $treeGroups);
+            $__tierRevK   = array_map(fn ($g) => round(array_sum(array_column($g['members'], 'team_revenue')) / 1000, 1), $treeGroups);
+
+            $__needsCnt   = count($needsAttention);
+            $__onTrackCnt = max(0, $activeCount - $__needsCnt);
+        @endphp
+        <script>
+        (function () {
+            if (typeof Chart === 'undefined') return;
+
+            const rankCtx = document.getElementById('perfRankingChart');
+            if (rankCtx) {
+                new Chart(rankCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: @json($__rankLabels),
+                        datasets: [{
+                            label: 'Achievement %',
+                            data: @json($__rankScores),
+                            backgroundColor: @json($__rankColors),
+                            borderRadius: 6,
+                            maxBarThickness: 22
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' } },
+                            y: { ticks: { font: { size: 11 } } }
+                        }
+                    }
+                });
+            }
+
+            const tierCtx = document.getElementById('perfTierChart');
+            if (tierCtx) {
+                new Chart(tierCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: @json($__tierLabels),
+                        datasets: [
+                            {
+                                label: 'Sales Count',
+                                data: @json($__tierSales),
+                                backgroundColor: '#003B95',
+                                borderRadius: 6
+                            },
+                            {
+                                label: 'Revenue (₹k)',
+                                data: @json($__tierRevK),
+                                backgroundColor: '#FF7A00',
+                                borderRadius: 6
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+                        scales: { y: { beginAtZero: true } }
+                    }
+                });
+            }
+
+            const healthCtx = document.getElementById('perfHealthChart');
+            if (healthCtx) {
+                new Chart(healthCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['On Track', 'Needs Attention', 'Revoked'],
+                        datasets: [{
+                            data: [{{ $__onTrackCnt }}, {{ $__needsCnt }}, {{ $suspendedCount }}],
+                            backgroundColor: ['#16A34A', '#F59E0B', '#DC2626'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '62%',
+                        plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
+                    }
+                });
+            }
+        })();
+        </script>
     @endif
 </div>
 </body>
