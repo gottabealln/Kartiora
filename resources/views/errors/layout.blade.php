@@ -147,7 +147,13 @@
         <div>
             <span class="err-badge">Error @yield('code')</span>
         </div>
-        <h1 class="err-code">@yield('code_styled')</h1>
+        @php
+            $__errCodeStr = trim((string) $__env->yieldContent('code', '404'));
+            $__c1 = substr($__errCodeStr, 0, 1);
+            $__c2 = substr($__errCodeStr, 1, 1);
+            $__c3 = substr($__errCodeStr, 2);
+        @endphp
+        <h1 class="err-code">{{ $__c1 }}<span>{{ $__c2 }}</span>{{ $__c3 }}</h1>
         <h2 class="err-title">@yield('title')</h2>
         <p class="err-desc">@yield('message')</p>
         <div class="err-actions">
