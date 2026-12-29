@@ -65,6 +65,10 @@ class SuperAdminController extends Controller
             return redirect('/sadm012/resellers')->with('sa_flash', ['type' => 'success', 'msg' => 'Exited Reseller Console impersonation.']);
         }
 
+        if ($section === 'wallets') {
+            return redirect('/sadm012/reseller-overview');
+        }
+
         $plans    = PlanCatalogService::getPlanCatalog();
         $features = PlanCatalogService::getFeatureDefinitions();
 

@@ -81,9 +81,6 @@
                     <span class="sa-nav-badge is-alert"><?= $rsExpiringCount ?></span>
                 <?php endif; ?>
             </a>
-            <a href="/sadm012/wallets" class="sa-nav-link <?= $section === 'wallets' ? 'active' : '' ?>">
-                <span class="sa-nav-left"><i class="bi bi-cash-coin"></i> Wallets &amp; Rules</span>
-            </a>
 
             <div class="sa-nav-section-label mt-2">Operations</div>
             <a href="/sadm012/reseller-messages" class="sa-nav-link <?= $section === 'reseller-messages' ? 'active' : '' ?>">
@@ -735,14 +732,14 @@
                     <div class="sa-page-head">
                         <div>
                             <h1 class="sa-page-title">Channel Partner Network Overview</h1>
-                            <p class="sa-page-sub">Live performance, client subscriptions, wallet pool, and partner support across all channel partners.</p>
+                            <p class="sa-page-sub">Live performance, client subscriptions, and partner support across all channel partners.</p>
                         </div>
                         <div class="d-flex align-items-center gap-2 flex-wrap">
                             <a href="/sadm012/resellers" class="sa-btn-primary">
                                 <i class="bi bi-diagram-3-fill"></i> Manage Channel Partners
                             </a>
-                            <a href="/sadm012/wallets" class="sa-btn-ghost">
-                                <i class="bi bi-cash-coin"></i> Wallets &amp; Rules
+                            <a href="/sadm012/performance" class="sa-btn-ghost">
+                                <i class="bi bi-trophy-fill"></i> Performance
                             </a>
                         </div>
                     </div>
@@ -1151,8 +1148,8 @@
                             <p class="sa-page-sub">Approve free channel partner applications, manage Master/Sub-Channel Partner hierarchy, inspect channel partner-wise customers, and impersonate accounts for support.</p>
                         </div>
                         <div class="d-flex gap-2">
-                            <a href="/sadm012/wallets" class="sa-btn-ghost"><i class="bi bi-cash-coin"></i> Wallets &amp; Rules</a>
-                            <a href="/cptr/login" target="_blank" class="sa-btn-primary"><i class="bi bi-box-arrow-up-right"></i> Open Channel Partner Portal</a>
+                            <a href="/sadm012/performance" class="sa-btn-ghost"><i class="bi bi-trophy-fill"></i> Performance</a>
+                            <a href="https://partner.kartiora.com/" target="_blank" class="sa-btn-primary"><i class="bi bi-box-arrow-up-right"></i> Open Channel Partner Portal</a>
                         </div>
                     </div>
 
@@ -2788,9 +2785,9 @@
             <span>Subs</span>
             <?php if ($rsExpiringCount > 0): ?><span class="sa-mbn-dot"></span><?php endif; ?>
         </a>
-        <a href="/sadm012/wallets" class="<?= $section === 'wallets' ? 'active' : '' ?>">
-            <i class="bi bi-cash-coin"></i>
-            <span>Wallets</span>
+        <a href="/sadm012/performance">
+            <i class="bi bi-trophy-fill"></i>
+            <span>Perf</span>
         </a>
         <a href="/sadm012/reseller-messages" class="<?= $section === 'reseller-messages' ? 'active' : '' ?>">
             <i class="bi bi-chat-left-text-fill"></i>
