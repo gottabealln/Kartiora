@@ -692,13 +692,16 @@ class SuperAdminController extends Controller
         if ($action === 'update_platform_plan') {
             $tk = (string) $request->input('tier_key', '');
             if (isset($plans[$tk])) {
-                PlatformPlan::where('tier_key', $tk)->update([
-                    'label'         => trim((string) $request->input('label', $plans[$tk]['label'])),
-                    'subtitle'      => trim((string) $request->input('subtitle', $plans[$tk]['subtitle'])),
-                    'monthly_price' => (float) $request->input('monthly_price', $plans[$tk]['monthly_price']),
-                    'yearly_price'  => (float) $request->input('yearly_price', $plans[$tk]['yearly_price']),
-                    'is_popular'    => $request->filled('is_popular') ? 1 : 0,
-                ]);
+                PlatformPlan::updateOrCreate(
+                    ['tier_key' => $tk],
+                    [
+                        'label'         => trim((string) $request->input('label', $plans[$tk]['label'])),
+                        'subtitle'      => trim((string) $request->input('subtitle', $plans[$tk]['subtitle'])),
+                        'monthly_price' => (float) $request->input('monthly_price', $plans[$tk]['monthly_price']),
+                        'yearly_price'  => (float) $request->input('yearly_price', $plans[$tk]['yearly_price']),
+                        'is_popular'    => $request->filled('is_popular') ? 1 : 0,
+                    ]
+                );
             }
             return redirect('/sadm012/pricing')->with('sa_flash', ['type' => 'success', 'msg' => 'Plan pricing updated.']);
         }
